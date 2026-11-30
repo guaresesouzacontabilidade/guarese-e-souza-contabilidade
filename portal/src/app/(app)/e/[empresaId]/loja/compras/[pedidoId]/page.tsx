@@ -193,11 +193,11 @@ export default async function PaginaPedidoCompra({ params }: PageProps<"/e/[empr
                     return (
                       <Tr key={i.id}>
                         <Td>{i.descricao}</Td>
-                        <Td className="text-right tabular-nums">
+                        <Td className="whitespace-nowrap text-right tabular-nums">
                           {formatarQuantidade(i.quantidade)} {i.unidade}
                         </Td>
-                        <Td className="text-right tabular-nums">{formatarMoeda(i.preco_unitario)}</Td>
-                        <Td className="text-right tabular-nums">{formatarMoeda(i.total)}</Td>
+                        <Td className="whitespace-nowrap text-right tabular-nums">{formatarMoeda(i.preco_unitario)}</Td>
+                        <Td className="whitespace-nowrap text-right tabular-nums">{formatarMoeda(i.total)}</Td>
                         {situacao !== "aguardando" && situacao !== "reprovado" ? (
                           <Td className={`text-right tabular-nums ${completo ? "text-sucesso-fg" : ""}`}>{formatarQuantidade(i.quantidade_recebida)}</Td>
                         ) : null}
