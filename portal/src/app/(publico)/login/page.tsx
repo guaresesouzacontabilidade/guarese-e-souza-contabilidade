@@ -13,6 +13,7 @@ const AVISOS: Record<string, string> = {
   sessao: "Sua sessão foi encerrada. Entre novamente.",
   saiu: "Você saiu do portal com segurança.",
   fechado: "Por segurança, a sessão foi encerrada porque o portal foi fechado. Entre novamente.",
+  parado: "Por segurança, a sessão foi encerrada depois de 8 horas sem uso. Entre novamente.",
   link: "O link utilizado é inválido ou passou do prazo (os links valem 1 hora). Use “Esqueci minha senha” ou peça ao escritório um novo link de acesso.",
   senha: "Senha definida com sucesso. Entre com sua nova senha.",
 };

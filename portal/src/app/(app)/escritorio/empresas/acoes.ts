@@ -186,6 +186,22 @@ export async function salvarFerramentas(empresaId: string, _anterior: ResultadoA
   return sucesso(desligadas.length ? `Ferramentas salvas: ${desligadas.length} desligada(s) para esta empresa.` : "Ferramentas salvas: todas ligadas.");
 }
 
+/** "Manter conectado neste aparelho" para os clientes da empresa (só a equipe; o banco confere de novo). */
+export async function salvarManterConectado(empresaId: string, _anterior: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
+  await exigirEquipe();
+  const ctx = await obterContextoEmpresa(empresaId);
+  if (!ctx.pode("empresa.editar")) return falha("Você não tem permissão para editar esta empresa.");
+  const permite = fd.get("permite") === "1";
+  const { error } = await ctx.supabase.from("empresas").update({ permite_manter_conectado: permite }).eq("id", empresaId);
+  if (error) return falha(mensagemErro(error));
+  revalidatePath(`/escritorio/empresas/${empresaId}`);
+  return sucesso(
+    permite
+      ? "Os clientes desta empresa podem manter o aparelho conectado."
+      : "Desligado: os clientes desta empresa voltam a digitar a senha ao abrir o portal.",
+  );
+}
+
 export async function alterarSituacaoEmpresa(empresaId: string, ativa: boolean): Promise<ResultadoAcao> {
   const ctx = await obterContextoEmpresa(empresaId);
   if (!ctx.pode("empresa.editar")) return falha("Sem permissão.");

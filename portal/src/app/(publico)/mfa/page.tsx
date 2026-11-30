@@ -9,6 +9,7 @@ export default async function PaginaMfa({ searchParams }: PageProps<"/mfa">) {
   const sp = await searchParams;
   const proximo = destinoSeguro(typeof sp.proximo === "string" ? sp.proximo : null);
   const trocaSenha = proximo === "/redefinir-senha" || proximo === "/definir-senha";
+  const manterConectado = sp.manter === "1" && !trocaSenha;
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
@@ -20,7 +21,7 @@ export default async function PaginaMfa({ searchParams }: PageProps<"/mfa">) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <VerificarMfa proximo={proximo} />
+        <VerificarMfa proximo={proximo} manterConectado={manterConectado} />
         {trocaSenha ? (
           <p className="mt-4 text-xs text-muted-foreground">
             Sem acesso ao aplicativo (celular trocado ou perdido)? Peça ao administrador do escritório para remover a verificação em duas etapas da sua

@@ -6,8 +6,18 @@ import { CabecalhoPagina } from "@/components/ui/pagina";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BotaoEncerrarOutras, BotaoEncerrarSessao, FormAvisos, FormLgpd, FormPerfil, FormSenha, RemoverMfa } from "@/components/conta/conta";
-import { formatarDataHora } from "@/lib/formatos";
+import {
+  BotaoEncerrarOutras,
+  BotaoEncerrarSessao,
+  BotaoManterEsteAparelho,
+  BotaoPararDeManter,
+  FormAvisos,
+  FormLgpd,
+  FormPerfil,
+  FormSenha,
+  RemoverMfa,
+} from "@/components/conta/conta";
+import { formatarData, formatarDataHora } from "@/lib/formatos";
 import { AvisosNoAparelho } from "@/components/notificacoes/avisos";
 import { envServidor } from "@/lib/env-servidor";
 
@@ -38,12 +48,17 @@ function navegador(ua: string | null) {
 
 export default async function MinhaConta() {
   const s = await exigirSessao();
-  const [{ data: fatores }, { data: sessoes }, { data: pedidos }, { data: aparelhos }] = await Promise.all([
+  const [{ data: fatores }, { data: sessoes }, { data: pedidos }, { data: aparelhos }, { data: mantidas }, { data: podeManter }] = await Promise.all([
     s.supabase.auth.mfa.listFactors(),
     s.supabase.rpc("minhas_sessoes"),
     s.supabase.from("solicitacoes_titular").select("id, tipo, descricao, status, resposta, created_at, respondida_em").eq("user_id", s.usuarioId).order("created_at", { ascending: false }),
     s.supabase.from("push_aparelhos").select("id, endpoint, descricao, created_at, ultimo_envio_em").order("created_at", { ascending: false }),
+    s.supabase.rpc("sessoes_mantidas"),
+    s.supabase.rpc("pode_manter_conectado"),
   ]);
+  // Aparelhos mantidos conectados ("Manter conectado neste aparelho"): até quando
+  const conectadoAte = new Map((mantidas ?? []).map((m) => [m.sessao_id, m.conectado_ate]));
+  const atualMantida = (sessoes ?? []).some((x) => x.atual && conectadoAte.has(x.id));
   const preferencias = (s.perfil.preferencias ?? {}) as Record<string, unknown>;
   const escritorio = s.perfil.tipo === "admin" || s.perfil.tipo === "equipe";
   const escolhaArquivos = String(preferencias.aviso_arquivos ?? "todas");
@@ -136,15 +151,26 @@ export default async function MinhaConta() {
               </CardTitle>
               <CardDescription>Onde a sua conta está aberta agora. Encerre o que você não reconhecer.</CardDescription>
             </div>
-            {(sessoes ?? []).length > 1 ? <BotaoEncerrarOutras /> : null}
+            <div className="flex flex-wrap gap-2">
+              {podeManter && !atualMantida ? <BotaoManterEsteAparelho /> : null}
+              {atualMantida ? <BotaoPararDeManter /> : null}
+              {(sessoes ?? []).length > 1 ? <BotaoEncerrarOutras /> : null}
+            </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-3">
+            {podeManter ? (
+              <p className="text-sm text-muted-foreground">
+                No aparelho mantido conectado, o portal abre sem senha por 30 dias, renovados a cada uso. Perdeu o celular? Encerre o aparelho aqui ou
+                troque a senha: os outros aparelhos são desconectados na hora.
+              </p>
+            ) : null}
             <ul className="divide-y divide-border rounded-lg border border-border">
               {(sessoes ?? []).map((x) => (
                 <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
                   <div>
                     <p className="font-medium">
-                      {navegador(x.user_agent)} {x.atual ? <Badge variante="sucesso">este dispositivo</Badge> : null}
+                      {navegador(x.user_agent)} {x.atual ? <Badge variante="sucesso">este dispositivo</Badge> : null}{" "}
+                      {conectadoAte.has(x.id) ? <Badge variante="info">mantido conectado até {formatarData(conectadoAte.get(x.id)!)}</Badge> : null}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Entrou em {formatarDataHora(x.criada_em)} · última atividade {formatarDataHora(x.atualizada_em)}

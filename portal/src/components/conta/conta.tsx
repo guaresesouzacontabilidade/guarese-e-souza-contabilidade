@@ -3,14 +3,24 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { LogOut, ShieldOff } from "lucide-react";
+import { LogOut, MonitorCheck, MonitorX, ShieldOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Campo, Checkbox, Input, Select, Textarea } from "@/components/ui/form";
 import { Confirmacao } from "@/components/ui/dialog";
 import { BotaoAcao, BotaoEnviar, FormularioAcao } from "@/components/ui/acao";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 import { formatarTelefone } from "@/lib/formatos";
-import { alterarSenha, encerrarOutrasSessoes, encerrarSessao, registrarMfaRemovido, salvarPerfil, salvarPreferencias, solicitarLgpd } from "@/lib/conta/acoes";
+import {
+  alterarSenha,
+  encerrarOutrasSessoes,
+  encerrarSessao,
+  manterEsteAparelho,
+  pararDeManterEsteAparelho,
+  registrarMfaRemovido,
+  salvarPerfil,
+  salvarPreferencias,
+  solicitarLgpd,
+} from "@/lib/conta/acoes";
 
 export function FormPerfil({ nome, telefone }: { nome: string; telefone: string | null }) {
   return (
@@ -169,6 +179,36 @@ export function BotaoEncerrarSessao({ sessaoId }: { sessaoId: string }) {
   return (
     <BotaoAcao tamanho="sm" variante="contorno" acao={() => encerrarSessao(sessaoId)} confirmar={{ titulo: "Encerrar esta sessão?", descricao: "O dispositivo precisará entrar novamente.", textoConfirmar: "Encerrar" }}>
       <LogOut /> Encerrar
+    </BotaoAcao>
+  );
+}
+
+export function BotaoManterEsteAparelho() {
+  return (
+    <BotaoAcao
+      tamanho="sm"
+      variante="contorno"
+      acao={() => manterEsteAparelho()}
+      confirmar={{
+        titulo: "Manter este aparelho conectado?",
+        descricao: "Por 30 dias, renovados a cada uso, o portal abre aqui sem pedir a senha. Não use em computador compartilhado.",
+        textoConfirmar: "Manter conectado",
+      }}
+    >
+      <MonitorCheck /> Manter este aparelho conectado
+    </BotaoAcao>
+  );
+}
+
+export function BotaoPararDeManter() {
+  return (
+    <BotaoAcao
+      tamanho="sm"
+      variante="contorno"
+      acao={() => pararDeManterEsteAparelho()}
+      confirmar={{ titulo: "Parar de manter este aparelho conectado?", descricao: "Você continua no portal agora. Ao fechá-lo, a senha será pedida de novo.", textoConfirmar: "Parar" }}
+    >
+      <MonitorX /> Parar de manter conectado
     </BotaoAcao>
   );
 }

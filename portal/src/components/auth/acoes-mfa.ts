@@ -30,3 +30,14 @@ export async function manterSessaoHoje(): Promise<boolean> {
   const { error } = await supabase.rpc("sessao_manter_hoje");
   return !error;
 }
+
+/**
+ * "Manter conectado neste aparelho" (marcado na entrada): depois do código, o
+ * aparelho fica conectado por 30 dias. O banco decide se vale (só clientes de
+ * empresas que permitem); devolve se ficou.
+ */
+export async function manterConectadoAgora(): Promise<boolean> {
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("sessao_manter_conectado");
+  return !error && data != null;
+}

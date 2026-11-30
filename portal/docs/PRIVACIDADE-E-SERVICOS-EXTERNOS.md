@@ -319,3 +319,10 @@ A camada operacional (tarefas, regras, feriados e normas) roda inteiramente no b
 - **Onde roda**: no servidor do portal e no banco de dados. O que a pessoa digita é usado só para filtrar as listas e montar os resultados; **nada é enviado** a serviços externos nem a inteligência artificial, e a busca não é guardada.
 - **Quem acha o quê**: a busca usa o mesmo acesso da pessoa às telas e ao banco (RLS). Cada campo de busca é calculado da própria linha (nome, CPF/CNPJ, telefone, número, descrição), sem privilégio extra: quem não vê um cadastro, uma nota ou um documento não o acha pela busca. Na busca geral, cada tipo de resultado só aparece para quem tem a tela correspondente no menu, e cada cliente só acha os dados da própria empresa.
 - **Custo e margem**: a busca de produtos não usa as colunas de custo (que continuam fechadas para quem não tem "Ver custos e margens").
+
+## 28. Manter conectado neste aparelho
+
+- **O que é guardado**: só o identificador da sessão do aparelho e **até quando** ele fica conectado (30 dias, renovados a cada uso). A sessão continua sendo a do provedor de autenticação (Supabase Auth); o portal **não guarda senha** nem cria acesso próprio — apenas deixa de encerrar a sessão quando o portal é fechado. A lista de aparelhos em “Minha conta” usa o navegador e o endereço de internet já registrados no login.
+- **Quem pode**: só clientes ativos, e só quando todas as empresas a que a pessoa tem acesso permitem (o escritório desliga por empresa). A equipe do escritório sempre entra com a senha. A regra é conferida no banco de dados, não só na tela.
+- **Como termina**: Sair, encerrar o aparelho em “Minha conta”, “Parar de manter conectado”, trocar a senha (desconecta todos os outros aparelhos na hora), 30 dias sem uso, ou o escritório desligar a opção da empresa. Nos demais aparelhos, a sessão continua terminando ao fechar o portal e depois de 8 horas sem uso.
+- **Serviços externos**: nenhum novo; nada é enviado a terceiros nem a inteligência artificial.

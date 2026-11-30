@@ -7,10 +7,10 @@ import { criarClienteNavegador } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Campo, Input } from "@/components/ui/form";
 import { Alerta } from "@/components/ui/feedback";
-import { manterSessaoHoje, registrarAcessoMfa } from "./acoes-mfa";
+import { manterConectadoAgora, manterSessaoHoje, registrarAcessoMfa } from "./acoes-mfa";
 import { LembrarHoje } from "./lembrar-hoje";
 
-export function VerificarMfa({ proximo }: { proximo: string }) {
+export function VerificarMfa({ proximo, manterConectado = false }: { proximo: string; manterConectado?: boolean }) {
   const router = useRouter();
   const [fatorId, setFatorId] = useState<string | null>(null);
   const [codigo, setCodigo] = useState("");
@@ -44,7 +44,9 @@ export function VerificarMfa({ proximo }: { proximo: string }) {
       return;
     }
     await registrarAcessoMfa();
-    if (lembrar) await manterSessaoHoje();
+    // Marcou "Manter conectado" na entrada: vale por 30 dias (se não valer para a pessoa, fica só o dia)
+    const conectado = manterConectado ? await manterConectadoAgora() : false;
+    if (!conectado && (manterConectado || lembrar)) await manterSessaoHoje();
     router.replace(proximo);
     router.refresh();
   }
@@ -67,7 +69,14 @@ export function VerificarMfa({ proximo }: { proximo: string }) {
           required
         />
       </Campo>
-      <LembrarHoje marcado={lembrar} aoMudar={setLembrar} />
+      {manterConectado ? (
+        <p className="rounded-lg border border-border p-3 text-sm text-muted-foreground">
+          Você marcou <span className="font-medium text-foreground">Manter conectado neste aparelho</span>: depois do código, o portal abre sem senha
+          por 30 dias aqui.
+        </p>
+      ) : (
+        <LembrarHoje marcado={lembrar} aoMudar={setLembrar} />
+      )}
       <Button type="submit" className="w-full" disabled={ocupado || !fatorId || codigo.replace(/\D/g, "").length !== 6}>
         <ShieldCheck />
         {ocupado ? "Verificando..." : "Verificar"}

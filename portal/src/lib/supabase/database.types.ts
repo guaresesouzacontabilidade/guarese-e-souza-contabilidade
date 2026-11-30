@@ -1693,13 +1693,13 @@ isOneToOne: false
                   ]
                 },"empresas": {
                   Row: {
-                    "ativa": boolean,"atividade_principal": string | null,"bairro": string | null,"cep": string | null,"cidade": string | null,"cnae": string | null,"complemento": string | null,"contador_responsavel_id": string | null,"contribuinte_icms": boolean,"contribuinte_iss": boolean,"controla_estoque": boolean,"created_at": string,"criado_por": string | null,"dados_receita": Json | null,"dados_receita_em": string | null,"data_inicio_atendimento": string | null,"demonstracao": boolean,"documento": string,"email": string | null,"ferramentas_alteradas_em": string | null,"ferramentas_desligadas": (string)[],"id": string,"inscricao_estadual": string | null,"inscricao_municipal": string | null,"logo_atualizado_em": string | null,"logo_path": string | null,"logradouro": string | null,"municipio_ibge": string | null,"nome_fantasia": string | null,"numero": string | null,"observacoes": string | null,"razao_social": string,"regime_tributario": string,"servicos": (string)[],"sugerir_lancamentos_xml": boolean,"telefone": string | null,"tem_empregados": boolean,"tem_pro_labore": boolean,"tipo_pessoa": string,"uf": string | null,"updated_at": string,"busca": string | null
+                    "ativa": boolean,"atividade_principal": string | null,"bairro": string | null,"cep": string | null,"cidade": string | null,"cnae": string | null,"complemento": string | null,"contador_responsavel_id": string | null,"contribuinte_icms": boolean,"contribuinte_iss": boolean,"controla_estoque": boolean,"created_at": string,"criado_por": string | null,"dados_receita": Json | null,"dados_receita_em": string | null,"data_inicio_atendimento": string | null,"demonstracao": boolean,"documento": string,"email": string | null,"ferramentas_alteradas_em": string | null,"ferramentas_desligadas": (string)[],"id": string,"inscricao_estadual": string | null,"inscricao_municipal": string | null,"logo_atualizado_em": string | null,"logo_path": string | null,"logradouro": string | null,"municipio_ibge": string | null,"nome_fantasia": string | null,"numero": string | null,"observacoes": string | null,"permite_manter_conectado": boolean,"razao_social": string,"regime_tributario": string,"servicos": (string)[],"sugerir_lancamentos_xml": boolean,"telefone": string | null,"tem_empregados": boolean,"tem_pro_labore": boolean,"tipo_pessoa": string,"uf": string | null,"updated_at": string,"busca": string | null
                   }
                   Insert: {
-                    "ativa"?: boolean,"atividade_principal"?: string | null,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"cnae"?: string | null,"complemento"?: string | null,"contador_responsavel_id"?: string | null,"contribuinte_icms"?: boolean,"contribuinte_iss"?: boolean,"controla_estoque"?: boolean,"created_at"?: string,"criado_por"?: string | null,"dados_receita"?: Json | null,"dados_receita_em"?: string | null,"data_inicio_atendimento"?: string | null,"demonstracao"?: boolean,"documento": string,"email"?: string | null,"ferramentas_alteradas_em"?: string | null,"ferramentas_desligadas"?: (string)[],"id"?: string,"inscricao_estadual"?: string | null,"inscricao_municipal"?: string | null,"logo_atualizado_em"?: string | null,"logo_path"?: string | null,"logradouro"?: string | null,"municipio_ibge"?: string | null,"nome_fantasia"?: string | null,"numero"?: string | null,"observacoes"?: string | null,"razao_social": string,"regime_tributario": string,"servicos"?: (string)[],"sugerir_lancamentos_xml"?: boolean,"telefone"?: string | null,"tem_empregados"?: boolean,"tem_pro_labore"?: boolean,"tipo_pessoa"?: string,"uf"?: string | null,"updated_at"?: string
+                    "ativa"?: boolean,"atividade_principal"?: string | null,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"cnae"?: string | null,"complemento"?: string | null,"contador_responsavel_id"?: string | null,"contribuinte_icms"?: boolean,"contribuinte_iss"?: boolean,"controla_estoque"?: boolean,"created_at"?: string,"criado_por"?: string | null,"dados_receita"?: Json | null,"dados_receita_em"?: string | null,"data_inicio_atendimento"?: string | null,"demonstracao"?: boolean,"documento": string,"email"?: string | null,"ferramentas_alteradas_em"?: string | null,"ferramentas_desligadas"?: (string)[],"id"?: string,"inscricao_estadual"?: string | null,"inscricao_municipal"?: string | null,"logo_atualizado_em"?: string | null,"logo_path"?: string | null,"logradouro"?: string | null,"municipio_ibge"?: string | null,"nome_fantasia"?: string | null,"numero"?: string | null,"observacoes"?: string | null,"permite_manter_conectado"?: boolean,"razao_social": string,"regime_tributario": string,"servicos"?: (string)[],"sugerir_lancamentos_xml"?: boolean,"telefone"?: string | null,"tem_empregados"?: boolean,"tem_pro_labore"?: boolean,"tipo_pessoa"?: string,"uf"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "ativa"?: boolean,"atividade_principal"?: string | null,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"cnae"?: string | null,"complemento"?: string | null,"contador_responsavel_id"?: string | null,"contribuinte_icms"?: boolean,"contribuinte_iss"?: boolean,"controla_estoque"?: boolean,"created_at"?: string,"criado_por"?: string | null,"dados_receita"?: Json | null,"dados_receita_em"?: string | null,"data_inicio_atendimento"?: string | null,"demonstracao"?: boolean,"documento"?: string,"email"?: string | null,"ferramentas_alteradas_em"?: string | null,"ferramentas_desligadas"?: (string)[],"id"?: string,"inscricao_estadual"?: string | null,"inscricao_municipal"?: string | null,"logo_atualizado_em"?: string | null,"logo_path"?: string | null,"logradouro"?: string | null,"municipio_ibge"?: string | null,"nome_fantasia"?: string | null,"numero"?: string | null,"observacoes"?: string | null,"razao_social"?: string,"regime_tributario"?: string,"servicos"?: (string)[],"sugerir_lancamentos_xml"?: boolean,"telefone"?: string | null,"tem_empregados"?: boolean,"tem_pro_labore"?: boolean,"tipo_pessoa"?: string,"uf"?: string | null,"updated_at"?: string
+                    "ativa"?: boolean,"atividade_principal"?: string | null,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"cnae"?: string | null,"complemento"?: string | null,"contador_responsavel_id"?: string | null,"contribuinte_icms"?: boolean,"contribuinte_iss"?: boolean,"controla_estoque"?: boolean,"created_at"?: string,"criado_por"?: string | null,"dados_receita"?: Json | null,"dados_receita_em"?: string | null,"data_inicio_atendimento"?: string | null,"demonstracao"?: boolean,"documento"?: string,"email"?: string | null,"ferramentas_alteradas_em"?: string | null,"ferramentas_desligadas"?: (string)[],"id"?: string,"inscricao_estadual"?: string | null,"inscricao_municipal"?: string | null,"logo_atualizado_em"?: string | null,"logo_path"?: string | null,"logradouro"?: string | null,"municipio_ibge"?: string | null,"nome_fantasia"?: string | null,"numero"?: string | null,"observacoes"?: string | null,"permite_manter_conectado"?: boolean,"razao_social"?: string,"regime_tributario"?: string,"servicos"?: (string)[],"sugerir_lancamentos_xml"?: boolean,"telefone"?: string | null,"tem_empregados"?: boolean,"tem_pro_labore"?: boolean,"tipo_pessoa"?: string,"uf"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -6152,13 +6152,13 @@ isOneToOne: false
                   ]
                 },"sessoes_portal": {
                   Row: {
-                    "bloqueada_em": string | null,"created_at": string,"manter_ate": string,"session_id": string,"tentativas": number,"user_id": string
+                    "bloqueada_em": string | null,"created_at": string,"lembrar_ate": string | null,"manter_ate": string | null,"session_id": string,"tentativas": number,"user_id": string
                   }
                   Insert: {
-                    "bloqueada_em"?: string | null,"created_at"?: string,"manter_ate": string,"session_id": string,"tentativas"?: number,"user_id": string
+                    "bloqueada_em"?: string | null,"created_at"?: string,"lembrar_ate"?: string | null,"manter_ate"?: string | null,"session_id": string,"tentativas"?: number,"user_id": string
                   }
                   Update: {
-                    "bloqueada_em"?: string | null,"created_at"?: string,"manter_ate"?: string,"session_id"?: string,"tentativas"?: number,"user_id"?: string
+                    "bloqueada_em"?: string | null,"created_at"?: string,"lembrar_ate"?: string | null,"manter_ate"?: string | null,"session_id"?: string,"tentativas"?: number,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -8821,6 +8821,9 @@ isOneToOne: false
 "personalizar_dre":
 { Args: { "p_empresa_id": string }; Returns: number
                            },
+"pode_manter_conectado":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "preparar_lote_xml":
 { Args: { "p_lote_id": string }; Returns: Json
                            },
@@ -9086,11 +9089,25 @@ isOneToOne: false
 "sessao_desbloqueio":
 { Args: { "p_senha_ok": boolean,"p_session_id": string,"p_user_id": string }; Returns: number
                            },
+"sessao_esquecer":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"sessao_lembrada":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"sessao_manter_conectado":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "sessao_manter_hoje":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "sessao_portal_fechado":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"sessoes_mantidas":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "conectado_ate": string,"sessao_id": string
+            }[]
                            },
 "simular_regra":
 { Args: { "p_empresa_id"?: string,"p_inicio": string,"p_meses"?: number,"p_municipio"?: string,"p_periodicidade": string,"p_regra": Json,"p_uf"?: string }; Returns: {

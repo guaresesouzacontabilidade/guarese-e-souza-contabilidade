@@ -17,6 +17,7 @@ const esquema = z.object({
   email: z.string().trim().toLowerCase().email("Informe um e-mail válido."),
   senha: z.string().min(1, "Informe a senha."),
   proximo: z.string().optional(),
+  manter: z.literal("1").optional(),
 });
 
 export async function entrar(_anterior: ResultadoAcao, formData: FormData): Promise<ResultadoAcao> {
@@ -24,6 +25,7 @@ export async function entrar(_anterior: ResultadoAcao, formData: FormData): Prom
     email: formData.get("email"),
     senha: formData.get("senha"),
     proximo: formData.get("proximo") ?? undefined,
+    manter: formData.get("manter") === "1" ? "1" : undefined,
   });
   if (!dados.success) return falhaValidacao(dados.error);
 
@@ -49,9 +51,13 @@ export async function entrar(_anterior: ResultadoAcao, formData: FormData): Prom
   (await cookies()).set(COOKIE_PRESENCA, "1", { maxAge: PRESENCA_SEGUNDOS, path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production" });
   const destino = destinoSeguro(dados.data.proximo);
   const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const manter = dados.data.manter === "1";
   if (nivel?.nextLevel === "aal2" && nivel.currentLevel !== "aal2") {
-    redirect(`/mfa?proximo=${encodeURIComponent(destino)}`);
+    // "Manter conectado" só vale depois do código: a tela do código conclui
+    redirect(`/mfa?proximo=${encodeURIComponent(destino)}${manter ? "&manter=1" : ""}`);
   }
+  // Manter conectado neste aparelho: o banco decide se vale (só clientes, empresas que permitem)
+  if (manter) await supabase.rpc("sessao_manter_conectado");
   await supabase.rpc("registrar_login", { p_ip: ip ?? undefined, p_user_agent: userAgent ?? undefined });
   redirect(destino);
 }

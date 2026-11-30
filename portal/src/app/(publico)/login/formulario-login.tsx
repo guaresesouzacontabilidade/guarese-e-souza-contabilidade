@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Campo, Input } from "@/components/ui/form";
+import { Campo, Checkbox, Input } from "@/components/ui/form";
 import { Alerta } from "@/components/ui/feedback";
 import { estadoInicial } from "@/lib/acoes";
 import { entrar } from "./acoes";
@@ -33,6 +33,16 @@ export function FormularioLogin({ proximo, aviso }: { proximo?: string; aviso?: 
           </button>
         </div>
       </Campo>
+      <label className="flex items-start gap-2 text-sm">
+        <Checkbox name="manter" value="1" className="mt-0.5" />
+        <span>
+          <span className="font-medium">Manter conectado neste aparelho</span>
+          <span className="block text-xs text-muted-foreground">
+            O portal abre sem senha por 30 dias neste aparelho. Não marque em computador usado por outras pessoas. Vale para clientes; a equipe do
+            escritório sempre entra com a senha.
+          </span>
+        </span>
+      </label>
       <Button type="submit" className="w-full" tamanho="lg" disabled={pendente}>
         <LogIn />
         {pendente ? "Entrando..." : "Entrar"}

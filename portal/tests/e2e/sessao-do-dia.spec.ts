@@ -158,3 +158,31 @@ test("sem a opção, fechar o portal encerra a sessão (próximo acesso pede sen
   await expect(p2.getByText("Por segurança, a sessão foi encerrada porque o portal foi fechado.", { exact: false })).toBeVisible();
   await reaberto.close();
 });
+
+test("“Manter conectado” marcado na entrada: depois do código, fechar e abrir não pede senha nem código", async ({ browser }) => {
+  test.setTimeout(180_000);
+  const contexto = await browser.newContext({ baseURL: BASE, locale: "pt-BR" });
+  const page = await contexto.newPage();
+  await page.goto("/login");
+  await page.fill('input[name="email"]', EMAIL);
+  await page.fill('input[name="senha"]', SENHA);
+  await page.getByLabel(/Manter conectado neste aparelho/).check();
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/mfa\?.*manter=1/, { timeout: 60_000 });
+  await expect(page.getByText(/depois do código, o portal abre sem senha/)).toBeVisible();
+  await proximaJanela(page);
+  await page.getByLabel("Código de 6 dígitos").fill(codigoTotp(segredo));
+  await page.getByRole("button", { name: "Verificar" }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/mfa"), { timeout: 60_000 });
+  await expect
+    .poll(async () => (await servico!.from("sessoes_portal").select("lembrar_ate").eq("user_id", usuarioId).not("lembrar_ate", "is", null)).data?.length ?? 0)
+    .toBe(1);
+
+  const reaberto = await fecharEAbrir(browser, contexto);
+  const p2 = await reaberto.newPage();
+  await p2.goto("/conta");
+  await expect(p2).toHaveURL(/\/conta/, { timeout: 60_000 });
+  await expect(p2.getByRole("heading", { name: "Minha conta" })).toBeVisible();
+  await expect(p2.getByText(/mantido conectado até/)).toBeVisible();
+  await reaberto.close();
+});

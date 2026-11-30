@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { COOKIE_PRESENCA } from "@/lib/auth/presenca";
+import { COOKIE_PRESENCA, PRESENCA_SEGUNDOS } from "@/lib/auth/presenca";
+import { COOKIE_LEMBRADO_CONFERIDO, LEMBRADO_CONFERIDO_SEGUNDOS, emissaoDoToken, sessaoParada } from "@/lib/auth/ociosidade";
 
 /**
  * Proxy (antigo middleware):
@@ -10,7 +11,9 @@ import { COOKIE_PRESENCA } from "@/lib/auth/presenca";
  *     sinal de "portal aberto" — veja lib/auth/presenca) antes de mostrar
  *     qualquer página — ou, se a pessoa confirmou o código e pediu para não
  *     ser perguntada de novo no dia, TRAVA a sessão até ela digitar a senha;
- *  4. aplica cabeçalhos de segurança e a política de conteúdo (CSP) com nonce.
+ *     no aparelho que o cliente marcou "Manter conectado", a sessão continua;
+ *  4. encerra a sessão parada há mais de 8 horas (menos no aparelho mantido);
+ *  5. aplica cabeçalhos de segurança e a política de conteúdo (CSP) com nonce.
  * A autorização efetiva acontece no servidor (ações) e no banco (RLS).
  */
 
@@ -91,6 +94,8 @@ export async function proxy(request: NextRequest) {
 
   let logado = false;
   let precisaMfa = false;
+  // Lido antes da renovação do token: há quanto tempo o portal não é usado
+  const parada = sessaoParada(emissaoDoToken(request.cookies.getAll()));
   let supabase: ReturnType<typeof createServerClient> | null = null;
 
   if (url && chave) {
@@ -130,11 +135,18 @@ export async function proxy(request: NextRequest) {
     return r;
   };
 
-  // Portal fechado: nenhuma aba aberta renovou o sinal. Antes de mostrar qualquer coisa, trava a
-  // sessão mantida no dia (volta com a senha, sem o código) ou encerra a sessão.
-  if (logado && !request.cookies.get(COOKIE_PRESENCA)?.value && !ROTAS_SEM_PRESENCA.some((r) => caminho.startsWith(r))) {
-    const { data: situacao } = (await supabase?.rpc("sessao_portal_fechado")) ?? { data: null };
-    const travada = situacao === "bloqueada";
+  const seguro = process.env.NODE_ENV === "production";
+  // "Manter conectado" conferido (e renovado) há pouco: não precisa perguntar ao banco a cada página
+  const marcarConferido = () =>
+    resposta.cookies.set(COOKIE_LEMBRADO_CONFERIDO, "1", { maxAge: LEMBRADO_CONFERIDO_SEGUNDOS, path: "/", sameSite: "lax", secure: seguro, httpOnly: true });
+  const encerrarParada = async () => {
+    if (!ehApi) return aplicarCabecalhos(redirecionar("/auth/sair", { motivo: "parado" }), csp);
+    await supabase?.auth.signOut({ scope: "local" });
+    const negado = NextResponse.json({ erro: "Sessão encerrada depois de 8 horas sem uso. Entre novamente." }, { status: 401 });
+    for (const c of resposta.cookies.getAll()) negado.cookies.set(c);
+    return aplicarCabecalhos(negado, null);
+  };
+  const encerrarFechado = async (travada: boolean) => {
     if (!ehApi) {
       return aplicarCabecalhos(
         travada ? redirecionar("/desbloquear", { proximo: caminho + request.nextUrl.search }) : redirecionar("/auth/sair", { motivo: "fechado" }),
@@ -148,6 +160,27 @@ export async function proxy(request: NextRequest) {
     );
     for (const c of resposta.cookies.getAll()) negado.cookies.set(c);
     return aplicarCabecalhos(negado, null);
+  };
+  const comPresenca = Boolean(request.cookies.get(COOKIE_PRESENCA)?.value);
+  const rotaComPresenca = !ROTAS_SEM_PRESENCA.some((r) => caminho.startsWith(r));
+
+  // Portal fechado: nenhuma aba aberta renovou o sinal. Antes de mostrar qualquer coisa: no aparelho
+  // mantido conectado, segue (e renova os 30 dias); senão trava a sessão mantida no dia (volta com a
+  // senha, sem o código) ou encerra a sessão.
+  if (logado && !comPresenca && rotaComPresenca) {
+    const { data: situacao } = (await supabase?.rpc("sessao_portal_fechado")) ?? { data: null };
+    if (situacao === "lembrada") {
+      // Reabre o portal sem senha; a própria aba passa a renovar o sinal (cookie sem HttpOnly)
+      resposta.cookies.set(COOKIE_PRESENCA, "1", { maxAge: PRESENCA_SEGUNDOS, path: "/", sameSite: "lax", secure: seguro, httpOnly: false });
+      marcarConferido();
+    } else {
+      return await encerrarFechado(situacao === "bloqueada");
+    }
+  } else if (logado && rotaComPresenca && (parada || !request.cookies.get(COOKIE_LEMBRADO_CONFERIDO)?.value)) {
+    // Uma vez a cada 12 horas (ou depois de 8 horas parado): o aparelho continua mantido conectado?
+    const { data: lembrada } = (await supabase?.rpc("sessao_lembrada")) ?? { data: null };
+    if (parada && lembrada !== true) return await encerrarParada();
+    marcarConferido();
   }
 
   if (!ehApi) {

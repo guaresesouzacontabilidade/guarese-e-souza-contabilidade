@@ -21,8 +21,9 @@ import { ModelosChecklist, type ModeloChecklist } from "@/components/checklist/m
 import { formatarDocumento } from "@/lib/formatos";
 import { REGIMES } from "@/lib/rotulos";
 import type { Permissao } from "@/lib/permissoes";
-import { alterarSituacaoEmpresa, atualizarEmpresa, salvarFerramentas } from "../acoes";
+import { alterarSituacaoEmpresa, atualizarEmpresa, salvarFerramentas, salvarManterConectado } from "../acoes";
 import { FerramentasEmpresa } from "@/components/empresas/ferramentas";
+import { ManterConectadoEmpresa } from "@/components/empresas/manter-conectado";
 
 export const metadata: Metadata = { title: "Empresa" };
 
@@ -112,15 +113,30 @@ export default async function PaginaEmpresa({ params, searchParams }: PageProps<
     );
   } else if (aba === "ferramentas") {
     conteudo = (
-      <Card>
-        <CardHeader>
-          <CardTitle>Ferramentas desta empresa</CardTitle>
-          <CardDescription>Personalize o portal da empresa com o que ela precisa (ex.: uma madeireira sem CT-e, uma transportadora sem maquininhas).</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FerramentasEmpresa acao={salvarFerramentas.bind(null, id)} desligadas={empresa.ferramentas_desligadas ?? []} podeEditar={ctx.pode("empresa.editar")} />
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Ferramentas desta empresa</CardTitle>
+            <CardDescription>Personalize o portal da empresa com o que ela precisa (ex.: uma madeireira sem CT-e, uma transportadora sem maquininhas).</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FerramentasEmpresa acao={salvarFerramentas.bind(null, id)} desligadas={empresa.ferramentas_desligadas ?? []} podeEditar={ctx.pode("empresa.editar")} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Entrada dos clientes</CardTitle>
+            <CardDescription>Se os clientes desta empresa podem deixar o portal aberto no próprio aparelho, sem digitar a senha toda vez.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ManterConectadoEmpresa
+              acao={salvarManterConectado.bind(null, id)}
+              permite={empresa.permite_manter_conectado ?? true}
+              podeEditar={ctx.pode("empresa.editar")}
+            />
+          </CardContent>
+        </Card>
+      </div>
     );
   } else {
     const receita = empresa.dados_receita ? DadosReceitaSchema.safeParse(empresa.dados_receita) : null;

@@ -119,6 +119,33 @@ export async function encerrarOutrasSessoes(): Promise<ResultadoAcao> {
   }
 }
 
+/** Manter ESTE aparelho conectado por 30 dias (só clientes de empresas que permitem; o banco decide). */
+export async function manterEsteAparelho(): Promise<ResultadoAcao> {
+  try {
+    const s = await exigirSessao();
+    const { data, error } = await s.supabase.rpc("sessao_manter_conectado");
+    if (error) return falha(mensagemErro(error));
+    if (!data) return falha("Esta opção não está disponível para o seu acesso.");
+    revalidatePath("/conta");
+    return sucesso("Pronto: neste aparelho o portal abre sem senha por 30 dias, renovados a cada uso.");
+  } catch (e) {
+    return falha(mensagemErro(e));
+  }
+}
+
+/** Parar de manter ESTE aparelho conectado (continua aberto agora; ao fechar o portal, pede a senha). */
+export async function pararDeManterEsteAparelho(): Promise<ResultadoAcao> {
+  try {
+    const s = await exigirSessao();
+    const { error } = await s.supabase.rpc("sessao_esquecer");
+    if (error) return falha(mensagemErro(error));
+    revalidatePath("/conta");
+    return sucesso("Este aparelho não fica mais conectado. Ao fechar o portal, a senha será pedida.");
+  } catch (e) {
+    return falha(mensagemErro(e));
+  }
+}
+
 const TIPOS_LGPD = ["acesso", "correcao", "anonimizacao", "exclusao", "portabilidade", "informacao", "revogacao_consentimento"] as const;
 
 export async function solicitarLgpd(_anterior: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
