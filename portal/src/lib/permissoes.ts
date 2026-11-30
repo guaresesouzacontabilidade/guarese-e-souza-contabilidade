@@ -38,6 +38,7 @@ export const TODAS_PERMISSOES = [
   "gestao.gerenciar",
   "gestao.custos",
   "gestao.cancelar",
+  "gestao.alterar",
   "cte.emitir",
   "cte.configurar",
   "escalas.ver",
@@ -203,6 +204,11 @@ export const GRUPOS_PERMISSOES: { grupo: string; itens: { chave: Permissao; rotu
         rotulo: "Cancelar vendas e orçamentos",
         descricao: "Autorizar, com o próprio nome e a senha do portal, o cancelamento de vendas e orçamentos pedido no caixa. Sem essa autorização, ninguém cancela.",
       },
+      {
+        chave: "gestao.alterar",
+        rotulo: "Alterar vendas do dia",
+        descricao: "Corrigir preço, desconto, quantidade e pagamento de uma venda no mesmo dia em que foi feita (com o caixa dela aberto e sem nota fiscal). Fica registrado quem alterou, o motivo e como era antes, e o dono é avisado.",
+      },
     ],
   },
   {
@@ -264,14 +270,14 @@ export const GRUPOS_PERMISSOES: { grupo: string; itens: { chave: Permissao; rotu
 ];
 
 export const PERMISSOES_PADRAO: Record<"equipe" | "cliente_titular" | "cliente_colaborador", Permissao[]> = {
-  equipe: TODAS_PERMISSOES.filter((p) => p !== "fechamento.reabrir" && p !== "gestao.cancelar" && p !== "compras.aprovar"),
+  equipe: TODAS_PERMISSOES.filter((p) => p !== "fechamento.reabrir" && p !== "gestao.cancelar" && p !== "gestao.alterar" && p !== "compras.aprovar"),
   cliente_titular: [
     "empresa.ver", "usuarios.gerenciar", "documentos.ver", "documentos.enviar", "documentos.baixar",
     "financeiro.ver", "financeiro.editar", "financeiro.importar", "financeiro.baixar", "financeiro.estornar", "financeiro.aprovar", "financeiro.exportar",
     "relatorios.ver", "mensagens.usar",
     "calculos.ver", "colaboradores.gerenciar", "certificado.gerenciar", "auditor.ver",
     "maquininhas.ver", "maquininhas.gerenciar", "nfse.emitir", "nfe.emitir",
-    "gestao.vender", "gestao.gerenciar", "gestao.custos", "gestao.cancelar", "cte.emitir", "escalas.ver", "escalas.gerenciar", "rh.gerenciar", "rh.tarefas",
+    "gestao.vender", "gestao.gerenciar", "gestao.custos", "gestao.cancelar", "gestao.alterar", "cte.emitir", "escalas.ver", "escalas.gerenciar", "rh.gerenciar", "rh.tarefas",
     "os.operar", "os.gerenciar", "compras.gerenciar", "compras.aprovar",
   ],
   cliente_colaborador: ["empresa.ver", "documentos.ver", "documentos.enviar", "mensagens.usar", "rh.tarefas"],

@@ -6744,6 +6744,31 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"venda_alteracoes": {
+                  Row: {
+                    "alterada_por": string | null,"antes": NonNullable<Json>,"created_at": string,"depois": NonNullable<Json>,"empresa_id": string,"id": string,"motivo": string,"venda_id": string
+                  }
+                  Insert: {
+                    "alterada_por"?: string | null,"antes": NonNullable<Json>,"created_at"?: string,"depois": NonNullable<Json>,"empresa_id": string,"id"?: string,"motivo": string,"venda_id": string
+                  }
+                  Update: {
+                    "alterada_por"?: string | null,"antes"?: NonNullable<Json>,"created_at"?: string,"depois"?: NonNullable<Json>,"empresa_id"?: string,"id"?: string,"motivo"?: string,"venda_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "venda_alteracoes_alterada_por_fkey"
+      columns: ["alterada_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "venda_alteracoes_empresa_id_venda_id_fkey"
+      columns: ["empresa_id","venda_id"]
+isOneToOne: false
+      referencedRelation: "vendas"
+      referencedColumns: ["empresa_id","id"]
+    }
+                  ]
                 },"venda_cancelamento_autorizacoes": {
                   Row: {
                     "autorizado_por": string,"criada_em": string,"empresa_id": string,"expira_em": string,"id": string,"solicitado_por": string,"usada_em": string | null,"venda_id": string
@@ -6895,13 +6920,13 @@ isOneToOne: false
                   ]
                 },"vendas": {
                   Row: {
-                    "cancelada_em": string | null,"cancelada_por": string | null,"cancelamento_autorizado_por": string | null,"cliente_documento": string | null,"cliente_id": string | null,"cliente_nome": string | null,"cliente_telefone": string | null,"codigo_publico": string | null,"created_at": string,"data": string,"desconto": number,"documento_fiscal": string | null,"empresa_id": string,"entrega": string | null,"frete": number,"id": string,"loja_vendedor_id": string | null,"motivo_cancelamento": string | null,"nfe_emissao_id": string | null,"numero": number,"observacao": string | null,"orcamento_id": string | null,"origem": string,"sessao_id": string | null,"status": string,"subtotal": number,"tipo": string,"total": number,"troco": number,"updated_at": string,"validade": string | null,"vendedor_id": string | null,"busca": string | null
+                    "alterada_em": string | null,"cancelada_em": string | null,"cancelada_por": string | null,"cancelamento_autorizado_por": string | null,"cliente_documento": string | null,"cliente_id": string | null,"cliente_nome": string | null,"cliente_telefone": string | null,"codigo_publico": string | null,"created_at": string,"data": string,"desconto": number,"documento_fiscal": string | null,"empresa_id": string,"entrega": string | null,"frete": number,"id": string,"loja_vendedor_id": string | null,"motivo_cancelamento": string | null,"nfe_emissao_id": string | null,"numero": number,"observacao": string | null,"orcamento_id": string | null,"origem": string,"sessao_id": string | null,"status": string,"subtotal": number,"tipo": string,"total": number,"troco": number,"updated_at": string,"validade": string | null,"vendedor_id": string | null,"busca": string | null
                   }
                   Insert: {
-                    "cancelada_em"?: string | null,"cancelada_por"?: string | null,"cancelamento_autorizado_por"?: string | null,"cliente_documento"?: string | null,"cliente_id"?: string | null,"cliente_nome"?: string | null,"cliente_telefone"?: string | null,"codigo_publico"?: string | null,"created_at"?: string,"data"?: string,"desconto"?: number,"documento_fiscal"?: string | null,"empresa_id": string,"entrega"?: string | null,"frete"?: number,"id"?: string,"loja_vendedor_id"?: string | null,"motivo_cancelamento"?: string | null,"nfe_emissao_id"?: string | null,"numero": number,"observacao"?: string | null,"orcamento_id"?: string | null,"origem"?: string,"sessao_id"?: string | null,"status": string,"subtotal": number,"tipo": string,"total": number,"troco"?: number,"updated_at"?: string,"validade"?: string | null,"vendedor_id"?: string | null
+                    "alterada_em"?: string | null,"cancelada_em"?: string | null,"cancelada_por"?: string | null,"cancelamento_autorizado_por"?: string | null,"cliente_documento"?: string | null,"cliente_id"?: string | null,"cliente_nome"?: string | null,"cliente_telefone"?: string | null,"codigo_publico"?: string | null,"created_at"?: string,"data"?: string,"desconto"?: number,"documento_fiscal"?: string | null,"empresa_id": string,"entrega"?: string | null,"frete"?: number,"id"?: string,"loja_vendedor_id"?: string | null,"motivo_cancelamento"?: string | null,"nfe_emissao_id"?: string | null,"numero": number,"observacao"?: string | null,"orcamento_id"?: string | null,"origem"?: string,"sessao_id"?: string | null,"status": string,"subtotal": number,"tipo": string,"total": number,"troco"?: number,"updated_at"?: string,"validade"?: string | null,"vendedor_id"?: string | null
                   }
                   Update: {
-                    "cancelada_em"?: string | null,"cancelada_por"?: string | null,"cancelamento_autorizado_por"?: string | null,"cliente_documento"?: string | null,"cliente_id"?: string | null,"cliente_nome"?: string | null,"cliente_telefone"?: string | null,"codigo_publico"?: string | null,"created_at"?: string,"data"?: string,"desconto"?: number,"documento_fiscal"?: string | null,"empresa_id"?: string,"entrega"?: string | null,"frete"?: number,"id"?: string,"loja_vendedor_id"?: string | null,"motivo_cancelamento"?: string | null,"nfe_emissao_id"?: string | null,"numero"?: number,"observacao"?: string | null,"orcamento_id"?: string | null,"origem"?: string,"sessao_id"?: string | null,"status"?: string,"subtotal"?: number,"tipo"?: string,"total"?: number,"troco"?: number,"updated_at"?: string,"validade"?: string | null,"vendedor_id"?: string | null
+                    "alterada_em"?: string | null,"cancelada_em"?: string | null,"cancelada_por"?: string | null,"cancelamento_autorizado_por"?: string | null,"cliente_documento"?: string | null,"cliente_id"?: string | null,"cliente_nome"?: string | null,"cliente_telefone"?: string | null,"codigo_publico"?: string | null,"created_at"?: string,"data"?: string,"desconto"?: number,"documento_fiscal"?: string | null,"empresa_id"?: string,"entrega"?: string | null,"frete"?: number,"id"?: string,"loja_vendedor_id"?: string | null,"motivo_cancelamento"?: string | null,"nfe_emissao_id"?: string | null,"numero"?: number,"observacao"?: string | null,"orcamento_id"?: string | null,"origem"?: string,"sessao_id"?: string | null,"status"?: string,"subtotal"?: number,"tipo"?: string,"total"?: number,"troco"?: number,"updated_at"?: string,"validade"?: string | null,"vendedor_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -8406,6 +8431,9 @@ isOneToOne: false
                            },
 "gestao_produtos_custos":
 { Args: { "p_empresa_id": string }; Returns: Json
+                           },
+"gestao_venda_alterar":
+{ Args: { "p_dados": Json,"p_venda_id": string }; Returns: Json
                            },
 "gestao_venda_cancelar":
 { Args: { "p_motivo": string,"p_venda_id": string }; Returns: undefined

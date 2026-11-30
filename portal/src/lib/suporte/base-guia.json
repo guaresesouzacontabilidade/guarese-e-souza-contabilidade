@@ -703,32 +703,39 @@
   "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--25",
   "publico": "cliente",
   "secao": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja)",
+  "titulo": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja) › Alterar uma venda (no mesmo dia)",
+  "texto": "abra a venda (Loja → Vendas e orçamentos) e clique em Alterar venda. Abre a tela do caixa já com os produtos e o pagamento da venda: corrija o preço, a quantidade, os descontos, o frete e o pagamento (a soma precisa fechar com o novo total), escreva o motivo e clique em Salvar alteração. - Só no mesmo dia da venda, com o caixa dela aberto e sem nota fiscal (se tiver, cancele a nota antes). Venda a prazo com parcela já recebida ou com a comissão já lançada também não muda até estornar esse lançamento. - O estoque recebe só a diferença (ex.: de 10 para 8 peças, voltam 2), o Financeiro é refeito com os pagamentos novos (taxa da maquininha inclusa) e a comissão acompanha o valor novo. Se o valor diminuiu e o cliente pagou no cartão, o estorno é feito na própria maquininha. - A venda fica marcada como Alterada; o card Alterações mostra quem alterou, quando, o motivo e como era antes, e o comprovante sai com “Venda alterada em…”. Quem cuida da loja recebe aviso no sino. - Pode alterar quem tem a permissão Alterar vendas do dia: vem ligada para o dono, que pode dar a um funcionário em Acessos. O cliente e o vendedor continuam os mesmos. - Orçamento em aberto se corrige pelo botão Editar do próprio orçamento (preços, quantidades, cliente). Depois que ele vira venda, a correção é pela venda."
+ },
+ {
+  "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--26",
+  "publico": "cliente",
+  "secao": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja)",
   "titulo": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja) › Vendedores e comissões",
   "texto": "- Loja → Vendedores (quem gerencia a loja): cadastre cada vendedor com o nome e a comissão em %. Vários vendedores podem usar o mesmo login do balcão. Se o vendedor tiver login próprio, ligue o login ao cadastro: o nome dele já vem escolhido no caixa e ele vê só as próprias comissões. - Exigir o vendedor em todo orçamento e venda: com a opção ligada, o portal não salva orçamento nem conclui venda sem escolher o vendedor. - No orçamento e no caixa aparece o campo Vendedor. Quando o orçamento vira venda, o vendedor do orçamento vai junto. O nome sai na impressão do orçamento e do comprovante. - A comissão é calculada sobre o valor dos produtos com desconto, sem o frete, na data da venda. O % fica gravado na venda: mudar o % do vendedor depois não altera as vendas já feitas. Venda cancelada não gera comissão. - Trocar o vendedor de uma venda (na página da venda): só quem gerencia a loja, com o motivo. A troca fica no histórico da venda. - Loja → Comissões: por período e por vendedor, quantas vendas, o total vendido e a comissão, com o detalhe venda a venda. Baixa em Excel e sai em PDF pela impressão. - Lançar no Contas a pagar: cria uma conta a pagar para cada vendedor com as comissões ainda não lançadas do período (escolha a conta de despesa e o vencimento). Cada venda só é lançada uma vez."
  },
  {
-  "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--26",
+  "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--27",
   "publico": "cliente",
   "secao": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja)",
   "titulo": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja) › Nota fiscal na hora da venda (cupom ou NF-e)",
   "texto": "marque Emitir nota fiscal ao concluir (fica embaixo do pagamento) e escolha Cupom fiscal (NFC-e) — venda no balcão a consumidor, CPF/CNPJ opcional — ou Nota fiscal (NF-e) — precisa do cliente com CPF/CNPJ e endereço; se faltar o endereço, use Completar endereço ali mesmo (fica guardado para as próximas notas). Clique em Concluir venda e emitir cupom (ou ...emitir NF-e): a nota sai sozinha com os itens, o desconto e os pagamentos da venda, e o caixa mostra a situação até a SEFAZ responder. Autorizado o cupom, aparece Imprimir cupom (bobina de 80 mm, com o QR Code); autorizada a NF-e, Imprimir DANFE. Venda com frete não sai em cupom: use a NF-e. - Nota obrigatória no cartão: quando o escritório liga essa regra para a loja, a venda paga no cartão de crédito e/ou de débito (o escritório escolhe) só conclui com nota — a caixinha já vem marcada e travada, inclusive quando o pagamento é dividido. Se nenhuma nota estiver disponível, a venda no cartão fica impedida e o caixa mostra o motivo; receba de outra forma ou fale com o escritório. O dono da loja vê a regra em Loja → Configurações, mas só o escritório liga ou desliga. - Se a nota não sair (SEFAZ fora do ar ou recusa): a venda continua valendo e a nota fica pendente na tela da venda, com o botão Emitir cupom fiscal ou Emitir NF-e (quando a SEFAZ não respondeu, Enviar de novo — o portal confere antes, para não emitir duas vezes). Quem vende acompanha só a nota da própria venda. Para cancelar uma venda que já tem nota autorizada, cancele antes a nota (com a equipe ou com quem emite notas). - Em Loja → Configurações, escolha a operação da NF-e, a operação do cupom, quem emite, qual nota vem escolhida e se a caixinha já vem marcada em toda venda. Cada nota precisa estar ligada pelo escritório (certificado digital); a que não estiver aparece desativada, com o motivo."
  },
  {
-  "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--27",
+  "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--28",
   "publico": "cliente",
   "secao": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja)",
   "titulo": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja) › Quem pode",
   "texto": "o responsável pela empresa vende, gerencia, vê os custos e autoriza cancelamentos. Para um funcionário do balcão, dê só a permissão Vender no caixa (ele pede o cancelamento, mas não cancela sem a senha de quem autoriza; não muda preços além do desconto permitido, não mexe no estoque e não vê custos, margens, preços de venda nem a análise do estoque)."
  },
  {
-  "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--28",
+  "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--29",
   "publico": "cliente",
   "secao": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja)",
   "titulo": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja) › Ver custos e margens",
   "texto": "(Configurações → Usuários e permissões → Editar permissões): separa quem cuida da loja de quem vê o custo. Quem tem Gerenciar a loja sem Ver custos e margens cadastra produtos, muda o preço de venda, ajusta o estoque, faz inventário e importa a planilha, mas não vê o custo de compra, o custo médio, a margem, o valor do estoque, a tabela de Preços de venda, a Reposição e análise nem a Entrada de mercadorias por nota (a nota traz o custo de cada item). Ao salvar um produto ou importar a planilha, o custo que já está no cadastro continua o mesmo (a coluna de custo da planilha é ignorada). O bloqueio vale no servidor e no banco, não só na tela. No começo, só o titular da empresa e o escritório têm essa permissão: marque nos colaboradores que podem ver. Os relatórios do Financeiro (DRE, lucro do mês) seguem a permissão Relatórios."
  },
  {
-  "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--29",
+  "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--30",
   "publico": "cliente",
   "secao": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja)",
   "titulo": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja)",

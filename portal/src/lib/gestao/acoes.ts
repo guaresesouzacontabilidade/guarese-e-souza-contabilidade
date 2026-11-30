@@ -476,6 +476,18 @@ function normalizarItens(itens: ItemVendaEntrada[]) {
   }));
 }
 
+function normalizarPagamentos(pagamentos: VendaEntrada["pagamentos"]) {
+  return (pagamentos ?? []).map((p) => ({
+    forma: p.forma,
+    forma_pagamento_id: p.forma_pagamento_id && UUID.test(p.forma_pagamento_id) ? p.forma_pagamento_id : null,
+    valor: numero(p.valor),
+    valor_recebido: p.valor_recebido ? numero(p.valor_recebido) : null,
+    parcelas: p.parcelas ?? 1,
+    primeiro_vencimento: p.primeiro_vencimento || null,
+    intervalo_dias: p.intervalo_dias ?? 30,
+  }));
+}
+
 export type { ResultadoNotaVenda, SituacaoNotaVenda };
 
 export async function finalizarVenda(
@@ -496,15 +508,7 @@ export async function finalizarVenda(
     itens: normalizarItens(venda.itens),
     desconto: venda.desconto ? numero(venda.desconto) : null,
     frete: venda.frete ? numero(venda.frete) : null,
-    pagamentos: (venda.pagamentos ?? []).map((p) => ({
-      forma: p.forma,
-      forma_pagamento_id: p.forma_pagamento_id && UUID.test(p.forma_pagamento_id) ? p.forma_pagamento_id : null,
-      valor: numero(p.valor),
-      valor_recebido: p.valor_recebido ? numero(p.valor_recebido) : null,
-      parcelas: p.parcelas ?? 1,
-      primeiro_vencimento: p.primeiro_vencimento || null,
-      intervalo_dias: p.intervalo_dias ?? 30,
-    })),
+    pagamentos: normalizarPagamentos(venda.pagamentos),
     observacao: venda.observacao?.slice(0, 1000),
     entrega: venda.entrega?.slice(0, 300),
     loja_vendedor_id: venda.loja_vendedor_id && /^[0-9a-f-]{36}$/i.test(venda.loja_vendedor_id) ? venda.loja_vendedor_id : "",
@@ -532,6 +536,36 @@ export async function finalizarVenda(
     }
   }
   return sucesso(`Venda nº ${r.numero} concluída.`, r);
+}
+
+/**
+ * Altera a venda do dia (permissão "Alterar vendas do dia"): itens, preços,
+ * descontos, frete e pagamentos. O banco confere o dia, o caixa aberto, a nota
+ * e as parcelas, acerta o estoque pela diferença e refaz o financeiro.
+ */
+export async function alterarVenda(
+  empresaId: string,
+  vendaId: string,
+  venda: VendaEntrada,
+  motivo: string,
+): Promise<ResultadoAcao<{ id: string; numero: number; total: number; troco: number }>> {
+  if (!UUID.test(empresaId) || !UUID.test(vendaId)) return falha("Venda inválida.");
+  const ctx = await exigirPermissao(empresaId, "gestao.alterar");
+  if (venda.pagamentos?.some((p) => p.primeiro_vencimento && !DATA.test(p.primeiro_vencimento))) return falha("Vencimento inválido.");
+  if ((motivo ?? "").trim().length < 3) return falha("Explique o motivo da alteração.");
+  const dados = {
+    motivo: motivo.trim().slice(0, 300),
+    itens: normalizarItens(venda.itens),
+    desconto: venda.desconto ? numero(venda.desconto) : null,
+    frete: venda.frete ? numero(venda.frete) : null,
+    pagamentos: normalizarPagamentos(venda.pagamentos),
+  };
+  const { data, error } = await ctx.supabase.rpc("gestao_venda_alterar", { p_venda_id: vendaId, p_dados: dados as Json });
+  if (error) return falha(mensagemErro(error));
+  revalidarLoja(empresaId);
+  atualizarTelasDaEmpresa(empresaId);
+  const r = data as { id: string; numero: number; total: number; troco: number };
+  return sucesso(`Venda nº ${r.numero} alterada.`, r);
 }
 
 export async function salvarOrcamento(empresaId: string, orcamentoId: string | null, venda: VendaEntrada): Promise<ResultadoAcao<{ id: string; numero: number }>> {

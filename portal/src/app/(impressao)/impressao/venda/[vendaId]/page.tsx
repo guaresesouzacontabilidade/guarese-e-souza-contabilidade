@@ -4,7 +4,7 @@ import { obterSessao } from "@/lib/auth/sessao";
 import { BotaoImprimir } from "@/components/loja/acoes-venda";
 import { FORMAS_PAGAMENTO, formatarQuantidade, hora, parcelasDoPrazo, type FormaPagamento, un } from "@/lib/gestao/rotulos";
 import { dec, formatarMoeda } from "@/lib/dinheiro";
-import { formatarCep, formatarData, formatarDocumento, formatarTelefone } from "@/lib/formatos";
+import { formatarCep, formatarData, formatarDataHora, formatarDocumento, formatarTelefone } from "@/lib/formatos";
 
 export const metadata: Metadata = { title: "Comprovante" };
 
@@ -70,6 +70,7 @@ export default async function Comprovante({ params, searchParams }: PageProps<"/
           {v.status === "cancelada" ? " — CANCELADO" : ""}
         </p>
         <p className="text-center text-[0.9em]">NÃO É DOCUMENTO FISCAL</p>
+        {!orcamento && v.alterada_em ? <p className="text-center text-[0.9em]">Venda alterada em {formatarDataHora(v.alterada_em)}</p> : null}
         <p className="mt-1">
           {formatarData(v.data)} {hora(v.created_at)}
           {(() => {

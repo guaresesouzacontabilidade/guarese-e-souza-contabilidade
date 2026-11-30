@@ -48,6 +48,7 @@ export const TIPOS_MOVIMENTO: Record<string, string> = {
   inventario: "Ajuste de inventário",
   venda: "Venda",
   cancelamento_venda: "Venda cancelada (devolução ao estoque)",
+  alteracao_venda: "Venda alterada (acerto da quantidade)",
   consumo_hotel: "Consumo no quarto (hotel)",
   estorno_consumo_hotel: "Consumo cancelado (volta ao estoque)",
   uso_clinica: "Uso no atendimento (clínica)",

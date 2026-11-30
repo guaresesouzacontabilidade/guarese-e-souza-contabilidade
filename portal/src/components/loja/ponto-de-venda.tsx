@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Decimal, formatarMoeda, lerValorBR } from "@/lib/dinheiro";
 import { formatarDocumento, formatarTelefone, validarCnpj, validarCpf } from "@/lib/formatos";
 import { cn } from "@/lib/utils";
-import { finalizarVenda, salvarClienteLoja, salvarOrcamento, situacaoNotaDaVenda, type ResultadoNotaVenda, type SituacaoNotaVenda, type VendaEntrada } from "@/lib/gestao/acoes";
+import { alterarVenda, finalizarVenda, salvarClienteLoja, salvarOrcamento, situacaoNotaDaVenda, type ResultadoNotaVenda, type SituacaoNotaVenda, type VendaEntrada } from "@/lib/gestao/acoes";
 import {
   DOCUMENTO_FISCAL,
   DOCUMENTOS_FISCAIS,
@@ -104,6 +104,24 @@ export interface OrcamentoInicial {
   vendedorId?: string | null;
 }
 
+/** Pagamento já feito na venda que está sendo alterada. */
+export interface PagamentoInicial {
+  forma: FormaPagamento;
+  formaId: string | null;
+  nome: string;
+  valor: string;
+  valorRecebido: string | null;
+  parcelas: number;
+  vencimento: string | null;
+}
+
+/** Venda do dia em alteração (permissão "Alterar vendas do dia"). */
+export interface AlteracaoVenda {
+  vendaId: string;
+  numero: number;
+  pagamentos: PagamentoInicial[];
+}
+
 export interface VendedorPdv {
   id: string;
   nome: string;
@@ -159,9 +177,10 @@ export function PontoDeVenda({
   vendedores = [],
   vendedorObrigatorio = false,
   formas = [],
+  alteracao = null,
 }: {
-  /** "orcamento": só monta e salva o orçamento (sem caixa, sem pagamento). */
-  modo?: "venda" | "orcamento";
+  /** "orcamento": só monta e salva o orçamento (sem caixa, sem pagamento). "alteracao": corrige a venda do dia. */
+  modo?: "venda" | "orcamento" | "alteracao";
   empresaId: string;
   /** Caixa aberto de quem vende (o orçamento não precisa). */
   sessaoId: string | null;
@@ -179,6 +198,8 @@ export function PontoDeVenda({
   vendedorObrigatorio?: boolean;
   /** Formas de pagamento da loja (com as taxas da maquininha). Sem cadastro, valem Pix, débito e crédito. */
   formas?: FormaPagamentoCaixa[];
+  /** Venda em alteração: itens e valores vêm em `orcamento`; aqui o número e os pagamentos. */
+  alteracao?: AlteracaoVenda | null;
 }) {
   const router = useRouter();
   const porId = React.useMemo(() => new Map(produtos.map((p) => [p.id, p])), [produtos]);
@@ -197,6 +218,8 @@ export function PontoDeVenda({
   const [clienteTelefone, setClienteTelefone] = React.useState(orcamento?.clienteTelefone ? formatarTelefone(orcamento.clienteTelefone) : "");
   const [buscaCliente, setBuscaCliente] = React.useState("");
   const soOrcamento = modo === "orcamento";
+  const alterando = modo === "alteracao" && alteracao !== null;
+  const [motivo, setMotivo] = React.useState("");
   const [desconto, setDesconto] = React.useState(orcamento && Number(orcamento.desconto) ? BR(orcamento.desconto) : "");
   const [frete, setFrete] = React.useState(orcamento && Number(orcamento.frete) ? BR(orcamento.frete) : "");
   const [observacao, setObservacao] = React.useState(orcamento?.observacao ?? "");
@@ -205,8 +228,19 @@ export function PontoDeVenda({
   const [vendedor, setVendedor] = React.useState(() =>
     orcamento?.vendedorId && vendedores.some((v) => v.id === orcamento.vendedorId) ? orcamento.vendedorId : vendedorPadrao,
   );
-  const [pagamentos, setPagamentos] = React.useState<Pagamento[]>([]);
-  const [enviando, setEnviando] = React.useState<"venda" | "orcamento" | null>(null);
+  const [pagamentos, setPagamentos] = React.useState<Pagamento[]>(() =>
+    (alteracao?.pagamentos ?? []).map((p) => ({
+      chave: novaChave(),
+      forma: p.forma,
+      formaId: p.formaId,
+      nome: p.nome,
+      valor: BR(p.valor),
+      recebido: p.forma === "dinheiro" && p.valorRecebido && Number(p.valorRecebido) > Number(p.valor) ? BR(p.valorRecebido) : "",
+      parcelas: p.parcelas || 1,
+      vencimento: p.vencimento ?? "",
+    })),
+  );
+  const [enviando, setEnviando] = React.useState<"venda" | "orcamento" | "alteracao" | null>(null);
   const [concluida, setConcluida] = React.useState<{ id: string; numero: number; troco: number; total: number; nota?: ResultadoNotaVenda } | null>(null);
   const algumaNota = nota.nfe.disponivel || nota.nfce.disponivel;
   const documentoInicial = (): DocumentoFiscal => (nota[nota.documentoPadrao].disponivel ? nota.documentoPadrao : nota.nfce.disponivel ? "nfce" : "nfe");
@@ -382,8 +416,8 @@ export function PontoDeVenda({
 
   const docCliente = cliente?.documento ?? null;
   // Regra do escritório: pagamento no cartão (crédito/débito, conforme a loja) sai com nota
-  const notaObrigatoria = !soOrcamento && pagamentos.some((p) => nota.obrigatoriaFormas.includes(p.forma));
-  const comNota = emitirNota || notaObrigatoria;
+  const notaObrigatoria = !soOrcamento && !alterando && pagamentos.some((p) => nota.obrigatoriaFormas.includes(p.forma));
+  const comNota = !alterando && (emitirNota || notaObrigatoria);
   // Se o documento escolhido não está disponível e o outro está, vale o outro
   const outroDocumento: DocumentoFiscal = documento === "nfce" ? "nfe" : "nfce";
   const doc: DocumentoFiscal = !nota[documento].disponivel && nota[outroDocumento].disponivel ? outroDocumento : documento;
@@ -431,6 +465,20 @@ export function PontoDeVenda({
     router.refresh();
   }
 
+  async function salvarAlteracao() {
+    if (!alteracao) return;
+    if (!linhas.length) return toast.error("A venda precisa de pelo menos um produto.");
+    if (!pagamentos.length) return toast.error("Informe a forma de pagamento.");
+    if (!falta.isZero()) return toast.error(falta.gt(0) ? `Falta informar ${formatarMoeda(falta)} no pagamento.` : `Os pagamentos passam do total em ${formatarMoeda(falta.negated())}.`);
+    if (motivo.trim().length < 3) return toast.error("Explique o motivo da alteração.");
+    setEnviando("alteracao");
+    const r = await alterarVenda(empresaId, alteracao.vendaId, montarVenda(), motivo);
+    setEnviando(null);
+    if (!r.ok || !r.dados) return toast.error(r.mensagem ?? "Não foi possível alterar a venda.");
+    toast.success(r.mensagem ?? "Venda alterada.");
+    router.push(`/e/${empresaId}/loja/vendas/${alteracao.vendaId}`);
+  }
+
   async function guardarOrcamento() {
     if (!linhas.length) return toast.error("Adicione pelo menos um produto.");
     if (vendedorObrigatorio && vendedores.length && !vendedor) return toast.error("Escolha o vendedor.");
@@ -470,7 +518,12 @@ export function PontoDeVenda({
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
       <div className="min-w-0 space-y-4">
-        {orcamento && soOrcamento ? (
+        {alterando ? (
+          <Alerta tom="alerta" titulo={`Alterando a venda nº ${alteracao!.numero}`}>
+            Corrija os preços, as quantidades, os descontos e o pagamento e explique o motivo. O estoque e o financeiro se ajustam sozinhos e
+            fica guardado como era antes. Se o cliente pagou no cartão e o valor diminuiu, o estorno é feito na própria maquininha.
+          </Alerta>
+        ) : orcamento && soOrcamento ? (
           <Alerta tom="info" titulo={`Editando o orçamento nº ${orcamento.numero}`}>
             Ajuste os itens, os preços ou o cliente e salve. O número e o link do WhatsApp continuam os mesmos.
           </Alerta>
@@ -648,7 +701,12 @@ export function PontoDeVenda({
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            {cliente ? (
+            {alterando ? (
+              <p className="text-sm" data-testid="cliente-alteracao">
+                {cliente?.nome ?? (clienteNome || "Venda sem cliente")}
+                <span className="block text-xs text-muted-foreground">O cliente e o vendedor continuam os mesmos da venda.</span>
+              </p>
+            ) : cliente ? (
               <div className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{cliente.nome}</p>
@@ -802,7 +860,7 @@ export function PontoDeVenda({
               </p>
             ) : null}
 
-            {vendedores.length ? (
+            {vendedores.length && !alterando ? (
               <label className="block text-sm">
                 <span className="mb-1 flex items-center gap-1.5 font-medium">
                   <UserRound className="size-4 text-primary" /> Vendedor{vendedorObrigatorio ? <span className="text-perigo">*</span> : null}
@@ -819,6 +877,7 @@ export function PontoDeVenda({
               </label>
             ) : null}
 
+            {alterando ? null : (
             <details className="text-sm" open={soOrcamento || undefined}>
               <summary className="cursor-pointer text-muted-foreground">Observação e entrega</summary>
               <div className="mt-2 space-y-2">
@@ -826,8 +885,9 @@ export function PontoDeVenda({
                 <Input aria-label="Endereço de entrega" placeholder="Endereço de entrega" value={entrega} onChange={(e) => setEntrega(e.target.value)} />
               </div>
             </details>
+            )}
 
-            {nota.configurada && !soOrcamento ? (
+            {nota.configurada && !soOrcamento && !alterando ? (
               <div className="space-y-2 rounded-lg border border-border p-2.5 text-sm" data-testid="caixa-nota">
                 <label className="flex items-center gap-2 font-medium">
                   <Checkbox
@@ -883,7 +943,19 @@ export function PontoDeVenda({
               </div>
             ) : null}
 
-            {soOrcamento ? (
+            {alterando ? (
+              <div className="space-y-2">
+                <Campo rotulo="Motivo da alteração" htmlFor="pdv-motivo" obrigatorio>
+                  <Input id="pdv-motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={300} placeholder="Ex.: preço do caibro lançado errado" />
+                </Campo>
+                <Button className="h-12 w-full text-base" onClick={salvarAlteracao} disabled={enviando !== null || !linhas.length}>
+                  {enviando === "alteracao" ? <Loader2 className="animate-spin" /> : <Receipt />} Salvar alteração
+                </Button>
+                <Button variante="fantasma" className="w-full" asChild>
+                  <Link href={`/e/${empresaId}/loja/vendas/${alteracao!.vendaId}`}>Voltar sem alterar</Link>
+                </Button>
+              </div>
+            ) : soOrcamento ? (
               <div className="flex gap-2">
                 <Button className="h-12 flex-1 text-base" onClick={guardarOrcamento} disabled={enviando !== null || !linhas.length}>
                   {enviando === "orcamento" ? <Loader2 className="animate-spin" /> : <FileText />} Salvar orçamento

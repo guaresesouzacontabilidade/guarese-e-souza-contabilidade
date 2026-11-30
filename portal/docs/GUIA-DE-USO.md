@@ -246,6 +246,12 @@ Serviço opcional do escritório. Quando ligado, o menu ganha **Loja**, **Vender
   - A senha é conferida pelo sistema de login do portal e não fica guardada. Cinco senhas erradas seguidas bloqueiam novas tentativas por alguns minutos.
   - O cancelamento guarda quem pediu, quem autorizou, quando e o motivo.
   - A venda só pode ser cancelada enquanto o caixa dela estiver aberto. O estoque volta e o recebimento é cancelado no Financeiro.
+- **Alterar uma venda (no mesmo dia)**: abra a venda (Loja → **Vendas e orçamentos**) e clique em **Alterar venda**. Abre a tela do caixa já com os produtos e o pagamento da venda: corrija o **preço**, a **quantidade**, os **descontos**, o **frete** e o **pagamento** (a soma precisa fechar com o novo total), escreva o **motivo** e clique em **Salvar alteração**.
+  - Só no **mesmo dia** da venda, com o **caixa dela aberto** e **sem nota fiscal** (se tiver, cancele a nota antes). Venda a prazo com parcela já recebida ou com a comissão já lançada também não muda até estornar esse lançamento.
+  - O **estoque** recebe só a diferença (ex.: de 10 para 8 peças, voltam 2), o **Financeiro** é refeito com os pagamentos novos (taxa da maquininha inclusa) e a **comissão** acompanha o valor novo. Se o valor diminuiu e o cliente pagou no cartão, o estorno é feito na própria maquininha.
+  - A venda fica marcada como **Alterada**; o card **Alterações** mostra quem alterou, quando, o motivo e **como era antes**, e o comprovante sai com “Venda alterada em…”. Quem cuida da loja recebe **aviso no sino**.
+  - Pode alterar quem tem a permissão **Alterar vendas do dia**: vem ligada para o dono, que pode dar a um funcionário em **Acessos**. O cliente e o vendedor continuam os mesmos.
+  - **Orçamento** em aberto se corrige pelo botão **Editar** do próprio orçamento (preços, quantidades, cliente). Depois que ele vira venda, a correção é pela venda.
 - **Vendedores e comissões**:
   - **Loja → Vendedores** (quem gerencia a loja): cadastre cada vendedor com o nome e a **comissão em %**. Vários vendedores podem usar o mesmo login do balcão. Se o vendedor tiver login próprio, ligue o login ao cadastro: o nome dele já vem escolhido no caixa e ele vê só as próprias comissões.
   - **Exigir o vendedor em todo orçamento e venda**: com a opção ligada, o portal não salva orçamento nem conclui venda sem escolher o vendedor.

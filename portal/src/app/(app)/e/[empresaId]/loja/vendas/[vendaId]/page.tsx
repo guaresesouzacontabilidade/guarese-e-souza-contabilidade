@@ -13,7 +13,7 @@ import { CancelarVenda } from "@/components/loja/acoes-venda";
 import { TrocarVendedor } from "@/components/loja/vendedores";
 import { NotaDaVenda } from "@/components/loja/nota-da-venda";
 import { notaNaVenda, situacaoNotaDaVendaCom } from "@/lib/gestao/nfe-venda";
-import { obterContextoLoja } from "@/lib/gestao/contexto";
+import { hojeLocal, obterContextoLoja } from "@/lib/gestao/contexto";
 import { FORMAS_PAGAMENTO, formatarQuantidade, hora, parcelasDoPrazo, type FormaPagamento, un } from "@/lib/gestao/rotulos";
 import { dec, formatarMoeda } from "@/lib/dinheiro";
 import { formatarData, formatarDataHora, formatarDocumento, formatarTelefone } from "@/lib/formatos";
@@ -48,7 +48,7 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
     .maybeSingle();
   if (!v) notFound();
   const orcamento = v.tipo === "orcamento";
-  const [{ data: parcelas }, { data: origem }, { data: virou }, { data: listaVendedores }, { data: trocas }, { data: comissao }, { data: autorizadores }, nota, docs] = await Promise.all([
+  const [{ data: parcelas }, { data: origem }, { data: virou }, { data: listaVendedores }, { data: trocas }, { data: comissao }, { data: autorizadores }, nota, docs, { data: alteracoes }] = await Promise.all([
     ctx.pode("financeiro.ver") && !orcamento
       ? ctx.supabase
           .from("lancamentos")
@@ -68,6 +68,13 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
     // A nota da venda (cupom ou NF-e) vem de uma função do banco: quem vende acompanha só a da própria venda
     !orcamento ? situacaoNotaDaVendaCom(ctx.supabase, vendaId) : Promise.resolve(null),
     !orcamento && v.status === "concluida" && v.documento_fiscal ? notaNaVenda(ctx.supabase, empresaId) : Promise.resolve(null),
+    !orcamento && v.alterada_em
+      ? ctx.supabase
+          .from("venda_alteracoes")
+          .select("id, motivo, antes, depois, created_at, quem:perfis!venda_alteracoes_alterada_por_fkey(nome)")
+          .eq("venda_id", vendaId)
+          .order("created_at", { ascending: false })
+      : Promise.resolve({ data: null }),
   ]);
   const nomesVendedores = new Map((listaVendedores ?? []).map((x) => [x.id, x.nome]));
   const vendedorLoja = v.loja_vendedor_id ? (nomesVendedores.get(v.loja_vendedor_id) ?? "Vendedor") : null;
@@ -89,6 +96,8 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
           : { rotulo: "Virou venda", variante: "neutro" as const };
   // Quem vende pede o cancelamento; quem pode cancelar autoriza com a senha
   const podeCancelar = orcamento ? v.status === "aberto" : v.status === "concluida" && sessao?.status === "aberto" && !notaPrende;
+  // Alterar a venda do dia (preço, quantidade, desconto e pagamento): mesmo dia, caixa aberto, sem nota
+  const podeAlterar = !orcamento && v.status === "concluida" && ctx.pode("gestao.alterar") && v.data === hojeLocal() && sessao?.status === "aberto" && !notaPrende;
   const notaAtiva = Boolean(nota?.situacao && !["cancelada", "descartada", "rejeitada", "denegada", "falha"].includes(nota.situacao));
   // NF-e completa pela tela de notas (cliente, transporte...) para a venda que não pediu nota no caixa
   const podeNfe = !orcamento && v.status === "concluida" && ctx.pode("nfe.emitir") && !notaAtiva && !v.documento_fiscal;
@@ -108,6 +117,7 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
           <span className="flex flex-wrap items-center gap-2">
             {titulo} <Badge variante={situacao.variante}>{situacao.rotulo}</Badge>
             {doSite && !orcamento ? <Badge variante="info">Pedido do site</Badge> : null}
+            {!orcamento && v.alterada_em ? <Badge variante="alerta">Alterada</Badge> : null}
           </span>
         }
         descricao={`${formatarData(v.data)} às ${hora(v.created_at)}${vendedorLoja ? ` · vendedor: ${vendedorLoja}` : nome(v.vendedor) ? ` · ${orcamento ? "feito" : "vendido"} por ${nome(v.vendedor)}` : ""}${sessao ? ` · ${sessao.caixa_nome}` : ""}`}
@@ -139,6 +149,13 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
               <Button asChild variante="secundario">
                 <Link href={`/e/${empresaId}/notas-produto/nova?venda=${v.id}`}>
                   <FileCheck2 /> Emitir NF-e desta venda
+                </Link>
+              </Button>
+            ) : null}
+            {podeAlterar ? (
+              <Button asChild variante="contorno">
+                <Link href={`/e/${empresaId}/loja/vendas/${v.id}/alterar`}>
+                  <Pencil /> Alterar venda
                 </Link>
               </Button>
             ) : null}
@@ -340,6 +357,44 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
               </CardContent>
             </Card>
 
+            {alteracoes?.length ? (
+              <Card data-testid="alteracoes-venda">
+                <CardHeader>
+                  <CardTitle>Alterações</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm">
+                  {alteracoes.map((a) => {
+                    const antes = a.antes as unknown as RetratoVenda;
+                    const depois = a.depois as unknown as RetratoVenda;
+                    return (
+                      <div key={a.id} className="space-y-1 border-b border-border pb-3 last:border-0 last:pb-0">
+                        <p className="font-medium">
+                          {formatarMoeda(antes.total)} → {formatarMoeda(depois.total)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatarDataHora(a.created_at)}
+                          {nome(a.quem) ? ` por ${nome(a.quem)}` : ""} — {a.motivo}
+                        </p>
+                        <details className="text-xs">
+                          <summary className="cursor-pointer text-muted-foreground">Como era antes</summary>
+                          <ul className="mt-1 space-y-0.5">
+                            {antes.itens.map((i, n) => (
+                              <li key={n}>
+                                {formatarQuantidade(i.quantidade)} {un(i.unidade)} × {formatarMoeda(i.preco_unitario)} — {i.descricao}
+                              </li>
+                            ))}
+                            {Number(antes.desconto) > 0 ? <li>Desconto: {formatarMoeda(antes.desconto)}</li> : null}
+                            {Number(antes.frete) > 0 ? <li>Frete: {formatarMoeda(antes.frete)}</li> : null}
+                            <li>Pagamento: {antes.pagamentos.map((p) => `${p.nome ?? FORMAS_PAGAMENTO[p.forma as FormaPagamento] ?? p.forma} ${formatarMoeda(p.valor)}`).join(" · ")}</li>
+                          </ul>
+                        </details>
+                      </div>
+                    );
+                  })}
+                </CardContent>
+              </Card>
+            ) : null}
+
             {!orcamento ? (
               <Card>
                 <CardHeader>
@@ -411,6 +466,15 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
 }
 
 /** A venda poderia ser cancelada aqui se não fosse a nota (caixa ainda aberto). */
+/** Como a venda estava (ou ficou) numa alteração: o banco guarda este retrato. */
+interface RetratoVenda {
+  total: number;
+  desconto: number;
+  frete: number;
+  itens: { descricao: string; unidade: string; quantidade: number; preco_unitario: number }[];
+  pagamentos: { forma: string; nome: string | null; valor: number }[];
+}
+
 function podeCancelarSeNaoFosseANota(status: string, caixa: string | undefined) {
   return status === "concluida" && caixa === "aberto";
 }
