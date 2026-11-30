@@ -770,13 +770,13 @@ isOneToOne: false
                   ]
                 },"compras_pedido_itens": {
                   Row: {
-                    "descricao": string,"empresa_id": string,"id": string,"ordem": number,"pedido_id": string,"preco_unitario": number,"produto_id": string,"quantidade": number,"quantidade_recebida": number,"total": number,"unidade": string
+                    "descricao": string,"empresa_id": string,"espessura_cm": number | null,"id": string,"largura_cm": number | null,"medidas": Json | null,"metros_lineares": number | null,"ordem": number,"pecas": number | null,"pedido_id": string,"preco_unitario": number,"produto_id": string,"quantidade": number,"quantidade_recebida": number,"total": number,"unidade": string
                   }
                   Insert: {
-                    "descricao": string,"empresa_id": string,"id"?: string,"ordem": number,"pedido_id": string,"preco_unitario": number,"produto_id": string,"quantidade": number,"quantidade_recebida"?: number,"total": number,"unidade": string
+                    "descricao": string,"empresa_id": string,"espessura_cm"?: number | null,"id"?: string,"largura_cm"?: number | null,"medidas"?: Json | null,"metros_lineares"?: number | null,"ordem": number,"pecas"?: number | null,"pedido_id": string,"preco_unitario": number,"produto_id": string,"quantidade": number,"quantidade_recebida"?: number,"total": number,"unidade": string
                   }
                   Update: {
-                    "descricao"?: string,"empresa_id"?: string,"id"?: string,"ordem"?: number,"pedido_id"?: string,"preco_unitario"?: number,"produto_id"?: string,"quantidade"?: number,"quantidade_recebida"?: number,"total"?: number,"unidade"?: string
+                    "descricao"?: string,"empresa_id"?: string,"espessura_cm"?: number | null,"id"?: string,"largura_cm"?: number | null,"medidas"?: Json | null,"metros_lineares"?: number | null,"ordem"?: number,"pecas"?: number | null,"pedido_id"?: string,"preco_unitario"?: number,"produto_id"?: string,"quantidade"?: number,"quantidade_recebida"?: number,"total"?: number,"unidade"?: string
                   }
                   Relationships: [
                     {
@@ -4992,13 +4992,13 @@ isOneToOne: false
                   ]
                 },"nfe_produtos": {
                   Row: {
-                    "ativo": boolean,"busca": string | null,"cest": string | null,"codigo": string,"comprimento_m": number | null,"controla_estoque": boolean,"created_at": string,"custo_medio": number,"descricao": string,"empresa_id": string,"espessura_cm": number | null,"estoque_atual": number,"estoque_minimo": number | null,"fator_compra": number | null,"grupo": string | null,"gtin": string | null,"id": string,"largura_cm": number | null,"margem_desejada": number | null,"ncm": string,"operacao_id": string | null,"origem": number,"peso_kg": number | null,"preco_custo": number | null,"tara_kg": number | null,"unidade": string,"unidade_compra": string | null,"updated_at": string,"valor_unitario": number | null
+                    "ativo": boolean,"busca": string | null,"cest": string | null,"codigo": string,"comprimento_m": number | null,"comprimentos_grade": (number)[] | null,"controla_estoque": boolean,"created_at": string,"custo_medio": number,"descricao": string,"empresa_id": string,"espessura_cm": number | null,"estoque_atual": number,"estoque_minimo": number | null,"fator_compra": number | null,"grupo": string | null,"gtin": string | null,"id": string,"largura_cm": number | null,"margem_desejada": number | null,"ncm": string,"operacao_id": string | null,"origem": number,"peso_kg": number | null,"preco_custo": number | null,"tara_kg": number | null,"unidade": string,"unidade_compra": string | null,"updated_at": string,"valor_unitario": number | null
                   }
                   Insert: {
-                    "ativo"?: boolean,"busca"?: never,"cest"?: string | null,"codigo": string,"comprimento_m"?: number | null,"controla_estoque"?: boolean,"created_at"?: string,"custo_medio"?: number,"descricao": string,"empresa_id": string,"espessura_cm"?: number | null,"estoque_atual"?: number,"estoque_minimo"?: number | null,"fator_compra"?: number | null,"grupo"?: string | null,"gtin"?: string | null,"id"?: string,"largura_cm"?: number | null,"margem_desejada"?: number | null,"ncm": string,"operacao_id"?: string | null,"origem"?: number,"peso_kg"?: number | null,"preco_custo"?: number | null,"tara_kg"?: number | null,"unidade": string,"unidade_compra"?: string | null,"updated_at"?: string,"valor_unitario"?: number | null
+                    "ativo"?: boolean,"busca"?: never,"cest"?: string | null,"codigo": string,"comprimento_m"?: number | null,"comprimentos_grade"?: (number)[] | null,"controla_estoque"?: boolean,"created_at"?: string,"custo_medio"?: number,"descricao": string,"empresa_id": string,"espessura_cm"?: number | null,"estoque_atual"?: number,"estoque_minimo"?: number | null,"fator_compra"?: number | null,"grupo"?: string | null,"gtin"?: string | null,"id"?: string,"largura_cm"?: number | null,"margem_desejada"?: number | null,"ncm": string,"operacao_id"?: string | null,"origem"?: number,"peso_kg"?: number | null,"preco_custo"?: number | null,"tara_kg"?: number | null,"unidade": string,"unidade_compra"?: string | null,"updated_at"?: string,"valor_unitario"?: number | null
                   }
                   Update: {
-                    "ativo"?: boolean,"busca"?: never,"cest"?: string | null,"codigo"?: string,"comprimento_m"?: number | null,"controla_estoque"?: boolean,"created_at"?: string,"custo_medio"?: number,"descricao"?: string,"empresa_id"?: string,"espessura_cm"?: number | null,"estoque_atual"?: number,"estoque_minimo"?: number | null,"fator_compra"?: number | null,"grupo"?: string | null,"gtin"?: string | null,"id"?: string,"largura_cm"?: number | null,"margem_desejada"?: number | null,"ncm"?: string,"operacao_id"?: string | null,"origem"?: number,"peso_kg"?: number | null,"preco_custo"?: number | null,"tara_kg"?: number | null,"unidade"?: string,"unidade_compra"?: string | null,"updated_at"?: string,"valor_unitario"?: number | null
+                    "ativo"?: boolean,"busca"?: never,"cest"?: string | null,"codigo"?: string,"comprimento_m"?: number | null,"comprimentos_grade"?: (number)[] | null,"controla_estoque"?: boolean,"created_at"?: string,"custo_medio"?: number,"descricao"?: string,"empresa_id"?: string,"espessura_cm"?: number | null,"estoque_atual"?: number,"estoque_minimo"?: number | null,"fator_compra"?: number | null,"grupo"?: string | null,"gtin"?: string | null,"id"?: string,"largura_cm"?: number | null,"margem_desejada"?: number | null,"ncm"?: string,"operacao_id"?: string | null,"origem"?: number,"peso_kg"?: number | null,"preco_custo"?: number | null,"tara_kg"?: number | null,"unidade"?: string,"unidade_compra"?: string | null,"updated_at"?: string,"valor_unitario"?: number | null
                   }
                   Relationships: [
                     {
@@ -8385,6 +8385,9 @@ isOneToOne: false
 { Args: { "p_empresa_id": string }; Returns: {
               "custo_na_alteracao": number,"preco_alterado_em": string,"produto_id": string,"ultima_entrada_em": string,"ultimo_custo_entrada": number
             }[]
+                           },
+"gestao_produto_comprimentos":
+{ Args: { "p_comprimentos": (number)[],"p_empresa_id": string,"p_produto_id": string }; Returns: (number)[]
                            },
 "gestao_produto_custos":
 { Args: { "p_empresa_id": string,"p_produto_id": string }; Returns: Json

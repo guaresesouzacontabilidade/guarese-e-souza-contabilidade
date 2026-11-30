@@ -4,14 +4,25 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Loader2, Search, Send, Trash2 } from "lucide-react";
+import { Loader2, Ruler, Search, Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Campo, Input, Select, Textarea } from "@/components/ui/form";
 import { Alerta } from "@/components/ui/feedback";
 import { CampoValor } from "@/components/ui/campo-valor";
 import { buscarProdutos } from "@/lib/gestao/busca-produtos";
-import { lerNumero, parcelasPedido, somarDias, totaisPedido } from "@/lib/gestao/compras";
+import {
+  lerNumero,
+  medidaDaUnidade,
+  parcelasPedido,
+  quantidadePelasMedidas,
+  resumoMedidas,
+  somarDias,
+  totaisMedidas,
+  totaisPedido,
+  type MedidaPedido,
+} from "@/lib/gestao/compras";
+import { GradeMedidas } from "@/components/loja/grade-medidas";
 import { salvarPedidoCompra } from "@/lib/gestao/acoes-compras";
 import { formatarMoeda } from "@/lib/dinheiro";
 import { formatarData } from "@/lib/formatos";
@@ -25,6 +36,12 @@ export interface ProdutoCompra {
   grupo: string | null;
   /** Último custo de compra (só para sugerir o preço). */
   custo: number | null;
+  /** Bitola (cm): do cadastro ou lida do nome ("5x14"). */
+  espessura: number | null;
+  largura: number | null;
+  bitolaDoNome: boolean;
+  /** Grade de comprimentos (m) do produto, para lançar por medidas. */
+  comprimentos: number[] | null;
 }
 
 export interface FornecedorCompra {
@@ -43,7 +60,14 @@ export interface PedidoCompraInicial {
   frete: string;
   desconto: string;
   observacao: string;
-  itens: { produto_id: string; quantidade: string; preco_unitario: string }[];
+  itens: {
+    produto_id: string;
+    quantidade: string;
+    preco_unitario: string;
+    medidas?: MedidaPedido[] | null;
+    espessura_cm?: string;
+    largura_cm?: string;
+  }[];
 }
 
 interface Linha {
@@ -51,6 +75,27 @@ interface Linha {
   produto: ProdutoCompra;
   quantidade: string;
   preco: string;
+  /** Lançado por medidas (peças de cada comprimento): a quantidade sai delas. */
+  medidas: MedidaPedido[] | null;
+  espessura: string;
+  largura: string;
+}
+
+function numBitola(v: string) {
+  const n = Number(v.replace(",", "."));
+  return v && Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** Quantidade da linha (texto com ponto): a digitada ou a calculada pelas medidas. */
+function quantidadeDaLinha(l: Linha) {
+  if (!l.medidas) return l.quantidade;
+  const q = quantidadePelasMedidas(l.produto.unidade, totaisMedidas(l.medidas, numBitola(l.espessura), numBitola(l.largura)));
+  return q ? q.toString() : "0";
+}
+
+function unidadeTexto(unidade: string) {
+  const tipo = medidaDaUnidade(unidade);
+  return tipo === "m3" ? "m³" : tipo === "metros" ? "m" : unidade;
 }
 
 function numeroBR(v: string | number) {
@@ -66,12 +111,15 @@ export function FormPedidoCompra({
   produtos,
   inicial,
   hoje,
+  podeGuardarGrade = false,
 }: {
   empresaId: string;
   fornecedores: FornecedorCompra[];
   produtos: ProdutoCompra[];
   inicial: PedidoCompraInicial;
   hoje: string;
+  /** Quem gerencia a loja pode guardar a grade de comprimentos no produto. */
+  podeGuardarGrade?: boolean;
 }) {
   const router = useRouter();
   const porId = React.useMemo(() => new Map(produtos.map((p) => [p.id, p])), [produtos]);
@@ -81,7 +129,19 @@ export function FormPedidoCompra({
   const [linhas, setLinhas] = React.useState<Linha[]>(() =>
     inicial.itens.flatMap((i, idx) => {
       const produto = porId.get(i.produto_id);
-      return produto ? [{ chave: idx, produto, quantidade: numeroBR(i.quantidade), preco: numeroBR(i.preco_unitario) }] : [];
+      return produto
+        ? [
+            {
+              chave: idx,
+              produto,
+              quantidade: numeroBR(i.quantidade),
+              preco: numeroBR(i.preco_unitario),
+              medidas: i.medidas?.length ? i.medidas : null,
+              espessura: i.espessura_cm ? numeroBR(i.espessura_cm) : "",
+              largura: i.largura_cm ? numeroBR(i.largura_cm) : "",
+            },
+          ]
+        : [];
     }),
   );
   const [busca, setBusca] = React.useState("");
@@ -94,10 +154,13 @@ export function FormPedidoCompra({
   const [observacao, setObservacao] = React.useState(inicial.observacao);
   const [erros, setErros] = React.useState<Record<string, string[] | undefined>>({});
   const [pendente, iniciar] = React.useTransition();
+  const [medindo, setMedindo] = React.useState<number | null>(null);
+  const [grades, setGrades] = React.useState<Record<string, number[]>>({});
+  const linhaMedindo = linhas.find((l) => l.chave === medindo) ?? null;
 
   const achados = React.useMemo(() => (busca.trim() ? buscarProdutos(produtos, busca, 12).itens : []), [busca, produtos]);
   const totais = totaisPedido(
-    linhas.map((l) => ({ quantidade: l.quantidade, preco_unitario: l.preco })),
+    linhas.map((l) => ({ quantidade: quantidadeDaLinha(l), preco_unitario: l.preco })),
     frete,
     desconto,
   );
@@ -117,7 +180,10 @@ export function FormPedidoCompra({
         toast.info(`${p.descricao} já está no pedido.`);
         return ls;
       }
-      return [...ls, { chave: seq.current++, produto: p, quantidade: "1", preco: p.custo ? numeroBR(p.custo) : "" }];
+      return [
+        ...ls,
+        { chave: seq.current++, produto: p, quantidade: "1", preco: p.custo ? numeroBR(p.custo) : "", medidas: null, espessura: "", largura: "" },
+      ];
     });
   }
 
@@ -137,7 +203,14 @@ export function FormPedidoCompra({
         frete,
         desconto,
         observacao,
-        itens: linhas.map((l) => ({ produto_id: l.produto.id, quantidade: l.quantidade, preco_unitario: l.preco })),
+        itens: linhas.map((l) => ({
+          produto_id: l.produto.id,
+          quantidade: l.quantidade,
+          preco_unitario: l.preco,
+          medidas: l.medidas,
+          espessura_cm: l.medidas ? l.espessura : undefined,
+          largura_cm: l.medidas ? l.largura : undefined,
+        })),
       });
       if (r.ok && r.dados) {
         toast.success(r.mensagem ?? "Pedido salvo.");
@@ -236,9 +309,10 @@ export function FormPedidoCompra({
             ) : (
               <ul className="divide-y divide-border rounded-md border border-border" aria-label="Produtos do pedido">
                 {linhas.map((l) => {
-                  const q = lerNumero(l.quantidade);
+                  const q = lerNumero(quantidadeDaLinha(l));
                   const p = lerNumero(l.preco);
                   const total = q && p ? q.times(p).toDecimalPlaces(2) : null;
+                  const tm = l.medidas ? totaisMedidas(l.medidas, numBitola(l.espessura), numBitola(l.largura)) : null;
                   return (
                     <li key={l.chave} className="grid gap-2 p-3 sm:grid-cols-[1fr_7rem_9rem_7rem_auto] sm:items-end" data-testid="item-pedido">
                       <div className="min-w-0">
@@ -246,16 +320,34 @@ export function FormPedidoCompra({
                         <p className="text-xs text-muted-foreground">
                           {l.produto.codigo} · {l.produto.unidade}
                         </p>
+                        {tm ? (
+                          <p className="text-xs text-muted-foreground" data-testid="resumo-medidas-item">
+                            {resumoMedidas(tm)}
+                            {l.espessura && l.largura ? ` · bitola ${l.espessura}×${l.largura} cm` : ""}
+                          </p>
+                        ) : null}
+                        <Button type="button" variante="link" tamanho="sm" className="h-auto px-0 text-xs" onClick={() => setMedindo(l.chave)}>
+                          <Ruler className="size-3.5" /> {l.medidas ? "Editar medidas" : "Lançar por medidas"}
+                        </Button>
                       </div>
-                      <Campo rotulo="Quantidade" htmlFor={`pc-q-${l.chave}`}>
-                        <Input
-                          id={`pc-q-${l.chave}`}
-                          inputMode="decimal"
-                          value={l.quantidade}
-                          onChange={(e) => mudar(l.chave, "quantidade", e.target.value.replace(/[^\d.,]/g, ""))}
-                        />
-                      </Campo>
-                      <Campo rotulo="Preço unitário" htmlFor={`pc-p-${l.chave}`}>
+                      {l.medidas ? (
+                        <div className="space-y-1.5">
+                          <span className="text-sm font-medium">Quantidade</span>
+                          <p className="flex h-10 items-center rounded-lg border border-border bg-muted px-3 text-sm tabular-nums" data-testid="quantidade-medidas">
+                            {q ? `${q.toNumber().toLocaleString("pt-BR", { maximumFractionDigits: 4 })} ${unidadeTexto(l.produto.unidade)}` : "—"}
+                          </p>
+                        </div>
+                      ) : (
+                        <Campo rotulo="Quantidade" htmlFor={`pc-q-${l.chave}`}>
+                          <Input
+                            id={`pc-q-${l.chave}`}
+                            inputMode="decimal"
+                            value={l.quantidade}
+                            onChange={(e) => mudar(l.chave, "quantidade", e.target.value.replace(/[^\d.,]/g, ""))}
+                          />
+                        </Campo>
+                      )}
+                      <Campo rotulo={l.medidas ? `Preço por ${unidadeTexto(l.produto.unidade)}` : "Preço unitário"} htmlFor={`pc-p-${l.chave}`}>
                         <CampoValor id={`pc-p-${l.chave}`} valorInicial={l.preco ? lerNumero(l.preco)?.toString() : ""} aoMudar={(v) => mudar(l.chave, "preco", v)} />
                       </Campo>
                       <div className="text-sm sm:pb-2 sm:text-right">
@@ -277,6 +369,37 @@ export function FormPedidoCompra({
             )}
           </CardContent>
         </Card>
+        {linhaMedindo ? (
+          <GradeMedidas
+            key={linhaMedindo.chave}
+            aberto
+            aoFechar={() => setMedindo(null)}
+            empresaId={empresaId}
+            produto={{
+              id: linhaMedindo.produto.id,
+              descricao: linhaMedindo.produto.descricao,
+              unidade: linhaMedindo.produto.unidade,
+              espessura: linhaMedindo.produto.espessura,
+              largura: linhaMedindo.produto.largura,
+              bitolaDoNome: linhaMedindo.produto.bitolaDoNome,
+              comprimentos: grades[linhaMedindo.produto.id] ?? linhaMedindo.produto.comprimentos,
+            }}
+            inicial={linhaMedindo.medidas ? { medidas: linhaMedindo.medidas, espessura: linhaMedindo.espessura, largura: linhaMedindo.largura } : null}
+            podeGuardarGrade={podeGuardarGrade}
+            aoGuardarGrade={(c) => setGrades((g) => ({ ...g, [linhaMedindo.produto.id]: c }))}
+            aoConfirmar={(r) =>
+              setLinhas((ls) =>
+                ls.map((x) =>
+                  x.chave === linhaMedindo.chave
+                    ? r
+                      ? { ...x, medidas: r.medidas, espessura: r.espessura, largura: r.largura }
+                      : { ...x, medidas: null, espessura: "", largura: "" }
+                    : x,
+                ),
+              )
+            }
+          />
+        ) : null}
       </div>
 
       <div className="space-y-4">

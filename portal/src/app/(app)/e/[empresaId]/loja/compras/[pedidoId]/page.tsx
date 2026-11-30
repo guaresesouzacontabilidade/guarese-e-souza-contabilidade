@@ -17,7 +17,16 @@ import {
   type NotaParaLigar,
 } from "@/components/loja/pedido-compra-acoes";
 import { obterContextoLoja } from "@/lib/gestao/contexto";
-import { faltaReceber, SITUACOES_COMPRA, textoPedidoWhatsApp, type SituacaoPedidoCompra } from "@/lib/gestao/compras";
+import {
+  faltaReceber,
+  resumoMedidas,
+  SITUACOES_COMPRA,
+  textoMedidas,
+  textoPedidoWhatsApp,
+  totaisMedidas,
+  type MedidaPedido,
+  type SituacaoPedidoCompra,
+} from "@/lib/gestao/compras";
 import { linkWhatsApp } from "@/lib/os/rotulos";
 import { formatarQuantidade } from "@/lib/gestao/rotulos";
 import { formatarMoeda } from "@/lib/dinheiro";
@@ -49,7 +58,7 @@ export default async function PaginaPedidoCompra({ params }: PageProps<"/e/[empr
   const situacao = ped.situacao as SituacaoPedidoCompra;
   const recebendo = situacao === "aprovado" || situacao === "recebido_parcial";
   const [{ data: itens }, { data: recebimentos }, { data: contas }, { data: empresa }, notasRes] = await Promise.all([
-    ctx.supabase.from("compras_pedido_itens").select("id, produto_id, descricao, unidade, quantidade, preco_unitario, total, quantidade_recebida").eq("pedido_id", pedidoId).order("ordem"),
+    ctx.supabase.from("compras_pedido_itens").select("id, produto_id, descricao, unidade, quantidade, preco_unitario, total, quantidade_recebida, medidas, espessura_cm, largura_cm").eq("pedido_id", pedidoId).order("ordem"),
     ctx.supabase.from("compras_recebimentos").select("id, nota_numero, nota_valor, created_at, documento_fiscal_id").eq("pedido_id", pedidoId).order("created_at"),
     ctx.supabase.rpc("compras_pedido_contas", { p_pedido_id: pedidoId }),
     ctx.supabase.from("empresas").select("razao_social, nome_fantasia").eq("id", empresaId).maybeSingle(),
@@ -60,7 +69,16 @@ export default async function PaginaPedidoCompra({ params }: PageProps<"/e/[empr
   const aprovador = (ped.aprovador as { nome: string | null } | null)?.nome ?? null;
   const s = SITUACOES_COMPRA[situacao];
   const base = `/e/${empresaId}/loja/compras`;
-  const listaItens = itens ?? [];
+  const listaItens = (itens ?? []).map((i) => {
+    const medidas = Array.isArray(i.medidas) ? (i.medidas as unknown as MedidaPedido[]).map((m) => ({ comprimento_m: Number(m.comprimento_m), pecas: Number(m.pecas) })) : null;
+    const esp = i.espessura_cm ? Number(i.espessura_cm) : null;
+    const lar = i.largura_cm ? Number(i.largura_cm) : null;
+    return {
+      ...i,
+      medidasTexto: medidas?.length ? textoMedidas(medidas) : null,
+      medidasResumo: medidas?.length ? `${resumoMedidas(totaisMedidas(medidas, esp, lar))}${esp && lar ? ` · bitola ${esp.toLocaleString("pt-BR")}×${lar.toLocaleString("pt-BR")} cm` : ""}` : null,
+    };
+  });
   const aprova = ctx.pode("compras.aprovar");
   const zap = linkWhatsApp(
     fornecedor?.telefone,
@@ -68,7 +86,7 @@ export default async function PaginaPedidoCompra({ params }: PageProps<"/e/[empr
       empresa: empresa?.nome_fantasia ?? empresa?.razao_social ?? "",
       numero: ped.numero,
       fornecedor: fornecedor?.nome ?? "",
-      itens: listaItens,
+      itens: listaItens.map((i) => ({ ...i, medidas: i.medidasTexto })),
       total: ped.total,
       previsao_entrega: ped.previsao_entrega,
       parcelas: ped.parcelas,
@@ -192,7 +210,15 @@ export default async function PaginaPedidoCompra({ params }: PageProps<"/e/[empr
                     const completo = Number(i.quantidade_recebida) >= Number(i.quantidade);
                     return (
                       <Tr key={i.id}>
-                        <Td>{i.descricao}</Td>
+                        <Td>
+                          {i.descricao}
+                          {i.medidasResumo ? (
+                            <span className="mt-0.5 block text-xs text-muted-foreground" data-testid="medidas-item">
+                              {i.medidasResumo}
+                              <span className="block">{i.medidasTexto}</span>
+                            </span>
+                          ) : null}
+                        </Td>
                         <Td className="whitespace-nowrap text-right tabular-nums">
                           {formatarQuantidade(i.quantidade)} {i.unidade}
                         </Td>

@@ -170,6 +170,64 @@ test("pedido de compra: lançar, aprovar (conta a pagar) e receber pela nota", a
   expect(contas?.length).toBe(1);
 });
 
+test("pedido de compra por medidas: peças de cada comprimento viram metros (e m³ pela bitola do nome)", async ({ page }) => {
+  test.setTimeout(240_000);
+  // Começa sem grade guardada, para conferir que o pedido guarda a grade no produto
+  await servico!.from("nfe_produtos").update({ comprimentos_grade: null }).eq("empresa_id", empresaId).eq("codigo", "VIG-88");
+  await entrar(page, `madeireira@${DOMINIO}`);
+  await page.goto(`/e/${empresaId}/loja/compras/novo`);
+  await page.getByLabel("Fornecedor").selectOption({ label: "REFLORESTADORA ARAGUAIA LTDA (FICTICIA)" });
+  await page.getByLabel("Buscar produto para incluir").fill("vigota 8x8 tachi");
+  await page.getByLabel("Buscar produto para incluir").press("Enter");
+  const item = page.getByTestId("item-pedido");
+  await expect(item).toHaveCount(1);
+  await item.getByRole("button", { name: "Lançar por medidas" }).click();
+
+  const grade = page.getByRole("dialog");
+  await expect(grade.getByLabel("Espessura (cm)")).toHaveValue("8");
+  await expect(grade.getByLabel("Largura (cm)")).toHaveValue("8");
+  await grade.getByLabel("3,00 m", { exact: true }).fill("10");
+  await grade.getByLabel("4,00 m", { exact: true }).fill("5");
+  await grade.getByLabel("Outro comprimento (m)").fill("10,5");
+  await grade.getByRole("button", { name: "Adicionar comprimento" }).click();
+  await grade.getByLabel("10,50 m", { exact: true }).fill("2");
+  await expect(grade.getByTestId("totais-medidas")).toHaveText("17 peças · 71,0 m lineares · 0,454 m³");
+  await expect(grade.getByRole("checkbox", { name: /Guardar estes comprimentos/ })).toBeChecked();
+  await grade.getByRole("button", { name: "Usar estas medidas" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await expect(item.getByTestId("quantidade-medidas")).toHaveText("71 m");
+  await item.getByLabel("Preço por m").fill("10,00");
+  await expect(page.getByTestId("total-pedido")).toHaveText("R$ 710,00");
+  await page.getByRole("button", { name: "Enviar para aprovação" }).click();
+  await page.waitForURL(/\/loja\/compras\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+  const pedidoId = page.url().split("/").pop()!;
+  await expect(page.getByTestId("medidas-item")).toContainText("17 peças · 71,0 m lineares · 0,454 m³ · bitola 8×8 cm");
+  await expect(page.getByTestId("medidas-item")).toContainText("3,00 m: 10 · 4,00 m: 5 · 10,50 m: 2");
+
+  const { data: it } = await servico!.from("compras_pedido_itens").select("quantidade, pecas, metros_lineares, total").eq("pedido_id", pedidoId).single();
+  expect(Number(it!.quantidade)).toBe(71);
+  expect(it!.pecas).toBe(17);
+  expect(Number(it!.total)).toBe(710);
+  // A grade usada ficou guardada no produto para os próximos pedidos
+  const { data: prod } = await servico!.from("nfe_produtos").select("id, comprimentos_grade").eq("empresa_id", empresaId).eq("codigo", "VIG-88").single();
+  expect((prod!.comprimentos_grade ?? []).map(Number)).toContain(10.5);
+
+  // A grade guardada aparece (e pode ser mudada) na ficha do produto
+  await page.goto(`/e/${empresaId}/loja/produtos/${prod!.id}`);
+  const cartao = page.getByRole("group", { name: "Comprimentos da grade" });
+  await expect(cartao.getByLabel("Comprimento 17 (m)")).toHaveValue("10,5");
+  await cartao.getByRole("button", { name: "Tirar o comprimento 17" }).click();
+  await page.getByRole("button", { name: "Salvar grade" }).click();
+  await expect(page.getByText("Grade de comprimentos salva.")).toBeVisible();
+  await expect
+    .poll(async () => {
+      const { data } = await servico!.from("nfe_produtos").select("comprimentos_grade").eq("id", prod!.id).single();
+      return (data!.comprimentos_grade ?? []).map(Number);
+    })
+    .toEqual([1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5]);
+});
+
 test("quem só vende não vê os pedidos de compra", async ({ page }) => {
   test.setTimeout(120_000);
   await entrar(page, `balcao@${DOMINIO}`);

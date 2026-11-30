@@ -26,7 +26,11 @@ export default async function PaginaEditarPedidoCompra({ params }: PageProps<"/e
       .eq("id", pedidoId)
       .eq("empresa_id", empresaId)
       .maybeSingle(),
-    ctx.supabase.from("compras_pedido_itens").select("produto_id, quantidade, preco_unitario").eq("pedido_id", pedidoId).order("ordem"),
+    ctx.supabase
+      .from("compras_pedido_itens")
+      .select("produto_id, quantidade, preco_unitario, medidas, espessura_cm, largura_cm")
+      .eq("pedido_id", pedidoId)
+      .order("ordem"),
     carregarDadosPedidoCompra(ctx.supabase, empresaId),
   ]);
   if (!ped) notFound();
@@ -49,6 +53,7 @@ export default async function PaginaEditarPedidoCompra({ params }: PageProps<"/e
         fornecedores={dados.fornecedores}
         produtos={dados.produtos}
         hoje={hojeLocal()}
+        podeGuardarGrade={ctx.gerente}
         inicial={{
           id: ped.id,
           fornecedor_id: ped.fornecedor_id,
@@ -59,7 +64,14 @@ export default async function PaginaEditarPedidoCompra({ params }: PageProps<"/e
           frete: Number(ped.frete) ? Number(ped.frete).toFixed(2) : "",
           desconto: Number(ped.desconto) ? Number(ped.desconto).toFixed(2) : "",
           observacao: ped.observacao ?? "",
-          itens: (itens ?? []).map((i) => ({ produto_id: i.produto_id, quantidade: Number(i.quantidade).toFixed(4), preco_unitario: Number(i.preco_unitario).toFixed(4) })),
+          itens: (itens ?? []).map((i) => ({
+            produto_id: i.produto_id,
+            quantidade: Number(i.quantidade).toFixed(4),
+            preco_unitario: Number(i.preco_unitario).toFixed(4),
+            medidas: Array.isArray(i.medidas) ? (i.medidas as { comprimento_m: number; pecas: number }[]).map((m) => ({ comprimento_m: Number(m.comprimento_m), pecas: Number(m.pecas) })) : null,
+            espessura_cm: i.espessura_cm ? Number(i.espessura_cm).toFixed(2) : undefined,
+            largura_cm: i.largura_cm ? Number(i.largura_cm).toFixed(2) : undefined,
+          })),
         }}
       />
     </>

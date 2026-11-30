@@ -6,6 +6,7 @@ import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { LojaIndisponivel, NavegacaoLoja } from "@/components/loja/navegacao-loja";
 import { DialogoProduto, ExcluirProduto, LancarEstoque } from "@/components/loja/produtos";
+import { GradeComprimentosProduto } from "@/components/loja/grade-medidas";
 import { diasAtras, obterContextoLoja } from "@/lib/gestao/contexto";
 import { carregarMargens, carregarProdutosLoja, estoqueBaixo } from "@/lib/gestao/dados";
 import { custoReferencia, margemAlvo, margemReal } from "@/lib/gestao/precos";
@@ -28,7 +29,7 @@ export default async function PaginaProduto({ params }: PageProps<"/e/[empresaId
   const p = todos.find((x) => x.id === produtoId);
   if (!p) notFound();
   const grupos = [...new Set(todos.map((x) => x.grupo).filter((g): g is string => Boolean(g)))].sort();
-  const [{ data: movimentos }, { data: vendidos }, margens, { data: historico }, { data: custosFicha }] = await Promise.all([
+  const [{ data: movimentos }, { data: vendidos }, margens, { data: historico }, { data: custosFicha }, { data: grade }] = await Promise.all([
     ctx.supabase
       .from("estoque_movimentos")
       .select("id, tipo, quantidade, saldo_apos, observacao, created_at, venda_id, autor:perfis!estoque_movimentos_criado_por_fkey(nome)")
@@ -57,6 +58,7 @@ export default async function PaginaProduto({ params }: PageProps<"/e/[empresaId
       : { data: null },
     // Custo dos movimentos e do histórico: só pela função que confere "Ver custos e margens"
     ctx.custos ? ctx.supabase.rpc("gestao_produto_custos", { p_empresa_id: empresaId, p_produto_id: produtoId }) : { data: null },
+    ctx.supabase.from("nfe_produtos").select("comprimentos_grade").eq("id", produtoId).eq("empresa_id", empresaId).maybeSingle(),
   ]);
   const custosDe = (custosFicha ?? {}) as { movimentos?: Record<string, number | null>; historico?: Record<string, number | null> };
   const custoMovimento = (id: string | number) => custosDe.movimentos?.[String(id)] ?? null;
@@ -106,6 +108,20 @@ export default async function PaginaProduto({ params }: PageProps<"/e/[empresaId
         )}
         <Indicador rotulo="Vendido em 30 dias" valor={`${formatarQuantidade(vendido30.q)} ${un(p.unidade)}`} detalhe={formatarMoeda(vendido30.v)} tom="sucesso" />
       </div>
+      {ctx.gerente ? (
+        <Card className="mb-4">
+          <CardHeader>
+            <CardTitle>Grade de comprimentos</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <GradeComprimentosProduto
+              empresaId={empresaId}
+              produtoId={p.id}
+              inicial={grade?.comprimentos_grade?.length ? grade.comprimentos_grade.map(Number) : null}
+            />
+          </CardContent>
+        </Card>
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle>Movimentos do estoque</CardTitle>

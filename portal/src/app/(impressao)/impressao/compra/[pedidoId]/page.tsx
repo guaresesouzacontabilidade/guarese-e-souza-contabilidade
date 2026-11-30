@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { obterSessao } from "@/lib/auth/sessao";
 import { BotaoImprimir } from "@/components/loja/acoes-venda";
 import { formatarQuantidade } from "@/lib/gestao/rotulos";
-import { SITUACOES_COMPRA, parcelasPedido, type SituacaoPedidoCompra } from "@/lib/gestao/compras";
+import { SITUACOES_COMPRA, parcelasPedido, resumoMedidas, textoMedidas, totaisMedidas, type MedidaPedido, type SituacaoPedidoCompra } from "@/lib/gestao/compras";
 import { dec, formatarMoeda } from "@/lib/dinheiro";
 import { formatarCep, formatarData, formatarDocumento, formatarTelefone } from "@/lib/formatos";
 
@@ -19,7 +19,7 @@ export default async function ImpressaoPedidoCompra({ params }: PageProps<"/impr
   if (!s) notFound();
   const { data: p } = await s.supabase
     .from("compras_pedidos")
-    .select("*, fornecedor:contrapartes!compras_pedidos_fornecedor_fk(nome, documento, telefone, email, contato), compras_pedido_itens(ordem, descricao, unidade, quantidade, preco_unitario, total)")
+    .select("*, fornecedor:contrapartes!compras_pedidos_fornecedor_fk(nome, documento, telefone, email, contato), compras_pedido_itens(ordem, descricao, unidade, quantidade, preco_unitario, total, medidas, espessura_cm, largura_cm)")
     .eq("id", pedidoId)
     .maybeSingle();
   if (!p) notFound();
@@ -86,7 +86,19 @@ export default async function ImpressaoPedidoCompra({ params }: PageProps<"/impr
           <tbody>
             {itens.map((i) => (
               <tr key={i.ordem} className="border-b border-black/20">
-                <td className="py-1">{i.descricao}</td>
+                <td className="py-1">
+                  {i.descricao}
+                  {Array.isArray(i.medidas) && i.medidas.length ? (
+                    <span className="block text-[0.85em]">
+                      {(() => {
+                        const m = (i.medidas as unknown as MedidaPedido[]).map((x) => ({ comprimento_m: Number(x.comprimento_m), pecas: Number(x.pecas) }));
+                        const esp = i.espessura_cm ? Number(i.espessura_cm) : null;
+                        const lar = i.largura_cm ? Number(i.largura_cm) : null;
+                        return `${resumoMedidas(totaisMedidas(m, esp, lar))}${esp && lar ? ` · bitola ${esp.toLocaleString("pt-BR")}×${lar.toLocaleString("pt-BR")} cm` : ""} — ${textoMedidas(m)}`;
+                      })()}
+                    </span>
+                  ) : null}
+                </td>
                 <td className="py-1 text-right">
                   {formatarQuantidade(i.quantidade)} {i.unidade}
                 </td>

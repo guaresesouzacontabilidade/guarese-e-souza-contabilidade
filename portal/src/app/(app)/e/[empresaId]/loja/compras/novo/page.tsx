@@ -46,6 +46,7 @@ export default async function PaginaNovoPedidoCompra({ params, searchParams }: P
         fornecedores={fornecedores}
         produtos={produtos}
         hoje={hoje}
+        podeGuardarGrade={ctx.gerente}
         inicial={{
           id: null,
           fornecedor_id: fornecedorInicial,

@@ -48,11 +48,42 @@ export async function salvarPedidoCompra(empresaId: string, p: PedidoCompraEntra
   const desconto = p.desconto ? lerNumero(p.desconto) : null;
   if (p.frete && (!frete || frete.isNegative())) erros.frete = ["Valor inválido."];
   if (p.desconto && (!desconto || desconto.isNegative())) erros.desconto = ["Valor inválido."];
-  const itens: { produto_id: string; quantidade: string; preco_unitario: string }[] = [];
+  const itens: Record<string, unknown>[] = [];
   for (const i of Array.isArray(p.itens) ? p.itens.slice(0, 300) : []) {
-    const q = lerNumero(i.quantidade);
     const preco = lerNumero(i.preco_unitario);
-    if (!UUID.test(i.produto_id ?? "") || !q || q.lte(0) || !preco || preco.isNegative()) {
+    if (!UUID.test(i.produto_id ?? "") || !preco || preco.isNegative()) {
+      erros.itens = ["Confira o preço de cada produto."];
+      break;
+    }
+    const medidas = Array.isArray(i.medidas)
+      ? i.medidas
+          .slice(0, 60)
+          .filter((m) => Number.isFinite(m?.comprimento_m) && Number.isInteger(m?.pecas) && m.pecas > 0)
+          .map((m) => ({ comprimento_m: Math.round(m.comprimento_m * 100) / 100, pecas: m.pecas }))
+      : [];
+    if (medidas.length) {
+      // Por medidas: o servidor do banco calcula a quantidade pela unidade do produto
+      if (medidas.some((m) => m.comprimento_m < 0.1 || m.comprimento_m > 30 || m.pecas > 1_000_000)) {
+        erros.itens = ["Confira os comprimentos e as peças das medidas."];
+        break;
+      }
+      const esp = i.espessura_cm ? lerNumero(i.espessura_cm) : null;
+      const lar = i.largura_cm ? lerNumero(i.largura_cm) : null;
+      if ((i.espessura_cm && (!esp || esp.lte(0))) || (i.largura_cm && (!lar || lar.lte(0)))) {
+        erros.itens = ["Confira a espessura e a largura (bitola) das medidas."];
+        break;
+      }
+      itens.push({
+        produto_id: i.produto_id,
+        preco_unitario: preco.toDecimalPlaces(4).toString(),
+        medidas,
+        espessura_cm: esp ? esp.toDecimalPlaces(2).toString() : null,
+        largura_cm: lar ? lar.toDecimalPlaces(2).toString() : null,
+      });
+      continue;
+    }
+    const q = lerNumero(i.quantidade);
+    if (!q || q.lte(0)) {
       erros.itens = ["Confira a quantidade e o preço de cada produto."];
       break;
     }
@@ -143,4 +174,20 @@ export async function receberNotaPedido(
       : "Nota ligada. O pedido fica “recebido em parte” até chegar o resto.",
     { completo: !!res.completo, confirmadas },
   );
+}
+
+/** Grade de comprimentos do produto (para lançar o pedido por medidas). */
+export async function salvarComprimentosProduto(empresaId: string, produtoId: string, comprimentos: number[]): Promise<ResultadoAcao<{ comprimentos: number[] }>> {
+  if (!UUID.test(empresaId) || !UUID.test(produtoId)) return falha("Produto inválido.");
+  const lista = (Array.isArray(comprimentos) ? comprimentos : []).filter((c) => Number.isFinite(c)).slice(0, 40);
+  if (lista.some((c) => c < 0.1 || c > 30)) return falha("Cada comprimento precisa ser de 0,10 a 30 metros.");
+  const ctx = await exigirPermissao(empresaId, "gestao.gerenciar");
+  const { data, error } = await ctx.supabase.rpc("gestao_produto_comprimentos", {
+    p_empresa_id: empresaId,
+    p_produto_id: produtoId,
+    p_comprimentos: lista,
+  });
+  if (error) return falha(mensagemErro(error));
+  revalidatePath(`/e/${empresaId}/loja`, "layout");
+  return sucesso("Grade de comprimentos salva.", { comprimentos: ((data ?? []) as number[]).map(Number) });
 }
