@@ -393,6 +393,8 @@ export interface ItemVendaEntrada {
 
 export interface PagamentoEntrada {
   forma: FormaPagamento;
+  /** Forma de pagamento da loja (Pix Sicredi, Crédito InfinitePay...): conta e taxa vêm do cadastro. */
+  forma_pagamento_id?: string | null;
   valor: string;
   valor_recebido?: string | null;
   parcelas?: number;
@@ -451,6 +453,7 @@ export async function finalizarVenda(
     frete: venda.frete ? numero(venda.frete) : null,
     pagamentos: (venda.pagamentos ?? []).map((p) => ({
       forma: p.forma,
+      forma_pagamento_id: p.forma_pagamento_id && UUID.test(p.forma_pagamento_id) ? p.forma_pagamento_id : null,
       valor: numero(p.valor),
       valor_recebido: p.valor_recebido ? numero(p.valor_recebido) : null,
       parcelas: p.parcelas ?? 1,

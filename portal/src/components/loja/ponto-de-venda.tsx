@@ -28,6 +28,7 @@ import {
   type FormaPagamento,
   type NotaNaVenda,
 } from "@/lib/gestao/rotulos";
+import { taxaDoPagamento, type FormaPagamentoCaixa } from "@/lib/gestao/formas-pagamento";
 import { buscarProdutos } from "@/lib/gestao/busca-produtos";
 import { EM_ANDAMENTO, SITUACAO_NFE, type SituacaoNfe } from "@/lib/nfe-emissao/rotulos";
 import { FormDestinatario, type Destinatario } from "@/components/nfe/cadastros";
@@ -77,6 +78,9 @@ interface Linha {
 interface Pagamento {
   chave: string;
   forma: FormaPagamento;
+  /** Forma de pagamento da loja (Pix Sicredi, Crédito InfinitePay...); vazio = dinheiro ou a prazo. */
+  formaId: string | null;
+  nome: string;
   valor: string;
   recebido: string;
   parcelas: number;
@@ -154,6 +158,7 @@ export function PontoDeVenda({
   etiqueta = null,
   vendedores = [],
   vendedorObrigatorio = false,
+  formas = [],
 }: {
   /** "orcamento": só monta e salva o orçamento (sem caixa, sem pagamento). */
   modo?: "venda" | "orcamento";
@@ -172,6 +177,8 @@ export function PontoDeVenda({
   /** Vendedores da loja (comissão). Sem cadastro, o campo não aparece. */
   vendedores?: VendedorPdv[];
   vendedorObrigatorio?: boolean;
+  /** Formas de pagamento da loja (com as taxas da maquininha). Sem cadastro, valem Pix, débito e crédito. */
+  formas?: FormaPagamentoCaixa[];
 }) {
   const router = useRouter();
   const porId = React.useMemo(() => new Map(produtos.map((p) => [p.id, p])), [produtos]);
@@ -308,17 +315,36 @@ export function PontoDeVenda({
     setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, [campo]: valor } : l)));
   }
 
-  function adicionarPagamento(forma: FormaPagamento) {
+  function adicionarPagamento(forma: FormaPagamento, fp?: FormaPagamentoCaixa) {
     const restante = Decimal.max(falta, 0);
     setPagamentos((ps) => [
       ...ps,
-      { chave: novaChave(), forma, valor: BR(restante), recebido: "", parcelas: 1, vencimento: forma === "a_prazo" ? hojeMais(30) : "" },
+      {
+        chave: novaChave(),
+        forma,
+        formaId: fp?.id ?? null,
+        nome: fp?.nome ?? FORMAS_PAGAMENTO[forma],
+        valor: BR(restante),
+        recebido: "",
+        parcelas: 1,
+        vencimento: forma === "a_prazo" ? hojeMais(30) : "",
+      },
     ]);
   }
 
   function atualizarPagamento(chave: string, dados: Partial<Pagamento>) {
     setPagamentos((ps) => ps.map((p) => (p.chave === chave ? { ...p, ...dados } : p)));
   }
+
+  // Botões de pagamento: dinheiro, as formas da loja (Pix Sicredi, Crédito InfinitePay...) e a prazo
+  const formaPorId = React.useMemo(() => new Map(formas.map((f) => [f.id, f])), [formas]);
+  const botoesPagamento: { chave: string; forma: FormaPagamento; rotulo: string; fp?: FormaPagamentoCaixa }[] = [
+    { chave: "dinheiro", forma: "dinheiro", rotulo: FORMAS_PAGAMENTO.dinheiro },
+    ...(formas.length
+      ? formas.map((f) => ({ chave: f.id, forma: f.tipo as FormaPagamento, rotulo: f.nome, fp: f }))
+      : (["pix", "cartao_debito", "cartao_credito"] as FormaPagamento[]).map((f) => ({ chave: f, forma: f, rotulo: FORMAS_PAGAMENTO[f] }))),
+    ...(permitirPrazo ? [{ chave: "a_prazo", forma: "a_prazo" as FormaPagamento, rotulo: FORMAS_PAGAMENTO.a_prazo }] : []),
+  ];
 
   function montarVenda(): VendaEntrada {
     const doc = clienteDocumento.replace(/\D/g, "");
@@ -342,6 +368,7 @@ export function PontoDeVenda({
       frete: frete || undefined,
       pagamentos: pagamentos.map((p) => ({
         forma: p.forma,
+        forma_pagamento_id: p.formaId,
         valor: p.valor,
         valor_recebido: p.forma === "dinheiro" && p.recebido ? p.recebido : null,
         parcelas: p.parcelas,
@@ -709,16 +736,14 @@ export function PontoDeVenda({
 
             {soOrcamento ? null : (
             <div className="grid grid-cols-3 gap-2" role="group" aria-label="Formas de pagamento">
-              {(["dinheiro", "pix", "cartao_debito", "cartao_credito", "a_prazo"] as FormaPagamento[])
-                .filter((f) => f !== "a_prazo" || permitirPrazo)
-                .map((f) => {
-                  const Icone = ICONES[f];
-                  return (
-                    <Button key={f} variante="contorno" tamanho="sm" className="h-auto flex-col gap-1 py-2 text-xs" onClick={() => adicionarPagamento(f)} disabled={!linhas.length}>
-                      <Icone className="size-4" /> {FORMAS_PAGAMENTO[f]}
-                    </Button>
-                  );
-                })}
+              {botoesPagamento.map((b) => {
+                const Icone = ICONES[b.forma];
+                return (
+                  <Button key={b.chave} variante="contorno" tamanho="sm" className="h-auto flex-col gap-1 py-2 text-xs" onClick={() => adicionarPagamento(b.forma, b.fp)} disabled={!linhas.length}>
+                    <Icone className="size-4" /> {b.rotulo}
+                  </Button>
+                );
+              })}
             </div>
             )}
 
@@ -727,9 +752,9 @@ export function PontoDeVenda({
                 {pagamentos.map((p) => (
                   <li key={p.chave} className="space-y-2 rounded-lg border border-border p-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="flex-1 text-sm font-medium">{FORMAS_PAGAMENTO[p.forma]}</span>
-                      <Input aria-label={`Valor em ${FORMAS_PAGAMENTO[p.forma]}`} inputMode="decimal" className="h-8 w-28 text-right" value={p.valor} onChange={(e) => atualizarPagamento(p.chave, { valor: e.target.value })} />
-                      <Button variante="fantasma" tamanho="iconeSm" aria-label={`Tirar ${FORMAS_PAGAMENTO[p.forma]}`} onClick={() => setPagamentos((ps) => ps.filter((x) => x.chave !== p.chave))}>
+                      <span className="flex-1 text-sm font-medium">{p.nome}</span>
+                      <Input aria-label={`Valor em ${p.nome}`} inputMode="decimal" className="h-8 w-28 text-right" value={p.valor} onChange={(e) => atualizarPagamento(p.chave, { valor: e.target.value })} />
+                      <Button variante="fantasma" tamanho="iconeSm" aria-label={`Tirar ${p.nome}`} onClick={() => setPagamentos((ps) => ps.filter((x) => x.chave !== p.chave))}>
                         <X />
                       </Button>
                     </div>
@@ -755,6 +780,16 @@ export function PontoDeVenda({
                         ) : null}
                       </div>
                     ) : null}
+                    {(() => {
+                      // Taxa da maquininha desta forma (vira despesa na hora; a conta fica com o líquido)
+                      const valor = lerValorBR(p.valor);
+                      const taxa = p.formaId && valor ? taxaDoPagamento(formaPorId.get(p.formaId), p.parcelas, valor) : null;
+                      return taxa && taxa.gt(0) ? (
+                        <p className="text-right text-xs text-muted-foreground">
+                          Taxa da maquininha {formatarMoeda(taxa)} · líquido {formatarMoeda(valor!.minus(taxa))}
+                        </p>
+                      ) : null;
+                    })()}
                   </li>
                 ))}
               </ul>

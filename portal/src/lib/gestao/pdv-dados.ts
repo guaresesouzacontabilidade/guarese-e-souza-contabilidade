@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { ClientePdv, OrcamentoInicial, ProdutoPdv } from "@/components/loja/ponto-de-venda";
 import type { ConfigEtiqueta } from "@/lib/gestao/balanca";
+import type { FormaPagamentoCaixa } from "@/lib/gestao/formas-pagamento";
 
 type Cliente = SupabaseClient<Database>;
 
@@ -21,12 +22,14 @@ export interface DadosPdv {
   /** Vendedores ativos (para a comissão); `meu` = ligado a quem está logado. */
   vendedores: { id: string; nome: string; meu: boolean }[];
   vendedorObrigatorio: boolean;
+  /** Formas de pagamento da loja (Pix Sicredi, Crédito InfinitePay...), com as taxas da maquininha. */
+  formas: FormaPagamentoCaixa[];
 }
 
 /** Produtos, clientes e configuração da loja para a tela de vender e a de orçamento. */
 export async function carregarPdv(supabase: Cliente, empresaId: string, orcamentoPedido: unknown): Promise<DadosPdv> {
   const orcamentoId = typeof orcamentoPedido === "string" && UUID.test(orcamentoPedido) ? orcamentoPedido : null;
-  const [produtosR, clientesR, cfgR, orcR, vendR] = await Promise.all([
+  const [produtosR, clientesR, cfgR, orcR, vendR, formasR] = await Promise.all([
     supabase
       .from("nfe_produtos")
       .select("id, codigo, descricao, unidade, gtin, grupo, valor_unitario, estoque_atual, controla_estoque, espessura_cm, largura_cm, comprimento_m, tara_kg")
@@ -55,6 +58,7 @@ export async function carregarPdv(supabase: Cliente, empresaId: string, orcament
           .maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.rpc("loja_vendedores_lista", { p_empresa_id: empresaId }),
+    supabase.rpc("formas_pagamento_caixa", { p_empresa_id: empresaId }),
   ]);
 
   const produtos: ProdutoPdv[] = (produtosR.data ?? []).map((p) => ({
@@ -116,5 +120,14 @@ export async function carregarPdv(supabase: Cliente, empresaId: string, orcament
     // Os ativos e, num orçamento em edição, o vendedor dele mesmo que tenha sido desativado
     vendedores: (vendR.data ?? []).filter((v) => v.ativo || v.id === orcamento?.vendedorId).map((v) => ({ id: v.id, nome: v.nome, meu: Boolean(v.meu) })),
     vendedorObrigatorio: Boolean(cfg?.vendedor_obrigatorio),
+    formas: lerFormasCaixa(formasR.data),
   };
+}
+
+/** Formas de pagamento como o RPC devolve → o formato do caixa. */
+export function lerFormasCaixa(dados: unknown): FormaPagamentoCaixa[] {
+  if (!Array.isArray(dados)) return [];
+  return dados
+    .filter((f) => f && typeof f.id === "string" && ["pix", "cartao_debito", "cartao_credito", "outro"].includes(f.tipo))
+    .map((f) => ({ id: f.id, nome: String(f.nome), tipo: f.tipo, ordem: Number(f.ordem ?? 0), taxas: Array.isArray(f.taxas) ? f.taxas : [] }));
 }

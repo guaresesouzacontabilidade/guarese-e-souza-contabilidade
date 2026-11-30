@@ -2790,6 +2790,43 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"formas_pagamento": {
+                  Row: {
+                    "ativa": boolean,"conta_financeira_id": string,"created_at": string,"criado_por": string | null,"empresa_id": string,"id": string,"maquininha_contrato_id": string | null,"nome": string,"ordem": number,"tipo": string,"updated_at": string
+                  }
+                  Insert: {
+                    "ativa"?: boolean,"conta_financeira_id": string,"created_at"?: string,"criado_por"?: string | null,"empresa_id": string,"id"?: string,"maquininha_contrato_id"?: string | null,"nome": string,"ordem"?: number,"tipo": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "ativa"?: boolean,"conta_financeira_id"?: string,"created_at"?: string,"criado_por"?: string | null,"empresa_id"?: string,"id"?: string,"maquininha_contrato_id"?: string | null,"nome"?: string,"ordem"?: number,"tipo"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "formas_pagamento_conta_fk"
+      columns: ["empresa_id","conta_financeira_id"]
+isOneToOne: false
+      referencedRelation: "contas_financeiras"
+      referencedColumns: ["empresa_id","id"]
+    },{
+      foreignKeyName: "formas_pagamento_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "formas_pagamento_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "formas_pagamento_maquininha_contrato_id_fkey"
+      columns: ["maquininha_contrato_id"]
+isOneToOne: false
+      referencedRelation: "maquininha_contratos"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"frota_despesas": {
                   Row: {
                     "created_at": string,"criado_por": string | null,"data": string,"descricao": string,"documento": string | null,"empresa_id": string,"fornecedor": string | null,"grupo": string,"id": string,"km": number | null,"litros": number | null,"valor": number,"veiculo_id": string
@@ -5511,13 +5548,13 @@ isOneToOne: false
                   ]
                 },"os_pagamentos": {
                   Row: {
-                    "cancelado_em": string | null,"cancelado_motivo": string | null,"cancelado_por": string | null,"created_at": string,"empresa_id": string,"forma": string,"id": string,"lancamento_id": string | null,"observacao": string | null,"ordem_id": string,"registrado_por": string | null,"sessao_id": string | null,"sinal": boolean,"valor": number,"vencimento": string | null
+                    "cancelado_em": string | null,"cancelado_motivo": string | null,"cancelado_por": string | null,"created_at": string,"empresa_id": string,"forma": string,"forma_nome": string | null,"forma_pagamento_id": string | null,"id": string,"lancamento_id": string | null,"observacao": string | null,"ordem_id": string,"registrado_por": string | null,"sessao_id": string | null,"sinal": boolean,"taxa": number,"taxa_lancamento_id": string | null,"valor": number,"vencimento": string | null
                   }
                   Insert: {
-                    "cancelado_em"?: string | null,"cancelado_motivo"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"empresa_id": string,"forma": string,"id"?: string,"lancamento_id"?: string | null,"observacao"?: string | null,"ordem_id": string,"registrado_por"?: string | null,"sessao_id"?: string | null,"sinal"?: boolean,"valor": number,"vencimento"?: string | null
+                    "cancelado_em"?: string | null,"cancelado_motivo"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"empresa_id": string,"forma": string,"forma_nome"?: string | null,"forma_pagamento_id"?: string | null,"id"?: string,"lancamento_id"?: string | null,"observacao"?: string | null,"ordem_id": string,"registrado_por"?: string | null,"sessao_id"?: string | null,"sinal"?: boolean,"taxa"?: number,"taxa_lancamento_id"?: string | null,"valor": number,"vencimento"?: string | null
                   }
                   Update: {
-                    "cancelado_em"?: string | null,"cancelado_motivo"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"empresa_id"?: string,"forma"?: string,"id"?: string,"lancamento_id"?: string | null,"observacao"?: string | null,"ordem_id"?: string,"registrado_por"?: string | null,"sessao_id"?: string | null,"sinal"?: boolean,"valor"?: number,"vencimento"?: string | null
+                    "cancelado_em"?: string | null,"cancelado_motivo"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"empresa_id"?: string,"forma"?: string,"forma_nome"?: string | null,"forma_pagamento_id"?: string | null,"id"?: string,"lancamento_id"?: string | null,"observacao"?: string | null,"ordem_id"?: string,"registrado_por"?: string | null,"sessao_id"?: string | null,"sinal"?: boolean,"taxa"?: number,"taxa_lancamento_id"?: string | null,"valor"?: number,"vencimento"?: string | null
                   }
                   Relationships: [
                     {
@@ -5539,6 +5576,12 @@ isOneToOne: false
       referencedRelation: "caixa_sessoes"
       referencedColumns: ["empresa_id","id"]
     },{
+      foreignKeyName: "os_pagamentos_forma_pagamento_id_fkey"
+      columns: ["forma_pagamento_id"]
+isOneToOne: false
+      referencedRelation: "formas_pagamento"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "os_pagamentos_lancamento_id_fkey"
       columns: ["lancamento_id"]
 isOneToOne: false
@@ -5549,6 +5592,12 @@ isOneToOne: false
       columns: ["registrado_por"]
 isOneToOne: false
       referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "os_pagamentos_taxa_lancamento_id_fkey"
+      columns: ["taxa_lancamento_id"]
+isOneToOne: false
+      referencedRelation: "lancamentos"
       referencedColumns: ["id"]
     }
                   ]
@@ -6679,13 +6728,13 @@ isOneToOne: false
                   ]
                 },"venda_pagamentos": {
                   Row: {
-                    "empresa_id": string,"forma": string,"id": string,"intervalo_dias": number | null,"lancamentos": (string)[],"parcelas": number,"primeiro_vencimento": string | null,"valor": number,"valor_recebido": number | null,"venda_id": string
+                    "empresa_id": string,"forma": string,"forma_nome": string | null,"forma_pagamento_id": string | null,"id": string,"intervalo_dias": number | null,"lancamentos": (string)[],"parcelas": number,"primeiro_vencimento": string | null,"taxa": number,"valor": number,"valor_recebido": number | null,"venda_id": string
                   }
                   Insert: {
-                    "empresa_id": string,"forma": string,"id"?: string,"intervalo_dias"?: number | null,"lancamentos"?: (string)[],"parcelas"?: number,"primeiro_vencimento"?: string | null,"valor": number,"valor_recebido"?: number | null,"venda_id": string
+                    "empresa_id": string,"forma": string,"forma_nome"?: string | null,"forma_pagamento_id"?: string | null,"id"?: string,"intervalo_dias"?: number | null,"lancamentos"?: (string)[],"parcelas"?: number,"primeiro_vencimento"?: string | null,"taxa"?: number,"valor": number,"valor_recebido"?: number | null,"venda_id": string
                   }
                   Update: {
-                    "empresa_id"?: string,"forma"?: string,"id"?: string,"intervalo_dias"?: number | null,"lancamentos"?: (string)[],"parcelas"?: number,"primeiro_vencimento"?: string | null,"valor"?: number,"valor_recebido"?: number | null,"venda_id"?: string
+                    "empresa_id"?: string,"forma"?: string,"forma_nome"?: string | null,"forma_pagamento_id"?: string | null,"id"?: string,"intervalo_dias"?: number | null,"lancamentos"?: (string)[],"parcelas"?: number,"primeiro_vencimento"?: string | null,"taxa"?: number,"valor"?: number,"valor_recebido"?: number | null,"venda_id"?: string
                   }
                   Relationships: [
                     {
@@ -6694,6 +6743,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "vendas"
       referencedColumns: ["empresa_id","id"]
+    },{
+      foreignKeyName: "venda_pagamentos_forma_pagamento_id_fkey"
+      columns: ["forma_pagamento_id"]
+isOneToOne: false
+      referencedRelation: "formas_pagamento"
+      referencedColumns: ["id"]
     }
                   ]
                 },"venda_vendedor_trocas": {
@@ -8101,6 +8156,22 @@ isOneToOne: false
 { Args: { "p_empresa_id": string,"p_mes": string }; Returns: {
               "avaliacoes": number,"faltas": number,"nome": string,"profissional_id": string,"repasse": number,"repasse_percentual": number,"sessoes": number,"valor_sessoes": number
             }[]
+                           },
+"formas_pagamento_caixa":
+{ Args: { "p_empresa_id": string }; Returns: {
+              "id": string,"nome": string,"ordem": number,"taxas": Json,"tipo": string
+            }[]
+                           },
+"formas_pagamento_maquininhas":
+{ Args: { "p_empresa_id": string }; Returns: {
+              "id": string,"nome": string,"taxas": Json
+            }[]
+                           },
+"formas_pagamento_salvar":
+{ Args: { "p_dados": Json,"p_empresa_id": string }; Returns: string
+                           },
+"formas_pagamento_situacao":
+{ Args: { "p_ativa": boolean,"p_id": string }; Returns: undefined
                            },
 "gerar_checklist_competencia":
 { Args: { "p_competencia": string,"p_empresa_id": string }; Returns: number

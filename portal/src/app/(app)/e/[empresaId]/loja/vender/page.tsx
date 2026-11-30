@@ -136,6 +136,7 @@ export default async function PaginaVender({ params, searchParams }: PageProps<"
         etiqueta={dados.etiqueta}
         vendedores={dados.vendedores}
         vendedorObrigatorio={dados.vendedorObrigatorio}
+        formas={dados.formas}
       />
     </>
   );
