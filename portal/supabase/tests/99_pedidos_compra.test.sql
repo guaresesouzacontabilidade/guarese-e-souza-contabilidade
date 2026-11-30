@@ -9,7 +9,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(25);
+select plan(26);
 
 \ir 00_setup.sql.inc
 
@@ -75,7 +75,8 @@ select throws_ok(format($$select public.compras_pedido_decidir(%L, true)$$, curr
 reset role;
 select is((select count(*)::int from public.notificacoes where user_id = '00000000-0000-0000-0000-0000000000b1' and tipo = 'compra_aprovacao'),
   1, 'o dono recebe o aviso para aprovar');
-select is((select count(*)::int from public.lancamentos where origem = 'compra'), 0, 'antes da aprovação não há conta a pagar');
+select is((select count(*)::int from public.lancamentos where origem = 'compra' and empresa_id = current_setting('testes.empresa_a')::uuid), 0,
+  'antes da aprovação não há conta a pagar');
 
 -- Reprovar (com motivo), b2 ajusta, o dono aprova
 select pg_temp.como('00000000-0000-0000-0000-0000000000b1');
@@ -103,7 +104,7 @@ reset role;
 select is((select string_agg(valor_previsto::text || '@' || (data_vencimento - current_date) || ':' || aprovacao_status, ', ' order by data_vencimento)
              from app.compras_contas_do_pedido(current_setting('testes.ped')::uuid) where situacao <> 'cancelado'),
   '3000.00@30:aprovado, 3000.00@60:aprovado', 'aprovado: 2 contas a pagar (30 e 60 dias), já aprovadas pelo pedido');
-select is((select count(distinct contraparte_id)::int from public.lancamentos where origem = 'compra' and contraparte_id = current_setting('testes.forn')::uuid),
+select is((select count(distinct contraparte_id)::int from public.lancamentos where origem = 'compra' and empresa_id = current_setting('testes.empresa_a')::uuid),
   1, 'as contas ficam no nome do fornecedor');
 select pg_temp.como('00000000-0000-0000-0000-0000000000b2');
 set local role authenticated;
@@ -144,6 +145,8 @@ select public.gestao_entrada_nota(current_setting('testes.empresa_a')::uuid, '00
 select is((select string_agg(numero || ':' || no_estoque || ':' || (produtos ->> current_setting('testes.p1')), ',')
              from public.compras_notas_do_fornecedor(current_setting('testes.ped')::uuid)),
   '701:true:60.0000', 'a nota do fornecedor aparece para ligar, com o que entrou no estoque');
+select is((select count(*)::int from public.compras_pedido_contas(current_setting('testes.ped')::uuid) where situacao <> 'cancelado'), 2,
+  'quem lança vê as contas do pedido (mesmo sem acesso ao Financeiro)');
 select is(public.compras_receber_nota(current_setting('testes.ped')::uuid, '00000000-0000-0000-0000-00000000e701', null, jsonb_build_array(
     jsonb_build_object('item_id', (select id from public.compras_pedido_itens where pedido_id = current_setting('testes.ped')::uuid and ordem = 1), 'quantidade', 60),
     jsonb_build_object('item_id', (select id from public.compras_pedido_itens where pedido_id = current_setting('testes.ped')::uuid and ordem = 2), 'quantidade', 50))) ->> 'completo',

@@ -284,6 +284,94 @@ async function semearVendedoresLoja(admin: SupabaseClient, empresaId: string) {
   );
 }
 
+/**
+ * Formas de pagamento da madeireira (fictícias): conta da InfinitePay com a
+ * maquininha e as taxas (débito 1,2%, crédito 3,1%, parcelado 2 a 6x 5,9%, Pix
+ * 0,8%) e as formas "Pix InfinitePay" e "Crédito InfinitePay". Só cria uma vez.
+ */
+async function semearFormasPagamentoLoja(admin: SupabaseClient, conexao: { url: string; publica: string }, empresaId: string, emailDono: string) {
+  const { data: existe } = await admin.from("formas_pagamento").select("id").eq("empresa_id", empresaId).eq("nome", "Pix InfinitePay").maybeSingle();
+  if (existe) return;
+  const conta = ok(
+    "conta da InfinitePay (fictícia)",
+    await admin
+      .from("contas_financeiras")
+      .insert({ empresa_id: empresaId, tipo: "adquirente", nome: "InfinitePay (DEMO)", saldo_inicial: 0, saldo_inicial_data: hojeMais(-60) })
+      .select("id")
+      .single(),
+  ) as { id: string };
+  const contrato = ok(
+    "maquininha InfinitePay (fictícia)",
+    await admin
+      .from("maquininha_contratos")
+      .insert({ empresa_id: empresaId, adquirente_codigo: "infinitepay", adquirente_nome: "InfinitePay", tipo: "cartao", apelido: "Maquininha InfinitePay (DEMO)", vigencia_inicio: hojeMais(-60) })
+      .select("id")
+      .single(),
+  ) as { id: string };
+  ok(
+    "taxas da maquininha (fictícias)",
+    await admin.from("maquininha_taxas").insert([
+      { contrato_id: contrato.id, empresa_id: empresaId, modalidade: "debito", parcelas_de: 1, parcelas_ate: 1, taxa_percentual: 1.2, tarifa_fixa: 0 },
+      { contrato_id: contrato.id, empresa_id: empresaId, modalidade: "credito_vista", parcelas_de: 1, parcelas_ate: 1, taxa_percentual: 3.1, tarifa_fixa: 0 },
+      { contrato_id: contrato.id, empresa_id: empresaId, modalidade: "credito_parcelado", parcelas_de: 2, parcelas_ate: 6, taxa_percentual: 5.9, tarifa_fixa: 0 },
+      { contrato_id: contrato.id, empresa_id: empresaId, modalidade: "pix", parcelas_de: 1, parcelas_ate: 1, taxa_percentual: 0.8, tarifa_fixa: 0 },
+    ]),
+  );
+  const dono = await entrarComo(admin, conexao, emailDono);
+  for (const f of [
+    { nome: "Pix InfinitePay", tipo: "pix", ordem: 15 },
+    { nome: "Crédito InfinitePay", tipo: "cartao_credito", ordem: 45 },
+  ]) {
+    ok(`forma ${f.nome}`, await dono.rpc("formas_pagamento_salvar", { p_empresa_id: empresaId, p_dados: { ...f, conta_financeira_id: conta.id, maquininha_contrato_id: contrato.id } }));
+  }
+  await dono.auth.signOut();
+}
+
+/**
+ * Pedidos de compra fictícios da madeireira: um aguardando a aprovação do dono
+ * e um já aprovado (com as contas a pagar) esperando a entrega. Só cria uma vez.
+ */
+async function semearPedidosCompraLoja(admin: SupabaseClient, conexao: { url: string; publica: string }, empresaId: string, emailDono: string) {
+  const { count } = await admin.from("compras_pedidos").select("id", { count: "exact", head: true }).eq("empresa_id", empresaId);
+  if (count) return;
+  const [{ data: forn }, { data: produtos }] = await Promise.all([
+    admin.from("contrapartes").select("id").eq("empresa_id", empresaId).eq("documento", REFLORESTADORA.cnpj).maybeSingle(),
+    admin.from("nfe_produtos").select("id, descricao").eq("empresa_id", empresaId),
+  ]);
+  const produto = (inicio: string) => produtos?.find((p) => p.descricao.startsWith(inicio))?.id;
+  const mourao = produto("Mourão de eucalipto");
+  const poste = produto("Poste de eucalipto");
+  const vigota = produto("Vigota 8x8");
+  if (!forn || !mourao || !poste || !vigota) return;
+  const dono = await entrarComo(admin, conexao, emailDono);
+  const salvar = async (nome: string, dados: Record<string, unknown>) =>
+    ok(nome, await dono.rpc("compras_pedido_salvar", { p_empresa_id: empresaId, p_id: null as unknown as string, p_dados: dados })) as string;
+  const aprovado = await salvar("pedido de compra aprovado (fictício)", {
+    fornecedor_id: forn.id,
+    primeiro_vencimento: hojeMais(28),
+    parcelas: 2,
+    intervalo_dias: 28,
+    frete: "120",
+    previsao_entrega: hojeMais(5),
+    observacao: "Orçamento 1532 do Marcos (DEMONSTRAÇÃO)",
+    itens: [
+      { produto_id: mourao, quantidade: "200", preco_unitario: "15.5" },
+      { produto_id: poste, quantidade: "10", preco_unitario: "225" },
+    ],
+  });
+  ok("aprovar o pedido (fictício)", await dono.rpc("compras_pedido_decidir", { p_id: aprovado, p_aprovar: true, p_motivo: null as unknown as string }));
+  await salvar("pedido de compra aguardando aprovação (fictício)", {
+    fornecedor_id: forn.id,
+    primeiro_vencimento: hojeMais(30),
+    parcelas: 1,
+    intervalo_dias: 30,
+    previsao_entrega: hojeMais(10),
+    observacao: "Reposição da vigota pela sugestão de compra (DEMONSTRAÇÃO)",
+    itens: [{ produto_id: vigota, quantidade: "90", preco_unitario: "10" }],
+  });
+  await dono.auth.signOut();
+}
+
 /** Vigota comprada em peça e vendida em metro (1 peça = 3 m), com estoque inicial — dados fictícios. */
 async function semearConversaoLoja(admin: SupabaseClient, conexao: { url: string; publica: string }, empresaId: string, emailDono: string) {
   const { data: existe } = await admin.from("nfe_produtos").select("id").eq("empresa_id", empresaId).eq("codigo", "VIG-88").maybeSingle();
@@ -389,6 +477,8 @@ export async function semearLoja(
     await semearCadastrosLoja(admin, existente.id);
     await semearVendedoresLoja(admin, existente.id);
     await semearConversaoLoja(admin, conexao, existente.id, `madeireira@${opcoes.dominio}`);
+    await semearFormasPagamentoLoja(admin, conexao, existente.id, `madeireira@${opcoes.dominio}`);
+    await semearPedidosCompraLoja(admin, conexao, existente.id, `madeireira@${opcoes.dominio}`);
     if (await semearComprasLoja(admin, conexao, existente.id, `madeireira@${opcoes.dominio}`)) {
       console.log("  Madeireira: entrada automática ligada e notas de compra fictícias enviadas (a leitura e a entrada no estoque rodam na fila)");
     }
@@ -497,6 +587,8 @@ export async function semearLoja(
   await semearCadastrosLoja(admin, empresaId);
   await semearVendedoresLoja(admin, empresaId);
   await semearConversaoLoja(admin, conexao, empresaId, `madeireira@${opcoes.dominio}`);
+  await semearFormasPagamentoLoja(admin, conexao, empresaId, `madeireira@${opcoes.dominio}`);
+  await semearPedidosCompraLoja(admin, conexao, empresaId, `madeireira@${opcoes.dominio}`);
 
 
   // Turno da manhã: balconista abre, vende, faz sangria e fecha (conferiu certinho)

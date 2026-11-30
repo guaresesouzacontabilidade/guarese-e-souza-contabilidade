@@ -326,3 +326,15 @@ A camada operacional (tarefas, regras, feriados e normas) roda inteiramente no b
 - **Quem pode**: só clientes ativos, e só quando todas as empresas a que a pessoa tem acesso permitem (o escritório desliga por empresa). A equipe do escritório sempre entra com a senha. A regra é conferida no banco de dados, não só na tela.
 - **Como termina**: Sair, encerrar o aparelho em “Minha conta”, “Parar de manter conectado”, trocar a senha (desconecta todos os outros aparelhos na hora), 30 dias sem uso, ou o escritório desligar a opção da empresa. Nos demais aparelhos, a sessão continua terminando ao fechar o portal e depois de 8 horas sem uso.
 - **Serviços externos**: nenhum novo; nada é enviado a terceiros nem a inteligência artificial.
+
+## 29. Formas de pagamento e taxas da maquininha
+
+- **O que é guardado**: o nome de cada forma (ex.: Pix Sicredi), a conta do Financeiro que recebe e a maquininha cujas taxas valem; em cada pagamento, a forma usada e a taxa calculada. As taxas vêm do contrato que a empresa cadastrou em Maquininhas.
+- **Serviços externos**: nenhum. O portal **não se conecta** ao banco nem à maquininha: a taxa é calculada no banco de dados com as taxas do contrato e lançada como despesa; a conferência com o que a maquininha realmente cobrou continua pela importação dos relatórios (Maquininhas).
+- **Quem pode**: cadastrar formas, só quem gerencia a loja; usar no caixa, quem vende. Cada empresa só vê e usa as próprias formas (conferido no banco de dados).
+
+## 30. Pedidos de compra
+
+- **O que é guardado**: o pedido (fornecedor, produtos, quantidades, preços, frete, desconto, parcelas e entrega combinada), quem lançou, quem aprovou ou reprovou (com o motivo), as notas de compra ligadas e o que veio em cada uma. As contas a pagar nascem no Financeiro da própria empresa.
+- **Serviços externos**: nenhum. “Mandar ao fornecedor” só abre o WhatsApp do aparelho com o texto pronto (a mensagem sai pelo WhatsApp de quem clicou); o portal não envia nada sozinho. Nada é enviado a inteligência artificial.
+- **Quem pode**: ver e lançar, quem tem “Lançar pedidos de compra” (inclui ver custos); aprovar, quem tem “Aprovar pedidos de compra”. As regras são conferidas no banco de dados; outra empresa não enxerga os pedidos.

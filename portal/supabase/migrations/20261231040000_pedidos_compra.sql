@@ -669,7 +669,7 @@ as $$
 declare
   v_empresa uuid;
 begin
-  select empresa_id into v_empresa from public.compras_pedidos where id = p_pedido_id;
+  select p.empresa_id into v_empresa from public.compras_pedidos p where p.id = p_pedido_id;
   if v_empresa is null then
     raise exception 'Pedido de compra não encontrado.';
   end if;
