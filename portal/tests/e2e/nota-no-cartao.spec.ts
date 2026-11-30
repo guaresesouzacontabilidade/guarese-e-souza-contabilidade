@@ -189,14 +189,14 @@ test("caixa: no cartão de crédito a venda sai com cupom fiscal; no PIX a nota 
   const formas = page.getByRole("group", { name: "Formas de pagamento" });
 
   // PIX: a nota continua opcional
-  await formas.getByRole("button", { name: /PIX/ }).click();
+  await formas.getByRole("button", { name: "Pix", exact: true }).click();
   await expect(caixinha).toBeEnabled();
   await expect(caixinha).not.toBeChecked();
   await expect(page.getByRole("button", { name: "Concluir venda", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Tirar PIX" }).click();
+  await page.getByRole("button", { name: "Tirar Pix" }).click();
 
   // Cartão de crédito: a nota é obrigatória e, sem NF-e ligada, sai o cupom
-  await formas.getByRole("button", { name: /Cartão de crédito/ }).click();
+  await formas.getByRole("button", { name: "Cartão de crédito", exact: true }).click();
   await expect(caixinha).toBeChecked();
   await expect(caixinha).toBeDisabled();
   await expect(page.getByText("Pagamento no cartão: nesta loja a venda sai com nota fiscal (regra do escritório).")).toBeVisible();

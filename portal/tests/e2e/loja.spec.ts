@@ -187,7 +187,7 @@ test("balconista: abre o próprio caixa, vende no PIX, faz sangria e fecha; não
   // Sem acento também acha
   await adicionar(page, "mourao", /Mourão de eucalipto/);
   await page.locator('input[id^="q-"]').first().fill("3");
-  await page.getByRole("group", { name: "Formas de pagamento" }).getByRole("button", { name: /PIX/ }).click();
+  await page.getByRole("group", { name: "Formas de pagamento" }).getByRole("button", { name: "Pix", exact: true }).click();
   await page.getByRole("button", { name: "Concluir venda" }).click();
   await expect(page.getByRole("dialog")).toContainText("R$ 84,00");
   await page.getByRole("dialog").getByRole("button", { name: "Nova venda" }).click();
@@ -303,7 +303,7 @@ test("NF-e na hora da venda: completa o endereço do cliente, conclui e a nota s
     await dialogo.getByRole("button", { name: /Salvar/ }).click();
     await expect(page.getByText("Falta o endereço do cliente para a nota.")).toHaveCount(0, { timeout: 30_000 });
 
-    await page.getByRole("group", { name: "Formas de pagamento" }).getByRole("button", { name: /PIX/ }).click();
+    await page.getByRole("group", { name: "Formas de pagamento" }).getByRole("button", { name: "Pix", exact: true }).click();
     await page.getByRole("button", { name: "Concluir venda e emitir NF-e" }).click();
     const concluida = page.getByRole("dialog");
     await expect(concluida).toContainText("concluída", { timeout: 60_000 });

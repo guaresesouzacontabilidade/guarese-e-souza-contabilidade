@@ -112,7 +112,7 @@ test("balcão: orçamento pede o vendedor; vira venda com a mesma vendedora e a 
   }
   await expect(page.getByLabel("Vendedor")).toHaveValue(/[0-9a-f-]{36}/, { timeout: 30_000 });
   await expect(page.getByLabel("Vendedor").locator("option:checked")).toHaveText(CARLA);
-  await page.getByRole("group", { name: "Formas de pagamento" }).getByRole("button", { name: /PIX/ }).click();
+  await page.getByRole("group", { name: "Formas de pagamento" }).getByRole("button", { name: "Pix", exact: true }).click();
   await page.getByRole("button", { name: "Concluir venda" }).click();
   await expect(page.getByRole("dialog")).toContainText(/Venda nº \d+/, { timeout: 30_000 });
 
