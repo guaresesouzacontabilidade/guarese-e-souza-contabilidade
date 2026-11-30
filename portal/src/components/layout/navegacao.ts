@@ -285,6 +285,7 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
     loja.push({ rotulo: "Vendas e orçamentos", href: `${base}/loja/vendas`, icone: ReceiptText });
     loja.push({ rotulo: "Clientes", href: `${base}/loja/clientes`, icone: Contact });
     if (p.has("gestao.gerenciar")) loja.push({ rotulo: "Fornecedores", href: `${base}/loja/fornecedores`, icone: Truck });
+    if (p.has("compras.gerenciar")) loja.push({ rotulo: "Pedidos de compra", href: `${base}/loja/compras`, icone: ClipboardList });
     if (p.has("gestao.gerenciar")) loja.push({ rotulo: "Vendedores", href: `${base}/loja/vendedores`, icone: UserRound });
     loja.push({ rotulo: p.has("gestao.gerenciar") ? "Comissões" : "Minhas comissões", href: `${base}/loja/comissoes`, icone: HandCoins });
   } else if (equipe && p.has("gestao.gerenciar")) {

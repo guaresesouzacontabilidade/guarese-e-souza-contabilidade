@@ -162,6 +162,20 @@ export default async function PaginaAnalise({ params, searchParams }: PageProps<
             <CardDescription>
               Para ter estoque para {alvo} dias no ritmo de venda dos últimos {dias} dias, e nunca menos que o estoque mínimo. O que acaba antes vem primeiro.
             </CardDescription>
+            {compras.length && ctx.pode("compras.gerenciar") ? (
+              <div className="pt-2">
+                <Button asChild tamanho="sm">
+                  <Link
+                    href={`/e/${empresaId}/loja/compras/novo?itens=${compras
+                      .slice(0, 100)
+                      .map((c) => `${c.produto.id}:${c.comprar.toFixed(4)}`)
+                      .join(",")}`}
+                  >
+                    <ShoppingCart /> Fazer pedido de compra com a sugestão
+                  </Link>
+                </Button>
+              </div>
+            ) : null}
           </CardHeader>
           <CardContent>
             {compras.length ? (

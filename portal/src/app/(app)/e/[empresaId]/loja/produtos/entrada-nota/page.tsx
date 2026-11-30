@@ -5,7 +5,7 @@ import { FileInput } from "lucide-react";
 import { CabecalhoPagina } from "@/components/ui/pagina";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { EstadoVazio } from "@/components/ui/feedback";
+import { Alerta, EstadoVazio } from "@/components/ui/feedback";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { LojaIndisponivel, NavegacaoLoja } from "@/components/loja/navegacao-loja";
 import { EntradaPorNota } from "@/components/loja/produtos";
@@ -67,9 +67,22 @@ export default async function PaginaEntradaNota({ params, searchParams }: PagePr
     ]);
     if (!nota || nota.operacao !== "entrada") notFound();
     const fornecedor = (nota.emitente_documento ?? "").replace(/[^0-9A-Za-z]/g, "").toUpperCase();
-    const { data: vinculos } = fornecedor
-      ? await ctx.supabase.from("estoque_vinculos").select("codigo_fornecedor, produto_id, fator").eq("empresa_id", empresaId).eq("fornecedor_documento", fornecedor).limit(5000)
-      : { data: [] };
+    const [{ data: vinculos }, { data: pedidos }] = await Promise.all([
+      fornecedor
+        ? ctx.supabase.from("estoque_vinculos").select("codigo_fornecedor, produto_id, fator").eq("empresa_id", empresaId).eq("fornecedor_documento", fornecedor).limit(5000)
+        : Promise.resolve({ data: [] as { codigo_fornecedor: string; produto_id: string; fator: number }[] }),
+      // Pedidos de compra deste fornecedor esperando a mercadoria (para ligar a nota depois da entrada)
+      fornecedor && ctx.pode("compras.gerenciar")
+        ? ctx.supabase
+            .from("compras_pedidos")
+            .select("id, numero, fornecedor:contrapartes!compras_pedidos_fornecedor_fk!inner(documento)")
+            .eq("empresa_id", empresaId)
+            .in("situacao", ["aprovado", "recebido_parcial"])
+            .eq("fornecedor.documento", fornecedor)
+            .order("numero")
+            .limit(10)
+        : Promise.resolve({ data: [] as { id: string; numero: number }[] }),
+    ]);
     return (
       <>
         <CabecalhoPagina
@@ -78,6 +91,20 @@ export default async function PaginaEntradaNota({ params, searchParams }: PagePr
           voltar={{ href: base, rotulo: "Entrada de mercadorias" }}
         />
         <NavegacaoLoja empresaId={empresaId} configurar />
+        {pedidos?.length ? (
+          <Alerta tom="info" titulo="Este fornecedor tem pedido de compra esperando a mercadoria" className="mb-4">
+            {jaLancada ? "Agora ligue esta nota ao pedido: " : "Depois de dar entrada da nota, ligue-a ao pedido: "}
+            {pedidos.map((p, i) => (
+              <span key={p.id}>
+                {i ? ", " : ""}
+                <Link href={`/e/${empresaId}/loja/compras/${p.id}`} className="underline">
+                  pedido nº {p.numero}
+                </Link>
+              </span>
+            ))}
+            . As contas do pedido passam a ser as da nota, sem lançar duas vezes.
+          </Alerta>
+        ) : null}
         <Card>
           <CardContent className="pt-5">
             {jaLancada ? (

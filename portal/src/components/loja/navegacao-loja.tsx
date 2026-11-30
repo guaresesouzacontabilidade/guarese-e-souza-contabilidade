@@ -6,10 +6,13 @@ import { Button } from "@/components/ui/button";
 import { BotaoAcao } from "@/components/ui/acao";
 import { liberarSiteLoja } from "@/lib/vitrine/acoes";
 import { siteLiberado } from "@/lib/vitrine/liberacao";
+import { obterContextoEmpresa } from "@/lib/auth/sessao";
 
 /** Abas da gestão da loja ("Site da loja" só nas empresas em que o escritório liberou o site). */
 export async function NavegacaoLoja({ empresaId, configurar }: { empresaId: string; configurar: boolean }) {
   const base = `/e/${empresaId}/loja`;
+  const ctx = await obterContextoEmpresa(empresaId);
+  const compras = ctx.acesso.loja && ctx.acesso.gestao_modalidade !== "notas" && ctx.pode("compras.gerenciar");
   const itens = [
     { rotulo: "Painel", href: base, exato: true },
     { rotulo: "Vender", href: `${base}/vender` },
@@ -20,6 +23,7 @@ export async function NavegacaoLoja({ empresaId, configurar }: { empresaId: stri
     { rotulo: "Clientes", href: `${base}/clientes` },
   ];
   if (configurar) itens.push({ rotulo: "Fornecedores", href: `${base}/fornecedores` });
+  if (compras) itens.push({ rotulo: "Compras", href: `${base}/compras` });
   if (configurar) itens.push({ rotulo: "Vendedores", href: `${base}/vendedores` });
   itens.push({ rotulo: "Comissões", href: `${base}/comissoes` });
   if (await siteLiberado(empresaId)) itens.push({ rotulo: "Site da loja", href: `${base}/site` });
