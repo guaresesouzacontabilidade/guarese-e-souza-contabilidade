@@ -31,6 +31,51 @@ function revalidarLoja(empresaId: string) {
 }
 
 // -----------------------------------------------------------------------------
+// Formas de pagamento da loja (Pix Sicredi, Crédito InfinitePay...): quem gerencia
+// -----------------------------------------------------------------------------
+
+export async function salvarFormaPagamento(empresaId: string, _anterior: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
+  if (!UUID.test(empresaId)) return falha("Empresa inválida.");
+  const ctx = await exigirPermissao(empresaId, "gestao.gerenciar");
+  const id = texto(fd, "id");
+  const nome = texto(fd, "nome");
+  const tipo = texto(fd, "tipo");
+  const conta = texto(fd, "conta_financeira_id");
+  const contrato = texto(fd, "maquininha_contrato_id");
+  const erros: Record<string, string[]> = {};
+  if (nome.length < 2) erros.nome = ["Informe o nome (ex.: Pix Sicredi)."];
+  if (!["pix", "cartao_debito", "cartao_credito", "outro"].includes(tipo)) erros.tipo = ["Escolha o tipo."];
+  if (!UUID.test(conta)) erros.conta_financeira_id = ["Escolha a conta que recebe."];
+  if (contrato && !UUID.test(contrato)) erros.maquininha_contrato_id = ["Escolha inválida."];
+  if (Object.keys(erros).length) return falha("Confira os campos destacados.", erros);
+  const { error } = await ctx.supabase.rpc("formas_pagamento_salvar", {
+    p_empresa_id: empresaId,
+    p_dados: {
+      id: id && UUID.test(id) ? id : null,
+      nome: nome.slice(0, 40),
+      tipo,
+      conta_financeira_id: conta,
+      maquininha_contrato_id: contrato && tipo !== "outro" ? contrato : null,
+      ordem: Number(texto(fd, "ordem")) || 100,
+    } as Json,
+  });
+  if (error) return falha(mensagemErro(error));
+  revalidarLoja(empresaId);
+  revalidatePath(`/e/${empresaId}/os`, "layout");
+  return sucesso(id ? "Forma de pagamento salva." : `“${nome}” já aparece no caixa.`);
+}
+
+export async function situacaoFormaPagamento(empresaId: string, id: string, ativa: boolean): Promise<ResultadoAcao> {
+  if (!UUID.test(empresaId) || !UUID.test(id)) return falha("Forma de pagamento inválida.");
+  const ctx = await exigirPermissao(empresaId, "gestao.gerenciar");
+  const { error } = await ctx.supabase.rpc("formas_pagamento_situacao", { p_id: id, p_ativa: ativa });
+  if (error) return falha(mensagemErro(error));
+  revalidarLoja(empresaId);
+  revalidatePath(`/e/${empresaId}/os`, "layout");
+  return sucesso(ativa ? "Forma de pagamento reativada." : "Forma de pagamento desativada (o histórico continua).");
+}
+
+// -----------------------------------------------------------------------------
 // Configuração (o escritório liga; o gerente ajusta as preferências)
 // -----------------------------------------------------------------------------
 export async function salvarConfiguracaoLoja(empresaId: string, _a: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {

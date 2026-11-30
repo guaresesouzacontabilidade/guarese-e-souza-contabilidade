@@ -200,6 +200,13 @@ export function FormConfigLoja({
                         {opcoesConta(c?.conta_dinheiro_id ?? null)}
                       </Select>
                     </Campo>
+                    {!hotel && !clinica && !fisio ? (
+                      <p className="text-sm text-muted-foreground sm:col-span-2 sm:self-end">
+                        Pix, cartões e as taxas das maquininhas ficam em <strong>Formas de pagamento</strong>, logo abaixo.
+                      </p>
+                    ) : null}
+                    {hotel || clinica || fisio ? (
+                    <>
                     <Campo rotulo="PIX" htmlFor="conta_pix_id">
                       <Select id="conta_pix_id" name="conta_pix_id" defaultValue={c?.conta_pix_id ?? ""}>
                         {opcoesConta(c?.conta_pix_id ?? null)}
@@ -210,6 +217,8 @@ export function FormConfigLoja({
                         {opcoesConta(c?.conta_cartao_id ?? null)}
                       </Select>
                     </Campo>
+                    </>
+                    ) : null}
                   </div>
                 ) : (
                   <Alerta tom="info">As contas são criadas automaticamente quando a gestão da loja for ligada.</Alerta>

@@ -10,6 +10,7 @@ import { criarClienteAdmin } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
 import { enviarModeloWhatsapp } from "@/lib/whatsapp/cloud-api";
 import { assinaturaValida, parametrosAvisoOs } from "./rotulos";
+import { lerFormasCaixa, type FormaPagamentoCaixa } from "@/lib/gestao/formas-pagamento";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const texto = (fd: FormData, nome: string, max = 200) =>
@@ -329,6 +330,9 @@ export interface PagamentoOs {
   cancelado_em: string | null;
   cancelado_motivo: string | null;
   podeEstornar: boolean;
+  /** Nome da forma de pagamento da loja (Pix Sicredi...) e a taxa da maquininha descontada. */
+  forma_nome: string | null;
+  taxa: number;
 }
 
 export interface ResumoRecebimentoOs {
@@ -345,6 +349,8 @@ export interface ResumoRecebimentoOs {
   exigirAssinatura: boolean;
   exigirPagamento: boolean;
   pagamentos: PagamentoOs[];
+  /** Formas de pagamento da loja (com as taxas da maquininha). */
+  formas: FormaPagamentoCaixa[];
 }
 
 /** Valores, pagamentos e o caixa aberto de quem está recebendo (para as telas de receber e entregar). */
@@ -354,7 +360,7 @@ export async function resumoRecebimentoOs(empresaId: string, id: string): Promis
     const ctx = await contexto(empresaId);
     const [{ data: o }, { data: pags }, { data: cfg }] = await Promise.all([
       ctx.supabase.from("os_ordens").select("numero, cliente_nome, etapa, valor_total, valor_recebido, valor_a_receber").eq("id", id).eq("empresa_id", empresaId).maybeSingle(),
-      ctx.supabase.from("os_pagamentos").select("id, forma, valor, vencimento, sinal, created_at, cancelado_em, cancelado_motivo, registrado_por, sessao_id").eq("ordem_id", id).order("created_at"),
+      ctx.supabase.from("os_pagamentos").select("id, forma, forma_nome, taxa, valor, vencimento, sinal, created_at, cancelado_em, cancelado_motivo, registrado_por, sessao_id").eq("ordem_id", id).order("created_at"),
       ctx.supabase.from("os_config").select("exigir_assinatura, exigir_pagamento_entrega").eq("empresa_id", empresaId).maybeSingle(),
     ]);
     if (!o) return falha("OS não encontrada.");
@@ -365,6 +371,7 @@ export async function resumoRecebimentoOs(empresaId: string, id: string): Promis
       loja && caixaPerm
         ? await ctx.supabase.from("caixa_sessoes").select("id, caixa_nome").eq("empresa_id", empresaId).eq("operador_id", ctx.sessao.usuarioId).eq("status", "aberto").order("aberto_em", { ascending: false }).limit(1).maybeSingle()
         : { data: null };
+    const { data: formas } = loja && caixaPerm ? await ctx.supabase.rpc("formas_pagamento_caixa", { p_empresa_id: empresaId }) : { data: [] };
     const sessoes = [...new Set((pags ?? []).map((p) => p.sessao_id).filter((x): x is string => Boolean(x)))];
     const { data: abertas } = sessoes.length && caixaPerm ? await ctx.supabase.from("caixa_sessoes").select("id").in("id", sessoes).eq("status", "aberto") : { data: [] };
     const aberta = new Set((abertas ?? []).map((x) => x.id));
@@ -398,7 +405,10 @@ export async function resumoRecebimentoOs(empresaId: string, id: string): Promis
         cancelado_em: p.cancelado_em,
         cancelado_motivo: p.cancelado_motivo,
         podeEstornar: !p.cancelado_em && caixaPerm && loja && (gerente || (p.registrado_por === ctx.sessao.usuarioId && (!p.sessao_id || aberta.has(p.sessao_id)))),
+        forma_nome: p.forma_nome,
+        taxa: Number(p.taxa) || 0,
       })),
+      formas: lerFormasCaixa(formas),
     });
   });
 }
@@ -406,7 +416,7 @@ export async function resumoRecebimentoOs(empresaId: string, id: string): Promis
 export async function registrarPagamentoOs(
   empresaId: string,
   id: string,
-  dados: { forma: string; valor: number; vencimento?: string; observacao?: string },
+  dados: { forma: string; formaPagamentoId?: string | null; parcelas?: number; valor: number; vencimento?: string; observacao?: string },
 ): Promise<ResultadoAcao> {
   return executar(async () => {
     if (!UUID.test(id)) return falha("OS inválida.");
@@ -418,6 +428,8 @@ export async function registrarPagamentoOs(
       p_ordem_id: id,
       p_dados: {
         forma: String(dados.forma ?? "").slice(0, 20),
+        forma_pagamento_id: dados.formaPagamentoId && UUID.test(dados.formaPagamentoId) ? dados.formaPagamentoId : "",
+        parcelas: Math.min(Math.max(Math.trunc(Number(dados.parcelas) || 1), 1), 12),
         valor: valor.toFixed(2),
         vencimento: dados.forma === "a_receber" ? (dados.vencimento ?? "") : "",
         observacao: (dados.observacao ?? "").slice(0, 300),

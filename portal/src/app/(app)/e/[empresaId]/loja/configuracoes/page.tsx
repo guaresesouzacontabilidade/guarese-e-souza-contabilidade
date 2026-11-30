@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Alerta } from "@/components/ui/feedback";
 import { LiberacaoSite, LojaIndisponivel, NavegacaoCarregamentos, NavegacaoLoja } from "@/components/loja/navegacao-loja";
 import { FormConfigLoja } from "@/components/loja/configuracao-loja";
+import { FormasPagamentoLoja, type FormaPagamentoCadastro, type MaquininhaForma } from "@/components/loja/formas-pagamento";
 import { obterContextoLoja } from "@/lib/gestao/contexto";
 import { siteLiberado } from "@/lib/vitrine/liberacao";
 
@@ -22,6 +23,14 @@ export default async function PaginaConfigLoja({ params }: PageProps<"/e/[empres
     ctx.supabase.from("nfe_emitentes").select("id, nome, inscricao_estadual, serie, nfce_serie").eq("empresa_id", empresaId).eq("ativo", true).order("nome"),
   ]);
   const liberacao = ctx.equipe && ctx.lojaAtiva && !ctx.notas ? await siteLiberado(empresaId) : null;
+  // Formas de pagamento da loja (caixa e ordens de serviço) e as maquininhas com as taxas
+  const comFormas = ctx.lojaAtiva && !ctx.notas;
+  const [{ data: formas }, { data: maquininhas }] = comFormas
+    ? await Promise.all([
+        ctx.supabase.from("formas_pagamento").select("id, nome, tipo, conta_financeira_id, maquininha_contrato_id, ordem, ativa").eq("empresa_id", empresaId).order("ordem").order("nome"),
+        ctx.supabase.rpc("formas_pagamento_maquininhas", { p_empresa_id: empresaId }),
+      ])
+    : [{ data: [] }, { data: [] }];
   return (
     <>
       <CabecalhoPagina
@@ -79,6 +88,19 @@ export default async function PaginaConfigLoja({ params }: PageProps<"/e/[empres
             />
           </CardContent>
         </Card>
+        {comFormas ? (
+          <Card className="lg:col-start-1">
+            <CardContent className="pt-5">
+              <FormasPagamentoLoja
+                empresaId={empresaId}
+                formas={(formas ?? []) as FormaPagamentoCadastro[]}
+                contas={contas ?? []}
+                maquininhas={(maquininhas ?? []) as unknown as MaquininhaForma[]}
+                contaDinheiroId={cfg?.conta_dinheiro_id ?? null}
+              />
+            </CardContent>
+          </Card>
+        ) : null}
         {ctx.notas ? (
           <div className="space-y-3">
             <Alerta tom="info" titulo="Quem pode usar">

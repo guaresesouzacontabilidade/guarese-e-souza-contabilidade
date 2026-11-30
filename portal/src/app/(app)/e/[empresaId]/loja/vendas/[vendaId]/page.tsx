@@ -350,11 +350,16 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
                     <div key={p.id}>
                       <div className="flex justify-between gap-2">
                         <span className="font-medium">
-                          {FORMAS_PAGAMENTO[p.forma as FormaPagamento]}
+                          {p.forma_nome ?? FORMAS_PAGAMENTO[p.forma as FormaPagamento]}
                           {p.parcelas > 1 ? ` em ${p.parcelas}x` : ""}
                         </span>
                         <span className="numero">{formatarMoeda(p.valor)}</span>
                       </div>
+                      {dec(p.taxa ?? 0).gt(0) ? (
+                        <p className="text-xs text-muted-foreground">
+                          Taxa da maquininha {formatarMoeda(p.taxa)} (despesa “Taxas de cartão”) · líquido {formatarMoeda(dec(p.valor).minus(dec(p.taxa)))}
+                        </p>
+                      ) : null}
                       {p.forma === "dinheiro" && p.valor_recebido != null && dec(p.valor_recebido).gt(dec(p.valor)) ? (
                         <p className="text-xs text-muted-foreground">
                           Recebeu {formatarMoeda(p.valor_recebido)} · troco {formatarMoeda(dec(p.valor_recebido).minus(dec(p.valor)))}

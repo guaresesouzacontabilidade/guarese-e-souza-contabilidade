@@ -80,3 +80,11 @@ export function resumoTaxas(taxas: TaxaFormaPagamento[]): string {
     })
     .join(" · ");
 }
+
+/** Formas de pagamento como o banco devolve (formas_pagamento_caixa) → o formato do caixa. */
+export function lerFormasCaixa(dados: unknown): FormaPagamentoCaixa[] {
+  if (!Array.isArray(dados)) return [];
+  return dados
+    .filter((f) => f && typeof f.id === "string" && ["pix", "cartao_debito", "cartao_credito", "outro"].includes(f.tipo))
+    .map((f) => ({ id: f.id, nome: String(f.nome), tipo: f.tipo, ordem: Number(f.ordem ?? 0), taxas: Array.isArray(f.taxas) ? f.taxas : [] }));
+}

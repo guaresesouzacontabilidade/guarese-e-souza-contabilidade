@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { ClientePdv, OrcamentoInicial, ProdutoPdv } from "@/components/loja/ponto-de-venda";
 import type { ConfigEtiqueta } from "@/lib/gestao/balanca";
-import type { FormaPagamentoCaixa } from "@/lib/gestao/formas-pagamento";
+import { lerFormasCaixa, type FormaPagamentoCaixa } from "@/lib/gestao/formas-pagamento";
 
 type Cliente = SupabaseClient<Database>;
 
@@ -124,10 +124,3 @@ export async function carregarPdv(supabase: Cliente, empresaId: string, orcament
   };
 }
 
-/** Formas de pagamento como o RPC devolve → o formato do caixa. */
-export function lerFormasCaixa(dados: unknown): FormaPagamentoCaixa[] {
-  if (!Array.isArray(dados)) return [];
-  return dados
-    .filter((f) => f && typeof f.id === "string" && ["pix", "cartao_debito", "cartao_credito", "outro"].includes(f.tipo))
-    .map((f) => ({ id: f.id, nome: String(f.nome), tipo: f.tipo, ordem: Number(f.ordem ?? 0), taxas: Array.isArray(f.taxas) ? f.taxas : [] }));
-}

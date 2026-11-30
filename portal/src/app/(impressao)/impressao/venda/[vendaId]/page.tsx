@@ -117,7 +117,7 @@ export default async function Comprovante({ params, searchParams }: PageProps<"/
             {linha}
             {(v.venda_pagamentos ?? []).map((p) => (
               <div key={p.id}>
-                <Linha rotulo={`${FORMAS_PAGAMENTO[p.forma as FormaPagamento]}${p.parcelas > 1 ? ` ${p.parcelas}x` : ""}`} valor={formatarMoeda(p.valor)} />
+                <Linha rotulo={`${p.forma_nome ?? FORMAS_PAGAMENTO[p.forma as FormaPagamento]}${p.parcelas > 1 ? ` ${p.parcelas}x` : ""}`} valor={formatarMoeda(p.valor)} />
                 {p.forma === "dinheiro" && p.valor_recebido != null && dec(p.valor_recebido).gt(dec(p.valor)) ? (
                   <>
                     <Linha rotulo="  Recebido" valor={formatarMoeda(p.valor_recebido)} />

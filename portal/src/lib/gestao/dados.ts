@@ -33,6 +33,9 @@ export interface ResumoCaixa {
   os_quantidade?: number;
   os_total?: number;
   os_por_forma?: Record<string, { valor: number; quantidade: number }>;
+  /** Vendas e ordens de serviço por forma de pagamento da loja (nome), com a taxa da maquininha */
+  por_forma_pagamento?: { nome: string; tipo: string; valor: number; taxa: number; quantidade: number }[];
+  taxas_total?: number;
 }
 
 /** Recebimento do hotel feito com este caixa aberto, com os comprovantes anexados. */
@@ -67,7 +70,7 @@ export interface VendaDoCaixa {
   motivo_cancelamento: string | null;
   nfe: boolean;
   itens: { descricao: string; unidade: string; pecas: string | null; comprimento_m: string | null; quantidade: string; preco_unitario: string; desconto: string; total: string }[];
-  pagamentos: { forma: FormaPagamento; valor: string; valor_recebido: string | null; parcelas: number; primeiro_vencimento: string | null }[];
+  pagamentos: { forma: FormaPagamento; nome?: string | null; valor: string; valor_recebido: string | null; parcelas: number; primeiro_vencimento: string | null }[];
 }
 
 export interface MovimentoDoCaixa {
@@ -135,7 +138,7 @@ export async function carregarRelatorioCaixa(supabase: Cliente, sessaoId: string
     supabase
       .from("vendas")
       .select(
-        "id, numero, status, created_at, cliente_nome, subtotal, desconto, frete, total, troco, motivo_cancelamento, nfe_emissao_id, vendedor:perfis!vendas_vendedor_id_fkey(nome), venda_itens(ordem, descricao, unidade, pecas, comprimento_m, quantidade, preco_unitario, desconto, total), venda_pagamentos(forma, valor, valor_recebido, parcelas, primeiro_vencimento)",
+        "id, numero, status, created_at, cliente_nome, subtotal, desconto, frete, total, troco, motivo_cancelamento, nfe_emissao_id, vendedor:perfis!vendas_vendedor_id_fkey(nome), venda_itens(ordem, descricao, unidade, pecas, comprimento_m, quantidade, preco_unitario, desconto, total), venda_pagamentos(forma, forma_nome, valor, valor_recebido, parcelas, primeiro_vencimento)",
       )
       .eq("sessao_id", sessaoId)
       .eq("tipo", "venda")
@@ -189,6 +192,7 @@ export async function carregarRelatorioCaixa(supabase: Cliente, sessaoId: string
       })),
     pagamentos: (v.venda_pagamentos ?? []).map((p) => ({
       forma: p.forma as FormaPagamento,
+      nome: p.forma_nome,
       valor: String(p.valor),
       valor_recebido: p.valor_recebido == null ? null : String(p.valor_recebido),
       parcelas: p.parcelas,

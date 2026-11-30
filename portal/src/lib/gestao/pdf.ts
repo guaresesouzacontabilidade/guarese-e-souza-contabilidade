@@ -24,7 +24,7 @@ export interface DadosPdfCaixa {
 const R$ = (v: Parameters<typeof formatarMoeda>[0]) => formatarMoeda(v ?? 0);
 
 function textoPagamento(p: VendaDoCaixa["pagamentos"][number]): string {
-  let t = `${FORMAS_PAGAMENTO[p.forma]} ${R$(p.valor)}`;
+  let t = `${p.nome ?? FORMAS_PAGAMENTO[p.forma]} ${R$(p.valor)}`;
   if (p.forma === "dinheiro" && p.valor_recebido && dec(p.valor_recebido).gt(dec(p.valor))) {
     t += ` (recebeu ${R$(p.valor_recebido)}, troco ${R$(dec(p.valor_recebido).minus(dec(p.valor)))})`;
   }

@@ -9,9 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Confirmacao, Dialog, DialogContent } from "@/components/ui/dialog";
 import { Alerta } from "@/components/ui/feedback";
-import { Campo, Input, Textarea } from "@/components/ui/form";
+import { Campo, Input, Select, Textarea } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
-import { formatarMoeda } from "@/lib/dinheiro";
+import { Decimal, formatarMoeda } from "@/lib/dinheiro";
+import { taxaDoPagamento, type FormaPagamentoCaixa } from "@/lib/gestao/formas-pagamento";
 import { formatarData, formatarDataHora } from "@/lib/formatos";
 import { estornarPagamentoOs, registrarPagamentoOs, resumoRecebimentoOs, type ResumoRecebimentoOs } from "@/lib/os/acoes";
 import { FORMAS_PAGAMENTO_OS, ROTULO_FORMA_OS } from "@/lib/os/rotulos";
@@ -61,7 +62,21 @@ export function Valores({ r }: { r: ResumoRecebimentoOs }) {
 
 /** Formulário de recebimento (sinal, restante ou "a receber") pelo caixa aberto de quem recebe. */
 export function FormRecebimento({ empresaId, osId, r, aoRegistrar }: { empresaId: string; osId: string; r: ResumoRecebimentoOs; aoRegistrar: () => void }) {
-  const [forma, setForma] = React.useState<string>("pix");
+  // Botões: dinheiro, as formas da loja (Pix Sicredi, Crédito InfinitePay...) e "a receber"
+  const opcoes = React.useMemo(
+    () => [
+      { chave: "dinheiro", forma: "dinheiro", rotulo: "Dinheiro", fp: null as FormaPagamentoCaixa | null },
+      ...(r.formas.length
+        ? r.formas.map((f) => ({ chave: f.id, forma: f.tipo as string, rotulo: f.nome, fp: f as FormaPagamentoCaixa | null }))
+        : FORMAS_PAGAMENTO_OS.filter((f) => f.valor !== "dinheiro" && f.valor !== "a_receber").map((f) => ({ chave: f.valor as string, forma: f.valor as string, rotulo: f.rotulo as string, fp: null }))),
+      { chave: "a_receber", forma: "a_receber", rotulo: "A receber", fp: null },
+    ],
+    [r.formas],
+  );
+  const [escolha, setEscolha] = React.useState<string>(opcoes[1]?.chave ?? "dinheiro");
+  const atual = opcoes.find((o) => o.chave === escolha) ?? opcoes[0];
+  const forma = atual.forma;
+  const [parcelas, setParcelas] = React.useState(1);
   const [valor, setValor] = React.useState(campoMoeda(r.falta));
   const [entregue, setEntregue] = React.useState("");
   const [vencimento, setVencimento] = React.useState("");
@@ -79,7 +94,7 @@ export function FormRecebimento({ empresaId, osId, r, aoRegistrar }: { empresaId
       onSubmit={(e) => {
         e.preventDefault();
         iniciar(async () => {
-          const res = await registrarPagamentoOs(empresaId, osId, { forma, valor: numero(valor), vencimento, observacao });
+          const res = await registrarPagamentoOs(empresaId, osId, { forma, formaPagamentoId: atual.fp?.id ?? null, parcelas, valor: numero(valor), vencimento, observacao });
           if (res.ok) {
             toast.success(res.mensagem ?? "Recebimento registrado.");
             aoRegistrar();
@@ -90,9 +105,9 @@ export function FormRecebimento({ empresaId, osId, r, aoRegistrar }: { empresaId
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium">Forma de pagamento</legend>
         <div className="flex flex-wrap gap-1.5">
-          {FORMAS_PAGAMENTO_OS.map((f) => (
-            <Button key={f.valor} type="button" tamanho="sm" variante={forma === f.valor ? "primario" : "contorno"} aria-pressed={forma === f.valor} onClick={() => setForma(f.valor)}>
-              {f.rotulo}
+          {opcoes.map((o) => (
+            <Button key={o.chave} type="button" tamanho="sm" variante={escolha === o.chave ? "primario" : "contorno"} aria-pressed={escolha === o.chave} onClick={() => setEscolha(o.chave)}>
+              {o.rotulo}
             </Button>
           ))}
         </div>
@@ -106,6 +121,17 @@ export function FormRecebimento({ empresaId, osId, r, aoRegistrar }: { empresaId
             <Input id="os-receber-entregue" inputMode="decimal" value={entregue} onChange={(e) => setEntregue(e.target.value)} />
           </Campo>
         ) : null}
+        {forma === "cartao_credito" ? (
+          <Campo rotulo="Parcelas" htmlFor="os-receber-parcelas">
+            <Select id="os-receber-parcelas" value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))}>
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n}x
+                </option>
+              ))}
+            </Select>
+          </Campo>
+        ) : null}
         {forma === "a_receber" ? (
           <Campo rotulo="Vencimento combinado" htmlFor="os-receber-venc" obrigatorio ajuda="Vai para Contas a receber no Financeiro.">
             <Input id="os-receber-venc" type="date" value={vencimento} onChange={(e) => setVencimento(e.target.value)} />
@@ -115,6 +141,16 @@ export function FormRecebimento({ empresaId, osId, r, aoRegistrar }: { empresaId
           <Textarea id="os-receber-obs" rows={1} maxLength={300} value={observacao} onChange={(e) => setObservacao(e.target.value)} />
         </Campo>
       </div>
+      {(() => {
+        // Taxa da maquininha desta forma (vira despesa na hora; a conta fica com o líquido)
+        const v = new Decimal(numero(valor) || 0);
+        const taxa = atual.fp ? taxaDoPagamento(atual.fp, parcelas, v) : null;
+        return taxa && taxa.gt(0) ? (
+          <p className="text-xs text-muted-foreground">
+            Taxa da maquininha {formatarMoeda(taxa)} · líquido {formatarMoeda(v.minus(taxa))}
+          </p>
+        ) : null;
+      })()}
       {semCaixa ? (
         <Alerta tom="alerta">
           Abra o seu caixa na Loja para receber agora (ou escolha “A receber”).{" "}
@@ -143,7 +179,8 @@ export function ListaRecebimentos({ empresaId, r, aoMudar }: { empresaId: string
       {r.pagamentos.map((p) => (
         <li key={p.id} className={cn("flex flex-wrap items-center justify-between gap-2 py-2", p.cancelado_em && "text-muted-foreground line-through")}>
           <span className="flex flex-wrap items-center gap-1.5">
-            <strong>{formatarMoeda(p.valor)}</strong> {ROTULO_FORMA_OS[p.forma] ?? p.forma}
+            <strong>{formatarMoeda(p.valor)}</strong> {p.forma_nome ?? ROTULO_FORMA_OS[p.forma] ?? p.forma}
+            {p.taxa > 0 ? <span className="text-xs text-muted-foreground">taxa {formatarMoeda(p.taxa)}</span> : null}
             {p.sinal ? <Badge variante="info">Sinal</Badge> : null}
             {p.vencimento ? <span className="text-xs">vence {formatarData(p.vencimento)}</span> : null}
             <span className="text-xs text-muted-foreground">{formatarDataHora(p.created_at)}</span>

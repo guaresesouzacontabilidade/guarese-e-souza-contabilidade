@@ -84,6 +84,38 @@ export function PainelCaixa({
         <Indicador rotulo="A prazo" valor={formatarMoeda(valorDaForma(r, "a_prazo"))} detalhe="vai para contas a receber" icone={Wallet} tom="alerta" />
       </div>
 
+      {(r.por_forma_pagamento ?? []).length ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Por forma de pagamento (vendas e ordens de serviço)</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-border text-sm" aria-label="Total por forma de pagamento">
+              {(r.por_forma_pagamento ?? []).map((f) => (
+                <li key={f.nome} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span className="font-medium">
+                    {f.nome} <span className="text-xs font-normal text-muted-foreground">({f.quantidade})</span>
+                  </span>
+                  <span className="numero">
+                    {formatarMoeda(f.valor)}
+                    {Number(f.taxa) > 0 ? (
+                      <span className="ml-2 text-xs text-muted-foreground">
+                        taxa {formatarMoeda(f.taxa)} · líquido {formatarMoeda(Number(f.valor) - Number(f.taxa))}
+                      </span>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {Number(r.taxas_total) > 0 ? (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Taxas das maquininhas neste caixa: {formatarMoeda(r.taxas_total ?? 0)} (já lançadas como despesa “Taxas de cartão”).
+              </p>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
+
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-4">
           <Card>
@@ -126,7 +158,7 @@ export function PainelCaixa({
                         <Td className="align-top text-xs">
                           {v.pagamentos.map((p, n) => (
                             <p key={n}>
-                              {FORMAS_PAGAMENTO[p.forma]} {formatarMoeda(p.valor)}
+                              {p.nome ?? FORMAS_PAGAMENTO[p.forma]} {formatarMoeda(p.valor)}
                               {p.parcelas > 1 ? ` em ${p.parcelas}x` : ""}
                             </p>
                           ))}
