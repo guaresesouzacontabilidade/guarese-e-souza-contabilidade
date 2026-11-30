@@ -46,6 +46,8 @@ export const TODAS_PERMISSOES = [
   "rh.tarefas",
   "os.operar",
   "os.gerenciar",
+  "compras.gerenciar",
+  "compras.aprovar",
 ] as const;
 
 export type Permissao = (typeof TODAS_PERMISSOES)[number];
@@ -204,6 +206,21 @@ export const GRUPOS_PERMISSOES: { grupo: string; itens: { chave: Permissao; rotu
     ],
   },
   {
+    grupo: "Pedidos de compra",
+    itens: [
+      {
+        chave: "compras.gerenciar",
+        rotulo: "Lançar pedidos de compra",
+        descricao: "Lançar o pedido (orçamento) do fornecedor, mandar para aprovação e ligar a nota de compra quando a mercadoria chegar. Inclui ver custos.",
+      },
+      {
+        chave: "compras.aprovar",
+        rotulo: "Aprovar pedidos de compra",
+        descricao: "Aprovar ou reprovar os pedidos. Aprovado, o pedido vira contas a pagar ao fornecedor.",
+      },
+    ],
+  },
+  {
     grupo: "Gestão de RH",
     itens: [
       {
@@ -247,7 +264,7 @@ export const GRUPOS_PERMISSOES: { grupo: string; itens: { chave: Permissao; rotu
 ];
 
 export const PERMISSOES_PADRAO: Record<"equipe" | "cliente_titular" | "cliente_colaborador", Permissao[]> = {
-  equipe: TODAS_PERMISSOES.filter((p) => p !== "fechamento.reabrir" && p !== "gestao.cancelar"),
+  equipe: TODAS_PERMISSOES.filter((p) => p !== "fechamento.reabrir" && p !== "gestao.cancelar" && p !== "compras.aprovar"),
   cliente_titular: [
     "empresa.ver", "usuarios.gerenciar", "documentos.ver", "documentos.enviar", "documentos.baixar",
     "financeiro.ver", "financeiro.editar", "financeiro.importar", "financeiro.baixar", "financeiro.estornar", "financeiro.aprovar", "financeiro.exportar",
@@ -255,7 +272,7 @@ export const PERMISSOES_PADRAO: Record<"equipe" | "cliente_titular" | "cliente_c
     "calculos.ver", "colaboradores.gerenciar", "certificado.gerenciar", "auditor.ver",
     "maquininhas.ver", "maquininhas.gerenciar", "nfse.emitir", "nfe.emitir",
     "gestao.vender", "gestao.gerenciar", "gestao.custos", "gestao.cancelar", "cte.emitir", "escalas.ver", "escalas.gerenciar", "rh.gerenciar", "rh.tarefas",
-    "os.operar", "os.gerenciar",
+    "os.operar", "os.gerenciar", "compras.gerenciar", "compras.aprovar",
   ],
   cliente_colaborador: ["empresa.ver", "documentos.ver", "documentos.enviar", "mensagens.usar", "rh.tarefas"],
 };

@@ -768,6 +768,111 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"compras_pedido_itens": {
+                  Row: {
+                    "descricao": string,"empresa_id": string,"id": string,"ordem": number,"pedido_id": string,"preco_unitario": number,"produto_id": string,"quantidade": number,"quantidade_recebida": number,"total": number,"unidade": string
+                  }
+                  Insert: {
+                    "descricao": string,"empresa_id": string,"id"?: string,"ordem": number,"pedido_id": string,"preco_unitario": number,"produto_id": string,"quantidade": number,"quantidade_recebida"?: number,"total": number,"unidade": string
+                  }
+                  Update: {
+                    "descricao"?: string,"empresa_id"?: string,"id"?: string,"ordem"?: number,"pedido_id"?: string,"preco_unitario"?: number,"produto_id"?: string,"quantidade"?: number,"quantidade_recebida"?: number,"total"?: number,"unidade"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "compras_pedido_itens_pedido_fk"
+      columns: ["empresa_id","pedido_id"]
+isOneToOne: false
+      referencedRelation: "compras_pedidos"
+      referencedColumns: ["empresa_id","id"]
+    },{
+      foreignKeyName: "compras_pedido_itens_produto_fk"
+      columns: ["empresa_id","produto_id"]
+isOneToOne: false
+      referencedRelation: "nfe_produtos"
+      referencedColumns: ["empresa_id","id"]
+    }
+                  ]
+                },"compras_pedidos": {
+                  Row: {
+                    "aprovado_em": string | null,"aprovado_por": string | null,"cancelado_em": string | null,"cancelado_por": string | null,"created_at": string,"criado_por": string | null,"data_pedido": string,"decisao_motivo": string | null,"desconto": number,"empresa_id": string,"fornecedor_id": string,"frete": number,"id": string,"intervalo_dias": number,"numero": number,"observacao": string | null,"parcelas": number,"previsao_entrega": string | null,"primeiro_vencimento": string,"situacao": string,"total": number,"total_itens": number,"updated_at": string
+                  }
+                  Insert: {
+                    "aprovado_em"?: string | null,"aprovado_por"?: string | null,"cancelado_em"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"criado_por"?: string | null,"data_pedido"?: string,"decisao_motivo"?: string | null,"desconto"?: number,"empresa_id": string,"fornecedor_id": string,"frete"?: number,"id"?: string,"intervalo_dias"?: number,"numero": number,"observacao"?: string | null,"parcelas"?: number,"previsao_entrega"?: string | null,"primeiro_vencimento": string,"situacao"?: string,"total"?: number,"total_itens"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "aprovado_em"?: string | null,"aprovado_por"?: string | null,"cancelado_em"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"criado_por"?: string | null,"data_pedido"?: string,"decisao_motivo"?: string | null,"desconto"?: number,"empresa_id"?: string,"fornecedor_id"?: string,"frete"?: number,"id"?: string,"intervalo_dias"?: number,"numero"?: number,"observacao"?: string | null,"parcelas"?: number,"previsao_entrega"?: string | null,"primeiro_vencimento"?: string,"situacao"?: string,"total"?: number,"total_itens"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "compras_pedidos_aprovado_por_fkey"
+      columns: ["aprovado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "compras_pedidos_cancelado_por_fkey"
+      columns: ["cancelado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "compras_pedidos_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "compras_pedidos_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "compras_pedidos_fornecedor_fk"
+      columns: ["empresa_id","fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "contrapartes"
+      referencedColumns: ["empresa_id","id"]
+    }
+                  ]
+                },"compras_recebimentos": {
+                  Row: {
+                    "created_at": string,"criado_por": string | null,"documento_fiscal_id": string | null,"empresa_id": string,"id": string,"itens": NonNullable<Json>,"nota_numero": string | null,"nota_pdf_id": string | null,"nota_valor": number,"pedido_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"criado_por"?: string | null,"documento_fiscal_id"?: string | null,"empresa_id": string,"id"?: string,"itens"?: NonNullable<Json>,"nota_numero"?: string | null,"nota_pdf_id"?: string | null,"nota_valor"?: number,"pedido_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"criado_por"?: string | null,"documento_fiscal_id"?: string | null,"empresa_id"?: string,"id"?: string,"itens"?: NonNullable<Json>,"nota_numero"?: string | null,"nota_pdf_id"?: string | null,"nota_valor"?: number,"pedido_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "compras_recebimentos_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "compras_recebimentos_documento_fiscal_id_fkey"
+      columns: ["documento_fiscal_id"]
+isOneToOne: false
+      referencedRelation: "documentos_fiscais"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "compras_recebimentos_nota_pdf_id_fkey"
+      columns: ["nota_pdf_id"]
+isOneToOne: false
+      referencedRelation: "estoque_notas_pdf"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "compras_recebimentos_pedido_fk"
+      columns: ["empresa_id","pedido_id"]
+isOneToOne: false
+      referencedRelation: "compras_pedidos"
+      referencedColumns: ["empresa_id","id"]
+    }
+                  ]
                 },"conciliacao_itens": {
                   Row: {
                     "ativo": boolean,"baixa_id": string | null,"conciliacao_id": string,"empresa_id": string,"id": string,"lancamento_id": string | null,"movimento_id": string | null,"transferencia_id": string | null,"valor": number
@@ -2910,13 +3015,13 @@ isOneToOne: false
                   ]
                 },"gestao_config": {
                   Row: {
-                    "ativa": boolean,"ativada_em": string | null,"ativada_por": string | null,"atualizado_por": string | null,"balanca_digitos_codigo": number,"balanca_etiqueta": string | null,"conta_cartao_id": string | null,"conta_dinheiro_id": string | null,"conta_pix_id": string | null,"created_at": string,"desconto_maximo_operador": number | null,"documento_padrao": string,"empresa_id": string,"entrada_automatica": boolean,"margem_entrada": number | null,"mensagem_comprovante": string | null,"modalidade": string,"nfce_operacao_id": string | null,"nfe_emitente_id": string | null,"nfe_marcada_padrao": boolean,"nfe_operacao_id": string | null,"nota_obrigatoria_formas": (string)[],"perfil_fiscal": string,"permitir_estoque_negativo": boolean,"permitir_venda_prazo": boolean,"proximo_numero_orcamento": number,"proximo_numero_ordem": number,"proximo_numero_venda": number,"updated_at": string,"validade_orcamento_dias": number,"vendedor_obrigatorio": boolean
+                    "ativa": boolean,"ativada_em": string | null,"ativada_por": string | null,"atualizado_por": string | null,"balanca_digitos_codigo": number,"balanca_etiqueta": string | null,"conta_cartao_id": string | null,"conta_dinheiro_id": string | null,"conta_pix_id": string | null,"created_at": string,"desconto_maximo_operador": number | null,"documento_padrao": string,"empresa_id": string,"entrada_automatica": boolean,"margem_entrada": number | null,"mensagem_comprovante": string | null,"modalidade": string,"nfce_operacao_id": string | null,"nfe_emitente_id": string | null,"nfe_marcada_padrao": boolean,"nfe_operacao_id": string | null,"nota_obrigatoria_formas": (string)[],"perfil_fiscal": string,"permitir_estoque_negativo": boolean,"permitir_venda_prazo": boolean,"proximo_numero_compra": number,"proximo_numero_orcamento": number,"proximo_numero_ordem": number,"proximo_numero_venda": number,"updated_at": string,"validade_orcamento_dias": number,"vendedor_obrigatorio": boolean
                   }
                   Insert: {
-                    "ativa"?: boolean,"ativada_em"?: string | null,"ativada_por"?: string | null,"atualizado_por"?: string | null,"balanca_digitos_codigo"?: number,"balanca_etiqueta"?: string | null,"conta_cartao_id"?: string | null,"conta_dinheiro_id"?: string | null,"conta_pix_id"?: string | null,"created_at"?: string,"desconto_maximo_operador"?: number | null,"documento_padrao"?: string,"empresa_id": string,"entrada_automatica"?: boolean,"margem_entrada"?: number | null,"mensagem_comprovante"?: string | null,"modalidade"?: string,"nfce_operacao_id"?: string | null,"nfe_emitente_id"?: string | null,"nfe_marcada_padrao"?: boolean,"nfe_operacao_id"?: string | null,"nota_obrigatoria_formas"?: (string)[],"perfil_fiscal"?: string,"permitir_estoque_negativo"?: boolean,"permitir_venda_prazo"?: boolean,"proximo_numero_orcamento"?: number,"proximo_numero_ordem"?: number,"proximo_numero_venda"?: number,"updated_at"?: string,"validade_orcamento_dias"?: number,"vendedor_obrigatorio"?: boolean
+                    "ativa"?: boolean,"ativada_em"?: string | null,"ativada_por"?: string | null,"atualizado_por"?: string | null,"balanca_digitos_codigo"?: number,"balanca_etiqueta"?: string | null,"conta_cartao_id"?: string | null,"conta_dinheiro_id"?: string | null,"conta_pix_id"?: string | null,"created_at"?: string,"desconto_maximo_operador"?: number | null,"documento_padrao"?: string,"empresa_id": string,"entrada_automatica"?: boolean,"margem_entrada"?: number | null,"mensagem_comprovante"?: string | null,"modalidade"?: string,"nfce_operacao_id"?: string | null,"nfe_emitente_id"?: string | null,"nfe_marcada_padrao"?: boolean,"nfe_operacao_id"?: string | null,"nota_obrigatoria_formas"?: (string)[],"perfil_fiscal"?: string,"permitir_estoque_negativo"?: boolean,"permitir_venda_prazo"?: boolean,"proximo_numero_compra"?: number,"proximo_numero_orcamento"?: number,"proximo_numero_ordem"?: number,"proximo_numero_venda"?: number,"updated_at"?: string,"validade_orcamento_dias"?: number,"vendedor_obrigatorio"?: boolean
                   }
                   Update: {
-                    "ativa"?: boolean,"ativada_em"?: string | null,"ativada_por"?: string | null,"atualizado_por"?: string | null,"balanca_digitos_codigo"?: number,"balanca_etiqueta"?: string | null,"conta_cartao_id"?: string | null,"conta_dinheiro_id"?: string | null,"conta_pix_id"?: string | null,"created_at"?: string,"desconto_maximo_operador"?: number | null,"documento_padrao"?: string,"empresa_id"?: string,"entrada_automatica"?: boolean,"margem_entrada"?: number | null,"mensagem_comprovante"?: string | null,"modalidade"?: string,"nfce_operacao_id"?: string | null,"nfe_emitente_id"?: string | null,"nfe_marcada_padrao"?: boolean,"nfe_operacao_id"?: string | null,"nota_obrigatoria_formas"?: (string)[],"perfil_fiscal"?: string,"permitir_estoque_negativo"?: boolean,"permitir_venda_prazo"?: boolean,"proximo_numero_orcamento"?: number,"proximo_numero_ordem"?: number,"proximo_numero_venda"?: number,"updated_at"?: string,"validade_orcamento_dias"?: number,"vendedor_obrigatorio"?: boolean
+                    "ativa"?: boolean,"ativada_em"?: string | null,"ativada_por"?: string | null,"atualizado_por"?: string | null,"balanca_digitos_codigo"?: number,"balanca_etiqueta"?: string | null,"conta_cartao_id"?: string | null,"conta_dinheiro_id"?: string | null,"conta_pix_id"?: string | null,"created_at"?: string,"desconto_maximo_operador"?: number | null,"documento_padrao"?: string,"empresa_id"?: string,"entrada_automatica"?: boolean,"margem_entrada"?: number | null,"mensagem_comprovante"?: string | null,"modalidade"?: string,"nfce_operacao_id"?: string | null,"nfe_emitente_id"?: string | null,"nfe_marcada_padrao"?: boolean,"nfe_operacao_id"?: string | null,"nota_obrigatoria_formas"?: (string)[],"perfil_fiscal"?: string,"permitir_estoque_negativo"?: boolean,"permitir_venda_prazo"?: boolean,"proximo_numero_compra"?: number,"proximo_numero_orcamento"?: number,"proximo_numero_ordem"?: number,"proximo_numero_venda"?: number,"updated_at"?: string,"validade_orcamento_dias"?: number,"vendedor_obrigatorio"?: boolean
                   }
                   Relationships: [
                     {
@@ -7746,6 +7851,28 @@ isOneToOne: false
                            },
 "classificar_movimento":
 { Args: { "p_categoria_id": string,"p_centro_custo_id"?: string,"p_contraparte_id"?: string,"p_data_competencia"?: string,"p_descricao"?: string,"p_documento_ids"?: (string)[],"p_movimento_id": string,"p_projeto_id"?: string }; Returns: Json
+                           },
+"compras_notas_do_fornecedor":
+{ Args: { "p_pedido_id": string }; Returns: {
+              "data_emissao": string,"documento_fiscal_id": string,"no_estoque": boolean,"nota_pdf_id": string,"numero": string,"produtos": Json,"valor_total": number
+            }[]
+                           },
+"compras_pedido_cancelar":
+{ Args: { "p_id": string,"p_motivo": string }; Returns: undefined
+                           },
+"compras_pedido_contas":
+{ Args: { "p_pedido_id": string }; Returns: {
+              "aprovacao_status": string,"data_vencimento": string,"descricao": string,"id": string,"motivo_cancelamento": string,"nota_numero": string,"situacao": string,"valor_baixado": number,"valor_previsto": number
+            }[]
+                           },
+"compras_pedido_decidir":
+{ Args: { "p_aprovar": boolean,"p_id": string,"p_motivo"?: string }; Returns: undefined
+                           },
+"compras_pedido_salvar":
+{ Args: { "p_dados": Json,"p_empresa_id": string,"p_id": string }; Returns: string
+                           },
+"compras_receber_nota":
+{ Args: { "p_documento_fiscal_id": string,"p_itens": Json,"p_nota_pdf_id": string,"p_pedido_id": string }; Returns: Json
                            },
 "conciliar_manual":
 { Args: { "p_baixas"?: (string)[],"p_conta_contrapartida"?: string,"p_empresa_id": string,"p_lancamentos"?: (string)[],"p_movimentos": (string)[],"p_observacao"?: string,"p_tipo"?: string,"p_transferencias"?: (string)[],"p_tratamento"?: string }; Returns: Json
