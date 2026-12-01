@@ -44,7 +44,7 @@ export default async function PaginaPacienteFisio({ params }: PageProps<"/e/[emp
     ctx.supabase.rpc("fisio_pacotes_resumo", { p_empresa_id: empresaId, p_paciente_id: pacienteId }),
     ctx.supabase
       .from("fisio_agenda")
-      .select("id, inicio, tipo, status, profissional:fisio_profissionais(nome)")
+      .select("id, inicio, tipo, status, profissional:fisio_profissionais(nome), servico:fisio_servicos(nome)")
       .eq("paciente_id", pacienteId)
       .order("inicio", { ascending: false })
       .limit(60),
@@ -135,6 +135,7 @@ export default async function PaginaPacienteFisio({ params }: PageProps<"/e/[emp
               empresaId={empresaId}
               profissionais={opcoes.profissionais}
               pacientes={opcoes.pacientes}
+              servicos={opcoes.servicos}
               pacienteId={p.id}
               dia={hoje}
               duracaoPadrao={50}
@@ -177,7 +178,7 @@ export default async function PaginaPacienteFisio({ params }: PageProps<"/e/[emp
                   <p className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Lock className="size-4" /> Prontuário sigiloso: só os fisioterapeutas da clínica leem.
                   </p>
-                  <AvisoSemProfissional gerente={ctx.gerente} empresaId={empresaId} />
+                  {!ctx.profissionalVinculado ? <AvisoSemProfissional gerente={ctx.gerente} empresaId={empresaId} /> : null}
                 </div>
               ) : registros.length ? (
                 <ol className="space-y-3">
@@ -231,7 +232,8 @@ export default async function PaginaPacienteFisio({ params }: PageProps<"/e/[emp
                     {proximos.map((a) => (
                       <li key={a.id} className="flex flex-wrap justify-between gap-2">
                         <span>
-                          {formatarData(diaLocal(a.inicio))} {horaLocal(a.inicio)} · {TIPOS_AGENDA[a.tipo] ?? a.tipo} · {(a.profissional as unknown as { nome: string } | null)?.nome ?? ""}
+                          {formatarData(diaLocal(a.inicio))} {horaLocal(a.inicio)} · {(a.servico as unknown as { nome: string } | null)?.nome ?? TIPOS_AGENDA[a.tipo] ?? a.tipo} ·{" "}
+                          {(a.profissional as unknown as { nome: string } | null)?.nome ?? ""}
                         </span>
                         <Badge variante={STATUS_AGENDA[a.status]?.tom ?? "neutro"}>{STATUS_AGENDA[a.status]?.rotulo ?? a.status}</Badge>
                       </li>
@@ -248,7 +250,7 @@ export default async function PaginaPacienteFisio({ params }: PageProps<"/e/[emp
                     {historico.map((a) => (
                       <li key={a.id} className="flex flex-wrap justify-between gap-2 text-muted-foreground">
                         <span>
-                          {formatarData(diaLocal(a.inicio))} {horaLocal(a.inicio)} · {TIPOS_AGENDA[a.tipo] ?? a.tipo}
+                          {formatarData(diaLocal(a.inicio))} {horaLocal(a.inicio)} · {(a.servico as unknown as { nome: string } | null)?.nome ?? TIPOS_AGENDA[a.tipo] ?? a.tipo}
                         </span>
                         <Badge variante={STATUS_AGENDA[a.status]?.tom ?? "neutro"}>{STATUS_AGENDA[a.status]?.rotulo ?? a.status}</Badge>
                       </li>
@@ -264,7 +266,7 @@ export default async function PaginaPacienteFisio({ params }: PageProps<"/e/[emp
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle>Pacotes</CardTitle>
-              <DialogoPacote empresaId={empresaId} pacienteId={p.id} hoje={hoje} />
+              <DialogoPacote empresaId={empresaId} pacienteId={p.id} hoje={hoje} servicos={opcoes.servicos} />
             </CardHeader>
             <CardContent className="space-y-3">
               {(pacotes ?? []).length ? (
@@ -284,7 +286,19 @@ export default async function PaginaPacienteFisio({ params }: PageProps<"/e/[emp
                           empresaId={empresaId}
                           pacienteId={p.id}
                           hoje={hoje}
-                          pacote={{ id: k.id, descricao: k.descricao, sessoes: k.sessoes, valor_total: Number(k.valor_total), inicio: k.inicio, validade: k.validade, convenio: k.convenio, guia: k.guia, status: k.status }}
+                          servicos={opcoes.servicos}
+                          pacote={{
+                            id: k.id,
+                            descricao: k.descricao,
+                            sessoes: k.sessoes,
+                            valor_total: Number(k.valor_total),
+                            inicio: k.inicio,
+                            validade: k.validade,
+                            convenio: k.convenio,
+                            guia: k.guia,
+                            status: k.status,
+                            servico_id: k.servico_id,
+                          }}
                         />
                       </div>
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
@@ -306,7 +320,7 @@ export default async function PaginaPacienteFisio({ params }: PageProps<"/e/[emp
                   );
                 })
               ) : (
-                <p className="text-sm text-muted-foreground">Nenhum pacote. Sessões avulsas usam o valor da sessão da clínica.</p>
+                <p className="text-sm text-muted-foreground">Nenhum pacote. Atendimentos avulsos usam o valor do serviço (ou o da sessão da clínica).</p>
               )}
             </CardContent>
           </Card>
@@ -319,6 +333,7 @@ export default async function PaginaPacienteFisio({ params }: PageProps<"/e/[emp
                 pacientes={opcoes.pacientes}
                 pacienteId={p.id}
                 rotulo="Receber"
+                servicos={opcoes.servicos}
                 pacotes={ativos.map((k) => ({ id: k.id, descricao: k.descricao, falta: Math.max(Number(k.valor_total) - Number(k.recebido), 0) }))}
               />
             </CardHeader>

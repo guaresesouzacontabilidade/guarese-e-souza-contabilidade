@@ -55,7 +55,7 @@ export default async function PaginaRecebimentosFisio({ params, searchParams }: 
         titulo="Recebimentos"
         descricao="Tudo o que a recepção recebe entra sozinho no Financeiro da empresa e chega pronto para a contabilidade."
         voltar={{ href: base, rotulo: "Painel da clínica" }}
-        acoes={<DialogoRecebimento empresaId={empresaId} pacientes={opcoes.pacientes} />}
+        acoes={<DialogoRecebimento empresaId={empresaId} pacientes={opcoes.pacientes} servicos={opcoes.servicos} />}
       />
       <div className="mb-4 flex items-center gap-2">
         <Button asChild variante="fantasma" tamanho="iconeSm" aria-label="Mês anterior">

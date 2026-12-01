@@ -10,25 +10,31 @@ import { obterContextoEmpresa } from "@/lib/auth/sessao";
 export async function obterContextoFisio(empresaId: string) {
   const ctx = await obterContextoEmpresa(empresaId);
   const ativa = ctx.acesso.loja && ctx.acesso.gestao_modalidade === "fisioterapia";
-  const { data: profissional } = ativa
+  const { data: vinculado } = ativa
     ? await ctx.supabase
         .from("fisio_profissionais")
-        .select("id, nome, crefito, crefito_regiao")
+        .select("id, nome, profissao, crefito, crefito_regiao")
         .eq("empresa_id", empresaId)
         .eq("perfil_id", ctx.sessao.usuarioId)
         .eq("ativo", true)
         .maybeSingle()
     : { data: null };
-  const recepcao = ativa && (ctx.pode("gestao.vender") || Boolean(profissional));
+  // Só o fisioterapeuta (com CREFITO) tem prontuário; os outros profissionais têm agenda e recebimento
+  const profissional = vinculado?.profissao === "fisioterapeuta" && vinculado.crefito && vinculado.crefito_regiao
+    ? { id: vinculado.id, nome: vinculado.nome, crefito: vinculado.crefito, crefito_regiao: vinculado.crefito_regiao }
+    : null;
+  const recepcao = ativa && (ctx.pode("gestao.vender") || Boolean(vinculado));
   return {
     ...ctx,
     clinicaAtiva: ativa,
     /** Recepção: agenda, pacientes, pacotes e recebimentos. */
     recepcao,
-    /** Responsável: fisioterapeutas, configurações, repasse e estornos. */
+    /** Responsável: profissionais, serviços, configurações, repasse e estornos. */
     gerente: ativa && ctx.pode("gestao.gerenciar"),
     /** Fisioterapeuta ligado ao usuário: lê e registra o prontuário. */
-    profissional: profissional ?? null,
+    profissional,
+    /** Profissional (de qualquer área) ligado ao usuário. */
+    profissionalVinculado: vinculado ?? null,
   };
 }
 

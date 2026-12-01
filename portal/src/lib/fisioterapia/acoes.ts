@@ -56,7 +56,7 @@ async function executar<T>(fn: () => Promise<ResultadoAcao<T>>): Promise<Resulta
 }
 
 // -----------------------------------------------------------------------------
-// Configurações e fisioterapeutas (responsável)
+// Configurações, profissionais e serviços (responsável)
 // -----------------------------------------------------------------------------
 export async function salvarConfiguracaoFisio(empresaId: string, _a: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
   return executar(async () => {
@@ -93,13 +93,17 @@ export async function salvarConfiguracaoFisio(empresaId: string, _a: ResultadoAc
 
 export async function salvarProfissional(empresaId: string, id: string | null, _a: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
   return executar(async () => {
-    if (id && !idValido(id)) return falha("Fisioterapeuta inválido.");
+    if (id && !idValido(id)) return falha("Profissional inválido.");
     const ctx = await contexto(empresaId);
     const erros: Record<string, string[]> = {};
+    const profissao = texto(fd, "profissao", 20) || "fisioterapeuta";
+    const fisio = profissao === "fisioterapeuta";
     if (texto(fd, "nome").length < 3) erros.nome = ["Informe o nome."];
-    if (!texto(fd, "crefito")) erros.crefito = ["Informe o CREFITO."];
     const regiao = Number(texto(fd, "crefito_regiao"));
-    if (!Number.isInteger(regiao) || regiao < 1 || regiao > 30) erros.crefito_regiao = ["Região de 1 a 30."];
+    if (fisio) {
+      if (!texto(fd, "crefito")) erros.crefito = ["Informe o CREFITO."];
+      if (!Number.isInteger(regiao) || regiao < 1 || regiao > 30) erros.crefito_regiao = ["Região de 1 a 30."];
+    }
     const perfil = texto(fd, "perfil_id");
     if (perfil && !UUID.test(perfil)) erros.perfil_id = ["Escolha o usuário."];
     if (Object.keys(erros).length) return falha("Revise os campos destacados.", erros);
@@ -108,21 +112,54 @@ export async function salvarProfissional(empresaId: string, id: string | null, _
       p_id: id as string,
       p_dados: {
         nome: texto(fd, "nome", 120),
-        crefito: texto(fd, "crefito", 15),
-        crefito_regiao: String(regiao),
+        profissao,
+        crefito: fisio ? texto(fd, "crefito", 15) : "",
+        crefito_regiao: fisio ? String(regiao) : "",
+        conselho: fisio ? "" : texto(fd, "conselho", 40),
         especialidade: texto(fd, "especialidade", 80),
         telefone: digitos(fd, "telefone"),
         email: texto(fd, "email", 200),
         cor: texto(fd, "cor", 7),
         repasse_percentual: texto(fd, "repasse_percentual", 6).replace(",", "."),
         perfil_id: perfil,
-        responsavel_tecnico: fd.get("responsavel_tecnico") === "on",
-        ativo: fd.get("ativo") !== null ? fd.get("ativo") === "on" : true,
+        responsavel_tecnico: fisio && fd.get("responsavel_tecnico") === "on",
+        ativo: fd.has("ativo") ? fd.getAll("ativo").includes("on") : true,
       },
     });
     if (error) return falha(mensagemErro(error));
     revalidar(empresaId);
-    return sucesso("Fisioterapeuta salvo.");
+    return sucesso("Profissional salvo.");
+  });
+}
+
+export async function salvarServico(empresaId: string, id: string | null, _a: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
+  return executar(async () => {
+    if (id && !idValido(id)) return falha("Serviço inválido.");
+    const ctx = await contexto(empresaId);
+    const erros: Record<string, string[]> = {};
+    if (texto(fd, "nome").length < 2) erros.nome = ["Informe o nome do serviço."];
+    const duracao = Number(texto(fd, "duracao_min"));
+    if (!Number.isInteger(duracao) || duracao < 10 || duracao > 480) erros.duracao_min = ["De 10 a 480 minutos."];
+    const valor = dinheiro(fd, "valor");
+    if (valor === null) erros.valor = ["Valor inválido."];
+    const profissionais = fd.getAll("profissionais").map(String).filter((x) => UUID.test(x));
+    if (Object.keys(erros).length) return falha("Revise os campos destacados.", erros);
+    const { error } = await ctx.supabase.rpc("fisio_servico_salvar", {
+      p_empresa_id: empresaId,
+      p_id: id as string,
+      p_dados: {
+        nome: texto(fd, "nome", 80),
+        tipo: texto(fd, "tipo", 20),
+        duracao_min: String(duracao),
+        valor: valor || "0",
+        cor: texto(fd, "cor", 7),
+        profissionais,
+        ativo: fd.has("ativo") ? fd.getAll("ativo").includes("on") : true,
+      },
+    });
+    if (error) return falha(mensagemErro(error));
+    revalidar(empresaId);
+    return sucesso(id ? "Serviço atualizado." : "Serviço cadastrado.");
   });
 }
 
@@ -190,12 +227,15 @@ export async function salvarPacote(empresaId: string, pacienteId: string, id: st
     const valor = dinheiro(fd, "valor_total");
     if (valor === null) erros.valor_total = ["Valor inválido."];
     for (const c of ["inicio", "validade"]) if (texto(fd, c) && !DATA.test(texto(fd, c))) erros[c] = ["Data inválida."];
+    const servico = texto(fd, "servico_id");
+    if (servico && !UUID.test(servico)) erros.servico_id = ["Serviço inválido."];
     if (Object.keys(erros).length) return falha("Revise os campos destacados.", erros);
     const { error } = await ctx.supabase.rpc("fisio_pacote_salvar", {
       p_empresa_id: empresaId,
       p_id: id as string,
       p_dados: {
         paciente_id: pacienteId,
+        servico_id: servico,
         descricao: texto(fd, "descricao", 120),
         sessoes: String(sessoes),
         valor_total: valor,
@@ -221,6 +261,8 @@ export async function registrarRecebimento(empresaId: string, _a: ResultadoAcao,
     if (!UUID.test(paciente)) erros.paciente_id = ["Escolha o paciente."];
     const pacote = texto(fd, "pacote_id");
     if (pacote && !UUID.test(pacote)) erros.pacote_id = ["Pacote inválido."];
+    const servico = texto(fd, "servico_id");
+    if (servico && !UUID.test(servico)) erros.servico_id = ["Serviço inválido."];
     const valor = dinheiro(fd, "valor");
     if (!valor) erros.valor = ["Informe o valor."];
     const forma = texto(fd, "forma", 20);
@@ -233,6 +275,7 @@ export async function registrarRecebimento(empresaId: string, _a: ResultadoAcao,
       p_dados: {
         paciente_id: paciente,
         pacote_id: pacote,
+        servico_id: servico,
         descricao: texto(fd, "descricao", 120),
         forma,
         valor,
@@ -275,7 +318,9 @@ export async function salvarAgendamento(empresaId: string, agendaId: string | nu
     const tel = digitos(fd, "telefone_avulso");
     if (!paciente && tel && (tel.length < 10 || tel.length > 13)) erros.telefone_avulso = ["Telefone com DDD."];
     const prof = texto(fd, "profissional_id");
-    if (!UUID.test(prof)) erros.profissional_id = ["Escolha o fisioterapeuta."];
+    if (!UUID.test(prof)) erros.profissional_id = ["Escolha o profissional."];
+    const servico = texto(fd, "servico_id");
+    if (servico && !UUID.test(servico)) erros.servico_id = ["Serviço inválido."];
     const dias = fd
       .getAll("dias_semana")
       .map((d) => Number(d))
@@ -289,6 +334,7 @@ export async function salvarAgendamento(empresaId: string, agendaId: string | nu
       p_dados: {
         inicio: `${dia}T${hora}:00${FUSO}`,
         duracao_min: texto(fd, "duracao_min", 4),
+        servico_id: servico,
         tipo: texto(fd, "tipo", 20),
         paciente_id: paciente,
         nome_avulso: paciente ? "" : texto(fd, "nome_avulso", 120),
@@ -313,7 +359,9 @@ export async function mudarStatusAgenda(empresaId: string, agendaId: string, sta
     const { error } = await ctx.supabase.rpc("fisio_agenda_status", { p_agenda_id: agendaId, p_status: status });
     if (error) return falha(mensagemErro(error));
     revalidar(empresaId);
-    return sucesso(status === "confirmado" ? "Presença confirmada." : status === "faltou" ? "Falta registrada." : "Agenda atualizada.");
+    return sucesso(
+      status === "confirmado" ? "Presença confirmada." : status === "faltou" ? "Falta registrada." : status === "realizado" ? "Atendimento registrado." : "Agenda atualizada.",
+    );
   });
 }
 

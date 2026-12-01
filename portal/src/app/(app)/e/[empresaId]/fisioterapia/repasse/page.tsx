@@ -12,7 +12,7 @@ import { hojeClinica } from "@/lib/veterinaria/contexto";
 import { formatarCompetencia } from "@/lib/formatos";
 import { formatarMoeda } from "@/lib/dinheiro";
 
-export const metadata: Metadata = { title: "Repasse dos fisioterapeutas" };
+export const metadata: Metadata = { title: "Repasse dos profissionais" };
 
 function somarMes(mes: string, n: number) {
   const [a, m] = mes.split("-").map(Number);
@@ -33,8 +33,8 @@ export default async function PaginaRepasse({ params, searchParams }: PageProps<
   return (
     <>
       <CabecalhoPagina
-        titulo="Repasse dos fisioterapeutas"
-        descricao="Sessões e avaliações realizadas no mês por fisioterapeuta e o valor a repassar (percentual de cada um sobre o valor das sessões)."
+        titulo="Repasse dos profissionais"
+        descricao="Atendimentos e avaliações realizados no mês por profissional e o valor a repassar (percentual de cada um sobre o valor dos atendimentos)."
         voltar={{ href: base, rotulo: "Painel da clínica" }}
       />
       <div className="mb-4 flex items-center gap-2">
@@ -57,11 +57,11 @@ export default async function PaginaRepasse({ params, searchParams }: PageProps<
             <Table>
               <THead>
                 <Tr>
-                  <Th>Fisioterapeuta</Th>
-                  <Th className="text-right">Sessões</Th>
+                  <Th>Profissional</Th>
+                  <Th className="text-right">Atendimentos</Th>
                   <Th className="hidden text-right sm:table-cell">Avaliações</Th>
                   <Th className="hidden text-right sm:table-cell">Faltas</Th>
-                  <Th className="hidden text-right md:table-cell">Valor das sessões</Th>
+                  <Th className="hidden text-right md:table-cell">Valor dos atendimentos</Th>
                   <Th className="text-right">Repasse</Th>
                 </Tr>
               </THead>
@@ -92,10 +92,10 @@ export default async function PaginaRepasse({ params, searchParams }: PageProps<
           </CardContent>
         </Card>
       ) : (
-        <EstadoVazio icone={HandCoins} titulo="Nenhum fisioterapeuta cadastrado" />
+        <EstadoVazio icone={HandCoins} titulo="Nenhum profissional cadastrado" />
       )}
       <p className="mt-3 text-xs text-muted-foreground">
-        Valor de cada sessão: o do pacote dividido pelo número de sessões; sem pacote, o valor da sessão avulsa (Configurações da clínica). O pagamento do repasse é lançado
+        Valor de cada atendimento: o do pacote dividido pelo número de sessões; sem pacote, o valor do serviço ou, sem ele, o da sessão avulsa (Configurações da clínica). O pagamento do repasse é lançado
         no Financeiro como despesa.
       </p>
     </>

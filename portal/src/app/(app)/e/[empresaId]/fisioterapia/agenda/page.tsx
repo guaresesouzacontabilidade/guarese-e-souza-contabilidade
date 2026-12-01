@@ -39,9 +39,18 @@ export default async function PaginaAgendaFisio({ params, searchParams }: PagePr
     <>
       <CabecalhoPagina
         titulo="Agenda"
-        descricao="Avaliações, sessões, reavaliações e grupos, por fisioterapeuta. Sessões repetidas entram no pacote do paciente."
+        descricao="Os horários de todos os serviços (fisioterapia, pilates, estética, massagem...), por profissional. Horários repetidos entram no pacote do paciente."
         voltar={{ href: base, rotulo: "Painel da clínica" }}
-        acoes={<DialogoAgendamento empresaId={empresaId} profissionais={opcoes.profissionais} pacientes={opcoes.pacientes} dia={dia} duracaoPadrao={agendaSemana.duracaoPadrao} />}
+        acoes={
+          <DialogoAgendamento
+            empresaId={empresaId}
+            profissionais={opcoes.profissionais}
+            pacientes={opcoes.pacientes}
+            servicos={opcoes.servicos}
+            dia={dia}
+            duracaoPadrao={agendaSemana.duracaoPadrao}
+          />
+        }
       />
       <div className="mb-3 flex flex-wrap gap-2">
         <Link href={link(dia, null)} className={`rounded-full border px-3 py-1 text-sm ${!prof ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted"}`}>
@@ -99,6 +108,7 @@ export default async function PaginaAgendaFisio({ params, searchParams }: PagePr
               podeAtender={Boolean(ctx.profissional)}
               profissionais={opcoes.profissionais}
               pacientes={opcoes.pacientes}
+              servicos={opcoes.servicos}
               duracaoPadrao={agendaSemana.duracaoPadrao}
               confirmacao={agendaSemana.confirmacao}
             />

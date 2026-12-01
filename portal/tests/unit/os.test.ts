@@ -196,4 +196,14 @@ describe("confirmação da fisioterapia pelo WhatsApp", () => {
     ]);
     expect(parametrosConfirmacaoFisio({ paciente: "  ", hora: "08:30", clinica: "X", link: "l" })[0]).toBe("paciente");
   });
+
+  it("a mensagem manual da recepção leva o serviço e o link de confirmação (no lugar de {link} ou no fim)", async () => {
+    const { mensagemConfirmacao } = await import("@/lib/fisioterapia/rotulos");
+    const dados = { paciente: "Ana Paula", clinica: "Clínica X", data: "01/12/2026", hora: "14:00", profissional: "Diego", servico: "Massagem", link: "https://portal/confirmar/abc" };
+    expect(mensagemConfirmacao("Olá, {paciente}! {servico} em {data} às {hora} com {profissional}. Confirme: {link}", dados)).toBe(
+      "Olá, Ana! Massagem em 01/12/2026 às 14:00 com Diego. Confirme: https://portal/confirmar/abc",
+    );
+    expect(mensagemConfirmacao("Olá, {paciente}! Sessão em {data}.", dados)).toBe("Olá, Ana! Sessão em 01/12/2026.\n\nConfirme ou desmarque por aqui: https://portal/confirmar/abc");
+    expect(mensagemConfirmacao("Olá! {servico} às {hora}.", { ...dados, servico: "", link: null })).toBe("Olá! atendimento às 14:00.");
+  });
 });

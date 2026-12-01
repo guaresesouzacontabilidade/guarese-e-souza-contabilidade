@@ -69,6 +69,122 @@ function diasAnteriores(ate: string, n: number, dias: number[]) {
   return r;
 }
 
+const MENSAGEM_DEMO =
+  "Olá, {paciente}! Aqui é da {clinica}. Confirmando o seu horário de {servico} em {data} às {hora} com {profissional}. Confirme ou desmarque por aqui: {link} (DEMONSTRAÇÃO)";
+
+function diaUtilAPartir(data: string) {
+  let d = data;
+  while ([0, 6].includes(diaSemana(d))) d = somarDias(d, 1);
+  return d;
+}
+
+/**
+ * Serviços da clínica de demonstração (FICTÍCIOS): fisioterapia, avaliação,
+ * pilates, drenagem linfática, limpeza de pele e massagem, com uma esteticista
+ * e um massoterapeuta (só agenda e recebimento, sem prontuário), um pacote de
+ * drenagem, horários de hoje com o link de confirmação e um recebimento.
+ */
+async function semearServicosClinica(admin: SupabaseClient, empresaId: string, dona: SupabaseClient, recepcao: SupabaseClient) {
+  const { data: atuais } = await admin.from("fisio_profissionais").select("id, nome").eq("empresa_id", empresaId);
+  const idDe = (prefixo: string) => (atuais ?? []).find((p) => (p.nome as string).startsWith(prefixo))?.id as string | undefined;
+  const camila = idDe("Camila");
+  const rafael = idDe("Rafael");
+  const juliana = idDe("Juliana");
+  const novoProf = async (nome: string, dados: Record<string, unknown>) =>
+    ok(nome, await dona.rpc("fisio_profissional_salvar", { p_empresa_id: empresaId, p_id: null, p_dados: { nome, ...dados } as never })) as string;
+  const patricia = await novoProf("Patrícia Gomes Arantes (fictícia)", { profissao: "esteticista", especialidade: "Estética corporal e facial", cor: "#f59e0b", repasse_percentual: "40" });
+  const diego = await novoProf("Diego Santana Melo (fictício)", { profissao: "massoterapeuta", especialidade: "Massagem relaxante e terapêutica", cor: "#7c3aed", repasse_percentual: "40" });
+
+  const servico = async (nome: string, dados: Record<string, unknown>, profissionais: (string | undefined)[]) =>
+    ok(
+      `serviço ${nome}`,
+      await dona.rpc("fisio_servico_salvar", {
+        p_empresa_id: empresaId,
+        p_id: null,
+        p_dados: { nome, ...dados, profissionais: profissionais.filter(Boolean) } as never,
+      }),
+    ) as string;
+  await servico("Fisioterapia", { tipo: "sessao", duracao_min: "50", valor: "120", cor: "#2563eb", ordem: "1" }, [camila, rafael]);
+  await servico("Avaliação fisioterapêutica", { tipo: "avaliacao", duracao_min: "60", valor: "150", cor: "#0ea5e9", ordem: "2" }, [camila, rafael]);
+  await servico("Pilates", { tipo: "grupo", duracao_min: "55", valor: "90", cor: "#db2777", ordem: "3" }, [juliana]);
+  const drenagem = await servico("Drenagem linfática", { tipo: "sessao", duracao_min: "60", valor: "130", cor: "#f59e0b", ordem: "4" }, [patricia]);
+  const limpeza = await servico("Limpeza de pele", { tipo: "sessao", duracao_min: "90", valor: "160", cor: "#eab308", ordem: "5" }, [patricia]);
+  const massagem = await servico("Massagem relaxante", { tipo: "sessao", duracao_min: "60", valor: "120", cor: "#7c3aed", ordem: "6" }, [diego]);
+  await admin.from("fisio_config").update({ mensagem_confirmacao: MENSAGEM_DEMO }).eq("empresa_id", empresaId);
+
+  // Cliente da estética (com o consentimento LGPD) e um pacote de drenagem
+  const beatriz = ok(
+    "cliente da estética",
+    await recepcao.rpc("fisio_paciente_salvar", {
+      p_empresa_id: empresaId,
+      p_id: null,
+      p_dados: {
+        nome: "Beatriz Lopes Andrade (fictícia)",
+        cpf: cpfValido("427777002"),
+        nascimento: "1990-03-14",
+        genero: "feminino",
+        profissao: "Arquiteta",
+        telefone: "63999527722",
+        cidade: "Palmas",
+        uf: "TO",
+        aceita_whatsapp: true,
+        consentimento: true,
+      },
+    }),
+  ) as string;
+  const h = hoje();
+  const pacote = ok(
+    "pacote de drenagem",
+    await recepcao.rpc("fisio_pacote_salvar", {
+      p_empresa_id: empresaId,
+      p_id: null,
+      p_dados: { paciente_id: beatriz, servico_id: drenagem, sessoes: "10", valor_total: "1100.00", inicio: h },
+    }),
+  ) as string;
+  ok(
+    "recebimento do pacote de drenagem",
+    await recepcao.rpc("fisio_recebimento_registrar", {
+      p_empresa_id: empresaId,
+      p_dados: { paciente_id: beatriz, pacote_id: pacote, forma: "pix", valor: "550.00" },
+    }),
+  );
+
+  // Horários de hoje (dia útil) pelos serviços: a duração e o tipo vêm do serviço
+  const dia = diaUtilAPartir(h);
+  const agendar = async (nome: string, dados: Record<string, unknown>) =>
+    ok(nome, await recepcao.rpc("fisio_agenda_salvar", { p_empresa_id: empresaId, p_id: null, p_dados: dados as never }));
+  await agendar("drenagem de hoje", { paciente_id: beatriz, servico_id: drenagem, profissional_id: patricia, inicio: momento(dia, "14:00"), sala: "Sala de estética" });
+  await agendar("drenagem das próximas semanas", {
+    paciente_id: beatriz,
+    servico_id: drenagem,
+    profissional_id: patricia,
+    inicio: momento(somarDias(dia, 1), "14:00"),
+    dias_semana: [2, 4],
+    semanas: 2,
+    sala: "Sala de estética",
+  });
+  await agendar("limpeza de pele sem cadastro", {
+    nome_avulso: "Renata Alves (fictícia) — primeira vez",
+    telefone_avulso: "63999538877",
+    servico_id: limpeza,
+    profissional_id: patricia,
+    inicio: momento(dia, "15:30"),
+    sala: "Sala de estética",
+    observacoes: "Veio pela indicação de uma cliente. (DEMONSTRAÇÃO)",
+  });
+  const { data: ana } = await admin.from("fisio_pacientes").select("id").eq("empresa_id", empresaId).like("nome", "Ana Beatriz%").maybeSingle();
+  if (ana) {
+    await agendar("massagem de hoje", { paciente_id: ana.id, servico_id: massagem, profissional_id: diego, inicio: momento(dia, "17:00"), sala: "Sala de massagem" });
+    ok(
+      "recebimento da massagem",
+      await recepcao.rpc("fisio_recebimento_registrar", {
+        p_empresa_id: empresaId,
+        p_dados: { paciente_id: ana.id, servico_id: massagem, forma: "cartao_debito", valor: "120.00" },
+      }),
+    );
+  }
+}
+
 type Caso = {
   chave: string;
   nome: string;
@@ -330,7 +446,20 @@ export async function semearFisioterapia(
   const { data: existente } = await admin.from("empresas").select("id").eq("documento", documento).maybeSingle();
   if (existente) {
     const { count } = await admin.from("fisio_pacientes").select("id", { count: "exact", head: true }).eq("empresa_id", existente.id);
-    if (count) return false;
+    if (count) {
+      // Clínica já criada: completa com os serviços (estética, massagem, pilates) se ainda não tiver
+      const { count: servicos } = await admin.from("fisio_servicos").select("id", { count: "exact", head: true }).eq("empresa_id", existente.id);
+      if (servicos) return false;
+      const dona = await sessao(admin, conexao.url, conexao.publica, `fisioterapia@${opcoes.dominio}`);
+      const recepcao = await sessao(admin, conexao.url, conexao.publica, `recepcao.fisio@${opcoes.dominio}`);
+      try {
+        await semearServicosClinica(admin, existente.id as string, dona, recepcao);
+      } finally {
+        await dona.auth.signOut();
+        await recepcao.auth.signOut();
+      }
+      return true;
+    }
   }
   const empresaId =
     (existente?.id as string | undefined) ??
@@ -401,7 +530,7 @@ export async function semearFisioterapia(
           valor_sessao: "120",
           falta_desconta_sessao: false,
           mensagem_confirmacao:
-            "Olá, {paciente}! Aqui é da {clinica}. Confirmando a sua sessão de fisioterapia em {data} às {hora} com {profissional}. Pode confirmar? (DEMONSTRAÇÃO)",
+            MENSAGEM_DEMO,
         },
       }),
     );
@@ -765,6 +894,9 @@ export async function semearFisioterapia(
         },
       }),
     );
+
+    // Outros serviços da clínica (estética, massagem, pilates) com os seus profissionais
+    await semearServicosClinica(admin, empresaId, dona, recepcao);
   } finally {
     await dona.auth.signOut();
     await recepcao.auth.signOut();

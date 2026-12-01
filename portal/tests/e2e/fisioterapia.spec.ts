@@ -81,7 +81,7 @@ test("recepção cadastra e agenda; fisioterapeuta evolui e assina; prontuário 
 
   await recepcao.getByRole("button", { name: "Agendar" }).first().click();
   const ag = recepcao.getByRole("dialog");
-  await ag.getByLabel("Fisioterapeuta").selectOption({ label: "Camila Rocha Veloso (fictícia)" });
+  await ag.getByLabel("Profissional").selectOption({ label: "Camila Rocha Veloso (fictícia)" });
   await ag.getByLabel("Tipo").selectOption("sessao");
   await ag.getByLabel("Primeiro dia").fill(hoje());
   await ag.getByLabel("Hora").fill("06:00");

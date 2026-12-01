@@ -3,6 +3,7 @@ import type { ContextoFisio } from "@/lib/fisioterapia/contexto";
 import { diaLocal, horaLocal, limitesDoDia } from "@/lib/veterinaria/rotulos";
 import { formatarData } from "@/lib/formatos";
 import { linkWhatsapp, mensagemConfirmacao } from "@/lib/fisioterapia/rotulos";
+import { envPublico } from "@/lib/env";
 
 export interface LinhaAgenda {
   id: string;
@@ -17,13 +18,16 @@ export interface LinhaAgenda {
   serie_id: string | null;
   profissional_id: string | null;
   pacote_id: string | null;
+  servico_id: string | null;
   motivo: string | null;
+  confirmacao_codigo: string | null;
   confirmacao_envio: string | null;
   confirmacao_destino: string | null;
   confirmacao_resposta: string | null;
   confirmacao_erro: string | null;
   paciente: { id: string; nome: string; telefone: string | null; aceita_whatsapp: boolean; convenio: string | null } | null;
-  profissional: { nome: string; cor: string } | null;
+  profissional: { nome: string; cor: string; profissao: string } | null;
+  servico: { nome: string; cor: string | null } | null;
 }
 
 /** Agenda de um período, com o link de confirmação pelo WhatsApp e o registro do prontuário já aberto (para o fisioterapeuta). */
@@ -31,7 +35,7 @@ export async function carregarAgenda(ctx: ContextoFisio, empresaId: string, de: 
   let q = ctx.supabase
     .from("fisio_agenda")
     .select(
-      "id, inicio, duracao_min, tipo, status, sala, observacoes, nome_avulso, telefone_avulso, serie_id, profissional_id, pacote_id, motivo, confirmacao_envio, confirmacao_destino, confirmacao_resposta, confirmacao_erro, paciente:fisio_pacientes(id, nome, telefone, aceita_whatsapp, convenio), profissional:fisio_profissionais(nome, cor)",
+      "id, inicio, duracao_min, tipo, status, sala, observacoes, nome_avulso, telefone_avulso, serie_id, profissional_id, pacote_id, servico_id, motivo, confirmacao_codigo, confirmacao_envio, confirmacao_destino, confirmacao_resposta, confirmacao_erro, paciente:fisio_pacientes(id, nome, telefone, aceita_whatsapp, convenio), profissional:fisio_profissionais(nome, cor, profissao), servico:fisio_servicos(nome, cor)",
     )
     .eq("empresa_id", empresaId)
     .gte("inicio", limitesDoDia(de).inicio)
@@ -56,7 +60,8 @@ export async function carregarAgenda(ctx: ContextoFisio, empresaId: string, de: 
     for (const e of ev ?? []) if (e.agendamento_id) registros.set(e.agendamento_id, { tipo: "evolucao", id: e.id });
   }
   const clinica = cfg?.nome_clinica || empresa?.nome_fantasia || empresa?.razao_social || "clínica";
-  const modelo = cfg?.mensagem_confirmacao ?? "Olá, {paciente}! Confirmando a sua sessão em {data} às {hora}.";
+  const modelo = cfg?.mensagem_confirmacao ?? "Olá, {paciente}! Confirmando o seu horário de {servico} em {data} às {hora}. Confirme ou desmarque por aqui: {link}";
+  const site = envPublico.siteUrl();
   return {
     duracaoPadrao: cfg?.duracao_padrao_min ?? 50,
     /** Confirmação automática pelo WhatsApp da clínica ligada (e se está no modo teste) */
@@ -69,16 +74,50 @@ export async function carregarAgenda(ctx: ContextoFisio, empresaId: string, de: 
         data: formatarData(diaLocal(l.inicio)),
         hora: horaLocal(l.inicio),
         profissional: l.profissional?.nome ?? "a equipe",
+        servico: l.servico?.nome ?? "",
+        // Link para o paciente confirmar ou desmarcar (o mesmo do envio automático)
+        link: l.confirmacao_codigo ? `${site}/confirmar/${l.confirmacao_codigo}` : null,
       });
       return { ...l, whatsapp: linkWhatsapp(telefone, texto), registro: registros.get(l.id) ?? null };
     }),
   };
 }
 
+export interface ServicoOpcao {
+  id: string;
+  nome: string;
+  tipo: string;
+  duracao_min: number;
+  valor: number;
+  ativo: boolean;
+  /** Profissionais que atendem (vazio = todos). */
+  profissionais: string[];
+}
+
 export async function opcoesClinica(ctx: ContextoFisio, empresaId: string) {
-  const [{ data: profissionais }, { data: pacientes }] = await Promise.all([
-    ctx.supabase.from("fisio_profissionais").select("id, nome, cor").eq("empresa_id", empresaId).eq("ativo", true).order("nome"),
+  const [{ data: profissionais }, { data: pacientes }, { data: servicos }] = await Promise.all([
+    ctx.supabase.from("fisio_profissionais").select("id, nome, cor, profissao").eq("empresa_id", empresaId).eq("ativo", true).order("nome"),
     ctx.supabase.from("fisio_pacientes").select("id, nome").eq("empresa_id", empresaId).eq("ativo", true).order("nome").limit(2000),
+    ctx.supabase
+      .from("fisio_servicos")
+      .select("id, nome, tipo, duracao_min, valor, ativo, profissionais:fisio_servico_profissionais(profissional_id)")
+      .eq("empresa_id", empresaId)
+      .order("ordem")
+      .order("nome"),
   ]);
-  return { profissionais: profissionais ?? [], pacientes: pacientes ?? [] };
+  return {
+    profissionais: profissionais ?? [],
+    pacientes: pacientes ?? [],
+    servicos: (servicos ?? []).map(
+      (s): ServicoOpcao => ({
+        id: s.id,
+        nome: s.nome,
+        tipo: s.tipo,
+        duracao_min: s.duracao_min,
+        valor: Number(s.valor),
+        ativo: s.ativo,
+        profissionais: (s.profissionais ?? []).map((x) => x.profissional_id),
+      }),
+    ),
+  };
 }

@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { horaLocal, diaLocal } from "@/lib/veterinaria/rotulos";
 import { formatarTelefone } from "@/lib/formatos";
 import { CONFIRMACAO_ENVIO, STATUS_AGENDA, TIPOS_AGENDA } from "@/lib/fisioterapia/rotulos";
-import { AcoesAgendamento, DialogoAgendamento } from "./agenda";
+import { AcoesAgendamento, DialogoAgendamento, type OpcaoServico } from "./agenda";
 
 type Linha = {
   id: string;
@@ -17,32 +17,36 @@ type Linha = {
   telefone_avulso: string | null;
   serie_id: string | null;
   profissional_id: string | null;
+  servico_id?: string | null;
   motivo: string | null;
   confirmacao_envio?: string | null;
   confirmacao_destino?: string | null;
   confirmacao_resposta?: string | null;
   confirmacao_erro?: string | null;
   paciente: { id: string; nome: string; telefone: string | null; convenio: string | null } | null;
-  profissional: { nome: string; cor: string } | null;
+  profissional: { nome: string; cor: string; profissao?: string } | null;
+  servico?: { nome: string; cor: string | null } | null;
   whatsapp: string | null;
   registro: { tipo: "avaliacao" | "evolucao"; id: string } | null;
 };
 
-/** Lista de horários (painel e agenda): hora, paciente, fisioterapeuta, situação e ações. */
+/** Lista de horários (painel e agenda): hora, paciente, serviço, profissional, situação e ações. */
 export function ListaAgenda({
   empresaId,
   linhas,
   podeAtender,
   profissionais,
   pacientes,
+  servicos = [],
   duracaoPadrao,
   confirmacao = { ativa: false, teste: false },
 }: {
   empresaId: string;
   linhas: Linha[];
   podeAtender: boolean;
-  profissionais: { id: string; nome: string }[];
+  profissionais: { id: string; nome: string; profissao?: string }[];
   pacientes: { id: string; nome: string }[];
+  servicos?: OpcaoServico[];
   duracaoPadrao: number;
   /** Confirmação automática pelo WhatsApp da clínica (e se está no modo teste) */
   confirmacao?: { ativa: boolean; teste: boolean };
@@ -54,6 +58,7 @@ export function ListaAgenda({
         const st = STATUS_AGENDA[a.status];
         const encerrado = ["cancelado", "faltou"].includes(a.status);
         const editavel = ["agendado", "confirmado", "chegou"].includes(a.status);
+        const semProntuario = Boolean(a.profissional?.profissao && a.profissional.profissao !== "fisioterapeuta");
         return (
           <li key={a.id} className={`flex flex-col gap-2 py-3 ${encerrado ? "opacity-60" : ""}`}>
             <div className="flex min-w-0 flex-1 gap-3">
@@ -71,7 +76,7 @@ export function ListaAgenda({
                   <span className="font-medium">{a.nome_avulso}</span>
                 )}
                 <p className="text-xs text-muted-foreground">
-                  {TIPOS_AGENDA[a.tipo] ?? a.tipo} · {a.profissional?.nome ?? "—"}
+                  {a.servico?.nome ?? TIPOS_AGENDA[a.tipo] ?? a.tipo} · {a.profissional?.nome ?? "—"}
                   {a.sala ? ` · ${a.sala}` : ""}
                   {a.paciente?.convenio ? ` · ${a.paciente.convenio}` : ""}
                   {!a.paciente ? ` · sem cadastro${a.telefone_avulso ? ` · ${formatarTelefone(a.telefone_avulso)}` : ""}` : ""}
@@ -105,6 +110,7 @@ export function ListaAgenda({
                   empresaId={empresaId}
                   profissionais={profissionais}
                   pacientes={pacientes}
+                  servicos={servicos}
                   duracaoPadrao={duracaoPadrao}
                   agendamento={{
                     id: a.id,
@@ -116,6 +122,7 @@ export function ListaAgenda({
                     nome_avulso: a.nome_avulso,
                     telefone_avulso: a.telefone_avulso,
                     profissional_id: a.profissional_id,
+                    servico_id: a.servico_id ?? null,
                     sala: a.sala,
                     observacoes: a.observacoes,
                   }}
@@ -126,6 +133,7 @@ export function ListaAgenda({
                 agendaId={a.id}
                 status={a.status}
                 tipo={a.tipo}
+                semProntuario={semProntuario}
                 podeAtender={podeAtender}
                 temPaciente={Boolean(a.paciente)}
                 temSerie={Boolean(a.serie_id)}

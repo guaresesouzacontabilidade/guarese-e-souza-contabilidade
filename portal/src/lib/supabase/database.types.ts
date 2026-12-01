@@ -2539,13 +2539,13 @@ isOneToOne: false
                   ]
                 },"fisio_agenda": {
                   Row: {
-                    "confirmacao_codigo": string | null,"confirmacao_destino": string | null,"confirmacao_enviada_em": string | null,"confirmacao_envio": string | null,"confirmacao_erro": string | null,"confirmacao_respondida_em": string | null,"confirmacao_resposta": string | null,"confirmado_em": string | null,"created_at": string,"criado_por": string | null,"duracao_min": number,"empresa_id": string,"id": string,"inicio": string,"motivo": string | null,"nome_avulso": string | null,"observacoes": string | null,"paciente_id": string | null,"pacote_id": string | null,"profissional_id": string | null,"sala": string | null,"serie_id": string | null,"status": string,"telefone_avulso": string | null,"tipo": string,"updated_at": string
+                    "confirmacao_codigo": string | null,"confirmacao_destino": string | null,"confirmacao_enviada_em": string | null,"confirmacao_envio": string | null,"confirmacao_erro": string | null,"confirmacao_respondida_em": string | null,"confirmacao_resposta": string | null,"confirmado_em": string | null,"created_at": string,"criado_por": string | null,"duracao_min": number,"empresa_id": string,"id": string,"inicio": string,"motivo": string | null,"nome_avulso": string | null,"observacoes": string | null,"paciente_id": string | null,"pacote_id": string | null,"profissional_id": string | null,"sala": string | null,"serie_id": string | null,"servico_id": string | null,"status": string,"telefone_avulso": string | null,"tipo": string,"updated_at": string
                   }
                   Insert: {
-                    "confirmacao_codigo"?: string | null,"confirmacao_destino"?: string | null,"confirmacao_enviada_em"?: string | null,"confirmacao_envio"?: string | null,"confirmacao_erro"?: string | null,"confirmacao_respondida_em"?: string | null,"confirmacao_resposta"?: string | null,"confirmado_em"?: string | null,"created_at"?: string,"criado_por"?: string | null,"duracao_min"?: number,"empresa_id": string,"id"?: string,"inicio": string,"motivo"?: string | null,"nome_avulso"?: string | null,"observacoes"?: string | null,"paciente_id"?: string | null,"pacote_id"?: string | null,"profissional_id"?: string | null,"sala"?: string | null,"serie_id"?: string | null,"status"?: string,"telefone_avulso"?: string | null,"tipo"?: string,"updated_at"?: string
+                    "confirmacao_codigo"?: string | null,"confirmacao_destino"?: string | null,"confirmacao_enviada_em"?: string | null,"confirmacao_envio"?: string | null,"confirmacao_erro"?: string | null,"confirmacao_respondida_em"?: string | null,"confirmacao_resposta"?: string | null,"confirmado_em"?: string | null,"created_at"?: string,"criado_por"?: string | null,"duracao_min"?: number,"empresa_id": string,"id"?: string,"inicio": string,"motivo"?: string | null,"nome_avulso"?: string | null,"observacoes"?: string | null,"paciente_id"?: string | null,"pacote_id"?: string | null,"profissional_id"?: string | null,"sala"?: string | null,"serie_id"?: string | null,"servico_id"?: string | null,"status"?: string,"telefone_avulso"?: string | null,"tipo"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "confirmacao_codigo"?: string | null,"confirmacao_destino"?: string | null,"confirmacao_enviada_em"?: string | null,"confirmacao_envio"?: string | null,"confirmacao_erro"?: string | null,"confirmacao_respondida_em"?: string | null,"confirmacao_resposta"?: string | null,"confirmado_em"?: string | null,"created_at"?: string,"criado_por"?: string | null,"duracao_min"?: number,"empresa_id"?: string,"id"?: string,"inicio"?: string,"motivo"?: string | null,"nome_avulso"?: string | null,"observacoes"?: string | null,"paciente_id"?: string | null,"pacote_id"?: string | null,"profissional_id"?: string | null,"sala"?: string | null,"serie_id"?: string | null,"status"?: string,"telefone_avulso"?: string | null,"tipo"?: string,"updated_at"?: string
+                    "confirmacao_codigo"?: string | null,"confirmacao_destino"?: string | null,"confirmacao_enviada_em"?: string | null,"confirmacao_envio"?: string | null,"confirmacao_erro"?: string | null,"confirmacao_respondida_em"?: string | null,"confirmacao_resposta"?: string | null,"confirmado_em"?: string | null,"created_at"?: string,"criado_por"?: string | null,"duracao_min"?: number,"empresa_id"?: string,"id"?: string,"inicio"?: string,"motivo"?: string | null,"nome_avulso"?: string | null,"observacoes"?: string | null,"paciente_id"?: string | null,"pacote_id"?: string | null,"profissional_id"?: string | null,"sala"?: string | null,"serie_id"?: string | null,"servico_id"?: string | null,"status"?: string,"telefone_avulso"?: string | null,"tipo"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2577,6 +2577,12 @@ isOneToOne: false
       columns: ["empresa_id","profissional_id"]
 isOneToOne: false
       referencedRelation: "fisio_profissionais"
+      referencedColumns: ["empresa_id","id"]
+    },{
+      foreignKeyName: "fisio_agenda_servico_fk"
+      columns: ["empresa_id","servico_id"]
+isOneToOne: false
+      referencedRelation: "fisio_servicos"
       referencedColumns: ["empresa_id","id"]
     }
                   ]
@@ -2773,13 +2779,13 @@ isOneToOne: false
                   ]
                 },"fisio_pacotes": {
                   Row: {
-                    "convenio": string | null,"created_at": string,"criado_por": string | null,"descricao": string,"empresa_id": string,"guia": string | null,"id": string,"inicio": string,"observacao": string | null,"paciente_id": string,"sessoes": number,"status": string,"updated_at": string,"validade": string | null,"valor_total": number
+                    "convenio": string | null,"created_at": string,"criado_por": string | null,"descricao": string,"empresa_id": string,"guia": string | null,"id": string,"inicio": string,"observacao": string | null,"paciente_id": string,"servico_id": string | null,"sessoes": number,"status": string,"updated_at": string,"validade": string | null,"valor_total": number
                   }
                   Insert: {
-                    "convenio"?: string | null,"created_at"?: string,"criado_por"?: string | null,"descricao": string,"empresa_id": string,"guia"?: string | null,"id"?: string,"inicio": string,"observacao"?: string | null,"paciente_id": string,"sessoes": number,"status"?: string,"updated_at"?: string,"validade"?: string | null,"valor_total"?: number
+                    "convenio"?: string | null,"created_at"?: string,"criado_por"?: string | null,"descricao": string,"empresa_id": string,"guia"?: string | null,"id"?: string,"inicio": string,"observacao"?: string | null,"paciente_id": string,"servico_id"?: string | null,"sessoes": number,"status"?: string,"updated_at"?: string,"validade"?: string | null,"valor_total"?: number
                   }
                   Update: {
-                    "convenio"?: string | null,"created_at"?: string,"criado_por"?: string | null,"descricao"?: string,"empresa_id"?: string,"guia"?: string | null,"id"?: string,"inicio"?: string,"observacao"?: string | null,"paciente_id"?: string,"sessoes"?: number,"status"?: string,"updated_at"?: string,"validade"?: string | null,"valor_total"?: number
+                    "convenio"?: string | null,"created_at"?: string,"criado_por"?: string | null,"descricao"?: string,"empresa_id"?: string,"guia"?: string | null,"id"?: string,"inicio"?: string,"observacao"?: string | null,"paciente_id"?: string,"servico_id"?: string | null,"sessoes"?: number,"status"?: string,"updated_at"?: string,"validade"?: string | null,"valor_total"?: number
                   }
                   Relationships: [
                     {
@@ -2800,17 +2806,23 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "fisio_pacientes"
       referencedColumns: ["empresa_id","id"]
+    },{
+      foreignKeyName: "fisio_pacotes_servico_fk"
+      columns: ["empresa_id","servico_id"]
+isOneToOne: false
+      referencedRelation: "fisio_servicos"
+      referencedColumns: ["empresa_id","id"]
     }
                   ]
                 },"fisio_profissionais": {
                   Row: {
-                    "ativo": boolean,"cor": string,"created_at": string,"crefito": string,"crefito_regiao": number,"email": string | null,"empresa_id": string,"especialidade": string | null,"id": string,"nome": string,"perfil_id": string | null,"repasse_percentual": number,"responsavel_tecnico": boolean,"telefone": string | null,"updated_at": string
+                    "ativo": boolean,"conselho": string | null,"cor": string,"created_at": string,"crefito": string | null,"crefito_regiao": number | null,"email": string | null,"empresa_id": string,"especialidade": string | null,"id": string,"nome": string,"perfil_id": string | null,"profissao": string,"repasse_percentual": number,"responsavel_tecnico": boolean,"telefone": string | null,"updated_at": string
                   }
                   Insert: {
-                    "ativo"?: boolean,"cor"?: string,"created_at"?: string,"crefito": string,"crefito_regiao": number,"email"?: string | null,"empresa_id": string,"especialidade"?: string | null,"id"?: string,"nome": string,"perfil_id"?: string | null,"repasse_percentual"?: number,"responsavel_tecnico"?: boolean,"telefone"?: string | null,"updated_at"?: string
+                    "ativo"?: boolean,"conselho"?: string | null,"cor"?: string,"created_at"?: string,"crefito"?: string | null,"crefito_regiao"?: number | null,"email"?: string | null,"empresa_id": string,"especialidade"?: string | null,"id"?: string,"nome": string,"perfil_id"?: string | null,"profissao"?: string,"repasse_percentual"?: number,"responsavel_tecnico"?: boolean,"telefone"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "ativo"?: boolean,"cor"?: string,"created_at"?: string,"crefito"?: string,"crefito_regiao"?: number,"email"?: string | null,"empresa_id"?: string,"especialidade"?: string | null,"id"?: string,"nome"?: string,"perfil_id"?: string | null,"repasse_percentual"?: number,"responsavel_tecnico"?: boolean,"telefone"?: string | null,"updated_at"?: string
+                    "ativo"?: boolean,"conselho"?: string | null,"cor"?: string,"created_at"?: string,"crefito"?: string | null,"crefito_regiao"?: number | null,"email"?: string | null,"empresa_id"?: string,"especialidade"?: string | null,"id"?: string,"nome"?: string,"perfil_id"?: string | null,"profissao"?: string,"repasse_percentual"?: number,"responsavel_tecnico"?: boolean,"telefone"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2829,13 +2841,13 @@ isOneToOne: false
                   ]
                 },"fisio_recebimentos": {
                   Row: {
-                    "cancelado_em": string | null,"cancelado_motivo": string | null,"created_at": string,"data": string,"descricao": string,"empresa_id": string,"forma": string,"id": string,"lancamento_id": string | null,"observacao": string | null,"paciente_id": string,"pacote_id": string | null,"registrado_por": string | null,"valor": number,"vencimento": string | null
+                    "cancelado_em": string | null,"cancelado_motivo": string | null,"created_at": string,"data": string,"descricao": string,"empresa_id": string,"forma": string,"id": string,"lancamento_id": string | null,"observacao": string | null,"paciente_id": string,"pacote_id": string | null,"registrado_por": string | null,"servico_id": string | null,"valor": number,"vencimento": string | null
                   }
                   Insert: {
-                    "cancelado_em"?: string | null,"cancelado_motivo"?: string | null,"created_at"?: string,"data": string,"descricao": string,"empresa_id": string,"forma": string,"id"?: string,"lancamento_id"?: string | null,"observacao"?: string | null,"paciente_id": string,"pacote_id"?: string | null,"registrado_por"?: string | null,"valor": number,"vencimento"?: string | null
+                    "cancelado_em"?: string | null,"cancelado_motivo"?: string | null,"created_at"?: string,"data": string,"descricao": string,"empresa_id": string,"forma": string,"id"?: string,"lancamento_id"?: string | null,"observacao"?: string | null,"paciente_id": string,"pacote_id"?: string | null,"registrado_por"?: string | null,"servico_id"?: string | null,"valor": number,"vencimento"?: string | null
                   }
                   Update: {
-                    "cancelado_em"?: string | null,"cancelado_motivo"?: string | null,"created_at"?: string,"data"?: string,"descricao"?: string,"empresa_id"?: string,"forma"?: string,"id"?: string,"lancamento_id"?: string | null,"observacao"?: string | null,"paciente_id"?: string,"pacote_id"?: string | null,"registrado_por"?: string | null,"valor"?: number,"vencimento"?: string | null
+                    "cancelado_em"?: string | null,"cancelado_motivo"?: string | null,"created_at"?: string,"data"?: string,"descricao"?: string,"empresa_id"?: string,"forma"?: string,"id"?: string,"lancamento_id"?: string | null,"observacao"?: string | null,"paciente_id"?: string,"pacote_id"?: string | null,"registrado_por"?: string | null,"servico_id"?: string | null,"valor"?: number,"vencimento"?: string | null
                   }
                   Relationships: [
                     {
@@ -2867,6 +2879,56 @@ isOneToOne: false
       columns: ["registrado_por"]
 isOneToOne: false
       referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fisio_recebimentos_servico_fk"
+      columns: ["empresa_id","servico_id"]
+isOneToOne: false
+      referencedRelation: "fisio_servicos"
+      referencedColumns: ["empresa_id","id"]
+    }
+                  ]
+                },"fisio_servico_profissionais": {
+                  Row: {
+                    "empresa_id": string,"profissional_id": string,"servico_id": string
+                  }
+                  Insert: {
+                    "empresa_id": string,"profissional_id": string,"servico_id": string
+                  }
+                  Update: {
+                    "empresa_id"?: string,"profissional_id"?: string,"servico_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fisio_servico_profissionais_empresa_id_profissional_id_fkey"
+      columns: ["empresa_id","profissional_id"]
+isOneToOne: false
+      referencedRelation: "fisio_profissionais"
+      referencedColumns: ["empresa_id","id"]
+    },{
+      foreignKeyName: "fisio_servico_profissionais_empresa_id_servico_id_fkey"
+      columns: ["empresa_id","servico_id"]
+isOneToOne: false
+      referencedRelation: "fisio_servicos"
+      referencedColumns: ["empresa_id","id"]
+    }
+                  ]
+                },"fisio_servicos": {
+                  Row: {
+                    "ativo": boolean,"cor": string | null,"created_at": string,"duracao_min": number,"empresa_id": string,"id": string,"nome": string,"ordem": number,"tipo": string,"updated_at": string,"valor": number
+                  }
+                  Insert: {
+                    "ativo"?: boolean,"cor"?: string | null,"created_at"?: string,"duracao_min"?: number,"empresa_id": string,"id"?: string,"nome": string,"ordem"?: number,"tipo"?: string,"updated_at"?: string,"valor"?: number
+                  }
+                  Update: {
+                    "ativo"?: boolean,"cor"?: string | null,"created_at"?: string,"duracao_min"?: number,"empresa_id"?: string,"id"?: string,"nome"?: string,"ordem"?: number,"tipo"?: string,"updated_at"?: string,"valor"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fisio_servicos_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
       referencedColumns: ["id"]
     }
                   ]
@@ -8289,7 +8351,7 @@ isOneToOne: false
                            },
 "fisio_pacotes_resumo":
 { Args: { "p_empresa_id": string,"p_paciente_id"?: string }; Returns: {
-              "agendadas": number,"convenio": string,"descricao": string,"guia": string,"id": string,"inicio": string,"paciente_id": string,"recebido": number,"sessoes": number,"status": string,"usadas": number,"validade": string,"valor_total": number
+              "agendadas": number,"convenio": string,"descricao": string,"guia": string,"id": string,"inicio": string,"paciente_id": string,"recebido": number,"servico": string,"servico_id": string,"sessoes": number,"status": string,"usadas": number,"validade": string,"valor_total": number
             }[]
                            },
 "fisio_profissional_salvar":
@@ -8308,6 +8370,9 @@ isOneToOne: false
 { Args: { "p_empresa_id": string,"p_mes": string }; Returns: {
               "avaliacoes": number,"faltas": number,"nome": string,"profissional_id": string,"repasse": number,"repasse_percentual": number,"sessoes": number,"valor_sessoes": number
             }[]
+                           },
+"fisio_servico_salvar":
+{ Args: { "p_dados": Json,"p_empresa_id": string,"p_id": string }; Returns: string
                            },
 "formas_pagamento_caixa":
 { Args: { "p_empresa_id": string }; Returns: {

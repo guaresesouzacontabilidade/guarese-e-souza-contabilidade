@@ -9,6 +9,23 @@ export const TIPOS_AGENDA: Record<string, string> = {
   outro: "Outro",
 };
 
+/** Profissões da clínica: só o fisioterapeuta tem prontuário (os outros têm agenda e recebimento). */
+export const PROFISSOES: Record<string, string> = {
+  fisioterapeuta: "Fisioterapeuta",
+  educador_fisico: "Educador físico / instrutor",
+  esteticista: "Esteticista",
+  massoterapeuta: "Massoterapeuta",
+  nutricionista: "Nutricionista",
+  psicologo: "Psicólogo(a)",
+  outro: "Outro",
+};
+
+/** Profissão e registro do profissional para a lista (CREFITO do fisioterapeuta ou o conselho dos outros). */
+export function registroProfissional(p: { profissao: string; crefito: string | null; crefito_regiao: number | null; conselho: string | null }) {
+  if (p.profissao === "fisioterapeuta") return crefitoTexto(p);
+  return [PROFISSOES[p.profissao] ?? "Profissional", p.conselho].filter(Boolean).join(" · ");
+}
+
 export const STATUS_AGENDA: Record<string, { rotulo: string; tom: Tom }> = {
   agendado: { rotulo: "Agendado", tom: "info" },
   confirmado: { rotulo: "Confirmado", tom: "primario" },
@@ -116,13 +133,20 @@ export function idade(nascimento: string | null | undefined, hoje: string): numb
 }
 
 /** Mensagem de confirmação (WhatsApp da clínica, aberto pela recepção) com os dados do horário. */
-export function mensagemConfirmacao(modelo: string, dados: { paciente: string; clinica: string; data: string; hora: string; profissional: string }) {
-  return modelo
+export function mensagemConfirmacao(
+  modelo: string,
+  dados: { paciente: string; clinica: string; data: string; hora: string; profissional: string; servico?: string; link?: string | null },
+) {
+  const texto = modelo
     .replaceAll("{paciente}", dados.paciente.split(" ")[0] ?? dados.paciente)
     .replaceAll("{clinica}", dados.clinica)
     .replaceAll("{data}", dados.data)
     .replaceAll("{hora}", dados.hora)
-    .replaceAll("{profissional}", dados.profissional);
+    .replaceAll("{profissional}", dados.profissional)
+    .replaceAll("{servico}", dados.servico || "atendimento")
+    .replaceAll("{link}", dados.link ?? "");
+  // Mensagem antiga, sem {link}: o link de confirmação vai no fim
+  return dados.link && !modelo.includes("{link}") ? `${texto.trimEnd()}\n\nConfirme ou desmarque por aqui: ${dados.link}` : texto.trimEnd();
 }
 
 /** Link do WhatsApp (wa.me) para o telefone com DDD (Brasil). */
@@ -132,8 +156,8 @@ export function linkWhatsapp(telefone: string | null | undefined, texto: string)
   return `https://wa.me/55${d}?text=${encodeURIComponent(texto)}`;
 }
 
-export function crefitoTexto(p: { crefito: string; crefito_regiao: number } | null | undefined) {
-  return p ? `CREFITO-${p.crefito_regiao} nº ${p.crefito}` : "";
+export function crefitoTexto(p: { crefito: string | null; crefito_regiao: number | null } | null | undefined) {
+  return p?.crefito && p.crefito_regiao ? `CREFITO-${p.crefito_regiao} nº ${p.crefito}` : "";
 }
 
 // -----------------------------------------------------------------------------

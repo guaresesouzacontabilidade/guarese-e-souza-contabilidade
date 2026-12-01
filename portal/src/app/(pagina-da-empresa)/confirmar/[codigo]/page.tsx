@@ -19,6 +19,7 @@ interface Confirmacao {
   clinica: string;
   telefone: string | null;
   endereco: string | null;
+  servico?: string | null;
 }
 
 const FUSO = "America/Araguaina";
@@ -27,7 +28,7 @@ const hora = (iso: string) => new Intl.DateTimeFormat("pt-BR", { hour: "2-digit"
 
 /**
  * Link de confirmação enviado pelo WhatsApp da clínica (sem login). Mostra só o
- * primeiro nome, o dia, a hora e os contatos da clínica; o paciente confirma ou
+ * primeiro nome, o serviço, o dia, a hora e os contatos da clínica; o paciente confirma ou
  * avisa que não vai.
  */
 export default async function ConfirmarAtendimento({ params }: PageProps<"/confirmar/[codigo]">) {
@@ -44,7 +45,7 @@ export default async function ConfirmarAtendimento({ params }: PageProps<"/confi
       <CardHeader className="space-y-1 text-center">
         <p className="text-xs uppercase tracking-wider text-muted-foreground">{c.clinica}</p>
         <CardTitle className="text-xl">{c.paciente ? `Olá, ${c.paciente}!` : "Olá!"}</CardTitle>
-        <p className="text-sm text-muted-foreground">Seu atendimento está marcado para</p>
+        <p className="text-sm text-muted-foreground">{c.servico ? `Seu horário de ${c.servico} está marcado para` : "Seu atendimento está marcado para"}</p>
         <p className="text-lg font-semibold first-letter:uppercase">
           {dia(c.inicio)} às {hora(c.inicio)}
         </p>

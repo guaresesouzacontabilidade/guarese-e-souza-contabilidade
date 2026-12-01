@@ -192,12 +192,29 @@ export interface PacoteForm {
   convenio: string | null;
   guia: string | null;
   status: string;
+  servico_id?: string | null;
 }
 
-/** Pacote de sessões (particular ou convênio, com a guia de autorização). */
-export function DialogoPacote({ empresaId, pacienteId, pacote, hoje }: { empresaId: string; pacienteId: string; pacote?: PacoteForm; hoje: string }) {
+/** Serviço da clínica para escolher no pacote e no recebimento. */
+export type ServicoEscolha = { id: string; nome: string; valor: number; ativo: boolean };
+
+/** Pacote de sessões de um serviço (particular ou convênio, com a guia de autorização). */
+export function DialogoPacote({
+  empresaId,
+  pacienteId,
+  pacote,
+  hoje,
+  servicos = [],
+}: {
+  empresaId: string;
+  pacienteId: string;
+  pacote?: PacoteForm;
+  hoje: string;
+  servicos?: ServicoEscolha[];
+}) {
   const [aberto, setAberto] = React.useState(false);
   const k = pacote;
+  const lista = servicos.filter((x) => x.ativo || x.id === k?.servico_id);
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>
@@ -216,7 +233,19 @@ export function DialogoPacote({ empresaId, pacienteId, pacote, hoje }: { empresa
           {({ estado, pendente }) => (
             <>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Campo rotulo="Descrição" htmlFor="pk-desc" className="sm:col-span-2">
+                {lista.length ? (
+                  <Campo rotulo="Serviço" htmlFor="pk-servico" erro={estado.erros?.servico_id} className="sm:col-span-2" ajuda="As sessões agendadas deste serviço entram no pacote">
+                    <Select id="pk-servico" name="servico_id" defaultValue={k?.servico_id ?? ""}>
+                      <option value="">Qualquer serviço</option>
+                      {lista.map((x) => (
+                        <option key={x.id} value={x.id}>
+                          {x.nome}
+                        </option>
+                      ))}
+                    </Select>
+                  </Campo>
+                ) : null}
+                <Campo rotulo="Descrição" htmlFor="pk-desc" className="sm:col-span-2" ajuda={lista.length ? "Vazio = Pacote de N sessões do serviço" : undefined}>
                   <Input id="pk-desc" name="descricao" maxLength={120} defaultValue={k?.descricao ?? ""} placeholder="Ex.: Pacote 10 sessões — coluna" />
                 </Campo>
                 <Campo rotulo="Sessões" htmlFor="pk-sessoes" obrigatorio erro={estado.erros?.sessoes}>
@@ -258,24 +287,30 @@ export function DialogoPacote({ empresaId, pacienteId, pacote, hoje }: { empresa
   );
 }
 
-/** Recebimento (sessão, avaliação, pacote) que vira lançamento no Financeiro. */
+/** Recebimento (sessão, avaliação, pacote ou outro serviço) que vira lançamento no Financeiro. */
 export function DialogoRecebimento({
   empresaId,
   pacientes,
   pacienteId,
   pacotes,
+  servicos,
   rotulo = "Registrar recebimento",
 }: {
   empresaId: string;
   pacientes: { id: string; nome: string }[];
   pacienteId?: string;
   pacotes?: { id: string; descricao: string; falta: number }[];
+  servicos?: ServicoEscolha[];
   rotulo?: string;
 }) {
   const [aberto, setAberto] = React.useState(false);
   const [forma, setForma] = React.useState("pix");
   const [pacote, setPacote] = React.useState("");
+  const [servico, setServico] = React.useState("");
   const escolhido = pacotes?.find((p) => p.id === pacote);
+  const listaServicos = (servicos ?? []).filter((x) => x.ativo);
+  const servicoEscolhido = !escolhido ? listaServicos.find((x) => x.id === servico) : undefined;
+  const valorSugerido = escolhido ? (escolhido.falta > 0 ? escolhido.falta : 0) : (servicoEscolhido?.valor ?? 0);
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>
@@ -313,9 +348,26 @@ export function DialogoRecebimento({
                   </Select>
                 </Campo>
               ) : null}
+              {!escolhido && listaServicos.length ? (
+                <Campo rotulo="Serviço" htmlFor="rc-servico">
+                  <Select id="rc-servico" name="servico_id" value={servico} onChange={(e) => setServico(e.target.value)}>
+                    <option value="">Outro (escrever na descrição)</option>
+                    {listaServicos.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.nome}
+                      </option>
+                    ))}
+                  </Select>
+                </Campo>
+              ) : null}
               <div className="grid gap-4 sm:grid-cols-2">
                 <Campo rotulo="Descrição" htmlFor="rc-desc" className="sm:col-span-2">
-                  <Input id="rc-desc" name="descricao" maxLength={120} placeholder={escolhido ? escolhido.descricao : "Ex.: Sessão de fisioterapia"} />
+                  <Input
+                    id="rc-desc"
+                    name="descricao"
+                    maxLength={120}
+                    placeholder={escolhido ? escolhido.descricao : servicoEscolhido ? servicoEscolhido.nome : "Ex.: Sessão de fisioterapia"}
+                  />
                 </Campo>
                 <Campo rotulo="Valor (R$)" htmlFor="rc-valor" obrigatorio erro={estado.erros?.valor}>
                   <Input
@@ -323,8 +375,8 @@ export function DialogoRecebimento({
                     name="valor"
                     inputMode="decimal"
                     placeholder="0,00"
-                    key={pacote}
-                    defaultValue={escolhido && escolhido.falta > 0 ? escolhido.falta.toFixed(2).replace(".", ",") : ""}
+                    key={`${pacote}-${servico}`}
+                    defaultValue={valorSugerido > 0 ? valorSugerido.toFixed(2).replace(".", ",") : ""}
                   />
                 </Campo>
                 <Campo rotulo="Forma" htmlFor="rc-forma" erro={estado.erros?.forma}>

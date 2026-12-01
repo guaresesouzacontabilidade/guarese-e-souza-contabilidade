@@ -270,12 +270,12 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
     loja.push({ rotulo: "Vendas", href: `${base}/loja/vendas`, icone: ReceiptText });
     if (p.has("gestao.gerenciar")) configuracoes.push({ rotulo: "Configurações da clínica", href: `${base}/veterinaria/configuracoes`, icone: PawPrint });
   } else if (fisio && p.has("gestao.vender")) {
-    // Clínica de fisioterapia: agenda, pacientes (prontuário só para os fisioterapeutas), pacotes e recebimentos
+    // Clínica (fisioterapia e outros serviços): agenda, pacientes (prontuário só para os fisioterapeutas), pacotes e recebimentos
     fisioterapia.push({ rotulo: "Painel da clínica", href: `${base}/fisioterapia`, icone: Activity, exato: true });
     fisioterapia.push({ rotulo: "Agenda", href: `${base}/fisioterapia/agenda`, icone: CalendarRange });
     fisioterapia.push({ rotulo: "Pacientes", href: `${base}/fisioterapia/pacientes`, icone: Users });
     fisioterapia.push({ rotulo: "Recebimentos", href: `${base}/fisioterapia/recebimentos`, icone: ReceiptText });
-    if (p.has("gestao.gerenciar")) fisioterapia.push({ rotulo: "Repasse dos fisioterapeutas", href: `${base}/fisioterapia/repasse`, icone: HandCoins });
+    if (p.has("gestao.gerenciar")) fisioterapia.push({ rotulo: "Repasse dos profissionais", href: `${base}/fisioterapia/repasse`, icone: HandCoins });
     if (p.has("gestao.gerenciar")) configuracoes.push({ rotulo: "Configurações da clínica", href: `${base}/fisioterapia/configuracoes`, icone: Activity });
   } else if (empresa.loja && p.has("gestao.vender")) {
     loja.push({ rotulo: "Loja", href: `${base}/loja`, icone: Store, exato: true });

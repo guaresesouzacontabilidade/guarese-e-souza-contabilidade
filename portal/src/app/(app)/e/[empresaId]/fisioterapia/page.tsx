@@ -24,7 +24,7 @@ export default async function PaginaPainelFisio({ params }: PageProps<"/e/[empre
   const mes = hoje.slice(0, 7);
   const base = `/e/${empresaId}/fisioterapia`;
   const [agenda, opcoes, { count: ativos }, { data: mesAg }, { data: pacotes }] = await Promise.all([
-    carregarAgenda(ctx, empresaId, hoje, hoje, ctx.profissional && !ctx.gerente ? ctx.profissional.id : null),
+    carregarAgenda(ctx, empresaId, hoje, hoje, ctx.profissionalVinculado && !ctx.gerente ? ctx.profissionalVinculado.id : null),
     opcoesClinica(ctx, empresaId),
     ctx.supabase.from("fisio_pacientes").select("id", { count: "exact", head: true }).eq("empresa_id", empresaId).eq("ativo", true),
     ctx.supabase.from("fisio_agenda").select("status").eq("empresa_id", empresaId).gte("inicio", `${mes}-01T00:00:00-03:00`).lte("inicio", `${hoje}T23:59:59-03:00`),
@@ -40,18 +40,25 @@ export default async function PaginaPainelFisio({ params }: PageProps<"/e/[empre
     <>
       <CabecalhoPagina
         titulo="Painel da clínica"
-        descricao={`Hoje, ${formatarData(hoje)}${ctx.profissional ? ` · ${ctx.profissional.nome}` : ""}`}
+        descricao={`Hoje, ${formatarData(hoje)}${ctx.profissionalVinculado ? ` · ${ctx.profissionalVinculado.nome}` : ""}`}
         acoes={
           <div className="flex flex-wrap gap-2">
             <DialogoPaciente empresaId={empresaId} />
-            <DialogoAgendamento empresaId={empresaId} profissionais={opcoes.profissionais} pacientes={opcoes.pacientes} dia={hoje} duracaoPadrao={agenda.duracaoPadrao} />
+            <DialogoAgendamento
+              empresaId={empresaId}
+              profissionais={opcoes.profissionais}
+              pacientes={opcoes.pacientes}
+              servicos={opcoes.servicos}
+              dia={hoje}
+              duracaoPadrao={agenda.duracaoPadrao}
+            />
           </div>
         }
       />
-      {!ctx.profissional ? <AvisoSemProfissional gerente={ctx.gerente} empresaId={empresaId} /> : null}
+      {!ctx.profissional && !ctx.profissionalVinculado ? <AvisoSemProfissional gerente={ctx.gerente} empresaId={empresaId} /> : null}
       <div className="my-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Indicador rotulo="Horários hoje" valor={agenda.linhas.filter((l) => l.status !== "cancelado").length} detalhe={`${semConfirmar} sem confirmar`} icone={CalendarDays} href={`${base}/agenda`} />
-        <Indicador rotulo="Sessões no mês" valor={realizados} detalhe="realizadas até hoje" tom="sucesso" icone={CalendarCheck} />
+        <Indicador rotulo="Atendimentos no mês" valor={realizados} detalhe="realizadas até hoje" tom="sucesso" icone={CalendarCheck} />
         <Indicador rotulo="Faltas no mês" valor={`${taxaFalta}%`} detalhe={`${faltas} falta(s)`} tom={taxaFalta >= 15 ? "perigo" : "neutro"} icone={UserX} />
         <Indicador rotulo="Pacientes ativos" valor={ativos ?? 0} icone={Users} href={`${base}/pacientes`} />
       </div>
@@ -59,7 +66,7 @@ export default async function PaginaPainelFisio({ params }: PageProps<"/e/[empre
         <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle>Agenda de hoje</CardTitle>
-            <CardDescription>Confirme pelo WhatsApp da clínica, marque quem chegou e quem faltou. O fisioterapeuta abre a avaliação ou a evolução daqui.</CardDescription>
+            <CardDescription>Confirme pelo WhatsApp da clínica, marque quem chegou e quem faltou. O fisioterapeuta abre a avaliação ou a evolução daqui; nos outros serviços, marque “Atendido”.</CardDescription>
           </CardHeader>
           <CardContent>
             {agenda.linhas.length ? (
@@ -69,6 +76,7 @@ export default async function PaginaPainelFisio({ params }: PageProps<"/e/[empre
                 podeAtender={Boolean(ctx.profissional)}
                 profissionais={opcoes.profissionais}
                 pacientes={opcoes.pacientes}
+                servicos={opcoes.servicos}
                 duracaoPadrao={agenda.duracaoPadrao}
                 confirmacao={agenda.confirmacao}
               />
