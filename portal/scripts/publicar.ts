@@ -335,7 +335,13 @@ async function agendarRotinas(ref: string, site: string, segredoCron: string) {
   await sql(ref, `select cron.schedule('portal-fila', '*/5 * * * *', ${literal(chamada("/api/cron/processar"))});`);
   // 09:05 UTC = 06:05 em Brasília
   await sql(ref, `select cron.schedule('portal-rotina-diaria', '5 9 * * *', ${literal(chamada("/api/cron/diario"))});`);
-  ok("Fila de tarefas a cada 5 minutos e rotina diária às 6h05 (Brasília).");
+  // 06:17 UTC = 03:17 em Brasília: apaga do diário técnico das rotinas (só hora, duração e resultado
+  // de cada execução) as anotações com mais de 30 dias, para ele não crescer para sempre
+  await sql(
+    ref,
+    `select cron.schedule('portal-limpeza-historico', '17 6 * * *', ${literal("delete from cron.job_run_details where coalesce(end_time, start_time) < now() - interval '30 days'")});`,
+  );
+  ok("Fila de tarefas a cada 5 minutos, rotina diária às 6h05 e limpeza do diário das rotinas às 3h17 (Brasília).");
 }
 
 // ------------------------------------------------------------------- Vercel
