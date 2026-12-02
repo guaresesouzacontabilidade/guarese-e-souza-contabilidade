@@ -15,7 +15,7 @@
 -- Permissões novas: "compras.gerenciar" (lançar pedidos) e "compras.aprovar".
 -- Pedidos mostram preço de compra: quem lança precisa ver custos (gestao.custos).
 
-create function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
+create or replace function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
 returns void
 language plpgsql
 as $$

@@ -39,7 +39,7 @@ grant execute on function public.loja_caixa_unico_definir(uuid, boolean) to auth
 
 -- Troca um trecho no corpo de uma função já existente; falha se o trecho não
 -- estiver lá. (Ancorado no código: em produção as funções foram gravadas sem comentários.)
-create function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
+create or replace function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
 returns void
 language plpgsql
 as $$

@@ -2,7 +2,7 @@
 -- e hotel) entram no caixa aberto mais recentemente (o do dia), como as vendas
 -- e os recebimentos de ordem de serviço.
 
-create function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
+create or replace function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
 returns void
 language plpgsql
 as $$

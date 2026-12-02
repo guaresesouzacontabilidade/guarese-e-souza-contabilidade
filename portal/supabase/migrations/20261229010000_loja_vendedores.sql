@@ -15,7 +15,7 @@
 -- * Lançar as comissões de um período no Contas a pagar: um título por
 --   vendedor; cada venda só é lançada uma vez.
 
-create function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
+create or replace function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
 returns void
 language plpgsql
 as $$

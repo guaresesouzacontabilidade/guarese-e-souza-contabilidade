@@ -16,7 +16,7 @@
 --     e a operação escolhidas na loja), sem ganhar acesso às outras notas.
 -- =============================================================================
 
-create function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
+create or replace function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
 returns void
 language plpgsql
 as $$

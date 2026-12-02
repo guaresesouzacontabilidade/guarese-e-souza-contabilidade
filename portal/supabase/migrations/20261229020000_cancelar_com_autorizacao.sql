@@ -9,7 +9,7 @@
 -- * gestao_venda_cancelar só cancela com uma autorização válida (o banco
 --   recusa mesmo vindo direto, sem passar pela tela) e guarda quem autorizou.
 
-create function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
+create or replace function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
 returns void
 language plpgsql
 as $$

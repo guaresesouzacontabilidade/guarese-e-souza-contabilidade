@@ -14,7 +14,7 @@
 -- A gravação dos itens e pagamentos sai de gestao_venda_finalizar para funções
 -- internas usadas pela venda e pela alteração (mesma regra nos dois).
 
-create function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
+create or replace function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
 returns void
 language plpgsql
 as $$

@@ -121,7 +121,7 @@ $$;
 
 -- Troca um trecho no corpo de uma função já existente (sem copiar a função
 -- inteira); falha se o trecho não estiver lá, para a migração não passar calada.
-create function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
+create or replace function pg_temp.trocar_no_corpo(p_funcao regprocedure, p_de text, p_para text)
 returns void
 language plpgsql
 as $$
