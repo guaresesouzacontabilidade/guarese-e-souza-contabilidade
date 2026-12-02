@@ -11,6 +11,7 @@ import type { Json } from "@/lib/supabase/database.types";
 import { enviarModeloWhatsapp } from "@/lib/whatsapp/cloud-api";
 import { assinaturaValida, parametrosAvisoOs } from "./rotulos";
 import { lerFormasCaixa, type FormaPagamentoCaixa } from "@/lib/gestao/formas-pagamento";
+import { caixaDoUsuario } from "@/lib/gestao/caixa-aberto";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const texto = (fd: FormData, nome: string, max = 200) =>
@@ -369,7 +370,8 @@ export async function resumoRecebimentoOs(empresaId: string, id: string): Promis
     const gerente = ctx.pode("gestao.gerenciar");
     const { data: caixa } =
       loja && caixaPerm
-        ? await ctx.supabase.from("caixa_sessoes").select("id, caixa_nome").eq("empresa_id", empresaId).eq("operador_id", ctx.sessao.usuarioId).eq("status", "aberto").order("aberto_em", { ascending: false }).limit(1).maybeSingle()
+        ? // O próprio caixa ou, com o caixa único, o caixa aberto da loja
+          { data: (await caixaDoUsuario(ctx.supabase, empresaId, ctx.sessao.usuarioId)).caixa }
         : { data: null };
     const { data: formas } = loja && caixaPerm ? await ctx.supabase.rpc("formas_pagamento_caixa", { p_empresa_id: empresaId }) : { data: [] };
     const sessoes = [...new Set((pags ?? []).map((p) => p.sessao_id).filter((x): x is string => Boolean(x)))];

@@ -11,6 +11,7 @@ import { PontoDeVenda } from "@/components/loja/ponto-de-venda";
 import { obterContextoLoja } from "@/lib/gestao/contexto";
 import { notaNaVenda } from "@/lib/gestao/nfe-venda";
 import { carregarPdv } from "@/lib/gestao/pdv-dados";
+import { caixaDoUsuario } from "@/lib/gestao/caixa-aberto";
 import { formatarDataHora } from "@/lib/formatos";
 
 export const metadata: Metadata = { title: "Vender" };
@@ -21,13 +22,8 @@ export default async function PaginaVender({ params, searchParams }: PageProps<"
   const ctx = await obterContextoLoja(empresaId);
   if (!ctx.vende) return <LojaIndisponivel empresaId={empresaId} equipe={ctx.equipe} ativa={ctx.lojaAtiva} notas={ctx.notas} />;
 
-  const { data: abertos } = await ctx.supabase
-    .from("caixa_sessoes")
-    .select("id, caixa_nome, operador_id, aberto_em, operador:perfis!caixa_sessoes_operador_id_fkey(nome)")
-    .eq("empresa_id", empresaId)
-    .eq("status", "aberto")
-    .order("aberto_em");
-  const meu = (abertos ?? []).find((s) => s.operador_id === ctx.sessao.usuarioId);
+  // O próprio caixa ou, com o caixa único, o caixa aberto da loja
+  const { abertos, caixa: meu, proprio } = await caixaDoUsuario(ctx.supabase, empresaId, ctx.sessao.usuarioId);
 
   if (!meu) {
     const usados = new Set((abertos ?? []).map((s) => s.caixa_nome.toLowerCase()));
@@ -70,7 +66,7 @@ export default async function PaginaVender({ params, searchParams }: PageProps<"
                     <div key={s.id} className="rounded-lg border border-border p-2.5">
                       <p className="font-medium">{s.caixa_nome}</p>
                       <p className="text-xs text-muted-foreground">
-                        {(s.operador as { nome?: string } | null)?.nome ?? "—"} · desde {formatarDataHora(s.aberto_em)}
+                        {s.operador ?? "—"} · desde {formatarDataHora(s.aberto_em)}
                       </p>
                       {ctx.gerente ? (
                         <Link href={`/e/${empresaId}/loja/caixa/${s.id}`} className="text-xs text-primary hover:underline">
@@ -97,7 +93,11 @@ export default async function PaginaVender({ params, searchParams }: PageProps<"
     <>
       <CabecalhoPagina
         titulo={orcamento ? `Vender o orçamento nº ${orcamento.numero}` : "Vender"}
-        descricao={`${meu.caixa_nome} aberto desde ${formatarDataHora(meu.aberto_em)}. Cada venda já baixa o estoque e entra no Financeiro.`}
+        descricao={
+          proprio
+            ? `${meu.caixa_nome} aberto desde ${formatarDataHora(meu.aberto_em)}. Cada venda já baixa o estoque e entra no Financeiro.`
+            : `Caixa único: vendendo no ${meu.caixa_nome}, aberto por ${meu.operador ?? "outra pessoa"} às ${formatarDataHora(meu.aberto_em)}. No fechamento sai tudo junto.`
+        }
         acoes={
           <Button asChild variante="contorno">
             <Link href={`/e/${empresaId}/loja/caixa`}>

@@ -395,6 +395,20 @@ export async function abrirCaixa(empresaId: string, _a: ResultadoAcao, fd: FormD
   return sucesso("Caixa aberto. Boas vendas!");
 }
 
+/** Liga ou desliga o caixa único da loja (quem gerencia): todos vendem no caixa aberto. */
+export async function definirCaixaUnico(empresaId: string, ativo: boolean): Promise<ResultadoAcao> {
+  if (!UUID.test(empresaId)) return falha("Empresa inválida.");
+  try {
+    const ctx = await exigirPermissao(empresaId, "gestao.gerenciar");
+    const { error } = await ctx.supabase.rpc("loja_caixa_unico_definir", { p_empresa_id: empresaId, p_ativo: ativo });
+    if (error) return falha(mensagemErro(error));
+    revalidarLoja(empresaId);
+    return sucesso(ativo ? "Caixa único ligado: toda a equipe vende no caixa aberto." : "Caixa único desligado: cada pessoa abre o próprio caixa.");
+  } catch (e) {
+    return falha(mensagemErro(e));
+  }
+}
+
 export async function movimentarCaixa(empresaId: string, sessaoId: string, _a: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
   if (!UUID.test(empresaId) || !UUID.test(sessaoId)) return falha("Caixa inválido.");
   const ctx = await exigirPermissao(empresaId, "gestao.vender");

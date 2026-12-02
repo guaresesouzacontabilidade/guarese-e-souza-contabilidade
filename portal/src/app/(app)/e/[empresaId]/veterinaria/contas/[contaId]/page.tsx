@@ -15,6 +15,7 @@ import { formatarMoeda } from "@/lib/dinheiro";
 import { formatarData, formatarDataHora } from "@/lib/formatos";
 import { hojeClinica, obterContextoClinica } from "@/lib/veterinaria/contexto";
 import { FORMAS_PAGAMENTO_CLINICA, STATUS_CONTA } from "@/lib/veterinaria/rotulos";
+import { caixaDoUsuario } from "@/lib/gestao/caixa-aberto";
 
 export const metadata: Metadata = { title: "Conta da clínica" };
 
@@ -35,7 +36,8 @@ export default async function PaginaConta({ params }: PageProps<"/e/[empresaId]/
     ctx.supabase.from("vet_pagamentos").select("*").eq("conta_id", contaId).order("created_at"),
     ctx.supabase.from("vet_servicos").select("id, nome, preco").eq("empresa_id", empresaId).eq("ativo", true).order("ordem"),
     ctx.supabase.rpc("vet_conta_resumo", { p_conta_id: contaId }),
-    ctx.supabase.from("caixa_sessoes").select("id").eq("empresa_id", empresaId).eq("operador_id", ctx.sessao.usuarioId).eq("status", "aberto").maybeSingle(),
+    // O próprio caixa ou, com o caixa único, o caixa aberto da loja
+    caixaDoUsuario(ctx.supabase, empresaId, ctx.sessao.usuarioId).then((x) => ({ data: x.caixa })),
   ]);
   if (!c) notFound();
   const r = (resumo ?? { itens: 0, desconto: 0, total: 0, pago: 0, saldo: 0 }) as { itens: number; desconto: number; total: number; pago: number; saldo: number };

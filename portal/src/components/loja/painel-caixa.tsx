@@ -21,11 +21,14 @@ export function PainelCaixa({
   empresaId,
   relatorio,
   podeOperar,
+  podeVender = false,
   contas,
 }: {
   empresaId: string;
   relatorio: RelatorioCaixa;
   podeOperar: boolean;
+  /** Vende neste caixa sem ser quem abriu (caixa único): mostra só o botão Vender. */
+  podeVender?: boolean;
   contas: ContaOpcao[];
 }) {
   const { sessao: s, resumo: r, vendas, movimentos, produtos, hotel } = relatorio;
@@ -39,6 +42,19 @@ export function PainelCaixa({
   const diferenca = s.diferenca != null ? dec(s.diferenca) : null;
   const esperado = Number(r.dinheiro_esperado ?? 0);
   const media = r.vendas_quantidade ? dec(r.vendas_total).div(r.vendas_quantidade) : dec(0);
+  // Quem vendeu quanto neste caixa (caixa único: dono e balcão no mesmo caixa)
+  const porPessoaMapa = new Map<string, { quantidade: number; total: ReturnType<typeof dec> }>();
+  for (const v of vendas) {
+    if (v.status !== "concluida") continue;
+    const quem = v.vendedor ?? "—";
+    const atual = porPessoaMapa.get(quem) ?? { quantidade: 0, total: dec(0) };
+    atual.quantidade += 1;
+    atual.total = atual.total.plus(dec(v.total));
+    porPessoaMapa.set(quem, atual);
+  }
+  const porPessoa = [...porPessoaMapa.entries()].sort((a, b) => b[1].total.comparedTo(a[1].total));
+  // Só aparece quando mais alguém, além de quem abriu, vendeu neste caixa
+  const mostrarPorPessoa = porPessoa.some(([quem]) => quem !== (s.operador ?? "—"));
 
   return (
     <div className="space-y-4">
@@ -51,13 +67,15 @@ export function PainelCaixa({
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
+          {aberto && (podeOperar || podeVender) ? (
+            <Button asChild variante="secundario">
+              <Link href={`/e/${empresaId}/loja/vender`}>
+                <ShoppingCart /> Vender
+              </Link>
+            </Button>
+          ) : null}
           {aberto && podeOperar ? (
             <>
-              <Button asChild variante="secundario">
-                <Link href={`/e/${empresaId}/loja/vender`}>
-                  <ShoppingCart /> Vender
-                </Link>
-              </Button>
               <MovimentoCaixa empresaId={empresaId} sessaoId={s.id} tipo="sangria" contas={contas} esperado={esperado} />
               <MovimentoCaixa empresaId={empresaId} sessaoId={s.id} tipo="suprimento" contas={contas} esperado={esperado} />
             </>
@@ -353,6 +371,27 @@ export function PainelCaixa({
               )}
             </CardContent>
           </Card>
+
+          {mostrarPorPessoa ? (
+            <Card data-testid="vendas-por-pessoa">
+              <CardHeader>
+                <CardTitle>Vendas por pessoa</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-1.5 text-sm">
+                  {porPessoa.map(([quem, t]) => (
+                    <li key={quem} className="flex justify-between gap-2">
+                      <span className="min-w-0">
+                        {quem}
+                        <span className="block text-xs text-muted-foreground">{t.quantidade} venda(s)</span>
+                      </span>
+                      <span className="shrink-0 whitespace-nowrap font-medium numero">{formatarMoeda(t.total.toFixed(2))}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          ) : null}
 
           {produtos.length ? (
             <Card>

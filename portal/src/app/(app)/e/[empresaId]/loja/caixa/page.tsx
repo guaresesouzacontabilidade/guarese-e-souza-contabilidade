@@ -5,10 +5,12 @@ import { CabecalhoPagina } from "@/components/ui/pagina";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { EstadoVazio } from "@/components/ui/feedback";
+import { Alerta, EstadoVazio } from "@/components/ui/feedback";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { LojaIndisponivel, NavegacaoLoja } from "@/components/loja/navegacao-loja";
 import { PainelCaixa } from "@/components/loja/painel-caixa";
+import { OpcaoCaixaUnico } from "@/components/loja/caixa-unico";
+import { caixaDoUsuario } from "@/lib/gestao/caixa-aberto";
 import { contasParaSangria, obterContextoLoja } from "@/lib/gestao/contexto";
 import { carregarRelatorioCaixa } from "@/lib/gestao/dados";
 import { dec, formatarMoeda } from "@/lib/dinheiro";
@@ -21,13 +23,8 @@ export default async function PaginaCaixa({ params }: PageProps<"/e/[empresaId]/
   const ctx = await obterContextoLoja(empresaId);
   if (!ctx.vende) return <LojaIndisponivel empresaId={empresaId} equipe={ctx.equipe} ativa={ctx.lojaAtiva} notas={ctx.notas} />;
 
-  const [{ data: abertos }, { data: historico }] = await Promise.all([
-    ctx.supabase
-      .from("caixa_sessoes")
-      .select("id, caixa_nome, operador_id, aberto_em, operador:perfis!caixa_sessoes_operador_id_fkey(nome)")
-      .eq("empresa_id", empresaId)
-      .eq("status", "aberto")
-      .order("aberto_em"),
+  const [{ abertos, caixa: meu, proprio, caixaUnico }, { data: historico }] = await Promise.all([
+    caixaDoUsuario(ctx.supabase, empresaId, ctx.sessao.usuarioId),
     ctx.supabase
       .from("caixa_sessoes")
       .select("id, caixa_nome, data, fechado_em, diferenca, resumo, operador:perfis!caixa_sessoes_operador_id_fkey(nome)")
@@ -36,11 +33,12 @@ export default async function PaginaCaixa({ params }: PageProps<"/e/[empresaId]/
       .order("fechado_em", { ascending: false })
       .limit(60),
   ]);
-  const meu = (abertos ?? []).find((s) => s.operador_id === ctx.sessao.usuarioId);
-  const outros = (abertos ?? []).filter((s) => s.id !== meu?.id);
+  const outros = abertos.filter((s) => s.id !== meu?.id);
+  // Sangria e fechamento: quem abriu o caixa ou quem gerencia (no caixa único, o balcão só acompanha)
+  const podeOperar = Boolean(meu) && (proprio || ctx.gerente);
   const [relatorio, contas] = await Promise.all([
     meu ? carregarRelatorioCaixa(ctx.supabase, meu.id) : Promise.resolve(null),
-    meu ? contasParaSangria(ctx.supabase, empresaId) : Promise.resolve([]),
+    podeOperar ? contasParaSangria(ctx.supabase, empresaId) : Promise.resolve([]),
   ]);
 
   return (
@@ -51,8 +49,15 @@ export default async function PaginaCaixa({ params }: PageProps<"/e/[empresaId]/
       />
       <NavegacaoLoja empresaId={empresaId} configurar={ctx.gerente || ctx.equipe} />
       <div className="space-y-6">
+        {ctx.gerente ? <OpcaoCaixaUnico empresaId={empresaId} ativo={caixaUnico} /> : null}
+        {relatorio && meu && !proprio ? (
+          <Alerta tom="info">
+            Caixa único: as suas vendas entram no {meu.caixa_nome}, aberto por {meu.operador ?? "outra pessoa"}.
+            {podeOperar ? "" : " Sangria e fechamento ficam com quem abriu o caixa ou com o gerente."}
+          </Alerta>
+        ) : null}
         {relatorio ? (
-          <PainelCaixa empresaId={empresaId} relatorio={relatorio} podeOperar contas={contas} />
+          <PainelCaixa empresaId={empresaId} relatorio={relatorio} podeOperar={podeOperar} podeVender contas={contas} />
         ) : (
           <EstadoVazio
             icone={Banknote}
@@ -75,7 +80,7 @@ export default async function PaginaCaixa({ params }: PageProps<"/e/[empresaId]/
               {outros.map((s) => (
                 <Button key={s.id} asChild variante="contorno" tamanho="sm">
                   <Link href={`/e/${empresaId}/loja/caixa/${s.id}`}>
-                    {s.caixa_nome} · {(s.operador as { nome?: string } | null)?.nome ?? "—"}
+                    {s.caixa_nome} · {s.operador ?? "—"}
                   </Link>
                 </Button>
               ))}
