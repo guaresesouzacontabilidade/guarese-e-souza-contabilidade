@@ -13,7 +13,7 @@ export interface CaixaAberto {
 
 /**
  * Os caixas abertos da empresa e o caixa em que esta pessoa vende: o próprio
- * ou, com o "caixa único" ligado (Loja › Caixa), o caixa aberto da loja. O
+ * ou, com o "caixa único" ligado (Loja › Caixa), o caixa aberto mais recente da loja. O
  * banco confere de novo em cada venda e recebimento.
  */
 export async function caixaDoUsuario(supabase: Cliente, empresaId: string, usuarioId: string) {
@@ -35,7 +35,8 @@ export async function caixaDoUsuario(supabase: Cliente, empresaId: string, usuar
   }));
   const caixaUnico = Boolean(cfg?.caixa_unico);
   const proprio = lista.filter((s) => s.operador_id === usuarioId).at(-1) ?? null;
-  const caixa = proprio ?? (caixaUnico ? (lista[0] ?? null) : null);
+  // Caixa único: o caixa aberto mais recentemente (o do dia), se houver mais de um esquecido aberto
+  const caixa = proprio ?? (caixaUnico ? (lista.at(-1) ?? null) : null);
   return {
     abertos: lista,
     caixaUnico,

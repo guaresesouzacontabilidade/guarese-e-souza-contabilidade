@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(14);
+select plan(15);
 
 \ir 00_setup.sql.inc
 
@@ -96,6 +96,12 @@ select is((select count(*)::int from pg_proc where oid in ('public.os_pagamento_
   'public.vet_pagamento_registrar(uuid,jsonb)'::regprocedure, 'public.hotel_pagamento_registrar(uuid,jsonb)'::regprocedure,
   'public.hotel_extras_recibo_lancar(uuid,jsonb)'::regprocedure) and prosrc like '%app.caixa_unico(empresa_id)%'), 4,
   'os recebimentos procuram o caixa aberto da loja com o caixa único');
+
+-- Com mais de um caixa esquecido aberto, vale o aberto mais recentemente (o do dia)
+select is((select count(*)::int from pg_proc where oid in ('public.vet_pagamento_registrar(uuid,jsonb)'::regprocedure,
+  'public.hotel_pagamento_registrar(uuid,jsonb)'::regprocedure, 'public.hotel_extras_recibo_lancar(uuid,jsonb)'::regprocedure,
+  'public.os_pagamento_registrar(uuid,jsonb)'::regprocedure) and prosrc like '%aberto_em desc limit 1%'), 4,
+  'os recebimentos usam o caixa aberto mais recente');
 
 select * from finish();
 rollback;
