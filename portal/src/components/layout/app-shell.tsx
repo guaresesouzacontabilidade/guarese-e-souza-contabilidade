@@ -41,6 +41,7 @@ import { avisosAtivosParaUsuario, renovarAvisos } from "@/components/notificacoe
 import { BORDAO_SISTEMA, NOME_SISTEMA } from "@/lib/marca/sistema";
 import { filtrarLista } from "@/lib/busca";
 import { BuscaGeral } from "./busca-geral";
+import { ConteudoNavegacao, MarcadorNavegacao } from "./navegacao-pendente";
 
 interface Props {
   usuario: { id: string; nome: string; email: string; tipo: "admin" | "equipe" | "cliente"; honorarios?: boolean };
@@ -142,10 +143,12 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, chil
 
       <main id="conteudo" className="mx-auto w-full max-w-7xl px-3 pb-24 pt-4 sm:px-5 sm:pt-6 lg:pb-10">
         {grupoDaPagina && grupoDaPagina.itens.length > 1 ? <AbasGrupo grupo={grupoDaPagina} caminho={caminho} /> : null}
-        {/* A cada tela nova, os blocos entram suavemente em cascata */}
-        <div key={caminho} className="cascata">
-          {children}
-        </div>
+        {/* Ao clicar no menu, o esqueleto da página aparece na hora; a cada tela nova, os blocos entram em cascata */}
+        <ConteudoNavegacao>
+          <div key={caminho} className="cascata">
+            {children}
+          </div>
+        </ConteudoNavegacao>
       </main>
 
       {!equipe && empresaAtual ? <NavegacaoInferior empresa={empresaAtual} caminho={caminho} abrirMenu={() => setMenuAberto(true)} /> : null}
@@ -176,6 +179,7 @@ function LinkMenu({ item, caminho, subitem = false }: { item: ItemMenu; caminho:
     >
       {subitem ? null : <Icone className="size-4 shrink-0" />}
       <span className="truncate">{item.rotulo}</span>
+      <MarcadorNavegacao />
     </Link>
   );
 }
@@ -259,6 +263,7 @@ function AbasGrupo({ grupo, caminho }: { grupo: GrupoMenu; caminho: string }) {
               >
                 <ItemIcone className="size-4" aria-hidden />
                 {i.rotulo}
+                <MarcadorNavegacao />
               </Link>
             </li>
           );
@@ -707,6 +712,7 @@ function NavegacaoInferior({ empresa, caminho, abrirMenu }: { empresa: EmpresaMe
                   <Icone className="size-5" />
                 </span>
                 <span className="truncate">{ABA_CURTA[g.id] ?? g.rotulo}</span>
+                <MarcadorNavegacao />
               </Link>
             </li>
           );

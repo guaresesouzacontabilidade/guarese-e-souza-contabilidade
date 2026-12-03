@@ -1,5 +1,6 @@
 import { AppShell } from "@/components/layout/app-shell";
 import { BannerAmbiente } from "@/components/layout/banner-ambiente";
+import { ProvedorNavegacao } from "@/components/layout/navegacao-pendente";
 import { exigirSessao, obterEmpresasDoUsuario } from "@/lib/auth/sessao";
 import { obterEscritorioPublico } from "@/lib/auth/escritorio-publico";
 import { envServidor } from "@/lib/env-servidor";
@@ -15,7 +16,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
     equipe ? sessao.supabase.from("honorarios_config").select("id", { count: "exact", head: true }) : Promise.resolve({ count: 0 }),
   ]);
   return (
-    <>
+    <ProvedorNavegacao>
       <BannerAmbiente />
       <AppShell
         usuario={{ id: sessao.usuarioId, nome: sessao.perfil.nome, email: sessao.perfil.email, tipo: sessao.perfil.tipo as "admin" | "equipe" | "cliente", honorarios: (honorarios.count ?? 0) > 0 }}
@@ -41,6 +42,6 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
       >
         {children}
       </AppShell>
-    </>
+    </ProvedorNavegacao>
   );
 }

@@ -73,7 +73,7 @@ export function Carregando({ texto = "Carregando...", className }: { texto?: str
 }
 
 export function Esqueleto({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cn("animate-pulse rounded-md bg-muted", className)} />;
+  return <div aria-hidden="true" className={cn("animate-pulse rounded-md bg-muted motion-reduce:animate-none", className)} />;
 }
 
 export function Progresso({ valor, className, rotulo }: { valor: number | null; className?: string; rotulo?: string }) {

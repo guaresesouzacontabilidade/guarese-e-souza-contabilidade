@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { MarcadorNavegacao } from "@/components/layout/navegacao-pendente";
 
 /** Navegação secundária (abas por rota), destacando a seção atual. */
 export function SubNavegacao({ itens, className }: { itens: { rotulo: string; href: string; exato?: boolean }[]; className?: string }) {
@@ -23,6 +24,7 @@ export function SubNavegacao({ itens, className }: { itens: { rotulo: string; hr
                 )}
               >
                 {i.rotulo}
+                <MarcadorNavegacao tipo="secao" />
               </Link>
             </li>
           );
