@@ -7,10 +7,11 @@ import type { DocumentoArquivo } from "./pdf";
 
 /**
  * Documento do escritório de advocacia em Word (.docx), para ajustar no
- * computador e protocolar: mesmo texto e timbre do PDF (logo ou nome no
- * cabeçalho, endereço no rodapé), Arial 12, parágrafos justificados com recuo,
- * espaçamento 1,5 e margens de 3 cm (esquerda e topo) e 2 cm. Montado direto
- * no formato aberto do Word (OOXML), sem programas externos.
+ * computador e protocolar: mesmo texto e timbre do PDF — o papel timbrado do
+ * escritório atrás do texto (com as margens dele) ou o timbre padrão (logo ou
+ * nome no cabeçalho, endereço no rodapé, margens de 3 cm à esquerda e no topo
+ * e 2 cm). Arial 12, parágrafos justificados com recuo e espaçamento 1,5.
+ * Montado direto no formato aberto do Word (OOXML), sem programas externos.
  */
 
 function xml(texto: string) {
@@ -107,6 +108,20 @@ function desenhoLogo(img: Imagem): string {
 </a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
 }
 
+/** Papel timbrado: a folha A4 inteira atrás do texto, presa no cabeçalho (repete em todas as folhas). */
+function desenhoTimbre(img: Imagem): string {
+  const cx = 7560000; // 21 cm
+  const cy = 10692000; // 29,7 cm
+  return `<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="0" behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1">
+<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV>
+<wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="2" name="Papel timbrado"/><wp:cNvGraphicFramePr/>
+<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="2" name="timbre.${img.extensao}"/><pic:cNvPicPr/></pic:nvPicPr>
+<pic:blipFill><a:blip r:embed="rTimbre"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>
+</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
+}
+
 const NS =
   'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
 
@@ -118,19 +133,33 @@ export function docxDocumento(d: DocumentoArquivo): { arquivo: Buffer; nome: str
     .join(" · ");
   const rodape = [e.endereco, e.telefone ? `Tel. ${e.telefone}` : null, e.email].filter(Boolean).join(" · ");
   const borda = '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="C9C9C9"/></w:pBdr>';
+  const timbre = lerImagem(e.timbre?.imagem);
+  const m = timbre ? e.timbre!.margens : null;
+  const twips = (mm: number) => Math.round((mm * 1440) / 25.4);
+  const avisoRascunho = d.rascunho ? paragrafo('<w:jc w:val="right"/>', run("RASCUNHO — não protocolar", { negrito: true, cor: "B91C1C", tamanho: 16 })) : "";
 
-  const cabecalho = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+  const cabecalho = timbre
+    ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr ${NS}>${paragrafo("", desenhoTimbre(timbre))}${avisoRascunho}</w:hdr>`
+    : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:hdr ${NS}>${
-    d.rascunho ? paragrafo('<w:jc w:val="right"/>', run("RASCUNHO — não protocolar", { negrito: true, cor: "B91C1C", tamanho: 16 })) : ""
+    avisoRascunho
   }${logo ? paragrafo("", desenhoLogo(logo)) : ""}${paragrafo(subtitulo ? "" : borda, run(e.nome, { negrito: true, tamanho: logo ? 18 : 24 }))}${
     subtitulo ? paragrafo(borda, run(subtitulo, { tamanho: 16, cor: "5F5F5F" })) : ""
   }</w:hdr>`;
-  const rodapeXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+  const rodapeXml = timbre
+    ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:ftr ${NS}>${paragrafo("", "")}</w:ftr>`
+    : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:ftr ${NS}>${paragrafo('<w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="C9C9C9"/></w:pBdr><w:jc w:val="center"/>', run(rodape, { tamanho: 14, cor: "5F5F5F" }))}</w:ftr>`;
 
   const documento = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document ${NS}><w:body>${corpoDocx(d.conteudo)}<w:sectPr><w:headerReference w:type="default" r:id="rCabecalho"/><w:footerReference w:type="default" r:id="rRodape"/>
-<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1701" w:right="1134" w:bottom="1134" w:left="1701" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+<w:pgSz w:w="11906" w:h="16838"/>${
+    m
+      ? `<w:pgMar w:top="${twips(m.sup)}" w:right="${twips(m.dir)}" w:bottom="${twips(m.inf)}" w:left="${twips(m.esq)}" w:header="340" w:footer="340" w:gutter="0"/>`
+      : '<w:pgMar w:top="1701" w:right="1134" w:bottom="1134" w:left="1701" w:header="567" w:footer="567" w:gutter="0"/>'
+  }</w:sectPr></w:body></w:document>`;
 
   const estilos = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>
@@ -161,7 +190,11 @@ export function docxDocumento(d: DocumentoArquivo): { arquivo: Buffer; nome: str
 
   const relsCabecalho = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${
-    logo ? `<Relationship Id="rLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.${logo.extensao}"/>` : ""
+    timbre
+      ? `<Relationship Id="rTimbre" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/timbre.${timbre.extensao}"/>`
+      : logo
+        ? `<Relationship Id="rLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.${logo.extensao}"/>`
+        : ""
   }</Relationships>`;
 
   const agora = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
@@ -181,6 +214,7 @@ export function docxDocumento(d: DocumentoArquivo): { arquivo: Buffer; nome: str
     "word/_rels/document.xml.rels": strToU8(relsDocumento),
     "word/_rels/header1.xml.rels": strToU8(relsCabecalho),
   };
-  if (logo) arquivos[`word/media/logo.${logo.extensao}`] = logo.bytes;
+  if (timbre) arquivos[`word/media/timbre.${timbre.extensao}`] = timbre.bytes;
+  else if (logo) arquivos[`word/media/logo.${logo.extensao}`] = logo.bytes;
   return { arquivo: Buffer.from(zipSync(arquivos, { level: 6 })), nome: nomeArquivo([d.titulo], "docx") };
 }

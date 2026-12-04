@@ -12,8 +12,11 @@
  *  - um modelo próprio (procuração personalizada) e documentos feitos pelos
  *    modelos, preenchidos pelas mesmas regras do portal: alguns finais (o
  *    advogado completou o que faltava, em uma segunda versão) e rascunhos com
- *    pendências destacadas.
- * Só cria na primeira vez (o seed pode rodar de novo).
+ *    pendências destacadas;
+ *  - um papel timbrado fictício (desenhado aqui), para os PDFs e o Word saírem
+ *    no papel do escritório.
+ * Só cria na primeira vez (o seed pode rodar de novo; numa rodada nova, só
+ * completa o papel timbrado se ainda não tiver).
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sessao } from "./demo-documentos";
@@ -62,6 +65,51 @@ function somarDias(data: string, dias: number) {
   return d.toISOString().slice(0, 10);
 }
 
+/** Papel timbrado fictício (A4, 200 dpi): faixa no topo com o nome, filete dourado e rodapé com o endereço. */
+async function desenharTimbre(): Promise<Buffer> {
+  const { createCanvas } = await import("@napi-rs/canvas");
+  const [l, a] = [1654, 2339];
+  const c = createCanvas(l, a);
+  const g = c.getContext("2d");
+  g.fillStyle = "#ffffff";
+  g.fillRect(0, 0, l, a);
+  g.fillStyle = "#1f3a5f";
+  g.fillRect(0, 0, l, 230);
+  g.fillStyle = "#c8a24a";
+  g.fillRect(0, 230, l, 16);
+  g.fillStyle = "#ffffff";
+  g.font = "bold 66px serif";
+  g.fillText("MARTINS & PRADO", 140, 128);
+  g.font = "34px serif";
+  g.fillText("A D V O C A C I A", 142, 184);
+  g.textAlign = "right";
+  g.font = "28px sans-serif";
+  g.fillText("Quadra 104 Norte, Sala 302 — Palmas/TO", l - 140, 112);
+  g.fillText("(63) 99999-5555 · DEMONSTRAÇÃO", l - 140, 156);
+  g.fillStyle = "#eef2f7";
+  g.fillRect(0, a - 150, l, 150);
+  g.fillStyle = "#c8a24a";
+  g.fillRect(0, a - 150, l, 10);
+  g.fillStyle = "#1f3a5f";
+  g.textAlign = "center";
+  g.font = "26px sans-serif";
+  g.fillText("Martins & Prado Advocacia (fictício) · OAB/TO nº 999 · papel timbrado de DEMONSTRAÇÃO", l / 2, a - 62);
+  return c.encode("jpeg", 90);
+}
+
+/** O escritório fictício envia o papel timbrado (pelo armazenamento, com as regras de acesso da sócia). */
+async function semearTimbre(socia: SupabaseClient, empresaId: string) {
+  const caminho = `${empresaId}/timbre-demo.jpg`;
+  ok("papel timbrado (arquivo)", await socia.storage.from("adv-timbres").upload(caminho, await desenharTimbre(), { contentType: "image/jpeg", upsert: true }));
+  ok(
+    "papel timbrado",
+    await socia.rpc("adv_timbre_definir", {
+      p_empresa_id: empresaId,
+      p_dados: { timbre_path: caminho, timbre_origem: "imagem", margem_sup: "40", margem_inf: "28", margem_esq: "25", margem_dir: "20" },
+    }),
+  );
+}
+
 type Cliente = PessoaDoc & { id: string };
 type Advogado = AdvogadoDoc & { id: string };
 type Processo = ProcessoDoc & { id: string; responsavel: Advogado; equipe: Advogado[]; parte: PessoaDoc | null };
@@ -85,7 +133,18 @@ export async function semearAdvocacia(
   const { data: existente } = await admin.from("empresas").select("id").eq("documento", documento).maybeSingle();
   if (existente) {
     const { count } = await admin.from("adv_clientes").select("id", { count: "exact", head: true }).eq("empresa_id", existente.id);
-    if (count) return false;
+    if (count) {
+      // Escritório já criado: completa com o papel timbrado, se ainda não tiver
+      const { data: cfg } = await admin.from("adv_config").select("timbre_path").eq("empresa_id", existente.id).maybeSingle();
+      if (cfg?.timbre_path) return false;
+      const socia = await sessao(admin, conexao.url, conexao.publica, `advocacia@${opcoes.dominio}`);
+      try {
+        await semearTimbre(socia, existente.id as string);
+      } finally {
+        await socia.auth.signOut();
+      }
+      return true;
+    }
   }
   const empresaId =
     (existente?.id as string | undefined) ??
@@ -154,6 +213,8 @@ export async function semearAdvocacia(
         },
       }),
     );
+
+    await semearTimbre(helena, empresaId);
 
     // Advogados: a sócia (vê tudo), o associado e uma estagiária sem usuário
     const advogado = async (dados: Record<string, unknown>) => {

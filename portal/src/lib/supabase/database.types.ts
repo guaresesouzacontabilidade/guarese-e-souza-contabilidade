@@ -107,13 +107,13 @@ isOneToOne: false
                   ]
                 },"adv_config": {
                   Row: {
-                    "atualizado_por": string | null,"cidade_documentos": string | null,"created_at": string,"email": string | null,"empresa_id": string,"endereco": string | null,"nome_escritorio": string | null,"registro_oab": string | null,"telefone": string | null,"updated_at": string
+                    "atualizado_por": string | null,"cidade_documentos": string | null,"created_at": string,"email": string | null,"empresa_id": string,"endereco": string | null,"margem_dir": number,"margem_esq": number,"margem_inf": number,"margem_sup": number,"nome_escritorio": string | null,"registro_oab": string | null,"telefone": string | null,"timbre_origem": string | null,"timbre_path": string | null,"updated_at": string
                   }
                   Insert: {
-                    "atualizado_por"?: string | null,"cidade_documentos"?: string | null,"created_at"?: string,"email"?: string | null,"empresa_id": string,"endereco"?: string | null,"nome_escritorio"?: string | null,"registro_oab"?: string | null,"telefone"?: string | null,"updated_at"?: string
+                    "atualizado_por"?: string | null,"cidade_documentos"?: string | null,"created_at"?: string,"email"?: string | null,"empresa_id": string,"endereco"?: string | null,"margem_dir"?: number,"margem_esq"?: number,"margem_inf"?: number,"margem_sup"?: number,"nome_escritorio"?: string | null,"registro_oab"?: string | null,"telefone"?: string | null,"timbre_origem"?: string | null,"timbre_path"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "atualizado_por"?: string | null,"cidade_documentos"?: string | null,"created_at"?: string,"email"?: string | null,"empresa_id"?: string,"endereco"?: string | null,"nome_escritorio"?: string | null,"registro_oab"?: string | null,"telefone"?: string | null,"updated_at"?: string
+                    "atualizado_por"?: string | null,"cidade_documentos"?: string | null,"created_at"?: string,"email"?: string | null,"empresa_id"?: string,"endereco"?: string | null,"margem_dir"?: number,"margem_esq"?: number,"margem_inf"?: number,"margem_sup"?: number,"nome_escritorio"?: string | null,"registro_oab"?: string | null,"telefone"?: string | null,"timbre_origem"?: string | null,"timbre_path"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -8148,6 +8148,9 @@ isOneToOne: false
                            },
 "adv_processo_salvar":
 { Args: { "p_dados": Json,"p_empresa_id": string,"p_id": string }; Returns: string
+                           },
+"adv_timbre_definir":
+{ Args: { "p_dados": Json,"p_empresa_id": string }; Returns: undefined
                            },
 "alterar_status_conversa":
 { Args: { "p_conversa_id": string,"p_status": string }; Returns: undefined

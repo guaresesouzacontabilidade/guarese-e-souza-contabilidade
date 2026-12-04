@@ -6,8 +6,10 @@ import { Alerta } from "@/components/ui/feedback";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { AdvIndisponivel } from "@/components/advocacia/comuns";
 import { DialogoAdvogado, FormConfiguracao, type AdvogadoForm } from "@/components/advocacia/cadastros";
+import { PapelTimbrado } from "@/components/advocacia/timbre";
 import { obterContextoAdv } from "@/lib/advocacia/contexto";
 import { carregarEscritorio } from "@/lib/advocacia/dados";
+import { BUCKET_TIMBRES } from "@/lib/advocacia/timbre";
 import { CATEGORIAS_ADVOGADO, formatarOab } from "@/lib/advocacia/rotulos";
 
 export const metadata: Metadata = { title: "Configurações do escritório" };
@@ -17,7 +19,11 @@ export default async function PaginaConfiguracoesAdv({ params }: PageProps<"/e/[
   const ctx = await obterContextoAdv(empresaId);
   if (!ctx.gerente) return <AdvIndisponivel ctx={ctx} empresaId={empresaId} />;
   const [{ data: cfg }, { data: advogados }, { data: membros }, escritorio, { data: empresa }] = await Promise.all([
-    ctx.supabase.from("adv_config").select("nome_escritorio, registro_oab, endereco, cidade_documentos, telefone, email").eq("empresa_id", empresaId).maybeSingle(),
+    ctx.supabase
+      .from("adv_config")
+      .select("nome_escritorio, registro_oab, endereco, cidade_documentos, telefone, email, timbre_path, timbre_origem, margem_sup, margem_inf, margem_esq, margem_dir")
+      .eq("empresa_id", empresaId)
+      .maybeSingle(),
     ctx.supabase.from("adv_advogados").select("*, perfil:perfis(nome)").eq("empresa_id", empresaId).order("ativo", { ascending: false }).order("nome"),
     ctx.supabase.from("empresa_membros").select("user_id, perfil:perfis!empresa_membros_user_id_fkey(nome, tipo)").eq("empresa_id", empresaId).eq("ativo", true).neq("papel", "equipe"),
     carregarEscritorio(ctx.supabase, empresaId),
@@ -28,6 +34,8 @@ export default async function PaginaConfiguracoesAdv({ params }: PageProps<"/e/[
     .map((m) => ({ id: m.user_id, perfil: m.perfil as unknown as { nome: string; tipo: string } | null }))
     .filter((m) => m.perfil?.tipo === "cliente")
     .map((m) => ({ id: m.id, rotulo: m.perfil?.nome ?? "Usuário" }));
+  // Prévia do papel timbrado (endereço temporário do armazenamento privado)
+  const { data: assinado } = cfg?.timbre_path ? await ctx.supabase.storage.from(BUCKET_TIMBRES).createSignedUrl(cfg.timbre_path, 3600) : { data: null };
   const semUsuario = (advogados ?? []).filter((a) => a.ativo && !a.perfil_id).length;
   const socios = (advogados ?? []).filter((a) => a.ativo && a.ve_todos).length;
 
@@ -54,6 +62,23 @@ export default async function PaginaConfiguracoesAdv({ params }: PageProps<"/e/[
               }}
             />
             <p className="mt-4 text-xs text-muted-foreground">O logotipo do timbre é o mesmo da empresa (Meus dados → Logotipo).</p>
+          </CardContent>
+        </Card>
+        <Card className="xl:col-span-2" id="papel-timbrado">
+          <CardHeader>
+            <CardTitle>Papel timbrado do escritório</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="mb-4 text-sm text-muted-foreground">
+              Envie o papel timbrado que o escritório já usa: os documentos (PDF e Word) passam a sair nele, com o texto dentro das margens. Sem papel enviado, sai o timbre padrão acima.
+            </p>
+            <PapelTimbrado
+              empresaId={empresaId}
+              imagemUrl={assinado?.signedUrl ?? null}
+              origem={cfg?.timbre_origem ?? null}
+              margens={{ sup: Number(cfg?.margem_sup ?? 45), inf: Number(cfg?.margem_inf ?? 30), esq: Number(cfg?.margem_esq ?? 25), dir: Number(cfg?.margem_dir ?? 20) }}
+              podeEditar={ctx.gerente}
+            />
           </CardContent>
         </Card>
         <div className="space-y-4">

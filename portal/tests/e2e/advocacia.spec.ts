@@ -133,3 +133,51 @@ test("sigilo: o associado só vê os processos em que atua e a equipe da contabi
   await expect(contador.getByText("Helena Martins Carvalho (fictícia)")).toBeVisible();
   await expect(contador.getByText("Marina Souza Teles (fictícia)")).toBeVisible();
 });
+
+test("sócia troca o papel timbrado por um PDF, ajusta as margens e o exemplo sai no papel", async ({ page, browser }) => {
+  test.setTimeout(180_000);
+  const base = `/e/${empresaId}/advocacia`;
+  const { data: antes } = await servico!.from("adv_config").select("timbre_path, timbre_origem, margem_sup, margem_inf, margem_esq, margem_dir").eq("empresa_id", empresaId).single();
+  const original = antes?.timbre_path ? Buffer.from(await (await servico!.storage.from("adv-timbres").download(antes.timbre_path)).data!.arrayBuffer()) : null;
+  try {
+    // Papel timbrado fictício em PDF, como o Word salva (A4)
+    const aux = await browser.newPage();
+    await aux.setContent(
+      '<div style="height:30mm;background:#1f3a5f;color:#fff;font:bold 20pt serif;padding:8mm 15mm">ESCRITÓRIO E2E (FICTÍCIO)</div><div style="position:fixed;bottom:0;left:0;right:0;height:18mm;background:#eef2f7"></div>',
+    );
+    const pdf = await aux.pdf({ format: "A4", printBackground: true, margin: { top: "0", bottom: "0", left: "0", right: "0" } });
+    await aux.close();
+
+    await entrar(page, `advocacia@${DOMINIO}`);
+    await page.goto(`${base}/configuracoes`);
+    await expect(page.getByTestId("previa-timbre").locator("img")).toBeVisible();
+    await page.getByLabel("Trocar o papel timbrado").setInputFiles({ name: "papel-timbrado.pdf", mimeType: "application/pdf", buffer: pdf });
+    await page.getByRole("button", { name: "Enviar papel timbrado" }).click();
+    await expect(page.getByText("Papel timbrado enviado.").first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(/Enviado em PDF/)).toBeVisible({ timeout: 30_000 });
+
+    // Margem fora do limite: avisa e não deixa salvar; dentro: salva
+    await page.getByLabel("Margem de cima").fill("0,5");
+    await expect(page.getByText("A margem de cima deve ficar entre 1 e 10 cm.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Salvar margens" })).toBeDisabled();
+    await page.getByLabel("Margem de cima").fill("5");
+    await page.getByRole("button", { name: "Salvar margens" }).click();
+    await expect(page.getByText("Margens salvas.").first()).toBeVisible({ timeout: 30_000 });
+    const { data: depois } = await servico!.from("adv_config").select("timbre_origem, margem_sup").eq("empresa_id", empresaId).single();
+    expect(depois).toMatchObject({ timbre_origem: "pdf", margem_sup: 50 });
+
+    // Exemplo em PDF e em Word no papel novo
+    const exemplo = await page.request.get(`/api/advocacia/${empresaId}/timbre/exemplo?formato=pdf`);
+    expect(exemplo.status()).toBe(200);
+    expect((await exemplo.body()).subarray(0, 4).toString()).toBe("%PDF");
+    const word = await page.request.get(`/api/advocacia/${empresaId}/timbre/exemplo?formato=docx`);
+    expect(word.status()).toBe(200);
+    expect((await word.body()).includes(Buffer.from("word/media/timbre.jpeg"))).toBe(true);
+  } finally {
+    // Devolve o papel timbrado da demonstração
+    const { data: atual } = await servico!.from("adv_config").select("timbre_path").eq("empresa_id", empresaId).single();
+    if (antes?.timbre_path && original) await servico!.storage.from("adv-timbres").upload(antes.timbre_path, original, { contentType: "image/jpeg", upsert: true });
+    if (atual?.timbre_path && atual.timbre_path !== antes?.timbre_path) await servico!.storage.from("adv-timbres").remove([atual.timbre_path]);
+    if (antes) await servico!.from("adv_config").update(antes).eq("empresa_id", empresaId);
+  }
+});

@@ -3,6 +3,7 @@ import { logoDoCliente } from "@/lib/marca/logos-relatorio";
 import type { ContextoAdv } from "./contexto";
 import { enderecoFrase, type AdvogadoDoc, type DadosPreenchimento, type EscritorioDoc, type PessoaDoc } from "./preencher";
 import type { IdentidadeEscritorio } from "./pdf";
+import { carregarTimbre } from "./timbre";
 import type { EstadoCivil } from "./rotulos";
 
 /**
@@ -41,6 +42,12 @@ export async function carregarEscritorio(supabase: Supa, empresaId: string): Pro
     email: cfg?.email ?? e?.email ?? null,
     logo: await logoDoCliente(supabase, e?.logo_path),
   };
+}
+
+/** Identidade para o PDF e o Word: o timbre padrão e, se o escritório enviou, o papel timbrado dele. */
+export async function identidadeArquivo(supabase: Supa, empresaId: string): Promise<IdentidadeEscritorio> {
+  const [e, timbre] = await Promise.all([carregarEscritorio(supabase, empresaId), carregarTimbre(supabase, empresaId)]);
+  return { nome: e.nome, documento: e.documento, registro_oab: e.registro_oab, endereco: e.endereco, telefone: e.telefone, email: e.email, logo: e.logo, timbre };
 }
 
 function pessoa(linha: Record<string, unknown> | null): PessoaDoc | null {

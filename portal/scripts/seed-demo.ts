@@ -353,7 +353,7 @@ async function main() {
       permissoesTitular: titular,
     })
   ) {
-    console.log("  Escritório de advocacia fictício: sócia e associado (sigilo por advogado), clientes, processos com andamentos, modelo próprio e documentos (finais e rascunhos)");
+    console.log("  Escritório de advocacia fictício: sócia e associado (sigilo por advogado), clientes, processos com andamentos, modelo próprio, documentos (finais e rascunhos) e papel timbrado");
   }
   if (await semearOs(admin, { url, publica }, { dominio: DOMINIO })) {
     console.log("  Madeireira: ordens de serviço ligadas (serviços com tempo, equipe, 3 semanas de histórico e a esteira de hoje)");

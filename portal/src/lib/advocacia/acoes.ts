@@ -10,6 +10,8 @@ import { pendencias } from "./formato";
 import { modeloPronto } from "./modelos";
 import { preencher, temCampos, type AdvogadoDoc } from "./preencher";
 import { CATEGORIAS_DOCUMENTO, cnjValido } from "./rotulos";
+import { BUCKET_TIMBRES, prepararTimbre } from "./timbre";
+import { TIMBRE_MAX_ENVIO, conferirMargens } from "./timbre-regras";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -62,6 +64,71 @@ export async function salvarConfiguracao(empresaId: string, _anterior: Resultado
     if (error) return falha(mensagemErro(error));
     revalidar(empresaId);
     return sucesso("Dados do escritório salvos.");
+  });
+}
+
+// Papel timbrado próprio (quem gerencia a empresa)
+
+/** Recebe o papel timbrado (PDF ou imagem A4), guarda a folha A4 no armazenamento privado e passa a usar nos documentos. */
+export async function enviarTimbre(empresaId: string, _anterior: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
+  return executar(async () => {
+    const ctx = await contexto(empresaId);
+    if (!ctx.gerente) return falha("Só quem gerencia a empresa troca o papel timbrado.");
+    const arquivo = fd.get("timbre");
+    if (!(arquivo instanceof File) || arquivo.size === 0) return falha("Escolha o arquivo.", { timbre: ["Escolha o PDF ou a imagem do papel timbrado."] });
+    if (arquivo.size > TIMBRE_MAX_ENVIO) return falha("Arquivo grande demais.", { timbre: ["O arquivo deve ter até 1,9 MB."] });
+    const r = await prepararTimbre(new Uint8Array(await arquivo.arrayBuffer()));
+    if (!r.ok) return falha(r.erro, { timbre: [r.erro] });
+    const { data: anterior } = await ctx.supabase.from("adv_config").select("timbre_path").eq("empresa_id", empresaId).maybeSingle();
+    const caminho = `${empresaId}/timbre-${Date.now()}.jpg`;
+    const { error: e1 } = await ctx.supabase.storage.from(BUCKET_TIMBRES).upload(caminho, r.imagem, { contentType: "image/jpeg", upsert: false });
+    if (e1) return falha(`Não foi possível enviar o papel timbrado: ${e1.message}`);
+    const { error } = await ctx.supabase.rpc("adv_timbre_definir", { p_empresa_id: empresaId, p_dados: { timbre_path: caminho, timbre_origem: r.origem } as Json });
+    if (error) {
+      await ctx.supabase.storage.from(BUCKET_TIMBRES).remove([caminho]);
+      return falha(mensagemErro(error));
+    }
+    if (anterior?.timbre_path && anterior.timbre_path !== caminho) await ctx.supabase.storage.from(BUCKET_TIMBRES).remove([anterior.timbre_path]);
+    revalidar(empresaId);
+    return sucesso("Papel timbrado enviado. Confira as margens e veja o exemplo em PDF.");
+  });
+}
+
+function lerMm(fd: FormData, nome: string) {
+  const v = String(fd.get(nome) ?? "").trim().replace(",", ".");
+  return v ? Number(v) : NaN;
+}
+
+/** Margens do texto no papel timbrado, em centímetros na tela (guardadas em milímetros). */
+export async function salvarMargensTimbre(empresaId: string, _anterior: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
+  return executar(async () => {
+    const ctx = await contexto(empresaId);
+    if (!ctx.gerente) return falha("Só quem gerencia a empresa ajusta o papel timbrado.");
+    const margens = { sup: lerMm(fd, "margem_sup") * 10, inf: lerMm(fd, "margem_inf") * 10, esq: lerMm(fd, "margem_esq") * 10, dir: lerMm(fd, "margem_dir") * 10 };
+    const erro = conferirMargens(margens);
+    if (erro) return falha(erro);
+    const arred = (v: number) => String(Math.round(v * 10) / 10);
+    const { error } = await ctx.supabase.rpc("adv_timbre_definir", {
+      p_empresa_id: empresaId,
+      p_dados: { margem_sup: arred(margens.sup), margem_inf: arred(margens.inf), margem_esq: arred(margens.esq), margem_dir: arred(margens.dir) } as Json,
+    });
+    if (error) return falha(mensagemErro(error));
+    revalidar(empresaId);
+    return sucesso("Margens salvas. Os próximos PDFs e arquivos do Word já saem assim.");
+  });
+}
+
+/** Volta ao timbre padrão (logo, nome e endereço) e apaga o arquivo enviado. */
+export async function removerTimbre(empresaId: string): Promise<ResultadoAcao> {
+  return executar(async () => {
+    const ctx = await contexto(empresaId);
+    if (!ctx.gerente) return falha("Só quem gerencia a empresa troca o papel timbrado.");
+    const { data: anterior } = await ctx.supabase.from("adv_config").select("timbre_path").eq("empresa_id", empresaId).maybeSingle();
+    const { error } = await ctx.supabase.rpc("adv_timbre_definir", { p_empresa_id: empresaId, p_dados: { timbre_path: "" } as Json });
+    if (error) return falha(mensagemErro(error));
+    if (anterior?.timbre_path) await ctx.supabase.storage.from(BUCKET_TIMBRES).remove([anterior.timbre_path]);
+    revalidar(empresaId);
+    return sucesso("Papel timbrado removido. Os documentos voltam a sair com o timbre padrão.");
   });
 }
 

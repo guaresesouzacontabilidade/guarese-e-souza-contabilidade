@@ -5,12 +5,16 @@ import { nomeArquivo } from "@/lib/relatorios/cabecalho";
 import type { ImagemEmbutida } from "@/lib/marca/logos-relatorio";
 import { formatarDocumento } from "@/lib/formatos";
 import { lerDocumento, marcarPendencias, type Trecho } from "./formato";
+import type { TimbreEscritorio } from "./timbre";
+import { mmParaPontos } from "./timbre-regras";
 
 /**
- * Documento do escritório de advocacia em PDF: papel timbrado do próprio
- * escritório (logo ou nome, CNPJ e registro na OAB no topo; endereço e
- * contatos no rodapé), sem a marca do escritório de contabilidade. Rascunho
- * sai com a marca d'água "RASCUNHO"; pendências saem destacadas em amarelo.
+ * Documento do escritório de advocacia em PDF, sem a marca do escritório de
+ * contabilidade: no papel timbrado que o escritório enviou (a folha inteira
+ * no fundo, o texto dentro das margens dele) ou, sem papel enviado, no timbre
+ * padrão (logo ou nome, CNPJ e registro na OAB no topo; endereço e contatos no
+ * rodapé). Rascunho sai com a marca d'água "RASCUNHO"; pendências saem
+ * destacadas em amarelo.
  */
 
 export interface IdentidadeEscritorio {
@@ -21,6 +25,8 @@ export interface IdentidadeEscritorio {
   telefone: string | null;
   email: string | null;
   logo: ImagemEmbutida | null;
+  /** Papel timbrado próprio (sem ele, o timbre padrão). */
+  timbre?: TimbreEscritorio | null;
 }
 
 export interface DocumentoArquivo {
@@ -85,12 +91,24 @@ export async function pdfDocumento(d: DocumentoArquivo): Promise<{ arquivo: Buff
       { canvas: [{ type: "line", x1: 0, y1: 0, x2: LARGURA, y2: 0, lineWidth: 0.6, lineColor: COR.linha }], margin: [0, 8, 0, 0] },
     ],
   };
+  const t = e.timbre ?? null;
+  const margens: [number, number, number, number] = t
+    ? [mmParaPontos(t.margens.esq), mmParaPontos(t.margens.sup), mmParaPontos(t.margens.dir), mmParaPontos(t.margens.inf)]
+    : [MARGEM.esquerda, MARGEM.topo, MARGEM.direita, MARGEM.base];
+  // Papel do escritório: a folha inteira no fundo e só o número da página (se tiver mais de uma)
+  const comTimbre: Partial<TDocumentDefinitions> = t
+    ? {
+        background: () => ({ image: t.imagem, width: 595.28, height: 841.89 }),
+        footer: (pagina: number, total: number) =>
+          total > 1 ? { text: `${pagina}/${total}`, alignment: "right", fontSize: 7, color: COR.cinza, margin: [margens[0], 6, margens[2], 0] } : { text: "" },
+      }
+    : {};
   const doc: TDocumentDefinitions = {
     pageSize: "A4",
-    pageMargins: [MARGEM.esquerda, MARGEM.topo, MARGEM.direita, MARGEM.base],
+    pageMargins: margens,
     info: { title: `${d.titulo} — ${e.nome}`, author: e.nome, creator: e.nome },
     ...(d.rascunho ? { watermark: { text: "RASCUNHO", color: "#b91c1c", opacity: 0.07, bold: true } } : {}),
-    header: () => cabecalho,
+    header: () => (t ? { text: "" } : cabecalho),
     footer: (pagina: number, total: number) => ({
       margin: [MARGEM.esquerda, 16, MARGEM.direita, 0],
       stack: [
@@ -106,6 +124,7 @@ export async function pdfDocumento(d: DocumentoArquivo): Promise<{ arquivo: Buff
     }),
     defaultStyle: { font: "Helvetica", fontSize: 11.5, lineHeight: 1.45, color: COR.texto },
     content: conteudoPdf(d.conteudo),
+    ...comTimbre,
   };
   return { arquivo: await pm.createPdf(doc).getBuffer(), nome: nomeArquivo([d.titulo], "pdf") };
 }

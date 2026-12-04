@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { obterEmpresasDoUsuario, sessaoApi } from "@/lib/auth/sessao";
-import { carregarEscritorio } from "@/lib/advocacia/dados";
+import { identidadeArquivo } from "@/lib/advocacia/dados";
 import { docxDocumento } from "@/lib/advocacia/docx";
 import { pdfDocumento } from "@/lib/advocacia/pdf";
 
@@ -22,21 +22,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ empr
   try {
     const { data: doc } = await s.supabase.from("adv_documentos").select("titulo, conteudo, status").eq("id", documentoId).eq("empresa_id", empresaId).maybeSingle();
     if (!doc) return new NextResponse("Documento não encontrado.", { status: 404 });
-    const escritorio = await carregarEscritorio(s.supabase, empresaId);
-    const entrada = {
-      titulo: doc.titulo,
-      conteudo: doc.conteudo,
-      rascunho: doc.status !== "final",
-      escritorio: {
-        nome: escritorio.nome,
-        documento: escritorio.documento,
-        registro_oab: escritorio.registro_oab,
-        endereco: escritorio.endereco,
-        telefone: escritorio.telefone,
-        email: escritorio.email,
-        logo: escritorio.logo,
-      },
-    };
+    const entrada = { titulo: doc.titulo, conteudo: doc.conteudo, rascunho: doc.status !== "final", escritorio: await identidadeArquivo(s.supabase, empresaId) };
     const r = formato === "docx" ? docxDocumento(entrada) : await pdfDocumento(entrada);
     return new NextResponse(new Uint8Array(r.arquivo), {
       headers: {
