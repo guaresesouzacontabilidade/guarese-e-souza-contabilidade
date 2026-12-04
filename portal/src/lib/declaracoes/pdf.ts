@@ -45,14 +45,29 @@ const mesAno = (comp: string) => {
 };
 
 
+/**
+ * Tudo numa folha: se o texto passar (endereço longo, observação), gera de
+ * novo com os espaços mais justos, em vez de mandar as assinaturas sozinhas
+ * para a segunda folha.
+ */
 export async function gerarPdfDeclaracao(d: DeclaracaoPdf): Promise<Buffer> {
   const pm = await carregarPdfMake();
+  let r = await montar(pm, d, 0);
+  for (const aperto of [1, 2] as const) {
+    if (r.paginas <= 1) break;
+    r = await montar(pm, d, aperto);
+  }
+  return r.arquivo;
+}
+
+async function montar(pm: Awaited<ReturnType<typeof carregarPdfMake>>, d: DeclaracaoPdf, aperto: 0 | 1 | 2): Promise<{ arquivo: Buffer; paginas: number }> {
+  let paginas = 0;
   const { total, media } = totais(d.meses.map((m) => m.valor));
   const periodo = `${formatarCompetencia(d.periodo.inicio, true)} a ${formatarCompetencia(d.periodo.fim, true)}`;
   const qtd = d.meses.length;
 
-  const logoEsc: Content = d.logoEscritorio ? { image: d.logoEscritorio.dados, fit: [160, 48] } : { image: LOGO_ESCRITORIO_PNG, fit: [110, 65] };
-  const logoCli: Content = d.logoCliente ? { image: d.logoCliente.dados, fit: [130, 48], alignment: "right" } : { text: "" };
+  const logoEsc: Content = d.logoEscritorio ? { image: d.logoEscritorio.dados, fit: [160, aperto ? 40 : 48] } : { image: LOGO_ESCRITORIO_PNG, fit: [110, [65, 52, 44][aperto]] };
+  const logoCli: Content = d.logoCliente ? { image: d.logoCliente.dados, fit: [130, aperto ? 40 : 48], alignment: "right" } : { text: "" };
 
   // Até 12 meses, uma coluna; mais que isso, duas colunas lado a lado (tudo numa folha)
   const duasColunas = qtd > 12;
@@ -96,41 +111,46 @@ export async function gerarPdfDeclaracao(d: DeclaracaoPdf): Promise<Buffer> {
   ];
   const contadorLinhas = [d.contador.nome, `Contador(a) — CRC ${d.contador.crc}`, d.escritorio.razao];
 
+  const rodape = (pagina: number, total: number): Content => ({
+    margin: [56, 18, 56, 0],
+    stack: [
+      { canvas: [{ type: "line", x1: 0, y1: 0, x2: 483, y2: 0, lineWidth: 0.6, lineColor: COR.begeForte }], margin: [0, 0, 0, 5] },
+      {
+        columns: [
+          {
+            text: [
+              { text: `${d.escritorio.razao} — CNPJ ${formatarCnpj(d.escritorio.cnpj)}\n`, bold: true, color: COR.marrom },
+              `${d.escritorio.endereco}${d.escritorio.email ? ` — ${d.escritorio.email}` : ""}${d.escritorio.telefone ? ` — ${d.escritorio.telefone}` : ""}`,
+            ],
+            fontSize: 7,
+            color: COR.cinza,
+          },
+          {
+            width: 150,
+            alignment: "right",
+            fontSize: 7,
+            color: COR.cinza,
+            text: `Código ${codigoDeclaracao(d.id)}\nEmitida em ${formatarDataHora(d.emitidaEm)} · pág. ${pagina}/${total}`,
+          },
+        ],
+      },
+    ],
+  });
+
   const doc: TDocumentDefinitions = {
     pageSize: "A4",
     pageMargins: [56, 40, 56, 64],
     info: { title: `Declaração de faturamento — ${d.empresa.razao}`, author: d.escritorio.nome, creator: "Catarinense Tech" },
     watermark: d.situacao === "cancelada" ? { text: "CANCELADA", opacity: 0.12, bold: true, fontSize: 90, color: COR.vermelho } : undefined,
-    footer: (pagina: number, total: number) => ({
-      margin: [56, 18, 56, 0],
-      stack: [
-        { canvas: [{ type: "line", x1: 0, y1: 0, x2: 483, y2: 0, lineWidth: 0.6, lineColor: COR.begeForte }], margin: [0, 0, 0, 5] },
-        {
-          columns: [
-            {
-              text: [
-                { text: `${d.escritorio.razao} — CNPJ ${formatarCnpj(d.escritorio.cnpj)}\n`, bold: true, color: COR.marrom },
-                `${d.escritorio.endereco}${d.escritorio.email ? ` — ${d.escritorio.email}` : ""}${d.escritorio.telefone ? ` — ${d.escritorio.telefone}` : ""}`,
-              ],
-              fontSize: 7,
-              color: COR.cinza,
-            },
-            {
-              width: 150,
-              alignment: "right",
-              fontSize: 7,
-              color: COR.cinza,
-              text: `Código ${codigoDeclaracao(d.id)}\nEmitida em ${formatarDataHora(d.emitidaEm)} · pág. ${pagina}/${total}`,
-            },
-          ],
-        },
-      ],
-    }),
-    defaultStyle: { font: "Roboto", fontSize: 10.5, lineHeight: 1.3, color: "#2b211b" },
+    footer: (pagina: number, total: number) => {
+      paginas = total; // para saber se coube numa folha só
+      return rodape(pagina, total);
+    },
+    defaultStyle: { font: "Roboto", fontSize: aperto === 2 ? 10 : 10.5, lineHeight: [1.3, 1.2, 1.15][aperto], color: "#2b211b" },
     content: [
       { columns: [{ width: "*", stack: [logoEsc] }, { width: "auto", stack: [logoCli] }], columnGap: 16 },
       { canvas: [{ type: "rect", x: 0, y: 0, w: 483, h: 3, color: COR.marrom }], margin: [0, 10, 0, 0] },
-      { text: "DECLARAÇÃO DE FATURAMENTO", alignment: "center", bold: true, fontSize: 16, color: COR.marrom, characterSpacing: 1.2, margin: [0, 16, 0, 12] },
+      { text: "DECLARAÇÃO DE FATURAMENTO", alignment: "center", bold: true, fontSize: 16, color: COR.marrom, characterSpacing: 1.2, margin: aperto ? [0, 10, 0, 8] : [0, 16, 0, 12] },
       {
         text: [
           "Declaramos, para os devidos fins, que a empresa ",
@@ -144,7 +164,7 @@ export async function gerarPdfDeclaracao(d: DeclaracaoPdf): Promise<Buffer> {
       },
       {
         margin: duasColunas ? [0, 10, 0, 4] : [60, 10, 60, 4],
-        fontSize: compacto ? 8.5 : duasColunas ? 9.5 : 10,
+        fontSize: (compacto ? 8.5 : duasColunas ? 9.5 : 10) - (aperto === 2 ? 0.5 : 0),
         table: {
           headerRows: 1,
           widths: duasColunas ? ["*", 105, "*", 105] : ["*", 150],
@@ -159,8 +179,8 @@ export async function gerarPdfDeclaracao(d: DeclaracaoPdf): Promise<Buffer> {
           hLineWidth: (i: number, node: { table: { body: unknown[] } }) => (i === 0 || i === 1 || i === node.table.body.length - 2 || i === node.table.body.length ? 0.8 : 0),
           vLineWidth: () => 0,
           hLineColor: () => COR.marrom,
-          paddingTop: () => (compacto ? 1.2 : 2.5),
-          paddingBottom: () => (compacto ? 1.2 : 2.5),
+          paddingTop: () => (compacto ? 1.2 : [2.5, 1.8, 1.3][aperto]),
+          paddingBottom: () => (compacto ? 1.2 : [2.5, 1.8, 1.3][aperto]),
           paddingLeft: () => 8,
           paddingRight: () => 8,
         },
@@ -180,12 +200,13 @@ export async function gerarPdfDeclaracao(d: DeclaracaoPdf): Promise<Buffer> {
       {
         unbreakable: true,
         stack: [
-          { text: "Por ser expressão da verdade, firmamos a presente declaração.", margin: [0, 10, 0, 0] },
-          { text: `${d.cidade}${d.uf ? ` – ${d.uf}` : ""}, ${dataPorExtenso(d.data)}.`, alignment: "right", margin: [0, 14, 0, 0] },
-          { columns: [assinatura(representanteLinhas), assinatura(contadorLinhas)], columnGap: 40, margin: [0, 46, 0, 0] },
+          { text: "Por ser expressão da verdade, firmamos a presente declaração.", margin: [0, aperto ? 8 : 10, 0, 0] },
+          { text: `${d.cidade}${d.uf ? ` – ${d.uf}` : ""}, ${dataPorExtenso(d.data)}.`, alignment: "right", margin: [0, aperto ? 10 : 14, 0, 0] },
+          { columns: [assinatura(representanteLinhas), assinatura(contadorLinhas)], columnGap: 40, margin: [0, [46, 34, 28][aperto], 0, 0] },
         ],
       },
     ],
   };
-  return pm.createPdf(doc).getBuffer();
+  const arquivo = await pm.createPdf(doc).getBuffer();
+  return { arquivo, paginas };
 }
