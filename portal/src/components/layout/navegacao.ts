@@ -63,6 +63,10 @@ import {
   SquareKanban,
   ChartColumn,
   Wrench,
+  Scale,
+  Gavel,
+  FilePen,
+  BookCopy,
 } from "lucide-react";
 import type { Permissao } from "@/lib/permissoes";
 import { ferramentaDaRota } from "@/lib/empresas/ferramentas";
@@ -85,8 +89,8 @@ export interface EmpresaMenu {
   demonstracao: boolean;
   /** Gestão da loja ligada para a empresa. */
   loja: boolean;
-  /** Modalidade da gestão: loja completa, só notas e transporte, hotel ou clínica veterinária. */
-  modalidade: "loja" | "notas" | "hotel" | "veterinaria" | "fisioterapia" | null;
+  /** Modalidade da gestão: loja completa, só notas e transporte, hotel, clínica veterinária, fisioterapia ou advocacia. */
+  modalidade: "loja" | "notas" | "hotel" | "veterinaria" | "fisioterapia" | "advocacia" | null;
   /** CT-e configurado pelo escritório (ligado ou em conferência). */
   cte?: boolean;
   /** Tem caminhões cadastrados (rentabilidade da frota). */
@@ -223,7 +227,9 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
   const hotel = empresa.loja && empresa.modalidade === "hotel";
   const clinica = empresa.loja && empresa.modalidade === "veterinaria";
   const fisio = empresa.loja && empresa.modalidade === "fisioterapia";
+  const adv = empresa.loja && empresa.modalidade === "advocacia";
   const hospedagem: ItemMenu[] = [];
+  const advocacia: ItemMenu[] = [];
   const veterinaria: ItemMenu[] = [];
   const fisioterapia: ItemMenu[] = [];
   const loja: ItemMenu[] = [];
@@ -277,6 +283,16 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
     fisioterapia.push({ rotulo: "Recebimentos", href: `${base}/fisioterapia/recebimentos`, icone: ReceiptText });
     if (p.has("gestao.gerenciar")) fisioterapia.push({ rotulo: "Repasse dos profissionais", href: `${base}/fisioterapia/repasse`, icone: HandCoins });
     if (p.has("gestao.gerenciar")) configuracoes.push({ rotulo: "Configurações da clínica", href: `${base}/fisioterapia/configuracoes`, icone: Activity });
+  } else if (adv) {
+    // Escritório de advocacia: processos e documentos são sigilosos (a equipe da contabilidade não vê)
+    if (!equipe) {
+      advocacia.push({ rotulo: "Painel do escritório", href: `${base}/advocacia`, icone: Scale, exato: true });
+      advocacia.push({ rotulo: "Processos", href: `${base}/advocacia/processos`, icone: Gavel });
+      advocacia.push({ rotulo: "Clientes", href: `${base}/advocacia/clientes`, icone: Contact });
+      advocacia.push({ rotulo: "Documentos", href: `${base}/advocacia/documentos`, icone: FilePen });
+      advocacia.push({ rotulo: "Modelos de documentos", href: `${base}/advocacia/modelos`, icone: BookCopy });
+    }
+    if (p.has("gestao.gerenciar")) configuracoes.push({ rotulo: "Configurações do escritório", href: `${base}/advocacia/configuracoes`, icone: Scale });
   } else if (empresa.loja && p.has("gestao.vender")) {
     loja.push({ rotulo: "Loja", href: `${base}/loja`, icone: Store, exato: true });
     loja.push({ rotulo: "Vender", href: `${base}/loja/vender`, icone: ShoppingCart });
@@ -361,6 +377,7 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
     { id: "hotel", rotulo: "Hotel", icone: BedDouble, itens: hospedagem },
     { id: "veterinaria", rotulo: "Clínica", icone: PawPrint, itens: veterinaria },
     { id: "fisioterapia", rotulo: "Clínica", icone: Activity, itens: fisioterapia },
+    { id: "advocacia", rotulo: "Advocacia", icone: Scale, itens: advocacia },
     { id: "loja", rotulo: hotel ? "Restaurante e bar" : clinica ? "Pet shop e farmácia" : "Loja", icone: hotel ? UtensilsCrossed : Store, itens: loja },
     { id: "os", rotulo: "Ordens de serviço", icone: SquareKanban, itens: servicosOs },
     { id: "notas", rotulo: transporte ? "Notas e transporte" : "Notas", icone: transporte ? Truck : ReceiptText, itens: notas },

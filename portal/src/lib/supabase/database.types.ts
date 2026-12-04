@@ -24,6 +24,316 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"adv_advogados": {
+                  Row: {
+                    "ativo": boolean,"categoria": string,"cpf": string | null,"created_at": string,"email": string | null,"empresa_id": string,"genero": string | null,"id": string,"nome": string,"oab_numero": string | null,"oab_uf": string | null,"perfil_id": string | null,"telefone": string | null,"updated_at": string,"ve_todos": boolean
+                  }
+                  Insert: {
+                    "ativo"?: boolean,"categoria"?: string,"cpf"?: string | null,"created_at"?: string,"email"?: string | null,"empresa_id": string,"genero"?: string | null,"id"?: string,"nome": string,"oab_numero"?: string | null,"oab_uf"?: string | null,"perfil_id"?: string | null,"telefone"?: string | null,"updated_at"?: string,"ve_todos"?: boolean
+                  }
+                  Update: {
+                    "ativo"?: boolean,"categoria"?: string,"cpf"?: string | null,"created_at"?: string,"email"?: string | null,"empresa_id"?: string,"genero"?: string | null,"id"?: string,"nome"?: string,"oab_numero"?: string | null,"oab_uf"?: string | null,"perfil_id"?: string | null,"telefone"?: string | null,"updated_at"?: string,"ve_todos"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "adv_advogados_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_advogados_perfil_id_fkey"
+      columns: ["perfil_id"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"adv_andamentos": {
+                  Row: {
+                    "autor_nome": string | null,"created_at": string,"criado_por": string | null,"data": string,"descricao": string,"empresa_id": string,"id": string,"processo_id": string,"tipo": string
+                  }
+                  Insert: {
+                    "autor_nome"?: string | null,"created_at"?: string,"criado_por"?: string | null,"data": string,"descricao": string,"empresa_id": string,"id"?: string,"processo_id": string,"tipo"?: string
+                  }
+                  Update: {
+                    "autor_nome"?: string | null,"created_at"?: string,"criado_por"?: string | null,"data"?: string,"descricao"?: string,"empresa_id"?: string,"id"?: string,"processo_id"?: string,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "adv_andamentos_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_andamentos_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_andamentos_processo_id_fkey"
+      columns: ["processo_id"]
+isOneToOne: false
+      referencedRelation: "adv_processos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"adv_clientes": {
+                  Row: {
+                    "ativo": boolean,"bairro": string | null,"cep": string | null,"cidade": string | null,"complemento": string | null,"consentimento_em": string | null,"created_at": string,"criado_por": string | null,"documento": string | null,"email": string | null,"empresa_id": string,"estado_civil": string | null,"genero": string | null,"id": string,"logradouro": string | null,"nacionalidade": string | null,"nascimento": string | null,"nome": string,"numero": string | null,"observacoes": string | null,"profissao": string | null,"representante_cargo": string | null,"representante_cpf": string | null,"representante_nome": string | null,"rg": string | null,"rg_orgao": string | null,"telefone": string | null,"tipo_pessoa": string,"uf": string | null,"updated_at": string,"busca": string | null
+                  }
+                  Insert: {
+                    "ativo"?: boolean,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"complemento"?: string | null,"consentimento_em"?: string | null,"created_at"?: string,"criado_por"?: string | null,"documento"?: string | null,"email"?: string | null,"empresa_id": string,"estado_civil"?: string | null,"genero"?: string | null,"id"?: string,"logradouro"?: string | null,"nacionalidade"?: string | null,"nascimento"?: string | null,"nome": string,"numero"?: string | null,"observacoes"?: string | null,"profissao"?: string | null,"representante_cargo"?: string | null,"representante_cpf"?: string | null,"representante_nome"?: string | null,"rg"?: string | null,"rg_orgao"?: string | null,"telefone"?: string | null,"tipo_pessoa"?: string,"uf"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "ativo"?: boolean,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"complemento"?: string | null,"consentimento_em"?: string | null,"created_at"?: string,"criado_por"?: string | null,"documento"?: string | null,"email"?: string | null,"empresa_id"?: string,"estado_civil"?: string | null,"genero"?: string | null,"id"?: string,"logradouro"?: string | null,"nacionalidade"?: string | null,"nascimento"?: string | null,"nome"?: string,"numero"?: string | null,"observacoes"?: string | null,"profissao"?: string | null,"representante_cargo"?: string | null,"representante_cpf"?: string | null,"representante_nome"?: string | null,"rg"?: string | null,"rg_orgao"?: string | null,"telefone"?: string | null,"tipo_pessoa"?: string,"uf"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "adv_clientes_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_clientes_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"adv_config": {
+                  Row: {
+                    "atualizado_por": string | null,"cidade_documentos": string | null,"created_at": string,"email": string | null,"empresa_id": string,"endereco": string | null,"nome_escritorio": string | null,"registro_oab": string | null,"telefone": string | null,"updated_at": string
+                  }
+                  Insert: {
+                    "atualizado_por"?: string | null,"cidade_documentos"?: string | null,"created_at"?: string,"email"?: string | null,"empresa_id": string,"endereco"?: string | null,"nome_escritorio"?: string | null,"registro_oab"?: string | null,"telefone"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "atualizado_por"?: string | null,"cidade_documentos"?: string | null,"created_at"?: string,"email"?: string | null,"empresa_id"?: string,"endereco"?: string | null,"nome_escritorio"?: string | null,"registro_oab"?: string | null,"telefone"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "adv_config_atualizado_por_fkey"
+      columns: ["atualizado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_config_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: true
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"adv_documento_versoes": {
+                  Row: {
+                    "autor_nome": string | null,"conteudo": string,"created_at": string,"criado_por": string | null,"documento_id": string,"empresa_id": string,"id": string,"titulo": string,"versao": number
+                  }
+                  Insert: {
+                    "autor_nome"?: string | null,"conteudo": string,"created_at"?: string,"criado_por"?: string | null,"documento_id": string,"empresa_id": string,"id"?: string,"titulo": string,"versao": number
+                  }
+                  Update: {
+                    "autor_nome"?: string | null,"conteudo"?: string,"created_at"?: string,"criado_por"?: string | null,"documento_id"?: string,"empresa_id"?: string,"id"?: string,"titulo"?: string,"versao"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "adv_documento_versoes_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_documento_versoes_documento_id_fkey"
+      columns: ["documento_id"]
+isOneToOne: false
+      referencedRelation: "adv_documentos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_documento_versoes_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"adv_documentos": {
+                  Row: {
+                    "atualizado_por": string | null,"categoria": string,"cliente_id": string,"conteudo": string,"created_at": string,"criado_por": string | null,"empresa_id": string,"finalizado_em": string | null,"id": string,"modelo_codigo": string | null,"modelo_id": string | null,"processo_id": string | null,"status": string,"titulo": string,"updated_at": string,"versao": number,"busca": string | null
+                  }
+                  Insert: {
+                    "atualizado_por"?: string | null,"categoria"?: string,"cliente_id": string,"conteudo": string,"created_at"?: string,"criado_por"?: string | null,"empresa_id": string,"finalizado_em"?: string | null,"id"?: string,"modelo_codigo"?: string | null,"modelo_id"?: string | null,"processo_id"?: string | null,"status"?: string,"titulo": string,"updated_at"?: string,"versao"?: number
+                  }
+                  Update: {
+                    "atualizado_por"?: string | null,"categoria"?: string,"cliente_id"?: string,"conteudo"?: string,"created_at"?: string,"criado_por"?: string | null,"empresa_id"?: string,"finalizado_em"?: string | null,"id"?: string,"modelo_codigo"?: string | null,"modelo_id"?: string | null,"processo_id"?: string | null,"status"?: string,"titulo"?: string,"updated_at"?: string,"versao"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "adv_documentos_atualizado_por_fkey"
+      columns: ["atualizado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_documentos_cliente_id_fkey"
+      columns: ["cliente_id"]
+isOneToOne: false
+      referencedRelation: "adv_clientes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_documentos_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_documentos_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_documentos_modelo_id_fkey"
+      columns: ["modelo_id"]
+isOneToOne: false
+      referencedRelation: "adv_modelos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_documentos_processo_id_fkey"
+      columns: ["processo_id"]
+isOneToOne: false
+      referencedRelation: "adv_processos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"adv_modelos": {
+                  Row: {
+                    "ativo": boolean,"atualizado_por": string | null,"base_codigo": string | null,"categoria": string,"conteudo": string,"created_at": string,"criado_por": string | null,"descricao": string | null,"empresa_id": string,"id": string,"titulo": string,"updated_at": string
+                  }
+                  Insert: {
+                    "ativo"?: boolean,"atualizado_por"?: string | null,"base_codigo"?: string | null,"categoria"?: string,"conteudo": string,"created_at"?: string,"criado_por"?: string | null,"descricao"?: string | null,"empresa_id": string,"id"?: string,"titulo": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "ativo"?: boolean,"atualizado_por"?: string | null,"base_codigo"?: string | null,"categoria"?: string,"conteudo"?: string,"created_at"?: string,"criado_por"?: string | null,"descricao"?: string | null,"empresa_id"?: string,"id"?: string,"titulo"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "adv_modelos_atualizado_por_fkey"
+      columns: ["atualizado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_modelos_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_modelos_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"adv_partes": {
+                  Row: {
+                    "advogado_nome": string | null,"advogado_oab": string | null,"bairro": string | null,"cep": string | null,"cidade": string | null,"complemento": string | null,"created_at": string,"documento": string | null,"empresa_id": string,"estado_civil": string | null,"genero": string | null,"id": string,"logradouro": string | null,"nacionalidade": string | null,"nome": string,"numero": string | null,"observacoes": string | null,"papel": string,"processo_id": string,"profissao": string | null,"tipo_pessoa": string,"uf": string | null
+                  }
+                  Insert: {
+                    "advogado_nome"?: string | null,"advogado_oab"?: string | null,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"complemento"?: string | null,"created_at"?: string,"documento"?: string | null,"empresa_id": string,"estado_civil"?: string | null,"genero"?: string | null,"id"?: string,"logradouro"?: string | null,"nacionalidade"?: string | null,"nome": string,"numero"?: string | null,"observacoes"?: string | null,"papel"?: string,"processo_id": string,"profissao"?: string | null,"tipo_pessoa"?: string,"uf"?: string | null
+                  }
+                  Update: {
+                    "advogado_nome"?: string | null,"advogado_oab"?: string | null,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"complemento"?: string | null,"created_at"?: string,"documento"?: string | null,"empresa_id"?: string,"estado_civil"?: string | null,"genero"?: string | null,"id"?: string,"logradouro"?: string | null,"nacionalidade"?: string | null,"nome"?: string,"numero"?: string | null,"observacoes"?: string | null,"papel"?: string,"processo_id"?: string,"profissao"?: string | null,"tipo_pessoa"?: string,"uf"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "adv_partes_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_partes_processo_id_fkey"
+      columns: ["processo_id"]
+isOneToOne: false
+      referencedRelation: "adv_processos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"adv_processo_advogados": {
+                  Row: {
+                    "advogado_id": string,"created_at": string,"empresa_id": string,"processo_id": string
+                  }
+                  Insert: {
+                    "advogado_id": string,"created_at"?: string,"empresa_id": string,"processo_id": string
+                  }
+                  Update: {
+                    "advogado_id"?: string,"created_at"?: string,"empresa_id"?: string,"processo_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "adv_processo_advogados_advogado_id_fkey"
+      columns: ["advogado_id"]
+isOneToOne: false
+      referencedRelation: "adv_advogados"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_processo_advogados_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_processo_advogados_processo_id_fkey"
+      columns: ["processo_id"]
+isOneToOne: false
+      referencedRelation: "adv_processos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"adv_processos": {
+                  Row: {
+                    "area": string,"assunto": string | null,"classe": string | null,"cliente_id": string,"comarca": string | null,"created_at": string,"criado_por": string | null,"distribuido_em": string | null,"empresa_id": string,"fase": string,"id": string,"numero": string | null,"observacoes": string | null,"orgao": string | null,"polo": string,"responsavel_id": string,"situacao": string,"tipo": string,"titulo": string,"tribunal": string | null,"uf": string | null,"updated_at": string,"valor_causa": number | null,"busca": string | null
+                  }
+                  Insert: {
+                    "area"?: string,"assunto"?: string | null,"classe"?: string | null,"cliente_id": string,"comarca"?: string | null,"created_at"?: string,"criado_por"?: string | null,"distribuido_em"?: string | null,"empresa_id": string,"fase"?: string,"id"?: string,"numero"?: string | null,"observacoes"?: string | null,"orgao"?: string | null,"polo"?: string,"responsavel_id": string,"situacao"?: string,"tipo"?: string,"titulo": string,"tribunal"?: string | null,"uf"?: string | null,"updated_at"?: string,"valor_causa"?: number | null
+                  }
+                  Update: {
+                    "area"?: string,"assunto"?: string | null,"classe"?: string | null,"cliente_id"?: string,"comarca"?: string | null,"created_at"?: string,"criado_por"?: string | null,"distribuido_em"?: string | null,"empresa_id"?: string,"fase"?: string,"id"?: string,"numero"?: string | null,"observacoes"?: string | null,"orgao"?: string | null,"polo"?: string,"responsavel_id"?: string,"situacao"?: string,"tipo"?: string,"titulo"?: string,"tribunal"?: string | null,"uf"?: string | null,"updated_at"?: string,"valor_causa"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "adv_processos_cliente_id_fkey"
+      columns: ["cliente_id"]
+isOneToOne: false
+      referencedRelation: "adv_clientes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_processos_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_processos_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "adv_processos_responsavel_id_fkey"
+      columns: ["responsavel_id"]
+isOneToOne: false
+      referencedRelation: "adv_advogados"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"atualizacoes_normativas": {
                   Row: {
                     "aplicada_em": string | null,"aplicada_por": string | null,"fonte_consultada_em": string,"fonte_publicada_em": string | null,"fonte_titulo": string,"fonte_url": string | null,"id": string,"motivo_rejeicao": string | null,"obrigacao_id": string,"proposta_em": string,"proposta_por": string | null,"regra_anterior_id": string | null,"regra_proposta_id": string | null,"rejeitada_em": string | null,"rejeitada_por": string | null,"resultado": Json | null,"resumo": string | null,"status": string,"tipo": string,"titulo": string,"validacao_observacao": string | null,"validada_em": string | null,"validada_por": string | null,"vigencia_inicio": string
@@ -7803,6 +8113,42 @@ isOneToOne: false
 "administrar_usuario":
 { Args: { "p_ativo": boolean,"p_cargo"?: string,"p_tipo": string,"p_user_id": string }; Returns: undefined
                            },
+"adv_advogado_salvar":
+{ Args: { "p_dados": Json,"p_empresa_id": string,"p_id": string }; Returns: string
+                           },
+"adv_andamento_excluir":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"adv_andamento_registrar":
+{ Args: { "p_dados": Json,"p_processo_id": string }; Returns: string
+                           },
+"adv_cliente_salvar":
+{ Args: { "p_dados": Json,"p_empresa_id": string,"p_id": string }; Returns: string
+                           },
+"adv_configurar":
+{ Args: { "p_dados": Json,"p_empresa_id": string }; Returns: undefined
+                           },
+"adv_documento_excluir":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"adv_documento_salvar":
+{ Args: { "p_dados": Json,"p_empresa_id": string,"p_id": string }; Returns: string
+                           },
+"adv_documento_status":
+{ Args: { "p_id": string,"p_status": string }; Returns: undefined
+                           },
+"adv_modelo_salvar":
+{ Args: { "p_dados": Json,"p_empresa_id": string,"p_id": string }; Returns: string
+                           },
+"adv_parte_excluir":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"adv_parte_salvar":
+{ Args: { "p_dados": Json,"p_id": string,"p_processo_id": string }; Returns: string
+                           },
+"adv_processo_salvar":
+{ Args: { "p_dados": Json,"p_empresa_id": string,"p_id": string }; Returns: string
+                           },
 "alterar_status_conversa":
 { Args: { "p_conversa_id": string,"p_status": string }; Returns: undefined
                            },
@@ -7876,39 +8222,45 @@ isOneToOne: false
 { Args: { "p_ip"?: string,"p_lote_id": string,"p_parte": number,"p_user_agent"?: string }; Returns: Json
                            },
 "busca":
-{ Args: { "t": Database["public"]['Tables']["contrapartes"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["adv_clientes"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["documentos"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["adv_documentos"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["documentos_fiscais"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["adv_processos"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["empresas"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["contrapartes"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["fisio_pacientes"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["documentos"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["honorarios_cobrancas"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["documentos_fiscais"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["hotel_hospedes"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["empresas"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["lancamentos"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["fisio_pacientes"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["movimentos_bancarios"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["honorarios_cobrancas"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["nfe_destinatarios"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["hotel_hospedes"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["ordens_carregamento"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["lancamentos"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["os_ordens"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["movimentos_bancarios"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["perfis"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["nfe_destinatarios"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["recibos_honorarios"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["ordens_carregamento"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["vendas"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["os_ordens"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["vet_pacientes"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["perfis"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            } |
-{ Args: { "t": Database["public"]['Tables']["vet_tutores"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+{ Args: { "t": Database["public"]['Tables']["recibos_honorarios"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+                           } |
+{ Args: { "t": Database["public"]['Tables']["vendas"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+                           } |
+{ Args: { "t": Database["public"]['Tables']["vet_pacientes"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+                           } |
+{ Args: { "t": Database["public"]['Tables']["vet_tutores"]['Row'] }; Returns: { error: true } & "Could not choose the best candidate function between: public.busca(t => perfis), public.busca(t => empresas), public.busca(t => documentos), public.busca(t => contrapartes), public.busca(t => lancamentos), public.busca(t => documentos_fiscais), public.busca(t => movimentos_bancarios), public.busca(t => nfe_destinatarios), public.busca(t => vendas), public.busca(t => ordens_carregamento), public.busca(t => hotel_hospedes), public.busca(t => vet_tutores), public.busca(t => vet_pacientes), public.busca(t => recibos_honorarios), public.busca(t => honorarios_cobrancas), public.busca(t => fisio_pacientes), public.busca(t => os_ordens), public.busca(t => adv_clientes), public.busca(t => adv_processos), public.busca(t => adv_documentos). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
                            },
 "buscar_notas_agora":
 { Args: { "p_empresa_id": string }; Returns: undefined

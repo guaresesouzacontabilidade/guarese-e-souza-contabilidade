@@ -33,6 +33,7 @@ export const MODALIDADES_GESTAO = {
   hotel: "Hotel e pousada (reservas, quartos, conta do hóspede, restaurante e bar)",
   veterinaria: "Clínica veterinária (agenda, prontuário, receitas, vacinas, contas e pet shop)",
   fisioterapia: "Clínica de fisioterapia (agenda, pacientes, avaliação e evolução, pacotes, recebimentos e repasse)",
+  advocacia: "Escritório de advocacia (clientes, processos, documentos e modelos, com sigilo por advogado)",
 } as const;
 
 /** Situações em que a NF-e da ordem não vale mais (a ordem pode ser corrigida e ganhar outra nota). */

@@ -16,7 +16,7 @@ select is(app.busca_normalizar(null), '', 'vazio quando não há texto');
 -- Nenhum campo de busca roda com privilégio de dono (todos respeitam a RLS de quem pesquisa)
 select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and p.proname = 'busca' and p.prosecdef), 0, 'campos de busca não são security definer');
-select ok((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'busca') = 17,
+select ok((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'busca') = 20,
   'campo de busca nas tabelas pesquisadas');
 select ok(not has_function_privilege('anon', 'app.busca_normalizar(text)', 'execute'), 'visitante sem login não usa a busca');
 

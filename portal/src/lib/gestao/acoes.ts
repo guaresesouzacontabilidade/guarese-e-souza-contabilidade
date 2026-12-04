@@ -120,7 +120,7 @@ export async function salvarConfiguracaoLoja(empresaId: string, _a: ResultadoAca
     dados.ativa = fd.get("ativa") === "on";
     const perfil = texto(fd, "perfil_fiscal");
     if (perfil) dados.perfil_fiscal = perfil;
-    // Qualquer modalidade da lista (loja, notas e transporte, hotel, clínica veterinária ou de fisioterapia)
+    // Qualquer modalidade da lista (loja, notas e transporte, hotel, clínica veterinária ou de fisioterapia, escritório de advocacia)
     const modalidade = texto(fd, "modalidade");
     if (Object.hasOwn(MODALIDADES_GESTAO, modalidade)) dados.modalidade = modalidade;
   }
@@ -147,7 +147,9 @@ export async function salvarConfiguracaoLoja(empresaId: string, _a: ResultadoAca
         ? "Gestão da clínica veterinária ligada e configurada."
         : dados.modalidade === "fisioterapia"
           ? "Gestão da clínica de fisioterapia ligada e configurada."
-          : "Gestão da loja ligada e configurada.",
+          : dados.modalidade === "advocacia"
+            ? "Gestão do escritório de advocacia ligada. O sócio cadastra os advogados em Configurações do escritório."
+            : "Gestão da loja ligada e configurada.",
   );
 }
 

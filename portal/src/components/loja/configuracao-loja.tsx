@@ -10,7 +10,7 @@ import { MODALIDADES_GESTAO } from "@/lib/gestao/carregamentos";
 
 export interface ConfigLoja {
   ativa: boolean;
-  modalidade: "loja" | "notas" | "hotel" | "veterinaria" | "fisioterapia";
+  modalidade: "loja" | "notas" | "hotel" | "veterinaria" | "fisioterapia" | "advocacia";
   perfil_fiscal: string;
   permitir_estoque_negativo: boolean;
   permitir_venda_prazo: boolean;
@@ -55,11 +55,12 @@ export function FormConfigLoja({
   nfe: OpcoesNfeLoja | null;
 }) {
   const c = config;
-  const [modalidade, setModalidade] = React.useState<"loja" | "notas" | "hotel" | "veterinaria" | "fisioterapia">(c?.modalidade ?? "loja");
+  const [modalidade, setModalidade] = React.useState<"loja" | "notas" | "hotel" | "veterinaria" | "fisioterapia" | "advocacia">(c?.modalidade ?? "loja");
   const notas = modalidade === "notas";
   const hotel = modalidade === "hotel";
   const clinica = modalidade === "veterinaria";
   const fisio = modalidade === "fisioterapia";
+  const advocacia = modalidade === "advocacia";
   const opcoesConta = (atual: string | null) => (
     <>
       {!atual ? <option value="">Criar automaticamente</option> : null}
@@ -84,6 +85,8 @@ export function FormConfigLoja({
                   <span className="block text-muted-foreground">
                     {notas
                       ? "Libera as ordens de carregamento ligadas à NF-e. Não cria caixa nem contas da loja."
+                      : advocacia
+                        ? "Libera clientes, processos, documentos feitos a partir de modelos (procuração, contrato de honorários, petições...) e os modelos do próprio escritório. Processos e documentos são sigilosos: só os advogados ligados ao próprio usuário leem — a equipe do escritório de contabilidade não. Não cria caixa nem contas."
                       : hotel
                         ? "Libera reservas, quartos, check-in e check-out, a conta do hóspede e o restaurante e bar (caixa, produtos e estoque). Ao ligar, o portal cria as contas “Caixa da recepção”, “Banco (PIX e transferências)” e “Maquininha de cartão” no Financeiro, se ainda não existirem."
                         : fisio
@@ -97,7 +100,7 @@ export function FormConfigLoja({
               <Campo
                 rotulo="Modalidade"
                 htmlFor="modalidade"
-                ajuda="Notas e transporte: para quem vende grãos e só precisa das notas e dos carregamentos. Hotel: para hotéis e pousadas (reservas, quartos, conta do hóspede e restaurante). Clínica veterinária: agenda, prontuário, receitas, vacinas e contas. Clínica de fisioterapia: agenda, pacientes, avaliação e evolução, pacotes e recebimentos."
+                ajuda="Notas e transporte: para quem vende grãos e só precisa das notas e dos carregamentos. Hotel: para hotéis e pousadas (reservas, quartos, conta do hóspede e restaurante). Clínica veterinária: agenda, prontuário, receitas, vacinas e contas. Clínica de fisioterapia: agenda, pacientes, avaliação e evolução, pacotes e recebimentos. Escritório de advocacia: clientes, processos, documentos e modelos, com sigilo por advogado."
               >
                 <Select
                   id="modalidade"
@@ -105,7 +108,7 @@ export function FormConfigLoja({
                   value={modalidade}
                   onChange={(e) =>
                     setModalidade(
-                      e.target.value === "notas" || e.target.value === "hotel" || e.target.value === "veterinaria" || e.target.value === "fisioterapia" ? e.target.value : "loja",
+                      e.target.value === "notas" || e.target.value === "hotel" || e.target.value === "veterinaria" || e.target.value === "fisioterapia" || e.target.value === "advocacia" ? e.target.value : "loja",
                     )
                   }
                 >
