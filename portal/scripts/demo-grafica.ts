@@ -282,7 +282,19 @@ export async function semearGrafica(
           valor_recebido: numero % 13 === 5 ? 0 : valor,
           criado_por: idProducao,
         });
-        lista.forEach(({ chave: _c, ...i }, n) => itens.push({ ...i, empresa_id: empresaId, ordem_id: id, posicao: n + 1 }));
+        lista.forEach((i, n) =>
+          itens.push({
+            servico_id: i.servico_id,
+            descricao: i.descricao,
+            quantidade: i.quantidade,
+            unidade: i.unidade,
+            minutos_estimados: i.minutos_estimados,
+            valor_unitario: i.valor_unitario,
+            empresa_id: empresaId,
+            ordem_id: id,
+            posicao: n + 1,
+          }),
+        );
         eventos.push(
           { empresa_id: empresaId, ordem_id: id, tipo: "criada", para_etapa: "fila", usuario: idProducao, em: aberta.toISOString() },
           { empresa_id: empresaId, ordem_id: id, tipo: "etapa", de_etapa: "fila", para_etapa: "execucao", usuario: idProducao, em: iniciada.toISOString() },
