@@ -8700,6 +8700,9 @@ isOneToOne: false
 "financeiro_painel":
 { Args: { "p_centro_custo_id"?: string,"p_conta_id"?: string,"p_empresa_id": string }; Returns: Json
                            },
+"financeiro_parcelas_reprogramar":
+{ Args: { "p_empresa_id": string,"p_parcelamento_id": string,"p_primeiro": string }; Returns: number
+                           },
 "financeiro_recorrencia_alterar":
 { Args: { "p_dados": Json,"p_empresa_id": string,"p_escopo": string,"p_lancamento_id": string }; Returns: number
                            },

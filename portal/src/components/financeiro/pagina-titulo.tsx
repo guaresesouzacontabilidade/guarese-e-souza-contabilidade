@@ -10,7 +10,7 @@ import { Alerta } from "@/components/ui/feedback";
 import { Table, TBody, TFoot, THead, Td, Th, Tr } from "@/components/ui/table";
 import { FormularioLancamento } from "@/components/financeiro/formulario-lancamento";
 import { AcoesLancamento, BotaoDesvincular, BotaoEstornar, RegistrarBaixa, VincularDocumento } from "@/components/financeiro/acoes-lancamento";
-import { AlterarRecorrencia, BotaoDesfazerRenegociacao, BotoesAprovacao } from "@/components/financeiro/acoes-titulo";
+import { AlterarRecorrencia, BotaoDesfazerRenegociacao, BotoesAprovacao, MudarDatasParcelas } from "@/components/financeiro/acoes-titulo";
 import { carregarOpcoes } from "@/lib/financeiro/opcoes";
 import { hojeISO } from "@/lib/competencia";
 import { formatarData, formatarDataHora } from "@/lib/formatos";
@@ -628,6 +628,7 @@ export async function PaginaTitulo({ ctx, empresaId, lancamentoId, tipoRota, sp 
                     </li>
                   ))}
                 </ul>
+                {podeEditar && l.parcelamento_id ? <MudarDatasParcelas empresaId={empresaId} parcelamentoId={l.parcelamento_id} parcelas={parcelas.data} /> : null}
               </CardContent>
             </Card>
           ) : null}

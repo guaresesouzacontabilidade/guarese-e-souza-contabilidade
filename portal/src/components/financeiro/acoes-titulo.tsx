@@ -3,13 +3,15 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Check, Handshake, Loader2, Repeat, ShieldCheck, ShieldX, Undo2 } from "lucide-react";
+import { ArrowRight, CalendarClock, Check, Handshake, Loader2, Repeat, ShieldCheck, ShieldX, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Campo, Input, Textarea } from "@/components/ui/form";
 import { CampoValor } from "@/components/ui/campo-valor";
 import { Confirmacao, Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import type { ResultadoAcao } from "@/lib/acoes";
-import { alterarOcorrencia, decidirAprovacao, desfazerRenegociacao } from "@/lib/financeiro/acoes-titulos";
+import { alterarOcorrencia, decidirAprovacao, desfazerRenegociacao, reprogramarParcelas } from "@/lib/financeiro/acoes-titulos";
+import { parcelaEmAberto, reprogramarParcelas as calcularDatas, type ParcelaDoGrupo } from "@/lib/financeiro/parcelas";
+import { formatarData } from "@/lib/formatos";
 
 function useConcluir() {
   const router = useRouter();
@@ -165,6 +167,80 @@ export function AlterarRecorrencia({
             </Button>
             <Button onClick={salvar} disabled={pendente} variante={escopo === "encerrar" ? "perigo" : "primario"}>
               {pendente ? <Loader2 className="animate-spin" /> : escopo === "encerrar" ? <Handshake /> : <Check />} {escopo === "encerrar" ? "Encerrar recorrência" : "Salvar"}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Mudar as datas de todas as parcelas em aberto de um parcelamento de uma vez. */
+export function MudarDatasParcelas({ empresaId, parcelamentoId, parcelas }: { empresaId: string; parcelamentoId: string; parcelas: ParcelaDoGrupo[] }) {
+  const concluir = useConcluir();
+  const abertas = parcelas.filter(parcelaEmAberto).sort((a, b) => (a.parcela_numero ?? 0) - (b.parcela_numero ?? 0));
+  const primeira = abertas[0];
+  const [aberto, setAberto] = React.useState(false);
+  const [data, setData] = React.useState(primeira?.data_vencimento ?? "");
+  const [pendente, iniciar] = React.useTransition();
+  if (!primeira) return null;
+  const previa = calcularDatas(parcelas, data);
+  const total = parcelas[0]?.parcela_total ?? parcelas.length;
+  const pagas = parcelas.length - abertas.length;
+
+  function salvar() {
+    iniciar(async () => {
+      if (concluir(await reprogramarParcelas(empresaId, parcelamentoId, data))) setAberto(false);
+    });
+  }
+
+  return (
+    <Dialog
+      open={aberto}
+      onOpenChange={(v) => {
+        setAberto(v);
+        if (v) setData(primeira.data_vencimento);
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button variante="contorno" tamanho="sm" className="mt-3 w-full">
+          <CalendarClock /> Mudar datas das parcelas
+        </Button>
+      </DialogTrigger>
+      <DialogContent
+        titulo="Mudar as datas das parcelas"
+        descricao="Escolha o novo vencimento da primeira parcela em aberto. As outras ficam mês a mês, no mesmo dia."
+      >
+        <div className="space-y-4">
+          <Campo rotulo={`Novo vencimento da parcela ${primeira.parcela_numero ?? 1}/${total}`} htmlFor="parc-primeiro" obrigatorio>
+            <Input id="parc-primeiro" type="date" value={data} onChange={(e) => setData(e.target.value)} />
+          </Campo>
+          {previa.length ? (
+            <div>
+              <p className="mb-1 text-sm font-medium">Como vai ficar</p>
+              <ul className="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-border p-2 text-sm" data-testid="previa-parcelas">
+                {previa.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-2">
+                    <span>
+                      {p.parcela_numero}/{total}
+                    </span>
+                    <span className="flex items-center gap-1.5 tabular-nums">
+                      <span className="text-muted-foreground">{formatarData(p.data_vencimento)}</span>
+                      <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden />
+                      <span className={p.nova !== p.data_vencimento ? "font-semibold" : undefined}>{formatarData(p.nova)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {pagas ? <p className="mt-1 text-xs text-muted-foreground">{pagas === 1 ? "A parcela já paga ou cancelada não muda." : `As ${pagas} parcelas já pagas ou canceladas não mudam.`}</p> : null}
+            </div>
+          ) : null}
+          <div className="flex justify-end gap-2">
+            <Button variante="fantasma" onClick={() => setAberto(false)}>
+              Voltar
+            </Button>
+            <Button onClick={salvar} disabled={pendente || !previa.length}>
+              {pendente ? <Loader2 className="animate-spin" /> : <Check />} Salvar as novas datas
             </Button>
           </div>
         </div>

@@ -87,3 +87,24 @@ export function validarParcelas(json: string, total: string | null): { ok: true;
   }
   return { ok: true, parcelas };
 }
+
+export type ParcelaDoGrupo = { id: string; parcela_numero: number | null; parcela_total?: number | null; data_vencimento: string; situacao: string };
+
+/** Parcela que ainda pode mudar de data (em aberto ou paga em parte). */
+export function parcelaEmAberto(p: { situacao: string }) {
+  return p.situacao === "aberto" || p.situacao === "parcial";
+}
+
+/**
+ * Novas datas ao mudar o vencimento de todas as parcelas em aberto (o mesmo
+ * cálculo do banco): a primeira em aberto vai para `primeiro` e as seguintes
+ * mês a mês, pelo número da parcela. Pagas e canceladas não mudam.
+ */
+export function reprogramarParcelas(parcelas: ParcelaDoGrupo[], primeiro: string) {
+  const abertas = parcelas.filter(parcelaEmAberto);
+  if (!abertas.length || !/^\d{4}-\d{2}-\d{2}$/.test(primeiro)) return [];
+  const inicio = Math.min(...abertas.map((p) => p.parcela_numero ?? 0));
+  return abertas
+    .map((p) => ({ ...p, nova: somarMeses(primeiro, (p.parcela_numero ?? 0) - inicio) }))
+    .sort((a, b) => (a.parcela_numero ?? 0) - (b.parcela_numero ?? 0));
+}

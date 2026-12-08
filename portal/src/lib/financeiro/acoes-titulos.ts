@@ -167,6 +167,22 @@ export async function desfazerRenegociacao(empresaId: string, renegociacaoId: st
   }
 }
 
+// ------------------------------------------------------------------ parcelas
+/** Muda as datas de todas as parcelas em aberto de um parcelamento: a primeira em aberto vai para a data escolhida e as outras mês a mês. */
+export async function reprogramarParcelas(empresaId: string, parcelamentoId: string, primeiro: string): Promise<ResultadoAcao> {
+  try {
+    const ctx = await contexto(empresaId, "financeiro.editar", "Você não tem permissão para alterar títulos nesta empresa.");
+    if (!UUID.test(parcelamentoId)) return falha("Parcelamento inválido.");
+    if (!DATA.test(primeiro)) return falha("Informe o novo vencimento.");
+    const { data, error } = await ctx.supabase.rpc("financeiro_parcelas_reprogramar", { p_empresa_id: empresaId, p_parcelamento_id: parcelamentoId, p_primeiro: primeiro });
+    if (error) return falha(mensagemErro(error));
+    revalidar(empresaId);
+    return sucesso(`Datas alteradas: ${data} parcela(s) em aberto.`);
+  } catch (e) {
+    return falha(mensagemErro(e));
+  }
+}
+
 // ------------------------------------------------------------------ recorrência
 export async function alterarOcorrencia(
   empresaId: string,

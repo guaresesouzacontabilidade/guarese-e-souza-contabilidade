@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dividir, gerarParcelas, mudarValorParcela, somaParcelas, somarMeses, validarParcelas } from "@/lib/financeiro/parcelas";
+import { dividir, gerarParcelas, mudarValorParcela, parcelaEmAberto, reprogramarParcelas, somaParcelas, somarMeses, validarParcelas } from "@/lib/financeiro/parcelas";
 
 describe("parcelas do financeiro", () => {
   it("divide o total com os centavos de diferença na última", () => {
@@ -37,5 +37,28 @@ describe("parcelas do financeiro", () => {
     expect(validarParcelas(JSON.stringify([{ vencimento: "", valor: "500,00" }, { vencimento: "2027-01-20", valor: "500,00" }]), "1000.00")).toMatchObject({ ok: false, mensagem: "Parcela 1: informe o vencimento." });
     expect(validarParcelas(JSON.stringify([{ vencimento: "2026-12-10", valor: "0" }, { vencimento: "2027-01-20", valor: "1000,00" }]), "1000.00")).toMatchObject({ ok: false });
     expect(validarParcelas("nada", "1000.00")).toMatchObject({ ok: false });
+  });
+});
+
+describe("mudar as datas de todas as parcelas", () => {
+  const grupo = [
+    { id: "1", parcela_numero: 1, data_vencimento: "2026-12-10", situacao: "pago" },
+    { id: "3", parcela_numero: 3, data_vencimento: "2027-02-10", situacao: "parcial" },
+    { id: "2", parcela_numero: 2, data_vencimento: "2027-01-10", situacao: "aberto" },
+    { id: "4", parcela_numero: 4, data_vencimento: "2027-03-10", situacao: "cancelado" },
+    { id: "5", parcela_numero: 5, data_vencimento: "2027-04-10", situacao: "aberto" },
+  ];
+
+  it("a primeira em aberto vai para a data escolhida e as outras mês a mês; paga e cancelada não mudam", () => {
+    expect(reprogramarParcelas(grupo, "2027-01-31").map((p) => [p.parcela_numero, p.nova])).toEqual([
+      [2, "2027-01-31"],
+      [3, "2027-02-28"],
+      [5, "2027-04-30"],
+    ]);
+  });
+
+  it("sem parcela em aberto ou sem data: nada a mudar", () => {
+    expect(reprogramarParcelas(grupo.filter((p) => !parcelaEmAberto(p)), "2027-01-31")).toEqual([]);
+    expect(reprogramarParcelas(grupo, "")).toEqual([]);
   });
 });

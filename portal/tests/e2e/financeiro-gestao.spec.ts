@@ -3,6 +3,7 @@ import { test, expect, type Page, type Browser } from "@playwright/test";
 /**
  * Gestão financeira — etapa 1: os cenários de validação pedidos.
  * - venda parcelada com datas e valores escolhidos, criada uma vez só, e recebimento parcial;
+ * - despesa parcelada: mudar as datas de todas as parcelas de uma vez;
  * - compra → pagamento (o caixa diminui) → estorno (o título reabre e o caixa volta);
  * - transferência entre contas não aumenta o disponível nem mexe em pagar/receber;
  * - totais da lista batem com o filtro; renegociação e pagamento em lote;
@@ -118,6 +119,52 @@ test("venda parcelada: parcelas com data e valor escolhidos, criadas uma vez só
   await page.goto(`${empresa}/financeiro/receber?busca=${encodeURIComponent(desc)}`);
   await expect(page.getByTestId("linha-titulo")).toHaveCount(3);
   await expect(page.getByTestId("saldo-aberto-filtro")).toHaveText("R$ 750,00");
+});
+
+test("despesa parcelada: mudar as datas de todas as parcelas de uma vez", async ({ page }) => {
+  test.setTimeout(180_000);
+  const empresa = await entrar(page);
+  const desc = `Despesa parcelada E2E ${N}`;
+  const somarMeses = (iso: string, n: number) => {
+    const [a, m, d] = iso.split("-").map(Number);
+    const alvo = new Date(Date.UTC(a, m - 1 + n, 1));
+    alvo.setUTCDate(Math.min(d, new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0)).getUTCDate()));
+    return alvo.toISOString().slice(0, 10);
+  };
+
+  await page.goto(`${empresa}/financeiro/pagar/novo`);
+  await expect(page.getByRole("heading", { name: "Nova despesa" })).toBeVisible();
+  await page.fill("#l-valor", "600,00");
+  await page.fill("#l-data", hoje(5));
+  await page.fill("#l-desc", desc);
+  await escolherConta(page, "outras despesas oper", "Outras despesas operacionais");
+  await page.getByLabel(/Já foi pago/).uncheck();
+  await page.getByText("Mais detalhes").click();
+  await page.getByLabel("Parcelado", { exact: true }).check();
+  await page.fill("#l-parc", "3");
+  await expect(page.getByRole("list", { name: "Parcelas" }).getByRole("listitem")).toHaveCount(3);
+  await page.getByRole("button", { name: "Salvar despesa" }).click();
+  await expect(page.getByText("Lançado!")).toBeVisible({ timeout: 30_000 });
+
+  // Na parcela: "Mudar datas das parcelas" com a prévia de todas
+  await page.goto(`${empresa}/financeiro/pagar?busca=${encodeURIComponent(desc)}`);
+  const linhas = page.getByTestId("linha-titulo");
+  await expect(linhas).toHaveCount(3);
+  await linhas.filter({ hasText: "(2/3)" }).getByRole("link", { name: /\(2\/3\)/ }).click();
+  await page.getByRole("button", { name: "Mudar datas das parcelas" }).click();
+  const nova = hoje(20);
+  await page.fill("#parc-primeiro", nova);
+  const previa = page.getByTestId("previa-parcelas");
+  await expect(previa.getByRole("listitem")).toHaveCount(3);
+  await expect(previa).toContainText(br(somarMeses(nova, 2)));
+  await page.getByRole("button", { name: "Salvar as novas datas" }).click();
+  await expect(page.getByText("Datas alteradas: 3 parcela(s) em aberto.")).toBeVisible({ timeout: 30_000 });
+
+  // Na lista: as três com as datas novas, mês a mês
+  await page.goto(`${empresa}/financeiro/pagar?busca=${encodeURIComponent(desc)}`);
+  await expect(linhas.filter({ hasText: "(1/3)" })).toContainText(br(nova));
+  await expect(linhas.filter({ hasText: "(2/3)" })).toContainText(br(somarMeses(nova, 1)));
+  await expect(linhas.filter({ hasText: "(3/3)" })).toContainText(br(somarMeses(nova, 2)));
 });
 
 test("compra, pagamento e estorno: o caixa diminui e depois volta", async ({ page }) => {
