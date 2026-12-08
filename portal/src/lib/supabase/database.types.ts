@@ -51,13 +51,13 @@ isOneToOne: false
                   ]
                 },"adv_andamentos": {
                   Row: {
-                    "autor_nome": string | null,"created_at": string,"criado_por": string | null,"data": string,"descricao": string,"empresa_id": string,"id": string,"processo_id": string,"tipo": string
+                    "autor_nome": string | null,"created_at": string,"criado_por": string | null,"data": string,"descricao": string,"empresa_id": string,"id": string,"origem": string,"processo_id": string,"tipo": string,"tribunal_chave": string | null,"tribunal_codigo": number | null
                   }
                   Insert: {
-                    "autor_nome"?: string | null,"created_at"?: string,"criado_por"?: string | null,"data": string,"descricao": string,"empresa_id": string,"id"?: string,"processo_id": string,"tipo"?: string
+                    "autor_nome"?: string | null,"created_at"?: string,"criado_por"?: string | null,"data": string,"descricao": string,"empresa_id": string,"id"?: string,"origem"?: string,"processo_id": string,"tipo"?: string,"tribunal_chave"?: string | null,"tribunal_codigo"?: number | null
                   }
                   Update: {
-                    "autor_nome"?: string | null,"created_at"?: string,"criado_por"?: string | null,"data"?: string,"descricao"?: string,"empresa_id"?: string,"id"?: string,"processo_id"?: string,"tipo"?: string
+                    "autor_nome"?: string | null,"created_at"?: string,"criado_por"?: string | null,"data"?: string,"descricao"?: string,"empresa_id"?: string,"id"?: string,"origem"?: string,"processo_id"?: string,"tipo"?: string,"tribunal_chave"?: string | null,"tribunal_codigo"?: number | null
                   }
                   Relationships: [
                     {
@@ -107,13 +107,13 @@ isOneToOne: false
                   ]
                 },"adv_config": {
                   Row: {
-                    "atualizado_por": string | null,"cidade_documentos": string | null,"created_at": string,"email": string | null,"empresa_id": string,"endereco": string | null,"margem_dir": number,"margem_esq": number,"margem_inf": number,"margem_sup": number,"nome_escritorio": string | null,"registro_oab": string | null,"telefone": string | null,"timbre_origem": string | null,"timbre_path": string | null,"updated_at": string
+                    "atualizado_por": string | null,"cidade_documentos": string | null,"created_at": string,"datajud_automatico": boolean,"email": string | null,"empresa_id": string,"endereco": string | null,"margem_dir": number,"margem_esq": number,"margem_inf": number,"margem_sup": number,"nome_escritorio": string | null,"registro_oab": string | null,"telefone": string | null,"timbre_origem": string | null,"timbre_path": string | null,"updated_at": string
                   }
                   Insert: {
-                    "atualizado_por"?: string | null,"cidade_documentos"?: string | null,"created_at"?: string,"email"?: string | null,"empresa_id": string,"endereco"?: string | null,"margem_dir"?: number,"margem_esq"?: number,"margem_inf"?: number,"margem_sup"?: number,"nome_escritorio"?: string | null,"registro_oab"?: string | null,"telefone"?: string | null,"timbre_origem"?: string | null,"timbre_path"?: string | null,"updated_at"?: string
+                    "atualizado_por"?: string | null,"cidade_documentos"?: string | null,"created_at"?: string,"datajud_automatico"?: boolean,"email"?: string | null,"empresa_id": string,"endereco"?: string | null,"margem_dir"?: number,"margem_esq"?: number,"margem_inf"?: number,"margem_sup"?: number,"nome_escritorio"?: string | null,"registro_oab"?: string | null,"telefone"?: string | null,"timbre_origem"?: string | null,"timbre_path"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "atualizado_por"?: string | null,"cidade_documentos"?: string | null,"created_at"?: string,"email"?: string | null,"empresa_id"?: string,"endereco"?: string | null,"margem_dir"?: number,"margem_esq"?: number,"margem_inf"?: number,"margem_sup"?: number,"nome_escritorio"?: string | null,"registro_oab"?: string | null,"telefone"?: string | null,"timbre_origem"?: string | null,"timbre_path"?: string | null,"updated_at"?: string
+                    "atualizado_por"?: string | null,"cidade_documentos"?: string | null,"created_at"?: string,"datajud_automatico"?: boolean,"email"?: string | null,"empresa_id"?: string,"endereco"?: string | null,"margem_dir"?: number,"margem_esq"?: number,"margem_inf"?: number,"margem_sup"?: number,"nome_escritorio"?: string | null,"registro_oab"?: string | null,"telefone"?: string | null,"timbre_origem"?: string | null,"timbre_path"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -299,13 +299,13 @@ isOneToOne: false
                   ]
                 },"adv_processos": {
                   Row: {
-                    "area": string,"assunto": string | null,"classe": string | null,"cliente_id": string,"comarca": string | null,"created_at": string,"criado_por": string | null,"distribuido_em": string | null,"empresa_id": string,"fase": string,"id": string,"numero": string | null,"observacoes": string | null,"orgao": string | null,"polo": string,"responsavel_id": string,"situacao": string,"tipo": string,"titulo": string,"tribunal": string | null,"uf": string | null,"updated_at": string,"valor_causa": number | null,"busca": string | null
+                    "area": string,"assunto": string | null,"classe": string | null,"cliente_id": string,"comarca": string | null,"created_at": string,"criado_por": string | null,"distribuido_em": string | null,"empresa_id": string,"fase": string,"id": string,"numero": string | null,"observacoes": string | null,"orgao": string | null,"polo": string,"responsavel_id": string,"situacao": string,"tipo": string,"titulo": string,"tribunal": string | null,"tribunal_capa": Json | null,"tribunal_consultado_em": string | null,"tribunal_erro": string | null,"tribunal_situacao": string | null,"uf": string | null,"updated_at": string,"valor_causa": number | null,"busca": string | null
                   }
                   Insert: {
-                    "area"?: string,"assunto"?: string | null,"classe"?: string | null,"cliente_id": string,"comarca"?: string | null,"created_at"?: string,"criado_por"?: string | null,"distribuido_em"?: string | null,"empresa_id": string,"fase"?: string,"id"?: string,"numero"?: string | null,"observacoes"?: string | null,"orgao"?: string | null,"polo"?: string,"responsavel_id": string,"situacao"?: string,"tipo"?: string,"titulo": string,"tribunal"?: string | null,"uf"?: string | null,"updated_at"?: string,"valor_causa"?: number | null
+                    "area"?: string,"assunto"?: string | null,"classe"?: string | null,"cliente_id": string,"comarca"?: string | null,"created_at"?: string,"criado_por"?: string | null,"distribuido_em"?: string | null,"empresa_id": string,"fase"?: string,"id"?: string,"numero"?: string | null,"observacoes"?: string | null,"orgao"?: string | null,"polo"?: string,"responsavel_id": string,"situacao"?: string,"tipo"?: string,"titulo": string,"tribunal"?: string | null,"tribunal_capa"?: Json | null,"tribunal_consultado_em"?: string | null,"tribunal_erro"?: string | null,"tribunal_situacao"?: string | null,"uf"?: string | null,"updated_at"?: string,"valor_causa"?: number | null
                   }
                   Update: {
-                    "area"?: string,"assunto"?: string | null,"classe"?: string | null,"cliente_id"?: string,"comarca"?: string | null,"created_at"?: string,"criado_por"?: string | null,"distribuido_em"?: string | null,"empresa_id"?: string,"fase"?: string,"id"?: string,"numero"?: string | null,"observacoes"?: string | null,"orgao"?: string | null,"polo"?: string,"responsavel_id"?: string,"situacao"?: string,"tipo"?: string,"titulo"?: string,"tribunal"?: string | null,"uf"?: string | null,"updated_at"?: string,"valor_causa"?: number | null
+                    "area"?: string,"assunto"?: string | null,"classe"?: string | null,"cliente_id"?: string,"comarca"?: string | null,"created_at"?: string,"criado_por"?: string | null,"distribuido_em"?: string | null,"empresa_id"?: string,"fase"?: string,"id"?: string,"numero"?: string | null,"observacoes"?: string | null,"orgao"?: string | null,"polo"?: string,"responsavel_id"?: string,"situacao"?: string,"tipo"?: string,"titulo"?: string,"tribunal"?: string | null,"tribunal_capa"?: Json | null,"tribunal_consultado_em"?: string | null,"tribunal_erro"?: string | null,"tribunal_situacao"?: string | null,"uf"?: string | null,"updated_at"?: string,"valor_causa"?: number | null
                   }
                   Relationships: [
                     {
@@ -2341,6 +2341,44 @@ isOneToOne: true
       columns: ["updated_by"]
 isOneToOne: false
       referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"escritorio_datajud": {
+                  Row: {
+                    "ativa": boolean,"atualizado_por": string | null,"chave_final": string | null,"id": number,"testada_em": string | null,"teste_erro": string | null,"teste_ok": boolean | null,"updated_at": string
+                  }
+                  Insert: {
+                    "ativa"?: boolean,"atualizado_por"?: string | null,"chave_final"?: string | null,"id"?: number,"testada_em"?: string | null,"teste_erro"?: string | null,"teste_ok"?: boolean | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "ativa"?: boolean,"atualizado_por"?: string | null,"chave_final"?: string | null,"id"?: number,"testada_em"?: string | null,"teste_erro"?: string | null,"teste_ok"?: boolean | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "escritorio_datajud_atualizado_por_fkey"
+      columns: ["atualizado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"escritorio_datajud_segredo": {
+                  Row: {
+                    "chave_cifrada": string,"created_at": string,"id": number
+                  }
+                  Insert: {
+                    "chave_cifrada": string,"created_at"?: string,"id"?: number
+                  }
+                  Update: {
+                    "chave_cifrada"?: string,"created_at"?: string,"id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "escritorio_datajud_segredo_id_fkey"
+      columns: ["id"]
+isOneToOne: true
+      referencedRelation: "escritorio_datajud"
       referencedColumns: ["id"]
     }
                   ]
@@ -8128,6 +8166,15 @@ isOneToOne: false
 "adv_configurar":
 { Args: { "p_dados": Json,"p_empresa_id": string }; Returns: undefined
                            },
+"adv_datajud_conectado":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"adv_datajud_configurar":
+{ Args: { "p_automatico": boolean,"p_empresa_id": string }; Returns: undefined
+                           },
+"adv_datajud_registrar":
+{ Args: { "p_dados": Json,"p_notificar"?: boolean,"p_processo_id": string }; Returns: Json
+                           },
 "adv_documento_excluir":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -8145,6 +8192,9 @@ isOneToOne: false
                            },
 "adv_parte_salvar":
 { Args: { "p_dados": Json,"p_id": string,"p_processo_id": string }; Returns: string
+                           },
+"adv_processo_aplicar_capa":
+{ Args: { "p_processo_id": string }; Returns: undefined
                            },
 "adv_processo_salvar":
 { Args: { "p_dados": Json,"p_empresa_id": string,"p_id": string }; Returns: string
@@ -8541,6 +8591,15 @@ isOneToOne: false
                            },
 "escritorio_certificado_remover":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"escritorio_datajud_configurar":
+{ Args: { "p_ativa": boolean }; Returns: undefined
+                           },
+"escritorio_datajud_registrar_teste":
+{ Args: { "p_erro": string,"p_ok": boolean }; Returns: undefined
+                           },
+"escritorio_datajud_salvar_chave":
+{ Args: { "p_chave_cifrada": string,"p_chave_final": string }; Returns: undefined
                            },
 "escritorio_ia_configurar":
 { Args: { "p_ativa": boolean,"p_limite_diario": number,"p_modelo": string }; Returns: undefined
@@ -9685,6 +9744,9 @@ isOneToOne: false
                            },
 "rh_vinculo_recusar":
 { Args: { "p_vinculo_id": string }; Returns: undefined
+                           },
+"rotina_adv_datajud":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "rotina_auditor_fiscal":
 { Args: Record<PropertyKey, never>; Returns: Json

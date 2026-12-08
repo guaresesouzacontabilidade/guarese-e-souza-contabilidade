@@ -10,6 +10,8 @@ import { pendencias } from "./formato";
 import { modeloPronto } from "./modelos";
 import { preencher, temCampos, type AdvogadoDoc } from "./preencher";
 import { CATEGORIAS_DOCUMENTO, cnjValido } from "./rotulos";
+import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { credencialDataJud, sincronizarProcesso } from "./datajud";
 import { BUCKET_TIMBRES, prepararTimbre } from "./timbre";
 import { TIMBRE_MAX_ENVIO, conferirMargens } from "./timbre-regras";
 
@@ -129,6 +131,57 @@ export async function removerTimbre(empresaId: string): Promise<ResultadoAcao> {
     if (anterior?.timbre_path) await ctx.supabase.storage.from(BUCKET_TIMBRES).remove([anterior.timbre_path]);
     revalidar(empresaId);
     return sucesso("Papel timbrado removido. Os documentos voltam a sair com o timbre padrão.");
+  });
+}
+
+// Consulta ao tribunal (DataJud, API pública do CNJ)
+
+/** Conferência diária dos processos ativos no tribunal (quem gerencia a empresa). */
+export async function salvarConferenciaDataJud(empresaId: string, _anterior: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
+  return executar(async () => {
+    const ctx = await contexto(empresaId);
+    if (!ctx.gerente) return falha("Só quem gerencia a empresa muda esta configuração.");
+    const automatico = fd.get("datajud_automatico") === "on";
+    const { error } = await ctx.supabase.rpc("adv_datajud_configurar", { p_empresa_id: empresaId, p_automatico: automatico });
+    if (error) return falha(mensagemErro(error));
+    revalidar(empresaId);
+    return sucesso(automatico ? "Conferência diária ligada." : "Conferência diária desligada. Ainda dá para buscar cada processo pelo botão.");
+  });
+}
+
+/**
+ * Busca o processo no DataJud agora. O advogado precisa enxergar o processo
+ * (a leitura abaixo segue o sigilo); a chave é aberta só no servidor e vai
+ * ao CNJ apenas o número do processo.
+ */
+export async function buscarNoTribunal(empresaId: string, processoId: string): Promise<ResultadoAcao> {
+  return executar(async () => {
+    const ctx = await contexto(empresaId);
+    if (!ctx.advogado) return falha("Só os advogados do escritório consultam os processos.");
+    if (!idValido(processoId)) return falha("Processo inválido.");
+    const { data: p } = await ctx.supabase.from("adv_processos").select("id, numero, tribunal_consultado_em").eq("id", processoId).eq("empresa_id", empresaId).maybeSingle();
+    if (!p) return falha("Processo não encontrado.");
+    if (!p.numero) return falha("Cadastre o número do processo antes de buscar no tribunal.");
+    if (p.tribunal_consultado_em && Date.now() - new Date(p.tribunal_consultado_em).getTime() < 60_000) return falha("Este processo acabou de ser consultado. Espere um minuto para buscar de novo.");
+    const chave = await credencialDataJud();
+    if (!chave) return falha("A consulta ao tribunal está desconectada. O escritório de contabilidade precisa ativar a chave do DataJud.");
+    const r = await sincronizarProcesso(criarClienteAdmin(), { id: p.id, numero: p.numero }, chave, false);
+    revalidar(empresaId);
+    if (r.situacao === "erro") return falha(r.erro ?? "Não foi possível consultar o DataJud.");
+    if (r.situacao === "nao_encontrado") return sucesso("O DataJud não tem este processo (número ainda não enviado pelo tribunal, processo em segredo de justiça ou número diferente).");
+    return sucesso(r.novos ? `${r.novos} ${r.novos === 1 ? "movimentação nova entrou" : "movimentações novas entraram"} nos andamentos.` : "Consulta feita. Nenhuma movimentação nova.");
+  });
+}
+
+/** Copia para o cadastro o juízo, a classe, os assuntos e a data de ajuizamento vindos do tribunal. */
+export async function aplicarCapaTribunal(empresaId: string, processoId: string): Promise<ResultadoAcao> {
+  return executar(async () => {
+    const ctx = await contexto(empresaId);
+    if (!idValido(processoId)) return falha("Processo inválido.");
+    const { error } = await ctx.supabase.rpc("adv_processo_aplicar_capa", { p_processo_id: processoId });
+    if (error) return falha(mensagemErro(error));
+    revalidar(empresaId);
+    return sucesso("Cadastro atualizado com os dados do tribunal.");
   });
 }
 

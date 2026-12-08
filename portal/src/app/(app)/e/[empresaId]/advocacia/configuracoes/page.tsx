@@ -7,6 +7,7 @@ import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { AdvIndisponivel } from "@/components/advocacia/comuns";
 import { DialogoAdvogado, FormConfiguracao, type AdvogadoForm } from "@/components/advocacia/cadastros";
 import { PapelTimbrado } from "@/components/advocacia/timbre";
+import { FormConferenciaDataJud } from "@/components/advocacia/datajud-config";
 import { obterContextoAdv } from "@/lib/advocacia/contexto";
 import { carregarEscritorio } from "@/lib/advocacia/dados";
 import { BUCKET_TIMBRES } from "@/lib/advocacia/timbre";
@@ -18,16 +19,17 @@ export default async function PaginaConfiguracoesAdv({ params }: PageProps<"/e/[
   const { empresaId } = await params;
   const ctx = await obterContextoAdv(empresaId);
   if (!ctx.gerente) return <AdvIndisponivel ctx={ctx} empresaId={empresaId} />;
-  const [{ data: cfg }, { data: advogados }, { data: membros }, escritorio, { data: empresa }] = await Promise.all([
+  const [{ data: cfg }, { data: advogados }, { data: membros }, escritorio, { data: empresa }, { data: conectado }] = await Promise.all([
     ctx.supabase
       .from("adv_config")
-      .select("nome_escritorio, registro_oab, endereco, cidade_documentos, telefone, email, timbre_path, timbre_origem, margem_sup, margem_inf, margem_esq, margem_dir")
+      .select("nome_escritorio, registro_oab, endereco, cidade_documentos, telefone, email, timbre_path, timbre_origem, margem_sup, margem_inf, margem_esq, margem_dir, datajud_automatico")
       .eq("empresa_id", empresaId)
       .maybeSingle(),
     ctx.supabase.from("adv_advogados").select("*, perfil:perfis(nome)").eq("empresa_id", empresaId).order("ativo", { ascending: false }).order("nome"),
     ctx.supabase.from("empresa_membros").select("user_id, perfil:perfis!empresa_membros_user_id_fkey(nome, tipo)").eq("empresa_id", empresaId).eq("ativo", true).neq("papel", "equipe"),
     carregarEscritorio(ctx.supabase, empresaId),
     ctx.supabase.from("empresas").select("razao_social, nome_fantasia, cidade, uf").eq("id", empresaId).maybeSingle(),
+    ctx.supabase.rpc("adv_datajud_conectado"),
   ]);
   // Só usuários da própria empresa (nunca a equipe da contabilidade) podem ser ligados a um advogado
   const usuarios = (membros ?? [])
@@ -123,6 +125,15 @@ export default async function PaginaConfiguracoesAdv({ params }: PageProps<"/e/[
               ) : (
                 <p className="px-4 pb-4 text-sm text-muted-foreground sm:px-6">Cadastre os advogados. Quem tiver usuário no portal passa a ver os processos e fazer documentos.</p>
               )}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex-row items-center justify-between gap-2">
+              <CardTitle>Consulta ao tribunal (DataJud)</CardTitle>
+              <Badge variante={conectado ? "sucesso" : "neutro"}>{conectado ? "Conectada" : "Desconectada"}</Badge>
+            </CardHeader>
+            <CardContent>
+              <FormConferenciaDataJud empresaId={empresaId} automatico={cfg?.datajud_automatico ?? true} conectado={conectado === true} />
             </CardContent>
           </Card>
           {advogados?.length && !socios ? (

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BellRing, Bot, Clock, CloudDownload, FileSearch, FileSignature, HardDrive, Mail, MessageCircle, ShieldAlert } from "lucide-react";
+import { BellRing, Bot, Clock, CloudDownload, FileSearch, FileSignature, HardDrive, Landmark, Mail, MessageCircle, ShieldAlert } from "lucide-react";
 import { exigirAdmin } from "@/lib/auth/sessao";
 import { obterEscritorioPublico } from "@/lib/auth/escritorio-publico";
 import { envServidor } from "@/lib/env-servidor";
@@ -24,6 +24,7 @@ import { formatarDataHora, formatarRelativo } from "@/lib/formatos";
 import { ConfigurarIa, ConfigurarSuporteIa } from "@/components/escalas/ia-config";
 import { MODELOS_IA } from "@/lib/escalas/ia";
 import { CertificadoEscritorio } from "@/components/recibos/certificado-escritorio";
+import { ConfigurarDataJud } from "@/components/advocacia/datajud-config";
 
 export const metadata: Metadata = { title: "Configurações" };
 
@@ -193,7 +194,7 @@ export default async function PaginaConfiguracoes({ searchParams }: PageProps<"/
     const clamav = envServidor.clamav();
     const cron = Boolean(envServidor.cronSecret());
     const seteDias = diasAtras(7);
-    const [{ data: rotinas }, { count: pendentes }, { count: falhas }, { count: comCertificado }, { data: cfgIa }, { count: usosIa }, { data: certEsc }] = await Promise.all([
+    const [{ data: rotinas }, { count: pendentes }, { count: falhas }, { count: comCertificado }, { data: cfgIa }, { count: usosIa }, { data: certEsc }, { data: cfgDataJud }] = await Promise.all([
       s.supabase.from("rotinas_status").select("rotina, ultima_execucao, ok, erro"),
       s.supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "pendente"),
       s.supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "falhou").gte("created_at", seteDias),
@@ -201,6 +202,7 @@ export default async function PaginaConfiguracoes({ searchParams }: PageProps<"/
       s.supabase.from("escritorio_ia").select("ativa, chave_final, modelo, limite_diario, testada_em, teste_ok, teste_erro, suporte_ativo, suporte_limite_usuario").eq("id", 1).maybeSingle(),
       s.supabase.from("escala_ia_usos").select("id", { count: "exact", head: true }).eq("situacao", "ok").gte("created_at", diasAtras(30)),
       s.supabase.from("escritorio_certificado").select("titular, documento, emissor, valido_ate, cadastrado_em").maybeSingle(),
+      s.supabase.from("escritorio_datajud").select("ativa, chave_final, testada_em, teste_ok, teste_erro").eq("id", 1).maybeSingle(),
     ]);
     const certVencido = certEsc ? new Date(certEsc.valido_ate) <= new Date() : false;
     const iaLigada = Boolean(cfgIa?.ativa && cfgIa.chave_final);
@@ -401,6 +403,33 @@ export default async function PaginaConfiguracoes({ searchParams }: PageProps<"/
             ) : null}
             {cfgIa ? <ConfigurarIa cfg={{ ativa: cfgIa.ativa, chave_final: cfgIa.chave_final, modelo: cfgIa.modelo, limite_diario: cfgIa.limite_diario }} modelos={MODELOS_IA} /> : null}
             {cfgIa ? <ConfigurarSuporteIa ativo={cfgIa.suporte_ativo} limite={cfgIa.suporte_limite_usuario} temChave={Boolean(cfgIa.chave_final)} /> : null}
+          </Integracao>
+
+          <Integracao
+            icone={Landmark}
+            titulo="Consulta de processos nos tribunais (DataJud, do CNJ)"
+            situacao={<Situacao ok={Boolean(cfgDataJud?.ativa && cfgDataJud.chave_final)} texto={cfgDataJud?.ativa && cfgDataJud.chave_final ? "Conectada" : "Desconectada"} />}
+          >
+            <p>
+              Usada só pelos clientes com o <span className="font-medium text-foreground">escritório de advocacia</span> ligado: busca na API pública do CNJ os dados de capa e as
+              movimentações públicas dos processos e grava como andamentos. Vai ao CNJ apenas o número do processo — nenhum nome, documento ou peça. Não há inteligência
+              artificial: as movimentações são gravadas como vêm, só classificadas pelo nome.
+            </p>
+            {!cfgDataJud?.ativa || !cfgDataJud.chave_final ? (
+              <p>Desconectada até a ativação: cole abaixo a chave pública do DataJud e teste. Enquanto isso, nenhuma consulta é feita e os advogados registram os andamentos à mão.</p>
+            ) : null}
+            {cfgDataJud?.testada_em ? (
+              <p>
+                Último teste: {formatarDataHora(cfgDataJud.testada_em)} — {cfgDataJud.teste_ok ? "funcionando" : `falhou (${cfgDataJud.teste_erro ?? "sem detalhe"})`}.
+              </p>
+            ) : null}
+            {chaveCertificados ? (
+              cfgDataJud ? (
+                <ConfigurarDataJud cfg={cfgDataJud} />
+              ) : null
+            ) : (
+              <p>Para guardar a chave, falta a chave de criptografia do servidor (variável CERTIFICADOS_CHAVE na hospedagem).</p>
+            )}
           </Integracao>
 
           <Integracao icone={HardDrive} titulo="Banco de dados e arquivos" situacao={<Situacao ok texto="Conectado" />}>

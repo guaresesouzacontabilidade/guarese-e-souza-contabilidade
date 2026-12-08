@@ -970,14 +970,14 @@
   "publico": "cliente",
   "secao": "Escritório de advocacia: clientes, processos, andamentos e documentos feitos por modelos (quem aderiu à gestão do escritório de advocacia)",
   "titulo": "Escritório de advocacia: clientes, processos, andamentos e documentos feitos por modelos (quem aderiu à gestão do escritório de advocacia) › Painel do escritório",
-  "texto": "processos ativos, clientes, documentos em rascunho, os documentos recentes e os últimos andamentos dos processos que o advogado vê."
+  "texto": "processos ativos, clientes, documentos em rascunho, as novidades do tribunal, os documentos recentes e os últimos andamentos dos processos que o advogado vê."
  },
  {
   "id": "escritorio-de-advocacia-clientes-processos-andamentos-e-docu-3",
   "publico": "cliente",
   "secao": "Escritório de advocacia: clientes, processos, andamentos e documentos feitos por modelos (quem aderiu à gestão do escritório de advocacia)",
   "titulo": "Escritório de advocacia: clientes, processos, andamentos e documentos feitos por modelos (quem aderiu à gestão do escritório de advocacia) › Ainda não faz",
-  "texto": "(próximas etapas, se o escritório quiser): prazos e agenda com contagem em dias úteis, honorários (contratos, parcelas e recebimentos no Financeiro), consulta automática de andamentos nos tribunais e um assistente de redação com inteligência artificial (ficará desligado até o escritório informar a chave e aceitar as regras de privacidade)."
+  "texto": "(próximas etapas, se o escritório quiser): prazos e agenda com contagem em dias úteis, honorários (contratos, parcelas e recebimentos no Financeiro) e um assistente de redação com inteligência artificial (ficará desligado até o escritório informar a chave e aceitar as regras de privacidade)."
  },
  {
   "id": "escritorio-de-advocacia-clientes-processos-andamentos-e-docu-4",
@@ -2112,6 +2112,13 @@
   "secao": "Configurações (administrador)",
   "titulo": "Configurações (administrador) › Assistente de IA das escalas",
   "texto": "(aba Integrações): fica desconectado até você cadastrar a chave da Anthropic. Crie uma conta em console.anthropic.com, coloque créditos, gere uma chave em API Keys e cole no campo Chave da API da Anthropic — o portal testa, guarda cifrada e mostra só o final. Depois marque Ligar o assistente, escolha o modelo (Opus 5.5, recomendado, ou Sonnet 5.5, mais rápido e barato) e o limite de pedidos por dia em cada empresa. Remover chave desliga em todas as empresas."
+ },
+ {
+  "id": "configuracoes-administrador-consulta-de-processos-nos-tribun",
+  "publico": "equipe",
+  "secao": "Configurações (administrador)",
+  "titulo": "Configurações (administrador) › Consulta de processos nos tribunais (DataJud)",
+  "texto": "(aba Integrações): usada só pelos clientes com o escritório de advocacia. Fica desconectada até você cadastrar a chave pública do DataJud, que o próprio CNJ divulga na página de acesso da API pública (o link está na tela). Copie a chave inteira (com ou sem a palavra “APIKey”), cole em Chave pública do DataJud e clique em Guardar chave: o portal testa no CNJ, guarda cifrada, mostra só o final e liga a consulta. Se o CNJ trocar a chave, o teste e as consultas passam a avisar “recusou a chave”: cole a nova. Testar conexão confere de novo; Desligar suspende as consultas sem apagar a chave; Remover chave desconecta todos os escritórios de advocacia. Vai ao CNJ só o número do processo."
  },
  {
   "id": "configuracoes-administrador",

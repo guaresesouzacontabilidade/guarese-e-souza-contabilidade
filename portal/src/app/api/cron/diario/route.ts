@@ -17,7 +17,8 @@ export const maxDuration = 60;
  * escritório, gera as cobranças do mês no dia escolhido e agenda os
  * lembretes da régua de cobrança (só em dia útil, às 9h); na clínica de
  * fisioterapia, programa as confirmações pelo WhatsApp dos atendimentos do dia;
- * na Gestão de RH, gera a tarefa do período atual de cada rotina da equipe.
+ * na Gestão de RH, gera a tarefa do período atual de cada rotina da equipe;
+ * no escritório de advocacia, agenda a conferência dos processos no DataJud.
  */
 async function executar(req: Request) {
   if (!cronAutorizado(req)) return new NextResponse("Não autorizado.", { status: 401 });
@@ -46,6 +47,8 @@ async function executar(req: Request) {
   const suporte = await admin.rpc("rotina_suporte_limpeza");
   // Gestão de RH: a tarefa do período atual de cada rotina da equipe (não duplica)
   const rh = await admin.rpc("rotina_rh_tarefas");
+  // Escritório de advocacia: conferência dos processos no DataJud (só com a consulta ligada)
+  const datajud = await admin.rpc("rotina_adv_datajud");
   const resultado = {
     ...(data as Record<string, unknown>),
     obrigacoes: operacional.data,
@@ -58,6 +61,7 @@ async function executar(req: Request) {
     fisio_confirmacoes: fisio.error ? { erro: fisio.error.message } : fisio.data,
     suporte_limpeza: suporte.error ? { erro: suporte.error.message } : suporte.data,
     rh_tarefas: rh.error ? { erro: rh.error.message } : rh.data,
+    adv_datajud: datajud.error ? { erro: datajud.error.message } : datajud.data,
   };
   await registrarRotina(admin, "diaria", { ok: true, resultado });
   const fila = await processarFila({ limite: 50, tempoMaximoMs: 30_000 });

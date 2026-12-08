@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { BotaoAcao } from "@/components/ui/acao";
 import { AdvIndisponivel } from "@/components/advocacia/comuns";
 import { DialogoParte, DialogoProcesso, FormAndamento, type ParteForm, type ProcessoForm } from "@/components/advocacia/cadastros";
+import { CardTribunal } from "@/components/advocacia/tribunal";
 import { obterContextoAdv } from "@/lib/advocacia/contexto";
 import { hojeEscritorio } from "@/lib/advocacia/dados";
 import { excluirAndamento, excluirParte } from "@/lib/advocacia/acoes";
@@ -39,13 +40,14 @@ export default async function PaginaProcessoAdv({ params }: PageProps<"/e/[empre
     .eq("empresa_id", empresaId)
     .maybeSingle();
   if (!p) notFound();
-  const [{ data: partes }, { data: equipe }, { data: andamentos }, { data: documentos }, { data: clientes }, { data: advogados }] = await Promise.all([
+  const [{ data: partes }, { data: equipe }, { data: andamentos }, { data: documentos }, { data: clientes }, { data: advogados }, { data: conectado }] = await Promise.all([
     ctx.supabase.from("adv_partes").select("*").eq("processo_id", processoId).order("created_at"),
     ctx.supabase.from("adv_processo_advogados").select("advogado:adv_advogados(id, nome, oab_numero, oab_uf)").eq("processo_id", processoId),
-    ctx.supabase.from("adv_andamentos").select("id, data, tipo, descricao, autor_nome, criado_por").eq("processo_id", processoId).order("data", { ascending: false }).order("created_at", { ascending: false }),
+    ctx.supabase.from("adv_andamentos").select("id, data, tipo, descricao, autor_nome, criado_por, origem").eq("processo_id", processoId).order("data", { ascending: false }).order("created_at", { ascending: false }),
     ctx.supabase.from("adv_documentos").select("id, titulo, status, updated_at").eq("processo_id", processoId).order("updated_at", { ascending: false }),
     ctx.supabase.from("adv_clientes").select("id, nome").eq("empresa_id", empresaId).eq("ativo", true).order("nome").limit(1000),
     ctx.supabase.from("adv_advogados").select("id, nome, oab_numero, oab_uf").eq("empresa_id", empresaId).eq("ativo", true).order("nome"),
+    ctx.supabase.rpc("adv_datajud_conectado"),
   ]);
   const cliente = p.cliente as unknown as { id: string; nome: string } | null;
   const responsavel = p.responsavel as unknown as { id: string; nome: string; oab_numero: string | null; oab_uf: string | null } | null;
@@ -115,7 +117,12 @@ export default async function PaginaProcessoAdv({ params }: PageProps<"/e/[empre
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-xs text-muted-foreground">
                           {formatarData(a.data)} · <strong>{TIPOS_ANDAMENTO[a.tipo as keyof typeof TIPOS_ANDAMENTO] ?? a.tipo}</strong>
-                          {a.autor_nome ? ` · ${a.autor_nome}` : ""}
+                          {a.origem === "tribunal" ? null : a.autor_nome ? ` · ${a.autor_nome}` : ""}
+                          {a.origem === "tribunal" ? (
+                            <Badge variante="info" className="ml-2 align-middle">
+                              do tribunal
+                            </Badge>
+                          ) : null}
                         </p>
                         {a.criado_por === ctx.sessao.usuarioId ? (
                           <BotaoAcao
@@ -140,6 +147,7 @@ export default async function PaginaProcessoAdv({ params }: PageProps<"/e/[empre
           </Card>
         </div>
         <div className="space-y-4">
+          <CardTribunal empresaId={empresaId} processo={p} conectado={conectado === true} />
           <Card>
             <CardHeader className="flex-row items-center justify-between">
               <CardTitle>Partes</CardTitle>
