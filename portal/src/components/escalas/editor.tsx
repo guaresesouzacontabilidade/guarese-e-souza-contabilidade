@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CalendarCheck2, Loader2, Pencil, Printer, RotateCcw, Save, Send, Trash2, Undo2, Wand2 } from "lucide-react";
+import { CalendarCheck2, Loader2, Pencil, RotateCcw, Save, Send, Trash2, Undo2, Wand2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +20,7 @@ import { ListaConferencia, ResumoConferencia } from "./conferencia";
 import { ConfigEmpresa, ConfigPessoas, type FuncionarioCadastro } from "./configuracao";
 import { Assistente, type SituacaoIa } from "./assistente";
 import { corDoTurno } from "./codigos";
+import { MenuImprimirEscala } from "./imprimir";
 
 const ABAS = [
   { valor: "grade", rotulo: "Grade do mês" },
@@ -203,9 +204,7 @@ export function EditorEscala({
             textoConfirmar="Gerar"
             aoConfirmar={() => salvar(true)}
           />
-          <Button variante="contorno" onClick={() => window.print()} disabled={pendente} title={pendente ? "Salve antes de imprimir" : undefined}>
-            <Printer /> Imprimir
-          </Button>
+          <MenuImprimirEscala empresaId={empresaId} escalaId={escala.id} bloqueio={pendente || configMudou ? "Salve as alterações antes de imprimir ou baixar" : null} />
           {escala.status === "publicada" ? (
             <BotaoAcao variante="contorno" acao={() => publicarEscala(empresaId, escala.id, false)}>
               <RotateCcw /> Voltar a rascunho

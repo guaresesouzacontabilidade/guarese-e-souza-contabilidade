@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alerta } from "@/components/ui/feedback";
 import { EditorEscala } from "@/components/escalas/editor";
 import { GradeEscala } from "@/components/escalas/grade";
-import { BotaoImprimirEscala } from "@/components/escalas/imprimir";
+import { MenuImprimirEscala } from "@/components/escalas/imprimir";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { formatarDataHora, nomeMes } from "@/lib/formatos";
 import { conferirEscala } from "@/lib/escalas/conferencia";
@@ -72,7 +72,7 @@ export default async function PaginaEscala({ params }: PageProps<"/e/[empresaId]
             </span>
           }
           voltar={{ href: `/e/${empresaId}/escalas`, rotulo: "Escalas" }}
-          acoes={<BotaoImprimirEscala />}
+          acoes={<MenuImprimirEscala empresaId={empresaId} escalaId={escala.id} />}
         />
         <GradeEscala config={config.data} competencia={escala.competencia} grade={grade.data} conferencia={conf} />
         <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
