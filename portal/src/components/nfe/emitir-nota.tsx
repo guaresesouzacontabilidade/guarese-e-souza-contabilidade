@@ -108,6 +108,7 @@ export function EmitirNota({
   corrigir,
   vendaId,
   ordemId,
+  osId,
 }: {
   empresaId: string;
   ambiente: "homologacao" | "producao";
@@ -122,6 +123,8 @@ export function EmitirNota({
   vendaId?: string | null;
   /** Ordem de carregamento que deu origem à nota (fica faturada). */
   ordemId?: string | null;
+  /** Nota dos produtos de uma ordem de serviço (a OS fica ligada à nota). */
+  osId?: string | null;
 }) {
   const router = useRouter();
   // Chave das linhas novas (as iniciais usam a posição)
@@ -299,7 +302,7 @@ export function EmitirNota({
       return;
     }
     setOcupado("emitir");
-    const r = await emitirNota(empresaId, { ...p, confirmar_repetida: repetida }, corrigir?.id ?? null, vendaId ?? null, ordemId ?? null);
+    const r = await emitirNota(empresaId, { ...p, confirmar_repetida: repetida }, corrigir?.id ?? null, vendaId ?? null, ordemId ?? null, osId ?? null);
     setOcupado(null);
     if (r.ok && r.dados?.id) {
       toast.success(r.mensagem ?? "Nota enviada à SEFAZ.");

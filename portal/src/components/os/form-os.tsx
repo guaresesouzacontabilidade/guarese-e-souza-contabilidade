@@ -7,7 +7,8 @@ import { CalendarClock, Loader2, Plus, Trash2 } from "lucide-react";
 import { Alerta } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import { Campo, Checkbox, Input, Select, Textarea } from "@/components/ui/form";
-import { previsaoOs, salvarOs, type DadosOs } from "@/lib/os/acoes";
+import { catalogoProdutosOs, previsaoOs, salvarOs, type DadosOs, type ProdutoCatalogoOs } from "@/lib/os/acoes";
+import { linhasIniciaisOs, problemaProdutosOs, ProdutosOs, produtosParaEnvio, totalDaLinhaOs, type LinhaProdutoOs, type ProdutoOsInicial } from "./produtos-os";
 import { formatarEntrega, formatarMinutos, minutosDoItem, PRIORIDADE } from "@/lib/os/rotulos";
 import { formatarMoeda } from "@/lib/dinheiro";
 import { formatarDocumento, formatarTelefone } from "@/lib/formatos";
@@ -52,6 +53,8 @@ export interface OsInicial {
   prazo: string | null;
   avisar_whatsapp?: boolean;
   itens: { servico_id: string | null; descricao: string; quantidade: number | string; unidade: string; minutos_estimados: number | string; valor_unitario: number | string }[];
+  /** Produtos do estoque usados no serviço. */
+  produtos?: ProdutoOsInicial[];
 }
 
 const numero = (v: string) => Number(String(v).replace(/\./g, "").replace(",", ".")) || 0;
@@ -117,6 +120,21 @@ export function FormOs({
   const [erros, setErros] = React.useState<Record<string, string[] | undefined>>({});
   const [erroGeral, setErroGeral] = React.useState<string | null>(null);
   const [pendente, iniciar] = React.useTransition();
+  // Produtos do estoque: o catálogo vem quando a janela abre (só com a Loja ligada)
+  const [catalogo, setCatalogo] = React.useState<ProdutoCatalogoOs[] | null>(null);
+  const [linhasProdutos, setLinhasProdutos] = React.useState<LinhaProdutoOs[]>(() => linhasIniciaisOs(inicial?.produtos ?? [], []));
+  React.useEffect(() => {
+    let vivo = true;
+    void catalogoProdutosOs(empresaId).then((c) => {
+      if (!vivo) return;
+      setCatalogo(c);
+      // Completa as medidas (espessura, largura) dos produtos já gravados
+      if (inicial?.produtos?.length) setLinhasProdutos((ls) => ls.map((l) => ({ ...l, produto: c.find((p) => p.id === l.produto.id) ?? l.produto })));
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [empresaId, inicial]);
 
   const porId = React.useMemo(() => new Map(servicos.map((s) => [s.id, s])), [servicos]);
   const calc = linhas.map((l) => {
@@ -127,7 +145,9 @@ export function FormOs({
     return { minutos, valor: Math.round(unit * q * 100) / 100, unidade: s?.unidade ?? (l.unidade || "un") };
   });
   const totalMin = calc.reduce((s, c) => s + c.minutos, 0);
-  const totalValor = calc.reduce((s, c) => s + c.valor, 0);
+  const totalServicos = calc.reduce((s, c) => s + c.valor, 0);
+  const totalProdutos = linhasProdutos.reduce((s, l) => s + totalDaLinhaOs(l).toNumber(), 0);
+  const totalValor = Math.round((totalServicos + totalProdutos) * 100) / 100;
 
   // Previsão ao vivo (só na abertura): a fila de cada setor ou máquina que os serviços usam
   const chavePrevisao = JSON.stringify(linhas.map((l) => [l.servico_id, numero(l.quantidade), l.servico_id ? 0 : numero(l.minutos)]));
@@ -148,6 +168,11 @@ export function FormOs({
     e.preventDefault();
     setErros({});
     setErroGeral(null);
+    const problema = problemaProdutosOs(linhasProdutos);
+    if (problema) {
+      setErroGeral(problema);
+      return;
+    }
     const dados: DadosOs = {
       cliente_nome: cliente.nome,
       cliente_telefone: cliente.telefone,
@@ -166,6 +191,7 @@ export function FormOs({
         minutos: numero(l.minutos),
         valor_unitario: l.valor.trim() ? numero(l.valor) : null,
       })),
+      produtos: produtosParaEnvio(linhasProdutos),
     };
     iniciar(async () => {
       const r = await salvarOs(empresaId, inicial?.id ?? null, dados);
@@ -282,10 +308,25 @@ export function FormOs({
             Tempo estimado: <strong data-testid="os-total-tempo">{formatarMinutos(totalMin)}</strong>
           </span>
           <span>
-            Valor: <strong>{formatarMoeda(totalValor)}</strong>
+            {linhasProdutos.length ? "Serviços" : "Valor"}: <strong>{formatarMoeda(totalServicos)}</strong>
           </span>
         </div>
       </section>
+
+      <ProdutosOs linhas={linhasProdutos} setLinhas={setLinhasProdutos} catalogo={catalogo} carregando={catalogo === null} />
+      {linhasProdutos.length ? (
+        <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1 rounded-lg bg-muted/50 px-3 py-2 text-sm" data-testid="os-totais">
+          <span>
+            Serviços: <strong>{formatarMoeda(totalServicos)}</strong>
+          </span>
+          <span>
+            Produtos: <strong>{formatarMoeda(totalProdutos)}</strong>
+          </span>
+          <span className="text-base">
+            Total da OS: <strong data-testid="os-total">{formatarMoeda(totalValor)}</strong>
+          </span>
+        </div>
+      ) : null}
 
       <section className="space-y-3">
         <h3 className="text-sm font-semibold">Entrega</h3>

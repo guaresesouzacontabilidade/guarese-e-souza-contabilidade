@@ -53,6 +53,8 @@ export const TIPOS_MOVIMENTO: Record<string, string> = {
   estorno_consumo_hotel: "Consumo cancelado (volta ao estoque)",
   uso_clinica: "Uso no atendimento (clínica)",
   estorno_uso_clinica: "Uso cancelado (volta ao estoque)",
+  uso_os: "Uso na ordem de serviço",
+  estorno_uso_os: "Ordem de serviço reaberta (volta ao estoque)",
 };
 
 export interface MedidasProduto {

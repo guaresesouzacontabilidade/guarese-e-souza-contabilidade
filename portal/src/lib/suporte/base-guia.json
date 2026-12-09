@@ -364,6 +364,13 @@
   "texto": "Nova OS → nome e WhatsApp do cliente, os serviços e as quantidades (o tempo estimado e o valor somam sozinhos; serviço que não está no cadastro entra como \"avulso\", com o tempo digitado), a prioridade, o responsável, o prazo combinado e o que fazer (medidas, cores). O portal mostra a previsão de entrega olhando a fila de agora (a urgente passa na frente) e o horário da loja; o botão Usar como prazo copia a previsão."
  },
  {
+  "id": "ordens-de-servico-esteira-de-servicos-produtos-usados-na-os",
+  "publico": "cliente",
+  "secao": "Ordens de serviço (esteira de serviços)",
+  "titulo": "Ordens de serviço (esteira de serviços) › Produtos usados na OS",
+  "texto": "(com a Loja ligada): na Nova OS, abaixo dos serviços, o quadro Produtos usados busca no mesmo cadastro de produtos do caixa (nome, código ou código de barras). Madeira em m³ ou em metro vai pelas peças × comprimento (como no caixa); os demais, pela quantidade. O preço vem do cadastro (dá para mudar) e o desconto pode ser em R$ ou %; o limite de desconto do vendedor continua valendo. A janela mostra Serviços, Produtos e o Total da OS. - Estoque: os produtos saem do estoque quando a OS é entregue (no histórico do produto aparece \"Uso na ordem de serviço\"). Se a OS for reaberta, eles voltam; se for cancelada antes da entrega, nada sai. Quem opera as OS não vê o custo dos produtos. - Financeiro: cada recebimento da OS é dividido em dois títulos — venda de mercadoria (conta Vendas, a parte dos produtos) e prestação de serviço (conta Serviços, a mão de obra) — na proporção da OS; o recebimento que quita a OS acerta os centavos. Na conciliação, os dois títulos entram juntos no mesmo crédito do banco. O estorno desfaz as duas partes. - Nota fiscal: na página da OS, Emitir NF-e dos produtos abre a emissão de NF-e já preenchida com os produtos, o desconto e a forma de pagamento (confira a operação e os impostos antes de enviar); a nota fica ligada à OS. A mão de obra não entra na NF-e: vai na nota de serviço (Emitir nota de serviço), à parte. O papel da OS mostra os serviços e os produtos, cada um com o seu total."
+ },
+ {
   "id": "ordens-de-servico-esteira-de-servicos-a-esteira",
   "publico": "cliente",
   "secao": "Ordens de serviço (esteira de serviços)",

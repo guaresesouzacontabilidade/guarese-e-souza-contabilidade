@@ -8,6 +8,7 @@ import { envPublico } from "@/lib/env";
 import { cifrar, decifrar, ErroChaveCertificados } from "@/lib/notas-automaticas/cripto";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
+import { lerValorBR } from "@/lib/dinheiro";
 import { enviarModeloWhatsapp } from "@/lib/whatsapp/cloud-api";
 import { assinaturaValida, parametrosAvisoOs } from "./rotulos";
 import { lerFormasCaixa, type FormaPagamentoCaixa } from "@/lib/gestao/formas-pagamento";
@@ -66,6 +67,41 @@ export interface DadosOs {
   /** Avisar pelo WhatsApp quando ficar pronta (se a loja ligou o aviso automático) */
   avisar_whatsapp?: boolean;
   itens: ItemOsEntrada[];
+  /** Produtos do estoque usados no serviço (quantidades e valores no formato da tela: "1,5"). */
+  produtos?: ProdutoOsEntrada[];
+}
+
+export interface ProdutoOsEntrada {
+  produto_id: string;
+  pecas?: string;
+  comprimento_m?: string;
+  quantidade?: string;
+  preco_unitario?: string;
+  desconto?: string;
+}
+
+/** Produto do catálogo da Loja para escolher na OS (sem custo). */
+export interface ProdutoCatalogoOs {
+  id: string;
+  codigo: string;
+  descricao: string;
+  unidade: string;
+  gtin: string | null;
+  grupo: string | null;
+  valor_unitario: string | null;
+  estoque_atual: string;
+  controla_estoque: boolean;
+  espessura_cm: string | null;
+  largura_cm: string | null;
+  comprimento_m: string | null;
+}
+
+/** "1.234,5" → "1234.5" (vazio continua vazio). */
+function paraNumero(v: string | undefined | null) {
+  const t = String(v ?? "").trim();
+  if (!t) return "";
+  const n = lerValorBR(t);
+  return n && n.isFinite() ? n.toString() : "x";
 }
 
 /** "2026-11-26T15:00" (horário de Brasília/Tocantins, UTC−3) → ISO. */
@@ -101,12 +137,35 @@ export async function salvarOs(empresaId: string, id: string | null, dados: Dado
         minutos: i.servico_id ? "" : String(Number(i.minutos) || 0),
         valor_unitario: i.valor_unitario === null || i.valor_unitario === undefined ? "" : String(i.valor_unitario),
       })),
+      produtos: (dados.produtos ?? [])
+        .filter((x) => UUID.test(x.produto_id))
+        .slice(0, 100)
+        .map((x) => ({
+          produto_id: x.produto_id,
+          pecas: paraNumero(x.pecas),
+          comprimento_m: paraNumero(x.comprimento_m),
+          quantidade: paraNumero(x.quantidade),
+          preco_unitario: paraNumero(x.preco_unitario),
+          desconto: paraNumero(x.desconto),
+        })),
     };
+    if ((p.produtos as { [k: string]: string }[]).some((x) => Object.values(x).includes("x"))) return falha("Confira as quantidades, os preços e os descontos dos produtos.");
     const { data, error } = await ctx.supabase.rpc("os_salvar", { p_empresa_id: empresaId, p_id: id as string, p_dados: p });
     if (error) return falha(mensagemErro(error));
     revalidar(empresaId);
     return sucesso(id ? "OS atualizada." : "OS aberta e colocada na fila.", { id: data as string });
   });
+}
+
+/** Produtos da Loja para escolher na OS (só com a Loja ligada; sem custo). */
+export async function catalogoProdutosOs(empresaId: string): Promise<ProdutoCatalogoOs[]> {
+  try {
+    const ctx = await contexto(empresaId);
+    const { data } = await ctx.supabase.rpc("os_produtos_catalogo", { p_empresa_id: empresaId });
+    return Array.isArray(data) ? (data as unknown as ProdutoCatalogoOs[]) : [];
+  } catch {
+    return [];
+  }
 }
 
 /** Previsão de entrega pelos serviços escolhidos (fila de cada setor ou máquina que a OS usa). */

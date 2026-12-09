@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FileCheck2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina } from "@/components/ui/pagina";
 import { Alerta } from "@/components/ui/feedback";
@@ -46,6 +49,7 @@ const ROTULO_EVENTO: Record<string, string> = {
   estorno: "Estorno",
   foto: "Foto",
   aviso: "WhatsApp",
+  nfe: "NF-e",
 };
 
 export default async function DetalheOs({ params }: PageProps<"/e/[empresaId]/os/[osId]">) {
@@ -54,7 +58,7 @@ export default async function DetalheOs({ params }: PageProps<"/e/[empresaId]/os
   const ctx = await obterContextoEmpresa(empresaId);
   if (!ctx.pode("os.operar")) return <Alerta tom="alerta">Seu acesso não inclui as ordens de serviço desta empresa.</Alerta>;
 
-  const [{ data: o }, { data: itens }, { data: eventos }, { data: equipe }, { data: servicos }, { data: cfg }, { data: fotos }] = await Promise.all([
+  const [{ data: o }, { data: itens }, { data: eventos }, { data: equipe }, { data: servicos }, { data: cfg }, { data: fotos }, { data: produtos }] = await Promise.all([
     ctx.supabase.from("os_ordens").select("*").eq("id", osId).eq("empresa_id", empresaId).maybeSingle(),
     ctx.supabase.from("os_itens").select("*, servico:os_servicos(setor)").eq("ordem_id", osId).order("posicao"),
     ctx.supabase.from("os_eventos").select("*, usuario:perfis(nome)").eq("ordem_id", osId).order("em", { ascending: false }).limit(200),
@@ -62,6 +66,11 @@ export default async function DetalheOs({ params }: PageProps<"/e/[empresaId]/os
     ctx.supabase.from("os_servicos").select("*").eq("empresa_id", empresaId).order("nome"),
     ctx.supabase.from("os_config").select("mensagem_pronta, nome_exibicao, whatsapp_ativo").eq("empresa_id", empresaId).maybeSingle(),
     ctx.supabase.from("os_fotos").select("id, momento, legenda, mime, enviado_por").eq("ordem_id", osId).not("confirmado_em", "is", null).order("created_at"),
+    ctx.supabase
+      .from("os_produtos")
+      .select("id, produto_id, codigo, descricao, unidade, pecas, comprimento_m, quantidade, preco_unitario, desconto, total, posicao")
+      .eq("ordem_id", osId)
+      .order("posicao"),
   ]);
   if (!o) notFound();
   const etapa = o.etapa as EtapaOs;
@@ -75,6 +84,9 @@ export default async function DetalheOs({ params }: PageProps<"/e/[empresaId]/os
   const entrega = entregaPrevista(o);
   const podeReceber = ctx.acesso.loja && ctx.pode("gestao.vender");
   const fechada = etapa === "entregue" || etapa === "cancelada";
+  const listaProdutos = produtos ?? [];
+  // NF-e dos produtos (a mão de obra vai na nota de serviço, à parte)
+  const podeNfeProdutos = listaProdutos.length > 0 && etapa !== "cancelada" && ctx.pode("nfe.emitir");
   const aviso = o.aviso_whatsapp ? AVISO_WHATSAPP[o.aviso_whatsapp] : null;
   const tempos = [
     { rotulo: "Na fila", valor: minutosEntre(o.aberta_em, o.iniciada_em ?? (etapa === "fila" ? new Date(agora).toISOString() : null)) },
@@ -121,6 +133,17 @@ export default async function DetalheOs({ params }: PageProps<"/e/[empresaId]/os
               unidade: i.unidade,
               minutos_estimados: i.minutos_estimados,
               valor_unitario: i.valor_unitario,
+            })),
+            produtos: listaProdutos.map((p) => ({
+              produto_id: p.produto_id,
+              codigo: p.codigo,
+              descricao: p.descricao,
+              unidade: p.unidade,
+              pecas: p.pecas,
+              comprimento_m: p.comprimento_m,
+              quantidade: p.quantidade,
+              preco_unitario: p.preco_unitario,
+              desconto: p.desconto,
             })),
           }}
           etapa={etapa}
@@ -169,10 +192,10 @@ export default async function DetalheOs({ params }: PageProps<"/e/[empresaId]/os
                     </Tr>
                   ))}
                   <Tr>
-                    <Td className="font-semibold">Total</Td>
+                    <Td className="font-semibold">{listaProdutos.length ? "Total dos serviços" : "Total"}</Td>
                     <Td />
                     <Td className="text-right font-semibold">{formatarMinutos(o.minutos_estimados)}</Td>
-                    <Td className="text-right font-semibold">{formatarMoeda(o.valor_total)}</Td>
+                    <Td className="text-right font-semibold">{formatarMoeda(listaProdutos.length ? o.valor_servicos : o.valor_total)}</Td>
                   </Tr>
                 </TBody>
               </Table>
@@ -190,6 +213,70 @@ export default async function DetalheOs({ params }: PageProps<"/e/[empresaId]/os
               ) : null}
             </CardContent>
           </Card>
+          {listaProdutos.length ? (
+            <Card data-testid="os-produtos">
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+                <CardTitle>Produtos usados</CardTitle>
+                {podeNfeProdutos ? (
+                  <Button asChild variante="secundario" tamanho="sm">
+                    <Link href={`/e/${empresaId}/notas-produto/nova?os=${o.id}`}>
+                      <FileCheck2 /> {o.nfe_emissao_id ? "Emitir outra NF-e dos produtos" : "Emitir NF-e dos produtos"}
+                    </Link>
+                  </Button>
+                ) : null}
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Table>
+                  <THead>
+                    <Tr>
+                      <Th>Produto</Th>
+                      <Th className="text-right">Quantidade</Th>
+                      <Th className="text-right">Preço</Th>
+                      <Th className="text-right">Valor</Th>
+                    </Tr>
+                  </THead>
+                  <TBody>
+                    {listaProdutos.map((p) => (
+                      <Tr key={p.id}>
+                        <Td>
+                          {p.descricao}
+                          <span className="block text-xs text-muted-foreground">
+                            Cód. {p.codigo}
+                            {p.pecas != null ? ` · ${String(p.pecas).replace(".", ",")} peça(s)${p.comprimento_m != null ? ` de ${String(p.comprimento_m).replace(".", ",")} m` : ""}` : ""}
+                            {Number(p.desconto) ? ` · desconto ${formatarMoeda(p.desconto)}` : ""}
+                          </span>
+                        </Td>
+                        <Td className="text-right">
+                          {String(Number(p.quantidade)).replace(".", ",")} {p.unidade.toLowerCase()}
+                        </Td>
+                        <Td className="text-right">{formatarMoeda(p.preco_unitario)}</Td>
+                        <Td className="text-right">{formatarMoeda(p.total)}</Td>
+                      </Tr>
+                    ))}
+                    <Tr>
+                      <Td className="font-semibold">Total dos produtos</Td>
+                      <Td />
+                      <Td />
+                      <Td className="text-right font-semibold">{formatarMoeda(o.valor_produtos)}</Td>
+                    </Tr>
+                  </TBody>
+                </Table>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm">
+                  <span className="text-muted-foreground" data-testid="os-estoque">
+                    {o.estoque_baixado_em
+                      ? `Saíram do estoque em ${formatarDataHora(o.estoque_baixado_em)} (na entrega).`
+                      : etapa === "cancelada"
+                        ? "OS cancelada: nada saiu do estoque."
+                        : "Saem do estoque quando a OS for entregue."}
+                    {o.nfe_emissao_id ? " NF-e dos produtos emitida." : ""}
+                  </span>
+                  <span>
+                    Total da OS (serviços + produtos): <strong>{formatarMoeda(o.valor_total)}</strong>
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          ) : null}
           <Card>
             <CardHeader>
               <CardTitle>Fotos</CardTitle>

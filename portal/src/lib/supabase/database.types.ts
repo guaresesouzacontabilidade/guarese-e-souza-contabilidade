@@ -2490,13 +2490,13 @@ isOneToOne: false
                   ]
                 },"estoque_movimentos": {
                   Row: {
-                    "created_at": string,"criado_por": string | null,"custo_medio_apos": number,"custo_unitario": number | null,"documento_fiscal_id": string | null,"empresa_id": string,"id": string,"observacao": string | null,"produto_id": string,"quantidade": number,"saldo_apos": number,"tipo": string,"venda_id": string | null
+                    "created_at": string,"criado_por": string | null,"custo_medio_apos": number,"custo_unitario": number | null,"documento_fiscal_id": string | null,"empresa_id": string,"id": string,"observacao": string | null,"os_ordem_id": string | null,"produto_id": string,"quantidade": number,"saldo_apos": number,"tipo": string,"venda_id": string | null
                   }
                   Insert: {
-                    "created_at"?: string,"criado_por"?: string | null,"custo_medio_apos": number,"custo_unitario"?: number | null,"documento_fiscal_id"?: string | null,"empresa_id": string,"id"?: string,"observacao"?: string | null,"produto_id": string,"quantidade": number,"saldo_apos": number,"tipo": string,"venda_id"?: string | null
+                    "created_at"?: string,"criado_por"?: string | null,"custo_medio_apos": number,"custo_unitario"?: number | null,"documento_fiscal_id"?: string | null,"empresa_id": string,"id"?: string,"observacao"?: string | null,"os_ordem_id"?: string | null,"produto_id": string,"quantidade": number,"saldo_apos": number,"tipo": string,"venda_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"criado_por"?: string | null,"custo_medio_apos"?: number,"custo_unitario"?: number | null,"documento_fiscal_id"?: string | null,"empresa_id"?: string,"id"?: string,"observacao"?: string | null,"produto_id"?: string,"quantidade"?: number,"saldo_apos"?: number,"tipo"?: string,"venda_id"?: string | null
+                    "created_at"?: string,"criado_por"?: string | null,"custo_medio_apos"?: number,"custo_unitario"?: number | null,"documento_fiscal_id"?: string | null,"empresa_id"?: string,"id"?: string,"observacao"?: string | null,"os_ordem_id"?: string | null,"produto_id"?: string,"quantidade"?: number,"saldo_apos"?: number,"tipo"?: string,"venda_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -2510,6 +2510,12 @@ isOneToOne: false
       columns: ["empresa_id"]
 isOneToOne: false
       referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "estoque_movimentos_os_ordem_id_fkey"
+      columns: ["os_ordem_id"]
+isOneToOne: false
+      referencedRelation: "os_ordens"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "estoque_movimentos_produto_id_fkey"
@@ -6026,13 +6032,13 @@ isOneToOne: false
                   ]
                 },"os_ordens": {
                   Row: {
-                    "aberta_em": string,"assinatura_caminho": string | null,"avisar_whatsapp": boolean,"aviso_whatsapp": string | null,"aviso_whatsapp_em": string | null,"aviso_whatsapp_erro": string | null,"cancelada_em": string | null,"cancelada_motivo": string | null,"cliente_documento": string | null,"cliente_nome": string,"cliente_telefone": string | null,"codigo_publico": string,"created_at": string,"criado_por": string | null,"descricao": string | null,"empresa_id": string,"entregue_em": string | null,"entregue_por": string | null,"etapa": string,"execucao_desde": string | null,"id": string,"iniciada_em": string | null,"minutos_estimados": number,"minutos_execucao": number,"minutos_pausa": number,"numero": number,"observacoes": string | null,"ordem": number,"pausa_motivo": string | null,"pausada": boolean,"pausada_em": string | null,"prazo": string | null,"previsao": string | null,"prioridade": string,"pronta_em": string | null,"responsavel_id": string | null,"retirado_documento": string | null,"retirado_por": string | null,"updated_at": string,"valor_a_receber": number,"valor_recebido": number,"valor_total": number,"busca": string | null
+                    "aberta_em": string,"assinatura_caminho": string | null,"avisar_whatsapp": boolean,"aviso_whatsapp": string | null,"aviso_whatsapp_em": string | null,"aviso_whatsapp_erro": string | null,"cancelada_em": string | null,"cancelada_motivo": string | null,"cliente_documento": string | null,"cliente_nome": string,"cliente_telefone": string | null,"codigo_publico": string,"created_at": string,"criado_por": string | null,"descricao": string | null,"empresa_id": string,"entregue_em": string | null,"entregue_por": string | null,"estoque_baixado_em": string | null,"etapa": string,"execucao_desde": string | null,"id": string,"iniciada_em": string | null,"minutos_estimados": number,"minutos_execucao": number,"minutos_pausa": number,"nfe_emissao_id": string | null,"numero": number,"observacoes": string | null,"ordem": number,"pausa_motivo": string | null,"pausada": boolean,"pausada_em": string | null,"prazo": string | null,"previsao": string | null,"prioridade": string,"pronta_em": string | null,"responsavel_id": string | null,"retirado_documento": string | null,"retirado_por": string | null,"updated_at": string,"valor_a_receber": number,"valor_produtos": number,"valor_recebido": number,"valor_servicos": number,"valor_total": number,"busca": string | null
                   }
                   Insert: {
-                    "aberta_em"?: string,"assinatura_caminho"?: string | null,"avisar_whatsapp"?: boolean,"aviso_whatsapp"?: string | null,"aviso_whatsapp_em"?: string | null,"aviso_whatsapp_erro"?: string | null,"cancelada_em"?: string | null,"cancelada_motivo"?: string | null,"cliente_documento"?: string | null,"cliente_nome": string,"cliente_telefone"?: string | null,"codigo_publico": string,"created_at"?: string,"criado_por"?: string | null,"descricao"?: string | null,"empresa_id": string,"entregue_em"?: string | null,"entregue_por"?: string | null,"etapa"?: string,"execucao_desde"?: string | null,"id"?: string,"iniciada_em"?: string | null,"minutos_estimados"?: number,"minutos_execucao"?: number,"minutos_pausa"?: number,"numero": number,"observacoes"?: string | null,"ordem"?: number,"pausa_motivo"?: string | null,"pausada"?: boolean,"pausada_em"?: string | null,"prazo"?: string | null,"previsao"?: string | null,"prioridade"?: string,"pronta_em"?: string | null,"responsavel_id"?: string | null,"retirado_documento"?: string | null,"retirado_por"?: string | null,"updated_at"?: string,"valor_a_receber"?: number,"valor_recebido"?: number,"valor_total"?: number
+                    "aberta_em"?: string,"assinatura_caminho"?: string | null,"avisar_whatsapp"?: boolean,"aviso_whatsapp"?: string | null,"aviso_whatsapp_em"?: string | null,"aviso_whatsapp_erro"?: string | null,"cancelada_em"?: string | null,"cancelada_motivo"?: string | null,"cliente_documento"?: string | null,"cliente_nome": string,"cliente_telefone"?: string | null,"codigo_publico": string,"created_at"?: string,"criado_por"?: string | null,"descricao"?: string | null,"empresa_id": string,"entregue_em"?: string | null,"entregue_por"?: string | null,"estoque_baixado_em"?: string | null,"etapa"?: string,"execucao_desde"?: string | null,"id"?: string,"iniciada_em"?: string | null,"minutos_estimados"?: number,"minutos_execucao"?: number,"minutos_pausa"?: number,"nfe_emissao_id"?: string | null,"numero": number,"observacoes"?: string | null,"ordem"?: number,"pausa_motivo"?: string | null,"pausada"?: boolean,"pausada_em"?: string | null,"prazo"?: string | null,"previsao"?: string | null,"prioridade"?: string,"pronta_em"?: string | null,"responsavel_id"?: string | null,"retirado_documento"?: string | null,"retirado_por"?: string | null,"updated_at"?: string,"valor_a_receber"?: number,"valor_produtos"?: number,"valor_recebido"?: number,"valor_servicos"?: number,"valor_total"?: number
                   }
                   Update: {
-                    "aberta_em"?: string,"assinatura_caminho"?: string | null,"avisar_whatsapp"?: boolean,"aviso_whatsapp"?: string | null,"aviso_whatsapp_em"?: string | null,"aviso_whatsapp_erro"?: string | null,"cancelada_em"?: string | null,"cancelada_motivo"?: string | null,"cliente_documento"?: string | null,"cliente_nome"?: string,"cliente_telefone"?: string | null,"codigo_publico"?: string,"created_at"?: string,"criado_por"?: string | null,"descricao"?: string | null,"empresa_id"?: string,"entregue_em"?: string | null,"entregue_por"?: string | null,"etapa"?: string,"execucao_desde"?: string | null,"id"?: string,"iniciada_em"?: string | null,"minutos_estimados"?: number,"minutos_execucao"?: number,"minutos_pausa"?: number,"numero"?: number,"observacoes"?: string | null,"ordem"?: number,"pausa_motivo"?: string | null,"pausada"?: boolean,"pausada_em"?: string | null,"prazo"?: string | null,"previsao"?: string | null,"prioridade"?: string,"pronta_em"?: string | null,"responsavel_id"?: string | null,"retirado_documento"?: string | null,"retirado_por"?: string | null,"updated_at"?: string,"valor_a_receber"?: number,"valor_recebido"?: number,"valor_total"?: number
+                    "aberta_em"?: string,"assinatura_caminho"?: string | null,"avisar_whatsapp"?: boolean,"aviso_whatsapp"?: string | null,"aviso_whatsapp_em"?: string | null,"aviso_whatsapp_erro"?: string | null,"cancelada_em"?: string | null,"cancelada_motivo"?: string | null,"cliente_documento"?: string | null,"cliente_nome"?: string,"cliente_telefone"?: string | null,"codigo_publico"?: string,"created_at"?: string,"criado_por"?: string | null,"descricao"?: string | null,"empresa_id"?: string,"entregue_em"?: string | null,"entregue_por"?: string | null,"estoque_baixado_em"?: string | null,"etapa"?: string,"execucao_desde"?: string | null,"id"?: string,"iniciada_em"?: string | null,"minutos_estimados"?: number,"minutos_execucao"?: number,"minutos_pausa"?: number,"nfe_emissao_id"?: string | null,"numero"?: number,"observacoes"?: string | null,"ordem"?: number,"pausa_motivo"?: string | null,"pausada"?: boolean,"pausada_em"?: string | null,"prazo"?: string | null,"previsao"?: string | null,"prioridade"?: string,"pronta_em"?: string | null,"responsavel_id"?: string | null,"retirado_documento"?: string | null,"retirado_por"?: string | null,"updated_at"?: string,"valor_a_receber"?: number,"valor_produtos"?: number,"valor_recebido"?: number,"valor_servicos"?: number,"valor_total"?: number
                   }
                   Relationships: [
                     {
@@ -6059,17 +6065,23 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "perfis"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "os_ordens_nfe_emissao_id_fkey"
+      columns: ["nfe_emissao_id"]
+isOneToOne: false
+      referencedRelation: "nfe_emissoes"
+      referencedColumns: ["id"]
     }
                   ]
                 },"os_pagamentos": {
                   Row: {
-                    "cancelado_em": string | null,"cancelado_motivo": string | null,"cancelado_por": string | null,"created_at": string,"empresa_id": string,"forma": string,"forma_nome": string | null,"forma_pagamento_id": string | null,"id": string,"lancamento_id": string | null,"observacao": string | null,"ordem_id": string,"registrado_por": string | null,"sessao_id": string | null,"sinal": boolean,"taxa": number,"taxa_lancamento_id": string | null,"valor": number,"vencimento": string | null
+                    "cancelado_em": string | null,"cancelado_motivo": string | null,"cancelado_por": string | null,"created_at": string,"empresa_id": string,"forma": string,"forma_nome": string | null,"forma_pagamento_id": string | null,"id": string,"lancamento_id": string | null,"lancamento_produtos_id": string | null,"observacao": string | null,"ordem_id": string,"registrado_por": string | null,"sessao_id": string | null,"sinal": boolean,"taxa": number,"taxa_lancamento_id": string | null,"valor": number,"valor_produtos": number,"vencimento": string | null
                   }
                   Insert: {
-                    "cancelado_em"?: string | null,"cancelado_motivo"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"empresa_id": string,"forma": string,"forma_nome"?: string | null,"forma_pagamento_id"?: string | null,"id"?: string,"lancamento_id"?: string | null,"observacao"?: string | null,"ordem_id": string,"registrado_por"?: string | null,"sessao_id"?: string | null,"sinal"?: boolean,"taxa"?: number,"taxa_lancamento_id"?: string | null,"valor": number,"vencimento"?: string | null
+                    "cancelado_em"?: string | null,"cancelado_motivo"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"empresa_id": string,"forma": string,"forma_nome"?: string | null,"forma_pagamento_id"?: string | null,"id"?: string,"lancamento_id"?: string | null,"lancamento_produtos_id"?: string | null,"observacao"?: string | null,"ordem_id": string,"registrado_por"?: string | null,"sessao_id"?: string | null,"sinal"?: boolean,"taxa"?: number,"taxa_lancamento_id"?: string | null,"valor": number,"valor_produtos"?: number,"vencimento"?: string | null
                   }
                   Update: {
-                    "cancelado_em"?: string | null,"cancelado_motivo"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"empresa_id"?: string,"forma"?: string,"forma_nome"?: string | null,"forma_pagamento_id"?: string | null,"id"?: string,"lancamento_id"?: string | null,"observacao"?: string | null,"ordem_id"?: string,"registrado_por"?: string | null,"sessao_id"?: string | null,"sinal"?: boolean,"taxa"?: number,"taxa_lancamento_id"?: string | null,"valor"?: number,"vencimento"?: string | null
+                    "cancelado_em"?: string | null,"cancelado_motivo"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"empresa_id"?: string,"forma"?: string,"forma_nome"?: string | null,"forma_pagamento_id"?: string | null,"id"?: string,"lancamento_id"?: string | null,"lancamento_produtos_id"?: string | null,"observacao"?: string | null,"ordem_id"?: string,"registrado_por"?: string | null,"sessao_id"?: string | null,"sinal"?: boolean,"taxa"?: number,"taxa_lancamento_id"?: string | null,"valor"?: number,"valor_produtos"?: number,"vencimento"?: string | null
                   }
                   Relationships: [
                     {
@@ -6103,6 +6115,12 @@ isOneToOne: false
       referencedRelation: "lancamentos"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "os_pagamentos_lancamento_produtos_id_fkey"
+      columns: ["lancamento_produtos_id"]
+isOneToOne: false
+      referencedRelation: "lancamentos"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "os_pagamentos_registrado_por_fkey"
       columns: ["registrado_por"]
 isOneToOne: false
@@ -6113,6 +6131,31 @@ isOneToOne: false
       columns: ["taxa_lancamento_id"]
 isOneToOne: false
       referencedRelation: "lancamentos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"os_produtos": {
+                  Row: {
+                    "codigo": string,"comprimento_m": number | null,"custo_unitario": number | null,"desconto": number,"descricao": string,"empresa_id": string,"id": string,"ordem_id": string,"pecas": number | null,"posicao": number,"preco_tabela": number | null,"preco_unitario": number,"produto_id": string,"quantidade": number,"total": number,"unidade": string
+                  }
+                  Insert: {
+                    "codigo": string,"comprimento_m"?: number | null,"custo_unitario"?: number | null,"desconto"?: number,"descricao": string,"empresa_id": string,"id"?: string,"ordem_id": string,"pecas"?: number | null,"posicao"?: number,"preco_tabela"?: number | null,"preco_unitario": number,"produto_id": string,"quantidade": number,"total": number,"unidade": string
+                  }
+                  Update: {
+                    "codigo"?: string,"comprimento_m"?: number | null,"custo_unitario"?: number | null,"desconto"?: number,"descricao"?: string,"empresa_id"?: string,"id"?: string,"ordem_id"?: string,"pecas"?: number | null,"posicao"?: number,"preco_tabela"?: number | null,"preco_unitario"?: number,"produto_id"?: string,"quantidade"?: number,"total"?: number,"unidade"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "os_produtos_empresa_id_ordem_id_fkey"
+      columns: ["empresa_id","ordem_id"]
+isOneToOne: false
+      referencedRelation: "os_ordens"
+      referencedColumns: ["empresa_id","id"]
+    },{
+      foreignKeyName: "os_produtos_produto_id_fkey"
+      columns: ["produto_id"]
+isOneToOne: false
+      referencedRelation: "nfe_produtos"
       referencedColumns: ["id"]
     }
                   ]
@@ -9520,6 +9563,9 @@ isOneToOne: false
 "os_previsao_itens":
 { Args: { "p_empresa_id": string,"p_itens": Json,"p_prioridade": string }; Returns: string
                            },
+"os_produtos_catalogo":
+{ Args: { "p_empresa_id": string }; Returns: Json
+                           },
 "os_retomar":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -9531,6 +9577,9 @@ isOneToOne: false
                            },
 "os_setor_salvar":
 { Args: { "p_dados": Json,"p_empresa_id": string,"p_id": string }; Returns: string
+                           },
+"os_vincular_nfe":
+{ Args: { "p_id": string,"p_nfe_id": string }; Returns: undefined
                            },
 "personalizar_dre":
 { Args: { "p_empresa_id": string }; Returns: number

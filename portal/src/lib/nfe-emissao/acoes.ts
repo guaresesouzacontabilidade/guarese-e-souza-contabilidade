@@ -461,6 +461,7 @@ export async function emitirNota(
   corrigir?: string | null,
   vendaId?: string | null,
   ordemId?: string | null,
+  osId?: string | null,
 ): Promise<ResultadoAcao<{ id?: string; repetida?: boolean }>> {
   const ctx = await contexto(empresaId, "nfe.emitir");
   if (!ctx) return falha("Sem permissão para emitir notas desta empresa.");
@@ -486,6 +487,11 @@ export async function emitirNota(
   if (ordemId && UUID.test(ordemId)) {
     const { error: eVinculo } = await ctx.supabase.rpc("carregamento_vincular_nfe", { p_id: ordemId, p_nfe_id: r.id });
     if (eVinculo) return sucesso(`Nota nº ${r.numero} enviada à SEFAZ. Não foi possível ligá-la à ordem de carregamento: ${mensagemErro(eVinculo)}`, { id: r.id });
+  }
+  // Nota dos produtos de uma ordem de serviço: a OS fica ligada à nota
+  if (osId && UUID.test(osId)) {
+    const { error: eVinculo } = await ctx.supabase.rpc("os_vincular_nfe", { p_id: osId, p_nfe_id: r.id });
+    if (eVinculo) return sucesso(`Nota nº ${r.numero} enviada à SEFAZ. Não foi possível ligá-la à ordem de serviço: ${mensagemErro(eVinculo)}`, { id: r.id });
   }
   atualizarTelasDaEmpresa(empresaId);
   return sucesso(`Nota nº ${r.numero} enviada à SEFAZ.`, { id: r.id });

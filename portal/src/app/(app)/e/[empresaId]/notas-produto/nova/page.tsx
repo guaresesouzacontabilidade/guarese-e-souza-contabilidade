@@ -9,6 +9,7 @@ import { parametro } from "@/lib/busca";
 import type { PedidoNfe } from "@/lib/nfe-emissao/acoes";
 import { pedidoDaVenda } from "@/lib/gestao/nfe-da-venda";
 import { pedidoDaOrdem } from "@/lib/gestao/nfe-da-ordem";
+import { pedidoDaOs } from "@/lib/os/nfe-da-os";
 
 export const metadata: Metadata = { title: "Emitir NF-e" };
 
@@ -69,6 +70,10 @@ export default async function NovaNfe({ params, searchParams }: PageProps<"/e/[e
   const ordemParam = parametro(sp, "ordem");
   const daOrdem = !origemId && !daVenda && ordemParam && UUID.test(ordemParam) ? await pedidoDaOrdem(ctx.supabase, empresaId, ordemParam) : null;
   if (daOrdem) inicial = daOrdem.pedido;
+  // Nota dos produtos usados numa ordem de serviço (a mão de obra vai na nota de serviço)
+  const osParam = parametro(sp, "os");
+  const daOs = !origemId && !daVenda && !daOrdem && osParam && UUID.test(osParam) ? await pedidoDaOs(ctx.supabase, empresaId, osParam) : null;
+  if (daOs) inicial = daOs.pedido;
 
   return (
     <>
@@ -80,7 +85,9 @@ export default async function NovaNfe({ params, searchParams }: PageProps<"/e/[e
               ? `Emitir NF-e da venda nº ${daVenda.numero}`
               : daOrdem
                 ? `Emitir NF-e da ordem de carregamento nº ${daOrdem.numero}`
-                : "Emitir NF-e"
+                : daOs
+                  ? `Emitir NF-e dos produtos da OS nº ${daOs.numero}`
+                  : "Emitir NF-e"
         }
         descricao="Escolha a operação, o cliente e os produtos. O portal calcula os impostos e mostra os valores para você conferir antes de enviar à SEFAZ."
         voltar={{ href: base, rotulo: "Notas de produto" }}
@@ -110,6 +117,22 @@ export default async function NovaNfe({ params, searchParams }: PageProps<"/e/[e
             </Link>
           </Alerta>
           {daOrdem.avisos.map((a) => (
+            <Alerta key={a} tom="alerta">
+              {a}
+            </Alerta>
+          ))}
+        </div>
+      ) : null}
+      {daOs ? (
+        <div className="mb-4 space-y-2">
+          <Alerta tom="info" titulo={`Produtos, desconto e forma de pagamento vieram da OS nº ${daOs.numero}`}>
+            Só os produtos entram na NF-e; a mão de obra vai na nota de serviço, à parte. Confira a operação, os impostos e a forma de pagamento antes de
+            enviar. Ao emitir, a OS fica ligada à nota.{" "}
+            <Link href={`/e/${empresaId}/os/${osParam}`} className="underline">
+              Ver a OS
+            </Link>
+          </Alerta>
+          {daOs.avisos.map((a) => (
             <Alerta key={a} tom="alerta">
               {a}
             </Alerta>
@@ -147,6 +170,7 @@ export default async function NovaNfe({ params, searchParams }: PageProps<"/e/[e
             corrigir={corrigir}
             vendaId={daVenda ? vendaParam : null}
             ordemId={daOrdem ? ordemParam : null}
+            osId={daOs ? osParam : null}
           />
         </CardContent>
       </Card>

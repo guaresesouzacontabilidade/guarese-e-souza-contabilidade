@@ -17,6 +17,8 @@ interface DadosVia {
   o: Database["public"]["Tables"]["os_ordens"]["Row"];
   e: { razao_social: string; nome_fantasia: string | null; documento: string; telefone: string | null; demonstracao: boolean };
   itens: Database["public"]["Tables"]["os_itens"]["Row"][];
+  /** Produtos do estoque usados no serviço (sem custo). */
+  produtos: { id: string; descricao: string; codigo: string; unidade: string; quantidade: number; total: number; pecas: number | null; comprimento_m: number | null }[];
   cfg: { nome_exibicao: string | null; telefone: string | null; rodape_impressao: string | null } | null;
   resp: { nome: string } | null;
   link: string;
@@ -30,7 +32,8 @@ interface DadosVia {
 }
 
 function Via({ cliente, d }: { cliente: boolean; d: DadosVia }) {
-  const { o, e, itens, cfg, resp, link, qr, qrBancada, assinatura, loja, telefone, entrega } = d;
+  const { o, e, itens, produtos, cfg, resp, link, qr, qrBancada, assinatura, loja, telefone, entrega } = d;
+  const colunas = cliente ? 3 : 4;
   const recebido = Number(o.valor_recebido) + Number(o.valor_a_receber);
   return (
     <section className="break-inside-avoid border border-black p-4">
@@ -94,15 +97,55 @@ function Via({ cliente, d }: { cliente: boolean; d: DadosVia }) {
               <td className="py-1 text-right">{formatarMoeda(Number(i.valor_unitario) * Number(i.quantidade))}</td>
             </tr>
           ))}
+          {produtos.length ? (
+            <>
+              <tr className="font-semibold">
+                <td className="py-1">Total dos serviços</td>
+                <td />
+                {!cliente ? <td /> : null}
+                <td className="py-1 text-right">{formatarMoeda(o.valor_servicos)}</td>
+              </tr>
+              <tr className="border-b border-black text-left">
+                <th className="pb-1 pt-3">Produto</th>
+                <th className="pb-1 pt-3 text-right">Qtd.</th>
+                {!cliente ? <th /> : null}
+                <th className="pb-1 pt-3 text-right">Valor</th>
+              </tr>
+              {produtos.map((p) => (
+                <tr key={p.id} className="border-b border-black/20">
+                  <td className="py-1">
+                    {p.descricao}
+                    {p.pecas != null ? (
+                      <span className="text-xs">
+                        {" "}
+                        ({String(p.pecas).replace(".", ",")} pç{p.comprimento_m != null ? ` × ${String(p.comprimento_m).replace(".", ",")} m` : ""})
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="py-1 text-right">
+                    {String(Number(p.quantidade)).replace(".", ",")} {p.unidade.toLowerCase()}
+                  </td>
+                  {!cliente ? <td /> : null}
+                  <td className="py-1 text-right">{formatarMoeda(p.total)}</td>
+                </tr>
+              ))}
+              <tr className="font-semibold">
+                <td className="py-1">Total dos produtos</td>
+                <td />
+                {!cliente ? <td /> : null}
+                <td className="py-1 text-right">{formatarMoeda(o.valor_produtos)}</td>
+              </tr>
+            </>
+          ) : null}
           <tr className="font-bold">
-            <td className="py-1">Total</td>
+            <td className="py-1">{produtos.length ? "Total da OS" : "Total"}</td>
             <td />
             {!cliente ? <td className="py-1 text-right">{formatarMinutos(o.minutos_estimados)}</td> : null}
             <td className="py-1 text-right">{formatarMoeda(o.valor_total)}</td>
           </tr>
           {Number(o.valor_total) > 0 && recebido > 0 ? (
             <tr>
-              <td className="py-0.5 text-xs" colSpan={cliente ? 3 : 4}>
+              <td className="py-0.5 text-xs" colSpan={colunas}>
                 <span className="float-right">
                   Pago: {formatarMoeda(o.valor_recebido)}
                   {Number(o.valor_a_receber) > 0 ? ` · A receber: ${formatarMoeda(o.valor_a_receber)}` : ""} · <strong>Falta: {formatarMoeda(faltaReceber(o))}</strong>
@@ -196,11 +239,12 @@ export default async function ImprimirOs({ params, searchParams }: PageProps<"/i
   if (!s) notFound();
   const { data: o } = await s.supabase.from("os_ordens").select("*").eq("id", osId).maybeSingle();
   if (!o) notFound();
-  const [{ data: itens }, { data: e }, { data: cfg }, { data: resp }] = await Promise.all([
+  const [{ data: itens }, { data: e }, { data: cfg }, { data: resp }, { data: produtos }] = await Promise.all([
     s.supabase.from("os_itens").select("*").eq("ordem_id", osId).order("posicao"),
     s.supabase.from("empresas").select("razao_social, nome_fantasia, documento, telefone, demonstracao").eq("id", o.empresa_id).maybeSingle(),
     s.supabase.from("os_config").select("nome_exibicao, telefone, rodape_impressao").eq("empresa_id", o.empresa_id).maybeSingle(),
     o.responsavel_id ? s.supabase.from("os_equipe").select("nome").eq("id", o.responsavel_id).maybeSingle() : Promise.resolve({ data: null }),
+    s.supabase.from("os_produtos").select("id, descricao, codigo, unidade, quantidade, total, pecas, comprimento_m").eq("ordem_id", osId).order("posicao"),
   ]);
   if (!e) notFound();
   const link = `${envPublico.siteUrl()}/acompanhar/${o.codigo_publico}`;
@@ -210,7 +254,7 @@ export default async function ImprimirOs({ params, searchParams }: PageProps<"/i
   const loja = cfg?.nome_exibicao ?? e.nome_fantasia ?? e.razao_social;
   const telefone = cfg?.telefone ?? e.telefone;
   const entrega = entregaPrevista(o);
-  const d: DadosVia = { o, e, itens: itens ?? [], cfg, resp, link, qr, qrBancada, assinatura: ass?.signedUrl ?? null, loja, telefone, entrega };
+  const d: DadosVia = { o, e, itens: itens ?? [], produtos: produtos ?? [], cfg, resp, link, qr, qrBancada, assinatura: ass?.signedUrl ?? null, loja, telefone, entrega };
 
   if (etiqueta) {
     return (

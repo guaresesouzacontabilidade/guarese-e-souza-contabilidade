@@ -162,7 +162,8 @@ test("dono vê o relatório com os tempos e a sugestão de estimativa", async ({
   await expect(page.getByRole("heading", { name: "Relatório das ordens de serviço" })).toBeVisible();
   await expect(page.getByTestId("os-indicadores")).toContainText("Concluídas");
   await expect(page.getByText("Tempo médio de cada etapa")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Ajustar para 6 min\/chapa/ })).toBeVisible();
+  // O valor sugerido depende das OS do mês (dados de demonstração gerados em datas relativas)
+  await expect(page.getByRole("button", { name: /Ajustar para [\d,]+ min\/chapa/ })).toBeVisible();
   await expect(page.getByRole("cell", { name: "João (seccionadora)" })).toBeVisible();
 });
 
@@ -235,4 +236,87 @@ test("sinal pelo caixa, bancada com foto e entrega com assinatura na tela", asyn
   await expect(page.getByTestId("os-recebimentos")).toContainText("Sinal");
   await expect(page.getByTestId("os-assinatura")).toBeVisible();
   await expect(page.getByTestId("os-fotos").locator("img")).toHaveCount(1);
+});
+
+test("OS com produtos: madeira pelas peças, recebimento em mercadoria e serviço, estoque sai na entrega e volta ao reabrir", async ({ page }) => {
+  test.setTimeout(240_000);
+  const { data: dono } = await servico!.from("perfis").select("id").eq("email", `madeireira@${DOMINIO}`).single();
+  const { data: cx } = await servico!.from("caixa_sessoes").select("id").eq("empresa_id", empresaId).eq("operador_id", dono!.id).eq("status", "aberto").maybeSingle();
+  if (!cx) {
+    const { data } = await servico!.from("caixa_sessoes").insert({ empresa_id: empresaId, caixa_nome: "Caixa E2E", operador_id: dono!.id, valor_abertura: 0 }).select("id").single();
+    caixaCriado = data!.id;
+  }
+  const { data: caibro } = await servico!.from("nfe_produtos").select("id, estoque_atual").eq("empresa_id", empresaId).eq("descricao", "Caibro de eucalipto 5 x 6 cm").single();
+  const estoqueAntes = Number(caibro!.estoque_atual);
+  const nome = `${CLIENTE} 4`;
+  try {
+    await entrar(page, `madeireira@${DOMINIO}`);
+    await page.goto(`/e/${empresaId}/os`);
+    await page.getByRole("button", { name: "Nova OS" }).click();
+    const nova = page.getByRole("dialog");
+    await nova.locator("#os-cliente").fill(nome);
+    await nova.locator("#os-qtd-1").fill("2");
+    // Produto do estoque: 10 caibros de 3 m = 0,09 m³ × R$ 2.200 = R$ 198,00
+    const busca = nova.getByLabel("Buscar produto para a OS");
+    await expect(busca).toBeEnabled({ timeout: 30_000 });
+    await busca.fill("caibro");
+    await nova.getByRole("option", { name: /Caibro de eucalipto 5 x 6 cm/ }).click();
+    const linha = nova.getByTestId("linha-produto-os").first();
+    await linha.getByLabel("Peças").fill("10");
+    await expect(linha.getByLabel("Comprimento (m)")).toHaveValue("3");
+    await expect(linha).toContainText("0,09 m3");
+    await expect(linha).toContainText("R$ 198,00");
+    // Serviço: 2 chapas × R$ 6,00
+    await expect(nova.getByTestId("os-totais")).toContainText("Serviços: R$ 12,00");
+    await expect(nova.getByTestId("os-total")).toHaveText("R$ 210,00");
+    await nova.getByRole("button", { name: "Abrir OS" }).click();
+    await expect(nova).toBeHidden();
+
+    const { data: os } = await servico!.from("os_ordens").select("id, valor_servicos, valor_produtos, valor_total").eq("empresa_id", empresaId).eq("cliente_nome", nome).single();
+    expect([Number(os!.valor_servicos), Number(os!.valor_produtos), Number(os!.valor_total)]).toEqual([12, 198, 210]);
+
+    // Página da OS: produtos, quando saem do estoque e a NF-e dos produtos
+    await page.goto(`/e/${empresaId}/os/${os!.id}`);
+    const cartaoProdutos = page.getByTestId("os-produtos");
+    await expect(cartaoProdutos).toContainText("Caibro de eucalipto 5 x 6 cm");
+    await expect(page.getByTestId("os-estoque")).toHaveText(/Saem do estoque quando a OS for entregue/);
+    await expect(cartaoProdutos.getByRole("link", { name: "Emitir NF-e dos produtos" })).toHaveAttribute("href", `/e/${empresaId}/notas-produto/nova?os=${os!.id}`);
+
+    // Recebe tudo no PIX: R$ 198 de mercadoria e R$ 12 de serviço no Financeiro
+    await page.getByRole("button", { name: "Receber" }).click();
+    const receber = page.getByRole("dialog", { name: /Receber — OS nº/ });
+    await receber.locator("#os-receber-valor").fill("210,00");
+    await receber.getByRole("button", { name: "Receber", exact: true }).click();
+    await expect(receber).toBeHidden();
+    const { data: lancs } = await servico!
+      .from("lancamentos")
+      .select("valor_previsto, categoria:categorias_financeiras(codigo_sistema)")
+      .eq("origem", "os")
+      .eq("origem_referencia", os!.id)
+      .neq("situacao", "cancelado");
+    const porConta = Object.fromEntries((lancs ?? []).map((l) => [(l.categoria as unknown as { codigo_sistema: string }).codigo_sistema, Number(l.valor_previsto)]));
+    expect(porConta).toEqual({ VENDAS: 198, SERVICOS: 12 });
+
+    // Entrega: o caibro sai do estoque; reaberta, volta
+    await page.getByRole("button", { name: "Iniciar" }).click();
+    await page.getByRole("button", { name: "Marcar pronta" }).click();
+    await page.getByRole("button", { name: "Entregar" }).click();
+    await page.getByRole("dialog").getByLabel("Quem retirou?").fill("Fulano E2E (fictício)");
+    await page.getByRole("dialog").getByRole("button", { name: "Confirmar entrega" }).click();
+    await expect(page.getByTestId("os-estoque")).toHaveText(/Saíram do estoque em/, { timeout: 30_000 });
+    const lerEstoque = async () => Number((await servico!.from("nfe_produtos").select("estoque_atual").eq("id", caibro!.id).single()).data!.estoque_atual);
+    expect(await lerEstoque()).toBeCloseTo(estoqueAntes - 0.09, 4);
+    await page.getByRole("button", { name: "Reabrir" }).click();
+    await expect(page.getByTestId("os-estoque")).toHaveText(/Saem do estoque quando a OS for entregue/, { timeout: 30_000 });
+    expect(await lerEstoque()).toBeCloseTo(estoqueAntes, 4);
+
+    // NF-e: sem a emissão ligada, a tela avisa (nada é enviado)
+    await page.goto(`/e/${empresaId}/notas-produto/nova?os=${os!.id}`);
+    await expect(page.getByText("Emissão desconectada")).toBeVisible();
+  } finally {
+    // O estoque do caibro volta ao que era (os movimentos do teste saem)
+    const { data: os } = await servico!.from("os_ordens").select("id").eq("empresa_id", empresaId).eq("cliente_nome", nome).maybeSingle();
+    if (os) await servico!.from("estoque_movimentos").delete().eq("os_ordem_id", os.id);
+    await servico!.from("nfe_produtos").update({ estoque_atual: estoqueAntes }).eq("id", caibro!.id);
+  }
 });
