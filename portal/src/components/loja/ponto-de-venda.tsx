@@ -12,6 +12,8 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Alerta } from "@/components/ui/feedback";
 import { Badge } from "@/components/ui/badge";
 import { Decimal, formatarMoeda, lerValorBR } from "@/lib/dinheiro";
+import { SEM_DESCONTO, descontoEmReais, descontoParaEnvio, resumoDesconto, type Desconto } from "@/lib/gestao/desconto";
+import { CampoDesconto } from "./campo-desconto";
 import { formatarDocumento, formatarTelefone, validarCnpj, validarCpf } from "@/lib/formatos";
 import { cn } from "@/lib/utils";
 import { alterarVenda, finalizarVenda, salvarClienteLoja, salvarOrcamento, situacaoNotaDaVenda, type ResultadoNotaVenda, type SituacaoNotaVenda, type VendaEntrada } from "@/lib/gestao/acoes";
@@ -68,7 +70,8 @@ interface Linha {
   comprimento: string;
   quantidade: string;
   preco: string;
-  desconto: string;
+  /** Desconto do item, em reais ou em porcentagem do valor do item. */
+  desconto: Desconto;
   /** Produto por quilo com peso do prato: o peso lido na balança (a quantidade cobrada é o peso menos o prato). */
   bruto: string;
   /** Veio da etiqueta da balança: o peso impresso já é o cobrado. */
@@ -152,10 +155,16 @@ function quantidadeDaLinha(l: Linha): Decimal | null {
   return q && q.gt(0) ? q.toDecimalPlaces(4) : null;
 }
 
-function totalDaLinha(l: Linha): Decimal {
+/** Valor do item antes do desconto (quantidade × preço). */
+function brutoDaLinha(l: Linha): Decimal {
   const q = quantidadeDaLinha(l);
   if (!q) return new Decimal(0);
-  return q.times(ler(l.preco)).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).minus(ler(l.desconto));
+  return q.times(ler(l.preco)).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+}
+
+function totalDaLinha(l: Linha): Decimal {
+  const bruto = brutoDaLinha(l);
+  return bruto.minus(descontoEmReais(bruto, l.desconto));
 }
 
 function hojeMais(dias: number) {
@@ -209,7 +218,7 @@ export function PontoDeVenda({
     (orcamento?.itens ?? []).flatMap((i) => {
       const p = porId.get(i.produto_id);
       if (!p) return [];
-      return [{ chave: novaChave(), produto: p, pecas: i.pecas ? formatarQuantidade(i.pecas, 3) : "", comprimento: i.comprimento_m ? formatarQuantidade(i.comprimento_m, 3) : "", quantidade: i.pecas ? "" : formatarQuantidade(i.quantidade), preco: BR(i.preco_unitario), desconto: Number(i.desconto) ? BR(i.desconto) : "", bruto: "" }];
+      return [{ chave: novaChave(), produto: p, pecas: i.pecas ? formatarQuantidade(i.pecas, 3) : "", comprimento: i.comprimento_m ? formatarQuantidade(i.comprimento_m, 3) : "", quantidade: i.pecas ? "" : formatarQuantidade(i.quantidade), preco: BR(i.preco_unitario), desconto: Number(i.desconto) ? { modo: "reais", texto: BR(i.desconto) } : SEM_DESCONTO, bruto: "" }];
     }),
   );
   const [cliente, setCliente] = React.useState<ClientePdv | null>(orcamento?.cliente ?? null);
@@ -220,7 +229,7 @@ export function PontoDeVenda({
   const soOrcamento = modo === "orcamento";
   const alterando = modo === "alteracao" && alteracao !== null;
   const [motivo, setMotivo] = React.useState("");
-  const [desconto, setDesconto] = React.useState(orcamento && Number(orcamento.desconto) ? BR(orcamento.desconto) : "");
+  const [desconto, setDesconto] = React.useState<Desconto>(orcamento && Number(orcamento.desconto) ? { modo: "reais", texto: BR(orcamento.desconto) } : SEM_DESCONTO);
   const [frete, setFrete] = React.useState(orcamento && Number(orcamento.frete) ? BR(orcamento.frete) : "");
   const [observacao, setObservacao] = React.useState(orcamento?.observacao ?? "");
   const [entrega, setEntrega] = React.useState(orcamento?.entrega ?? "");
@@ -255,7 +264,7 @@ export function PontoDeVenda({
   const [focarPeso, setFocarPeso] = React.useState<string | null>(null);
 
   const subtotal = linhas.reduce((s, l) => s.plus(totalDaLinha(l)), new Decimal(0));
-  const total = subtotal.minus(ler(desconto)).plus(ler(frete));
+  const total = subtotal.minus(descontoEmReais(subtotal, desconto)).plus(ler(frete));
   const pago = pagamentos.reduce((s, p) => s.plus(ler(p.valor)), new Decimal(0));
   const falta = total.minus(pago);
   const troco = pagamentos
@@ -278,7 +287,7 @@ export function PontoDeVenda({
         comprimento: modo === "direto" ? "" : p.comprimento_m ? formatarQuantidade(p.comprimento_m, 3) : "",
         quantidade: pesado ? pesado.quantidade : pesar ? "" : modo === "direto" ? "1" : "",
         preco: BR(p.valor_unitario),
-        desconto: pesado?.desconto ?? "",
+        desconto: pesado?.desconto ? { modo: "reais", texto: pesado.desconto } : SEM_DESCONTO,
         bruto: "",
         daEtiqueta: Boolean(pesado),
       },
@@ -345,8 +354,12 @@ export function PontoDeVenda({
     else if (encontrados.length === 1) adicionar(encontrados[0]);
   }
 
-  function atualizarLinha(chave: string, campo: keyof Linha, valor: string) {
+  function atualizarLinha(chave: string, campo: Exclude<keyof Linha, "desconto">, valor: string) {
     setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, [campo]: valor } : l)));
+  }
+
+  function mudarDescontoLinha(chave: string, d: Desconto) {
+    setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, desconto: d } : l)));
   }
 
   function adicionarPagamento(forma: FormaPagamento, fp?: FormaPagamentoCaixa) {
@@ -396,9 +409,9 @@ export function PontoDeVenda({
         comprimento_m: modoMedida(l.produto) !== "direto" ? l.comprimento : null,
         quantidade: modoMedida(l.produto) === "direto" ? l.quantidade : null,
         preco_unitario: l.preco,
-        desconto: l.desconto || null,
+        desconto: descontoParaEnvio(brutoDaLinha(l), l.desconto) || null,
       })),
-      desconto: desconto || undefined,
+      desconto: descontoParaEnvio(subtotal, desconto) || undefined,
       frete: frete || undefined,
       pagamentos: pagamentos.map((p) => ({
         forma: p.forma,
@@ -449,9 +462,19 @@ export function PontoDeVenda({
     return null;
   }
 
+  /** Desconto acima de 100% ou maior que o valor (do item ou da venda). */
+  function problemaDesconto() {
+    const linha = linhas.find((l) => resumoDesconto(brutoDaLinha(l), l.desconto)?.erro);
+    if (linha) return `Revise o desconto de ${linha.produto.descricao}: ${resumoDesconto(brutoDaLinha(linha), linha.desconto)?.texto}.`;
+    const geral = resumoDesconto(subtotal, desconto);
+    return geral?.erro ? `Revise o desconto da venda: ${geral.texto}.` : null;
+  }
+
   async function concluir() {
     if (!linhas.length) return toast.error("Adicione pelo menos um produto.");
     if (vendedorObrigatorio && vendedores.length && !vendedor) return toast.error("Escolha o vendedor.");
+    const descontoErrado = problemaDesconto();
+    if (descontoErrado) return toast.error(descontoErrado);
     const avulso = problemaClienteAvulso();
     if (avulso) return toast.error(avulso);
     if (pendenciaNfe) return toast.error(notaObrigatoria ? pendenciaNfe : `${pendenciaNfe} Ou desmarque "Emitir nota fiscal".`);
@@ -468,6 +491,8 @@ export function PontoDeVenda({
   async function salvarAlteracao() {
     if (!alteracao) return;
     if (!linhas.length) return toast.error("A venda precisa de pelo menos um produto.");
+    const descontoErrado = problemaDesconto();
+    if (descontoErrado) return toast.error(descontoErrado);
     if (!pagamentos.length) return toast.error("Informe a forma de pagamento.");
     if (!falta.isZero()) return toast.error(falta.gt(0) ? `Falta informar ${formatarMoeda(falta)} no pagamento.` : `Os pagamentos passam do total em ${formatarMoeda(falta.negated())}.`);
     if (motivo.trim().length < 3) return toast.error("Explique o motivo da alteração.");
@@ -482,6 +507,8 @@ export function PontoDeVenda({
   async function guardarOrcamento() {
     if (!linhas.length) return toast.error("Adicione pelo menos um produto.");
     if (vendedorObrigatorio && vendedores.length && !vendedor) return toast.error("Escolha o vendedor.");
+    const descontoErrado = problemaDesconto();
+    if (descontoErrado) return toast.error(descontoErrado);
     const avulso = problemaClienteAvulso();
     if (avulso) return toast.error(avulso);
     setEnviando("orcamento");
@@ -504,7 +531,7 @@ export function PontoDeVenda({
     setClienteNome("");
     setClienteDocumento("");
     setClienteTelefone("");
-    setDesconto("");
+    setDesconto(SEM_DESCONTO);
     setFrete("");
     setObservacao("");
     setEntrega("");
@@ -662,8 +689,8 @@ export function PontoDeVenda({
                         <Campo rotulo={`Preço por ${un(l.produto.unidade)}`} htmlFor={`v-${l.chave}`}>
                           <Input id={`v-${l.chave}`} inputMode="decimal" value={l.preco} onChange={(e) => atualizarLinha(l.chave, "preco", e.target.value)} />
                         </Campo>
-                        <Campo rotulo="Desconto (R$)" htmlFor={`d-${l.chave}`}>
-                          <Input id={`d-${l.chave}`} inputMode="decimal" value={l.desconto} onChange={(e) => atualizarLinha(l.chave, "desconto", e.target.value)} />
+                        <Campo rotulo="Desconto" htmlFor={`d-${l.chave}`}>
+                          <CampoDesconto id={`d-${l.chave}`} valor={l.desconto} base={brutoDaLinha(l)} aoMudar={(d) => mudarDescontoLinha(l.chave, d)} />
                         </Campo>
                       </div>
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -779,8 +806,8 @@ export function PontoDeVenda({
             <dl className="space-y-1.5 text-sm">
               <div className="flex justify-between"><dt className="text-muted-foreground">Produtos</dt><dd className="numero">{formatarMoeda(subtotal)}</dd></div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-muted-foreground"><label htmlFor="pdv-desconto">Desconto (R$)</label></dt>
-                <dd><Input id="pdv-desconto" inputMode="decimal" className="h-8 w-28 text-right" value={desconto} onChange={(e) => setDesconto(e.target.value)} /></dd>
+                <dt className="text-muted-foreground"><label htmlFor="pdv-desconto">Desconto</label></dt>
+                <dd><CampoDesconto id="pdv-desconto" compacto valor={desconto} base={subtotal} aoMudar={setDesconto} rotulo="Desconto da venda" /></dd>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-muted-foreground"><label htmlFor="pdv-frete">Frete / entrega (R$)</label></dt>

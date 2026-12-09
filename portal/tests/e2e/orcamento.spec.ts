@@ -122,3 +122,56 @@ test("balcão: orçamento avulso sem caixa, impressão com CPF, WhatsApp e link 
   expect(resposta?.status()).toBe(404);
   await visitante.close();
 });
+
+test("desconto em porcentagem no item e no total: o portal calcula e guarda em reais", async ({ page }) => {
+  test.setTimeout(240_000);
+  // O balconista pode dar até 5% (limite da loja de exemplo): 2% no item e 2% no total
+  const moeda = (v: number) => `R$ ${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const centavos = (v: number) => Math.round(v * 100) / 100;
+  await entrar(page, `balcao@${DOMINIO}`);
+  await page.goto(`/e/${empresaId}/loja/orcamento`);
+  await expect(page.getByRole("heading", { name: "Novo orçamento" })).toBeVisible({ timeout: 30_000 });
+  await page.getByLabel("Buscar produto").fill("mourão");
+  await page.getByRole("button", { name: /Mourão de eucalipto/ }).click();
+  await page.locator('input[id^="q-"]').first().fill("10");
+  const preco = Number((await page.locator('input[id^="v-"]').first().inputValue()).replace(/\./g, "").replace(",", "."));
+  const bruto = centavos(preco * 10);
+  const descItem = centavos(bruto * 0.02);
+  const linha = centavos(bruto - descItem);
+  const descTotal = centavos(linha * 0.02);
+  const total = centavos(linha - descTotal);
+
+  // Item: digitar "2%" passa para porcentagem e mostra o valor
+  const campoItem = page.locator('input[id^="d-"]').first();
+  await campoItem.fill("2%");
+  await expect(campoItem).toHaveValue("2");
+  await expect(page.getByText(`= ${moeda(descItem)}`)).toBeVisible();
+  await expect(page.getByText(moeda(linha)).first()).toBeVisible();
+
+  // Total: botão % e 2% sobre o valor dos produtos
+  const grupoTotal = page.getByRole("group", { name: "Desconto da venda em reais ou em porcentagem" });
+  await grupoTotal.getByRole("button", { name: "%" }).click();
+  await page.locator("#pdv-desconto").fill("2");
+  await expect(page.getByText(`= ${moeda(descTotal)}`)).toBeVisible();
+  await expect(page.getByText(moeda(total)).first()).toBeVisible();
+  // Voltar para reais mantém o mesmo desconto
+  await grupoTotal.getByRole("button", { name: "R$" }).click();
+  await expect(page.locator("#pdv-desconto")).toHaveValue(moeda(descTotal).replace("R$ ", ""));
+
+  // Desconto acima de 100% não deixa salvar
+  await campoItem.fill("120");
+  await expect(page.getByText("máximo 100%")).toBeVisible();
+  await page.getByLabel("Nome do cliente (sem cadastro)").fill("Maria Desconto Teste");
+  await page.getByRole("button", { name: "Salvar orçamento" }).click();
+  await expect(page.getByText(/Revise o desconto de/)).toBeVisible();
+  await campoItem.fill("2");
+
+  await page.getByRole("button", { name: "Salvar orçamento" }).click();
+  await page.waitForURL(/\/loja\/vendas\/[0-9a-f-]{36}$/, { timeout: 60_000 });
+  const id = page.url().split("/").pop()!;
+  const { data: venda } = await servico!.from("vendas").select("subtotal, desconto, total").eq("id", id).single();
+  const { data: itens } = await servico!.from("venda_itens").select("desconto, total").eq("venda_id", id);
+  expect(itens).toEqual([{ desconto: descItem, total: linha }]);
+  expect(venda).toEqual({ subtotal: linha, desconto: descTotal, total });
+  await servico!.from("vendas").update({ status: "cancelada", cancelada_em: new Date().toISOString(), motivo_cancelamento: "Teste automático" }).eq("id", id);
+});
