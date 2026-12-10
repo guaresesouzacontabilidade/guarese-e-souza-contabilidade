@@ -8,6 +8,7 @@ import { FormConfigLoja } from "@/components/loja/configuracao-loja";
 import { FormasPagamentoLoja, type FormaPagamentoCadastro, type MaquininhaForma } from "@/components/loja/formas-pagamento";
 import { obterContextoLoja } from "@/lib/gestao/contexto";
 import { siteLiberado } from "@/lib/vitrine/liberacao";
+import { OpcaoOsObrigatoria } from "@/components/os/formas-entrega";
 
 export const metadata: Metadata = { title: "Configurações da loja" };
 
@@ -88,6 +89,13 @@ export default async function PaginaConfigLoja({ params }: PageProps<"/e/[empres
             />
           </CardContent>
         </Card>
+        {comFormas && ctx.gerente && !ctx.acesso.ferramentas_desligadas.includes("os") ? (
+          <Card className="lg:col-start-1">
+            <CardContent className="pt-5">
+              <OpcaoOsObrigatoria empresaId={empresaId} ligada={cfg?.os_obrigatoria === true} />
+            </CardContent>
+          </Card>
+        ) : null}
         {comFormas ? (
           <Card className="lg:col-start-1">
             <CardContent className="pt-5">

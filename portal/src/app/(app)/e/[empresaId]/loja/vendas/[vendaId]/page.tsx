@@ -15,6 +15,9 @@ import { NotaDaVenda } from "@/components/loja/nota-da-venda";
 import { notaNaVenda, situacaoNotaDaVendaCom } from "@/lib/gestao/nfe-venda";
 import { hojeLocal, obterContextoLoja } from "@/lib/gestao/contexto";
 import { FORMAS_PAGAMENTO, formatarQuantidade, hora, parcelasDoPrazo, type FormaPagamento, un } from "@/lib/gestao/rotulos";
+import { temPrazo } from "@/lib/gestao/duplicatas";
+import { CartaoOsDaVenda, type OsDaVendaResumo } from "@/components/loja/os-da-venda";
+import { carregarOsVenda, podeOsNaVenda } from "@/lib/os/venda-dados";
 import { dec, formatarMoeda } from "@/lib/dinheiro";
 import { formatarData, formatarDataHora, formatarDocumento, formatarTelefone } from "@/lib/formatos";
 import { envPublico } from "@/lib/env";
@@ -84,6 +87,13 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
   const notaPrende = Boolean(nota?.situacao && ["na_fila", "enviando", "aguardando", "autorizada", "cancelando", "falha"].includes(nota.situacao));
   const itens = [...(v.venda_itens ?? [])].sort((a, b) => a.ordem - b.ordem);
   const pagamentos = v.venda_pagamentos ?? [];
+  // OS da venda (forma de entrega e horários) e o que precisa para gerar uma
+  const osNaVenda = !orcamento && podeOsNaVenda(ctx);
+  const [osDaVendaR, osConfig] = osNaVenda
+    ? await Promise.all([ctx.supabase.rpc("os_da_venda", { p_venda_id: v.id }), carregarOsVenda(ctx, empresaId)])
+    : [{ data: null }, null];
+  const osDaVenda = (osDaVendaR.data ?? null) as unknown as OsDaVendaResumo | null;
+  const aPrazo = !orcamento && temPrazo(pagamentos);
   const doSite = v.origem === "site";
   const titulo = `${orcamento ? (doSite ? "Pedido do site" : "Orçamento") : "Venda"} nº ${v.numero}`;
   const situacao =
@@ -161,9 +171,16 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
             ) : null}
             <Button asChild variante="contorno">
               <a href={`/impressao/venda/${v.id}`} target="_blank" rel="noopener">
-                <Printer /> {orcamento ? "Imprimir orçamento" : "Imprimir comprovante"}
+                <Printer /> {orcamento ? "Imprimir orçamento" : aPrazo ? "Termo de entrega" : "Imprimir comprovante"}
               </a>
             </Button>
+            {aPrazo ? (
+              <Button asChild variante="contorno">
+                <a href={`/impressao/venda/${v.id}/duplicatas`} target="_blank" rel="noopener">
+                  <Printer /> Duplicatas
+                </a>
+              </Button>
+            ) : null}
             {podeCancelar ? <CancelarVenda empresaId={empresaId} vendaId={v.id} orcamento={orcamento} autorizadores={(autorizadores ?? []).map((a) => ({ id: a.id, nome: a.nome }))} /> : null}
           </>
         }
@@ -216,6 +233,7 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
         ) : null}
 
         <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+          <div className="min-w-0 space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Itens</CardTitle>
@@ -303,6 +321,20 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
               ) : null}
             </CardContent>
           </Card>
+          {!orcamento && osNaVenda ? (
+            <CartaoOsDaVenda
+              empresaId={empresaId}
+              vendaId={v.id}
+              os={osDaVenda}
+              config={v.status === "concluida" ? osConfig : null}
+              podeGerar={v.status === "concluida"}
+              podeAbrirOs={ctx.pode("os.operar")}
+              iniciadaEm={v.iniciada_em}
+              finalizadaEm={v.created_at}
+              enderecoVenda={v.entrega}
+            />
+          ) : null}
+          </div>
 
           <div className="space-y-4">
             <Card>

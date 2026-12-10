@@ -37,6 +37,8 @@ import { FormDestinatario, type Destinatario } from "@/components/nfe/cadastros"
 import { PainelBalanca, useBalanca } from "@/components/loja/balanca";
 import { MENSAGEM_LEITURA, lerEtiquetaBalanca, mesmoCodigo, pesoLiquido, pesoPeloValor, type ConfigEtiqueta } from "@/lib/gestao/balanca";
 import { useListaDoServidor } from "@/lib/use-lista-servidor";
+import { QuadroOsVenda, estadoInicialOsVenda, IconeOsVenda } from "@/components/os/quadro-os-venda";
+import { problemaOsDaVenda, type OsVendaConfig } from "@/lib/os/venda-regras";
 import { filtrarLista } from "@/lib/busca";
 
 export interface ProdutoPdv {
@@ -187,6 +189,7 @@ export function PontoDeVenda({
   vendedorObrigatorio = false,
   formas = [],
   alteracao = null,
+  osVenda = null,
 }: {
   /** "orcamento": só monta e salva o orçamento (sem caixa, sem pagamento). "alteracao": corrige a venda do dia. */
   modo?: "venda" | "orcamento" | "alteracao";
@@ -209,6 +212,8 @@ export function PontoDeVenda({
   formas?: FormaPagamentoCaixa[];
   /** Venda em alteração: itens e valores vêm em `orcamento`; aqui o número e os pagamentos. */
   alteracao?: AlteracaoVenda | null;
+  /** OS junto com a venda (forma de entrega e serviços); null quando as OS não valem aqui. */
+  osVenda?: OsVendaConfig | null;
 }) {
   const router = useRouter();
   const porId = React.useMemo(() => new Map(produtos.map((p) => [p.id, p])), [produtos]);
@@ -250,7 +255,24 @@ export function PontoDeVenda({
     })),
   );
   const [enviando, setEnviando] = React.useState<"venda" | "orcamento" | "alteracao" | null>(null);
-  const [concluida, setConcluida] = React.useState<{ id: string; numero: number; troco: number; total: number; nota?: ResultadoNotaVenda } | null>(null);
+  const [concluida, setConcluida] = React.useState<{
+    id: string;
+    numero: number;
+    troco: number;
+    total: number;
+    nota?: ResultadoNotaVenda;
+    aPrazo?: boolean;
+    os_id?: string;
+    os_numero?: number;
+  } | null>(null);
+  // OS da venda e o início da venda (primeiro item no caixa) para o indicador de tempo
+  const osNaVenda = modo === "venda" ? osVenda : null;
+  const [estadoOs, setEstadoOs] = React.useState(() => estadoInicialOsVenda(osNaVenda));
+  const iniciadaEm = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (linhas.length && !iniciadaEm.current) iniciadaEm.current = new Date().toISOString();
+    if (!linhas.length) iniciadaEm.current = null;
+  }, [linhas.length]);
   const algumaNota = nota.nfe.disponivel || nota.nfce.disponivel;
   const documentoInicial = (): DocumentoFiscal => (nota[nota.documentoPadrao].disponivel ? nota.documentoPadrao : nota.nfce.disponivel ? "nfce" : "nfe");
   const [emitirNota, setEmitirNota] = React.useState(nota.marcadaPadrao && algumaNota);
@@ -472,6 +494,12 @@ export function PontoDeVenda({
 
   async function concluir() {
     if (!linhas.length) return toast.error("Adicione pelo menos um produto.");
+    const gerarOs = Boolean(osNaVenda && (osNaVenda.obrigatoria || estadoOs.gerar));
+    const dadosOs = gerarOs ? { ...estadoOs, entrega_endereco: entrega } : null;
+    if (osNaVenda && dadosOs) {
+      const faltaOs = problemaOsDaVenda(osNaVenda.formas, dadosOs);
+      if (faltaOs) return toast.error(faltaOs);
+    }
     if (vendedorObrigatorio && vendedores.length && !vendedor) return toast.error("Escolha o vendedor.");
     const descontoErrado = problemaDesconto();
     if (descontoErrado) return toast.error(descontoErrado);
@@ -481,10 +509,11 @@ export function PontoDeVenda({
     if (!pagamentos.length) return toast.error("Escolha a forma de pagamento.");
     if (!falta.isZero()) return toast.error(falta.gt(0) ? `Falta informar ${formatarMoeda(falta)} no pagamento.` : `Os pagamentos passam do total em ${formatarMoeda(falta.negated())}.`);
     setEnviando("venda");
-    const r = await finalizarVenda(empresaId, montarVenda(), { documento: comNota ? doc : null });
+    const r = await finalizarVenda(empresaId, montarVenda(), { documento: comNota ? doc : null, os: dadosOs, iniciadaEm: iniciadaEm.current });
     setEnviando(null);
     if (!r.ok || !r.dados) return toast.error(r.mensagem ?? "Não foi possível concluir a venda.");
-    setConcluida(r.dados);
+    setConcluida({ ...r.dados, aPrazo: pagamentos.some((p) => p.forma === "a_prazo") });
+    iniciadaEm.current = null;
     router.refresh();
   }
 
@@ -535,6 +564,8 @@ export function PontoDeVenda({
     setFrete("");
     setObservacao("");
     setEntrega("");
+    setEstadoOs(estadoInicialOsVenda(osNaVenda));
+    iniciadaEm.current = null;
     if (orcamento) router.replace(`/e/${empresaId}/loja/${soOrcamento ? "orcamento" : "vender"}`);
     setTimeout(() => buscaRef.current?.focus(), 50);
   }
@@ -718,6 +749,19 @@ export function PontoDeVenda({
             )}
           </CardContent>
         </Card>
+        {osNaVenda ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <IconeOsVenda className="size-4" aria-hidden /> Ordem de serviço
+                {osNaVenda.obrigatoria ? <Badge variante="info">obrigatória</Badge> : null}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <QuadroOsVenda config={osNaVenda} valor={estadoOs} aoMudar={setEstadoOs} endereco={entrega} aoMudarEndereco={setEntrega} prefixo="pdv-os" />
+            </CardContent>
+          </Card>
+        ) : null}
       </div>
 
       <div className="space-y-4">
@@ -1046,12 +1090,24 @@ export function PontoDeVenda({
                 {Number(concluida.troco) > 0 ? <p className="mt-1 text-lg font-semibold text-primary">Troco: {formatarMoeda(concluida.troco)}</p> : null}
               </div>
               {concluida.nota ? <NotaDaVendaConcluida empresaId={empresaId} vendaId={concluida.id} nota={concluida.nota} /> : null}
+              {concluida.os_numero ? (
+                <Alerta tom="sucesso" titulo={`OS nº ${concluida.os_numero} gerada junto com a venda`}>
+                  A equipe já vê a OS na esteira. Acompanhe pela página da venda.
+                </Alerta>
+              ) : null}
               <div className="flex flex-wrap justify-end gap-2">
                 <Button variante="contorno" asChild>
                   <Link href={`/impressao/venda/${concluida.id}`} target="_blank">
-                    <Receipt /> Comprovante
+                    <Receipt /> {concluida.aPrazo ? "Termo de entrega" : "Comprovante"}
                   </Link>
                 </Button>
+                {concluida.aPrazo ? (
+                  <Button variante="contorno" asChild>
+                    <Link href={`/impressao/venda/${concluida.id}/duplicatas`} target="_blank">
+                      <FileText /> Duplicatas
+                    </Link>
+                  </Button>
+                ) : null}
                 <Button variante="contorno" asChild>
                   <Link href={`/e/${empresaId}/loja/vendas/${concluida.id}`}>Ver a venda</Link>
                 </Button>

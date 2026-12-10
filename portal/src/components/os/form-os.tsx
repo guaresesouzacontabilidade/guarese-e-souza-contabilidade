@@ -8,6 +8,8 @@ import { Alerta } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import { Campo, Checkbox, Input, Select, Textarea } from "@/components/ui/form";
 import { catalogoProdutosOs, previsaoOs, salvarOs, type DadosOs, type ProdutoCatalogoOs } from "@/lib/os/acoes";
+import { formasEntregaOs } from "@/lib/os/acoes-venda";
+import { rotuloMeta, type FormaEntrega } from "@/lib/os/venda-regras";
 import { linhasIniciaisOs, problemaProdutosOs, ProdutosOs, produtosParaEnvio, totalDaLinhaOs, type LinhaProdutoOs, type ProdutoOsInicial } from "./produtos-os";
 import { formatarEntrega, formatarMinutos, minutosDoItem, PRIORIDADE } from "@/lib/os/rotulos";
 import { formatarMoeda } from "@/lib/dinheiro";
@@ -55,6 +57,10 @@ export interface OsInicial {
   itens: { servico_id: string | null; descricao: string; quantidade: number | string; unidade: string; minutos_estimados: number | string; valor_unitario: number | string }[];
   /** Produtos do estoque usados no serviço. */
   produtos?: ProdutoOsInicial[];
+  /** OS gerada junto com a venda: os produtos estão na venda e a forma de entrega é obrigatória. */
+  venda_numero?: number | null;
+  entrega_forma_id?: string | null;
+  entrega_endereco?: string | null;
 }
 
 const numero = (v: string) => Number(String(v).replace(/\./g, "").replace(",", ".")) || 0;
@@ -87,6 +93,7 @@ export function FormOs({
   podeReceber?: boolean;
 }) {
   const router = useRouter();
+  const daVenda = Boolean(inicial?.venda_numero);
   const ativos = servicos.filter((s) => s.ativo || inicial?.itens.some((i) => i.servico_id === s.id));
   const novaLinha = (chave: number): Linha => ({ chave, servico_id: ativos[0]?.id ?? "", descricao: "", quantidade: "1", unidade: "un", minutos: "", valor: "" });
   const seq = React.useRef((inicial?.itens.length ?? 1) + 1);
@@ -96,7 +103,9 @@ export function FormOs({
     documento: inicial?.cliente_documento ? formatarDocumento(inicial.cliente_documento) : "",
   });
   const [linhas, setLinhas] = React.useState<Linha[]>(() =>
-    inicial?.itens.length
+    daVenda && !inicial?.itens.length
+      ? []
+      : inicial?.itens.length
       ? inicial.itens.map((i, n) => ({
           chave: n + 1,
           servico_id: i.servico_id ?? "",
@@ -122,6 +131,18 @@ export function FormOs({
   const [pendente, iniciar] = React.useTransition();
   // Produtos do estoque: o catálogo vem quando a janela abre (só com a Loja ligada)
   const [catalogo, setCatalogo] = React.useState<ProdutoCatalogoOs[] | null>(null);
+  // OS da venda: forma de entrega e endereço
+  const [formas, setFormas] = React.useState<FormaEntrega[]>([]);
+  const [formaEntrega, setFormaEntrega] = React.useState(inicial?.entrega_forma_id ?? "");
+  const [enderecoEntrega, setEnderecoEntrega] = React.useState(inicial?.entrega_endereco ?? "");
+  React.useEffect(() => {
+    if (!daVenda) return;
+    let vivo = true;
+    void formasEntregaOs(empresaId).then((f) => vivo && setFormas(f));
+    return () => {
+      vivo = false;
+    };
+  }, [daVenda, empresaId]);
   const [linhasProdutos, setLinhasProdutos] = React.useState<LinhaProdutoOs[]>(() => linhasIniciaisOs(inicial?.produtos ?? [], []));
   React.useEffect(() => {
     let vivo = true;
@@ -191,7 +212,8 @@ export function FormOs({
         minutos: numero(l.minutos),
         valor_unitario: l.valor.trim() ? numero(l.valor) : null,
       })),
-      produtos: produtosParaEnvio(linhasProdutos),
+      produtos: daVenda ? [] : produtosParaEnvio(linhasProdutos),
+      ...(daVenda ? { da_venda: true, entrega_forma_id: formaEntrega, entrega_endereco: enderecoEntrega } : {}),
     };
     iniciar(async () => {
       const r = await salvarOs(empresaId, inicial?.id ?? null, dados);
@@ -294,7 +316,7 @@ export function FormOs({
                   tamanho="iconeSm"
                   className="col-span-1 justify-self-end sm:mb-1"
                   onClick={() => setLinhas((ls) => ls.filter((x) => x.chave !== l.chave))}
-                  disabled={linhas.length === 1}
+                  disabled={linhas.length === 1 && !daVenda}
                   aria-label={`Remover o serviço ${i + 1}`}
                 >
                   <Trash2 />
@@ -313,7 +335,31 @@ export function FormOs({
         </div>
       </section>
 
-      <ProdutosOs linhas={linhasProdutos} setLinhas={setLinhasProdutos} catalogo={catalogo} carregando={catalogo === null} />
+      {daVenda ? (
+        <section className="space-y-3" aria-label="Entrega da venda">
+          <h3 className="text-sm font-semibold">Entrega (venda nº {inicial?.venda_numero})</h3>
+          <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+            <Campo rotulo="Forma de entrega" htmlFor="os-entrega-forma" obrigatorio>
+              <Select id="os-entrega-forma" value={formaEntrega} onChange={(e) => setFormaEntrega(e.target.value)}>
+                <option value="">Escolha</option>
+                {formas
+                  .filter((f) => f.ativa || f.id === formaEntrega)
+                  .map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.nome} (meta {rotuloMeta(f.meta_minutos)})
+                    </option>
+                  ))}
+              </Select>
+            </Campo>
+            <Campo rotulo="Endereço de entrega" htmlFor="os-entrega-endereco" obrigatorio={formas.find((f) => f.id === formaEntrega)?.pede_endereco}>
+              <Input id="os-entrega-endereco" value={enderecoEntrega} onChange={(e) => setEnderecoEntrega(e.target.value)} maxLength={300} />
+            </Campo>
+          </div>
+          <p className="text-xs text-muted-foreground">Os produtos desta OS estão na venda (o estoque já saiu nela).</p>
+        </section>
+      ) : (
+        <ProdutosOs linhas={linhasProdutos} setLinhas={setLinhasProdutos} catalogo={catalogo} carregando={catalogo === null} />
+      )}
       {linhasProdutos.length ? (
         <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1 rounded-lg bg-muted/50 px-3 py-2 text-sm" data-testid="os-totais">
           <span>

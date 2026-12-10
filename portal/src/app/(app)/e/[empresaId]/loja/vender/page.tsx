@@ -13,6 +13,7 @@ import { notaNaVenda } from "@/lib/gestao/nfe-venda";
 import { carregarPdv } from "@/lib/gestao/pdv-dados";
 import { caixaDoUsuario } from "@/lib/gestao/caixa-aberto";
 import { formatarDataHora } from "@/lib/formatos";
+import { carregarOsVenda } from "@/lib/os/venda-dados";
 
 export const metadata: Metadata = { title: "Vender" };
 
@@ -86,7 +87,7 @@ export default async function PaginaVender({ params, searchParams }: PageProps<"
     );
   }
 
-  const [dados, nfe] = await Promise.all([carregarPdv(ctx.supabase, empresaId, sp.orcamento), notaNaVenda(ctx.supabase, empresaId)]);
+  const [dados, nfe, osVenda] = await Promise.all([carregarPdv(ctx.supabase, empresaId, sp.orcamento), notaNaVenda(ctx.supabase, empresaId), carregarOsVenda(ctx, empresaId)]);
   const { orcamento } = dados;
 
   return (
@@ -137,6 +138,7 @@ export default async function PaginaVender({ params, searchParams }: PageProps<"
         vendedores={dados.vendedores}
         vendedorObrigatorio={dados.vendedorObrigatorio}
         formas={dados.formas}
+        osVenda={osVenda}
       />
     </>
   );

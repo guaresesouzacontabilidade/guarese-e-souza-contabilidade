@@ -9,6 +9,7 @@ import type { DocumentoFiscal, FormaPagamento } from "./rotulos";
 import { emitirNotaDaVendaCom, situacaoNotaDaVendaCom, type ResultadoNotaVenda, type SituacaoNotaVenda } from "./nfe-venda";
 import { MODALIDADES_GESTAO } from "./carregamentos";
 import { atualizarTelasDaEmpresa } from "@/lib/atualizar-telas";
+import { dadosOsParaEnvio, type OsDaVendaEntrada } from "@/lib/os/venda-regras";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
@@ -509,8 +510,8 @@ export type { ResultadoNotaVenda, SituacaoNotaVenda };
 export async function finalizarVenda(
   empresaId: string,
   venda: VendaEntrada,
-  opcoes: { documento?: DocumentoFiscal | null } = {},
-): Promise<ResultadoAcao<{ id: string; numero: number; troco: number; total: number; nota?: ResultadoNotaVenda }>> {
+  opcoes: { documento?: DocumentoFiscal | null; os?: OsDaVendaEntrada | null; iniciadaEm?: string | null } = {},
+): Promise<ResultadoAcao<{ id: string; numero: number; troco: number; total: number; nota?: ResultadoNotaVenda; os_id?: string; os_numero?: number }>> {
   if (!UUID.test(empresaId) || !venda.sessao_id || !UUID.test(venda.sessao_id)) return falha("Abra o caixa antes de vender.");
   const ctx = await exigirPermissao(empresaId, "gestao.vender");
   if (venda.pagamentos?.some((p) => p.primeiro_vencimento && !DATA.test(p.primeiro_vencimento))) return falha("Vencimento inválido.");
@@ -531,10 +532,20 @@ export async function finalizarVenda(
     // Nota fiscal pedida no caixa (o banco confere a regra do cartão e se o documento está disponível)
     documento_fiscal: opcoes.documento === "nfe" || opcoes.documento === "nfce" ? opcoes.documento : null,
   };
-  const { data, error } = await ctx.supabase.rpc("gestao_venda_finalizar", { p_empresa_id: empresaId, p_dados: dados as Json });
+  // OS junto com a venda (forma de entrega e serviços): o banco grava as duas juntas ou nenhuma
+  const os = opcoes.os ? dadosOsParaEnvio(opcoes.os) : null;
+  if (os?.itens.some((i) => i.valor_unitario === "x" || !i.quantidade)) return falha("Confira a quantidade e o valor dos serviços da OS.");
+  const iniciada = opcoes.iniciadaEm && !Number.isNaN(Date.parse(opcoes.iniciadaEm)) ? new Date(opcoes.iniciadaEm).toISOString() : null;
+  const { data, error } = await ctx.supabase.rpc("gestao_venda_finalizar_com_os", {
+    p_empresa_id: empresaId,
+    p_dados: dados as Json,
+    p_os: os as unknown as Json,
+    p_iniciada_em: iniciada as unknown as string,
+  });
   if (error) return falha(mensagemErro(error));
   revalidarLoja(empresaId);
-  const r = data as { id: string; numero: number; troco: number; total: number };
+  if (os) revalidatePath(`/e/${empresaId}/os`, "layout");
+  const r = data as { id: string; numero: number; troco: number; total: number; os_id?: string; os_numero?: number };
   // Nota na hora da venda: a venda já está gravada; se a nota não sair, ela fica pendente na venda
   const documento = dados.documento_fiscal;
   if (documento) {

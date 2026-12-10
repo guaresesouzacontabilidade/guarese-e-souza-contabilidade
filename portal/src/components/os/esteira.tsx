@@ -47,6 +47,9 @@ export interface OsCartao extends TempoOs, ValoresOs {
   codigo_publico: string;
   aviso_whatsapp: string | null;
   itens: { descricao: string; quantidade: number | string; unidade: string; setor?: string | null }[];
+  /** OS gerada com a venda (número da venda e forma de entrega). */
+  venda_numero?: number | null;
+  entrega_forma?: string | null;
 }
 
 export interface FilaSetor {
@@ -669,6 +672,12 @@ function Cartao({
             ) : null}
           </div>
           <p className="line-clamp-1 font-semibold text-[#1c2230]">{o.cliente_nome}</p>
+          {o.venda_numero ? (
+            <p className="line-clamp-1 text-xs font-semibold text-[#0b5a2a]" data-testid="os-cartao-venda">
+              Venda nº {o.venda_numero}
+              {o.entrega_forma ? ` · ${o.entrega_forma}` : ""}
+            </p>
+          ) : null}
           <ul className="space-y-0.5 text-xs text-[#5b6170]">
             {resumo.map((r, i) => (
               <li key={i} className="line-clamp-1">

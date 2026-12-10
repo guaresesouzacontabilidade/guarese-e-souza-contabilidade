@@ -29,10 +29,12 @@ interface DadosVia {
   loja: string;
   telefone: string | null;
   entrega: string | null;
+  /** OS gerada com a venda: itens da venda para separar e entregar. */
+  itensVenda: { descricao: string; unidade: string | null; quantidade: number | string; pecas: number | string | null; comprimento_m: number | string | null }[];
 }
 
 function Via({ cliente, d }: { cliente: boolean; d: DadosVia }) {
-  const { o, e, itens, produtos, cfg, resp, link, qr, qrBancada, assinatura, loja, telefone, entrega } = d;
+  const { o, e, itens, produtos, cfg, resp, link, qr, qrBancada, assinatura, loja, telefone, entrega, itensVenda } = d;
   const colunas = cliente ? 3 : 4;
   const recebido = Number(o.valor_recebido) + Number(o.valor_a_receber);
   return (
@@ -77,84 +79,120 @@ function Via({ cliente, d }: { cliente: boolean; d: DadosVia }) {
           </p>
         ) : null}
       </div>
-      <table className="mt-3 w-full border-collapse text-sm">
-        <thead>
-          <tr className="border-b border-black text-left">
-            <th className="py-1">Serviço</th>
-            <th className="py-1 text-right">Qtd.</th>
-            {!cliente ? <th className="py-1 text-right">Tempo est.</th> : null}
-            <th className="py-1 text-right">Valor</th>
-          </tr>
-        </thead>
-        <tbody>
-          {(itens ?? []).map((i) => (
-            <tr key={i.id} className="border-b border-black/20">
-              <td className="py-1">{i.descricao}</td>
-              <td className="py-1 text-right">
-                {String(i.quantidade).replace(".", ",")} {i.unidade}
-              </td>
-              {!cliente ? <td className="py-1 text-right">{formatarMinutos(i.minutos_estimados)}</td> : null}
-              <td className="py-1 text-right">{formatarMoeda(Number(i.valor_unitario) * Number(i.quantidade))}</td>
-            </tr>
-          ))}
-          {produtos.length ? (
-            <>
-              <tr className="font-semibold">
-                <td className="py-1">Total dos serviços</td>
-                <td />
-                {!cliente ? <td /> : null}
-                <td className="py-1 text-right">{formatarMoeda(o.valor_servicos)}</td>
-              </tr>
-              <tr className="border-b border-black text-left">
-                <th className="pb-1 pt-3">Produto</th>
-                <th className="pb-1 pt-3 text-right">Qtd.</th>
-                {!cliente ? <th /> : null}
-                <th className="pb-1 pt-3 text-right">Valor</th>
-              </tr>
-              {produtos.map((p) => (
-                <tr key={p.id} className="border-b border-black/20">
-                  <td className="py-1">
-                    {p.descricao}
-                    {p.pecas != null ? (
-                      <span className="text-xs">
-                        {" "}
-                        ({String(p.pecas).replace(".", ",")} pç{p.comprimento_m != null ? ` × ${String(p.comprimento_m).replace(".", ",")} m` : ""})
-                      </span>
-                    ) : null}
-                  </td>
-                  <td className="py-1 text-right">
-                    {String(Number(p.quantidade)).replace(".", ",")} {p.unidade.toLowerCase()}
-                  </td>
-                  {!cliente ? <td /> : null}
-                  <td className="py-1 text-right">{formatarMoeda(p.total)}</td>
+      {o.venda_numero ? (
+        <div className="mt-3 text-sm">
+          <p>
+            <strong>Venda nº {o.venda_numero}</strong>
+            {o.entrega_forma ? ` · Entrega: ${o.entrega_forma}` : ""}
+          </p>
+          {o.entrega_endereco ? (
+            <p>
+              <strong>Endereço:</strong> {o.entrega_endereco}
+            </p>
+          ) : null}
+          {itensVenda.length ? (
+            <table className="mt-1 w-full border-collapse">
+              <thead>
+                <tr className="border-b border-black text-left">
+                  <th className="py-1">Itens da venda (separar e entregar)</th>
+                  <th className="py-1 text-right">Qtd.</th>
                 </tr>
-              ))}
-              <tr className="font-semibold">
-                <td className="py-1">Total dos produtos</td>
-                <td />
-                {!cliente ? <td /> : null}
-                <td className="py-1 text-right">{formatarMoeda(o.valor_produtos)}</td>
-              </tr>
-            </>
+              </thead>
+              <tbody>
+                {itensVenda.map((i, n) => (
+                  <tr key={n} className="border-b border-black/20">
+                    <td className="py-1">{i.descricao}</td>
+                    <td className="py-1 text-right">
+                      {i.pecas ? `${String(i.pecas).replace(".", ",")} pç${i.comprimento_m ? ` × ${String(i.comprimento_m).replace(".", ",")} m` : ""} · ` : ""}
+                      {String(Number(i.quantidade)).replace(".", ",")} {i.unidade ?? ""}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           ) : null}
-          <tr className="font-bold">
-            <td className="py-1">{produtos.length ? "Total da OS" : "Total"}</td>
-            <td />
-            {!cliente ? <td className="py-1 text-right">{formatarMinutos(o.minutos_estimados)}</td> : null}
-            <td className="py-1 text-right">{formatarMoeda(o.valor_total)}</td>
-          </tr>
-          {Number(o.valor_total) > 0 && recebido > 0 ? (
-            <tr>
-              <td className="py-0.5 text-xs" colSpan={colunas}>
-                <span className="float-right">
-                  Pago: {formatarMoeda(o.valor_recebido)}
-                  {Number(o.valor_a_receber) > 0 ? ` · A receber: ${formatarMoeda(o.valor_a_receber)}` : ""} · <strong>Falta: {formatarMoeda(faltaReceber(o))}</strong>
-                </span>
-              </td>
+        </div>
+      ) : null}
+      {itens.length || produtos.length || !o.venda_numero ? (
+      <table className="mt-3 w-full border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-black text-left">
+              <th className="py-1">Serviço</th>
+              <th className="py-1 text-right">Qtd.</th>
+              {!cliente ? <th className="py-1 text-right">Tempo est.</th> : null}
+              <th className="py-1 text-right">Valor</th>
             </tr>
-          ) : null}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {(itens ?? []).map((i) => (
+              <tr key={i.id} className="border-b border-black/20">
+                <td className="py-1">{i.descricao}</td>
+                <td className="py-1 text-right">
+                  {String(i.quantidade).replace(".", ",")} {i.unidade}
+                </td>
+                {!cliente ? <td className="py-1 text-right">{formatarMinutos(i.minutos_estimados)}</td> : null}
+                <td className="py-1 text-right">{formatarMoeda(Number(i.valor_unitario) * Number(i.quantidade))}</td>
+              </tr>
+            ))}
+            {produtos.length ? (
+              <>
+                <tr className="font-semibold">
+                  <td className="py-1">Total dos serviços</td>
+                  <td />
+                  {!cliente ? <td /> : null}
+                  <td className="py-1 text-right">{formatarMoeda(o.valor_servicos)}</td>
+                </tr>
+                <tr className="border-b border-black text-left">
+                  <th className="pb-1 pt-3">Produto</th>
+                  <th className="pb-1 pt-3 text-right">Qtd.</th>
+                  {!cliente ? <th /> : null}
+                  <th className="pb-1 pt-3 text-right">Valor</th>
+                </tr>
+                {produtos.map((p) => (
+                  <tr key={p.id} className="border-b border-black/20">
+                    <td className="py-1">
+                      {p.descricao}
+                      {p.pecas != null ? (
+                        <span className="text-xs">
+                          {" "}
+                          ({String(p.pecas).replace(".", ",")} pç{p.comprimento_m != null ? ` × ${String(p.comprimento_m).replace(".", ",")} m` : ""})
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="py-1 text-right">
+                      {String(Number(p.quantidade)).replace(".", ",")} {p.unidade.toLowerCase()}
+                    </td>
+                    {!cliente ? <td /> : null}
+                    <td className="py-1 text-right">{formatarMoeda(p.total)}</td>
+                  </tr>
+                ))}
+                <tr className="font-semibold">
+                  <td className="py-1">Total dos produtos</td>
+                  <td />
+                  {!cliente ? <td /> : null}
+                  <td className="py-1 text-right">{formatarMoeda(o.valor_produtos)}</td>
+                </tr>
+              </>
+            ) : null}
+            <tr className="font-bold">
+              <td className="py-1">{produtos.length ? "Total da OS" : "Total"}</td>
+              <td />
+              {!cliente ? <td className="py-1 text-right">{formatarMinutos(o.minutos_estimados)}</td> : null}
+              <td className="py-1 text-right">{formatarMoeda(o.valor_total)}</td>
+            </tr>
+            {Number(o.valor_total) > 0 && recebido > 0 ? (
+              <tr>
+                <td className="py-0.5 text-xs" colSpan={colunas}>
+                  <span className="float-right">
+                    Pago: {formatarMoeda(o.valor_recebido)}
+                    {Number(o.valor_a_receber) > 0 ? ` · A receber: ${formatarMoeda(o.valor_a_receber)}` : ""} · <strong>Falta: {formatarMoeda(faltaReceber(o))}</strong>
+                  </span>
+                </td>
+              </tr>
+            ) : null}
+          </tbody>
+        </table>
+      ) : null}
       {o.descricao ? <p className="mt-2 whitespace-pre-wrap text-sm">{o.descricao}</p> : null}
       {!cliente && o.observacoes ? <p className="mt-1 whitespace-pre-wrap text-xs">Obs.: {o.observacoes}</p> : null}
       {cliente ? (
@@ -254,7 +292,23 @@ export default async function ImprimirOs({ params, searchParams }: PageProps<"/i
   const loja = cfg?.nome_exibicao ?? e.nome_fantasia ?? e.razao_social;
   const telefone = cfg?.telefone ?? e.telefone;
   const entrega = entregaPrevista(o);
-  const d: DadosVia = { o, e, itens: itens ?? [], produtos: produtos ?? [], cfg, resp, link, qr, qrBancada, assinatura: ass?.signedUrl ?? null, loja, telefone, entrega };
+  const { data: itensVenda } = o.venda_id ? await s.supabase.rpc("os_itens_da_venda", { p_ordem_id: o.id }) : { data: null };
+  const d: DadosVia = {
+    o,
+    e,
+    itens: itens ?? [],
+    produtos: produtos ?? [],
+    cfg,
+    resp,
+    link,
+    qr,
+    qrBancada,
+    assinatura: ass?.signedUrl ?? null,
+    loja,
+    telefone,
+    entrega,
+    itensVenda: (itensVenda ?? []) as unknown as DadosVia["itensVenda"],
+  };
 
   if (etiqueta) {
     return (

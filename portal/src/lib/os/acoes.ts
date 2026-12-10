@@ -69,6 +69,10 @@ export interface DadosOs {
   itens: ItemOsEntrada[];
   /** Produtos do estoque usados no serviço (quantidades e valores no formato da tela: "1,5"). */
   produtos?: ProdutoOsEntrada[];
+  /** OS da venda: o serviço é opcional e a forma de entrega vai junto. */
+  da_venda?: boolean;
+  entrega_forma_id?: string;
+  entrega_endereco?: string;
 }
 
 export interface ProdutoOsEntrada {
@@ -117,7 +121,7 @@ export async function salvarOs(empresaId: string, id: string | null, dados: Dado
     const erros: Record<string, string[]> = {};
     if ((dados.cliente_nome ?? "").trim().length < 2) erros.cliente_nome = ["Informe o nome do cliente."];
     const itens = (dados.itens ?? []).filter((i) => i.servico_id || (i.descricao ?? "").trim());
-    if (!itens.length) erros.itens = ["Inclua ao menos um serviço."];
+    if (!itens.length && !dados.da_venda) erros.itens = ["Inclua ao menos um serviço."];
     if (Object.keys(erros).length) return falha("Revise os campos destacados.", erros);
     const p: Record<string, Json> = {
       cliente_nome: dados.cliente_nome.trim().slice(0, 120),
@@ -129,6 +133,12 @@ export async function salvarOs(empresaId: string, id: string | null, dados: Dado
       responsavel_id: dados.responsavel_id && UUID.test(dados.responsavel_id) ? dados.responsavel_id : "",
       prazo: dados.prazo ? (prazoIso(dados.prazo) ?? "") : "",
       avisar_whatsapp: dados.avisar_whatsapp !== false,
+      ...(dados.da_venda
+        ? {
+            entrega_forma_id: dados.entrega_forma_id && UUID.test(dados.entrega_forma_id) ? dados.entrega_forma_id : "",
+            entrega_endereco: (dados.entrega_endereco ?? "").trim().slice(0, 300),
+          }
+        : {}),
       itens: itens.slice(0, 60).map((i) => ({
         servico_id: i.servico_id && UUID.test(i.servico_id) ? i.servico_id : "",
         descricao: (i.descricao ?? "").slice(0, 200),

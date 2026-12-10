@@ -11,6 +11,8 @@ import { parametro } from "@/lib/busca";
 import { formatarMoeda } from "@/lib/dinheiro";
 import { formatarDataHora } from "@/lib/formatos";
 import { montarRelatorio, type ItemRelatorio, type OrdemRelatorio } from "@/lib/os/relatorio";
+import { TemposDasVendas } from "@/components/os/tempos-vendas";
+import type { LinhaTempoVenda } from "@/lib/os/tempos-venda";
 import { entregaPrevista, faltaReceber, formatarMinutos } from "@/lib/os/rotulos";
 
 export const metadata: Metadata = { title: "Relatório das ordens de serviço" };
@@ -32,10 +34,11 @@ export default async function RelatorioOs({ params, searchParams }: PageProps<"/
   const ate = new Date(new Date(`${fim}T00:00:00-03:00`).getTime() + 86400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
   const entre = (c: string) => `and(${c}.gte."${de}",${c}.lt."${ate}")`;
   const filtro = ["aberta_em", "pronta_em", "entregue_em", "cancelada_em"].map(entre).join(",");
-  const [{ data: ordens, error }, { data: servicos }, { data: equipe }] = await Promise.all([
+  const [{ data: ordens, error }, { data: servicos }, { data: equipe }, { data: temposVendas }] = await Promise.all([
     ctx.supabase.from("os_ordens").select("*").eq("empresa_id", empresaId).or(filtro).order("numero").limit(5000),
     ctx.supabase.from("os_servicos").select("id, nome, unidade, minutos_por_unidade, minutos_fixos").eq("empresa_id", empresaId),
     ctx.supabase.from("os_equipe").select("id, nome").eq("empresa_id", empresaId),
+    ctx.supabase.rpc("os_relatorio_vendas", { p_empresa_id: empresaId, p_de: inicio, p_ate: fim }),
   ]);
   if (error) return <Alerta tom="perigo">Não foi possível montar o relatório.</Alerta>;
   const ids = (ordens ?? []).map((o) => o.id);
@@ -294,6 +297,7 @@ export default async function RelatorioOs({ params, searchParams }: PageProps<"/
             </CardContent>
           </Card>
         ) : null}
+        <TemposDasVendas empresaId={empresaId} linhas={(temposVendas ?? []) as unknown as LinhaTempoVenda[]} inicio={inicio} fim={fim} />
       </div>
     </>
   );

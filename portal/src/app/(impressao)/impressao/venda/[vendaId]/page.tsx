@@ -5,12 +5,17 @@ import { BotaoImprimir } from "@/components/loja/acoes-venda";
 import { FORMAS_PAGAMENTO, formatarQuantidade, hora, parcelasDoPrazo, type FormaPagamento, un } from "@/lib/gestao/rotulos";
 import { dec, formatarMoeda } from "@/lib/dinheiro";
 import { formatarCep, formatarData, formatarDataHora, formatarDocumento, formatarTelefone } from "@/lib/formatos";
+import { TEXTO_CONFISSAO, TEXTO_RECEBIMENTO, TITULO_TERMO_ENTREGA, enderecoEmLinha, temPrazo } from "@/lib/gestao/duplicatas";
 
 export const metadata: Metadata = { title: "Comprovante" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Comprovante da venda (bobina de 80 mm ou folha A4). Não é documento fiscal. */
+/**
+ * Comprovante da venda (bobina de 80 mm ou folha A4). Não é documento fiscal.
+ * Na venda a prazo vira o termo de confirmação de entrega da mercadoria, com a
+ * confissão da dívida e a declaração de recebimento (vai junto das duplicatas).
+ */
 export default async function Comprovante({ params, searchParams }: PageProps<"/impressao/venda/[vendaId]">) {
   const { vendaId } = await params;
   const sp = await searchParams;
@@ -33,6 +38,14 @@ export default async function Comprovante({ params, searchParams }: PageProps<"/
   const orcamento = v.tipo === "orcamento";
   const itens = [...(v.venda_itens ?? [])].sort((a, b) => a.ordem - b.ordem);
   const prazo = (v.venda_pagamentos ?? []).filter((p) => p.forma === "a_prazo" && p.primeiro_vencimento);
+  const termo = !orcamento && temPrazo(v.venda_pagamentos ?? []);
+  // Endereço do cliente no termo (quem deve e quem recebe a mercadoria)
+  const { data: cli } =
+    termo && v.cliente_id
+      ? await s.supabase.from("contrapartes").select("logradouro, numero, complemento, bairro, cep, municipio_ibge").eq("id", v.cliente_id).maybeSingle()
+      : { data: null };
+  const { data: mun } = cli?.municipio_ibge ? await s.supabase.from("municipios").select("nome, uf").eq("ibge", cli.municipio_ibge).maybeSingle() : { data: null };
+  const enderecoCliente = cli ? enderecoEmLinha({ ...cli, cidade: mun?.nome, uf: mun?.uf }) : "";
   const endereco = [[e.logradouro, e.numero].filter(Boolean).join(", "), e.bairro, [e.cidade, e.uf].filter(Boolean).join("/"), e.cep ? `CEP ${formatarCep(e.cep)}` : null]
     .filter(Boolean)
     .join(" · ");
@@ -42,7 +55,12 @@ export default async function Comprovante({ params, searchParams }: PageProps<"/
     <>
       <style>{`@page { size: ${a4 ? "A4" : "80mm auto"}; margin: ${a4 ? "14mm" : "3mm"}; } @media print { body { background: #fff !important; } }`}</style>
       <div className="nao-imprimir sticky top-0 z-10 flex flex-wrap items-center justify-center gap-2 border-b border-black/10 bg-white/95 p-3 text-sm">
-        <BotaoImprimir rotulo={orcamento ? "Imprimir orçamento" : "Imprimir comprovante"} />
+        <BotaoImprimir rotulo={orcamento ? "Imprimir orçamento" : termo ? "Imprimir termo de entrega" : "Imprimir comprovante"} />
+        {termo ? (
+          <a href={`/impressao/venda/${v.id}/duplicatas`} className="rounded-md border border-black/20 px-3 py-2 hover:bg-black/5">
+            Duplicatas
+          </a>
+        ) : null}
         <a href={`?formato=${a4 ? "80mm" : "a4"}`} className="rounded-md border border-black/20 px-3 py-2 hover:bg-black/5">
           {a4 ? "Formato bobina 80 mm" : "Formato folha A4"}
         </a>
@@ -65,7 +83,8 @@ export default async function Comprovante({ params, searchParams }: PageProps<"/
           {e.telefone ? <p>Tel. {formatarTelefone(e.telefone)}</p> : null}
         </header>
         {linha}
-        <p className="text-center font-bold">
+        {termo ? <p className="text-center font-bold">{TITULO_TERMO_ENTREGA}</p> : null}
+        <p className={termo ? "text-center" : "text-center font-bold"}>
           {orcamento ? `ORÇAMENTO Nº ${v.numero}` : `COMPROVANTE DE VENDA Nº ${v.numero}`}
           {v.status === "cancelada" ? " — CANCELADO" : ""}
         </p>
@@ -83,6 +102,7 @@ export default async function Comprovante({ params, searchParams }: PageProps<"/
         <p>Cliente: {v.cliente_nome ?? "Consumidor"}</p>
         {v.cliente_documento ? <p>CPF/CNPJ: {formatarDocumento(v.cliente_documento)}</p> : null}
         {v.cliente_telefone ? <p>Telefone: {formatarTelefone(v.cliente_telefone)}</p> : null}
+        {enderecoCliente ? <p>Endereço: {enderecoCliente}</p> : null}
         {orcamento && v.validade ? <p className="font-bold">Válido até {formatarData(v.validade)}</p> : null}
         {linha}
         <ol className="space-y-1">
@@ -136,8 +156,15 @@ export default async function Comprovante({ params, searchParams }: PageProps<"/
                     <Linha key={`${p.id}-${x.numero}`} rotulo={`${x.numero}ª venc. ${formatarData(x.vencimento)}`} valor={formatarMoeda(x.valor)} />
                   )),
                 )}
-                <p className="mt-6 border-t border-black pt-1 text-center">Assinatura do cliente</p>
-                <p className="text-center text-[0.85em]">Reconheço a dívida acima e me comprometo a pagá-la nos vencimentos.</p>
+                <p className="mt-3">{TEXTO_CONFISSAO}</p>
+                <p className="mt-1 font-bold">{TEXTO_RECEBIMENTO}</p>
+                <p className="mt-3">
+                  {[e.cidade, e.uf].filter(Boolean).join("/") || "Local"}, ____/____/________
+                </p>
+                <p className="mt-8 border-t border-black pt-1 text-center">Assinatura do cliente ou de quem recebeu a mercadoria</p>
+                <p className="mt-3">Nome legível: ________________________________</p>
+                <p className="mt-2">CPF/CNPJ: ____________________________________</p>
+                <p className="mt-2">Data do recebimento: ____/____/________</p>
               </>
             ) : null}
           </>

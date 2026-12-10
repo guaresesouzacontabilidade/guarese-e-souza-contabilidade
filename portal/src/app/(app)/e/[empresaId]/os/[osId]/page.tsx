@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ItensDaVendaOs, type ItemDaVendaOs } from "@/components/os/itens-da-venda";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileCheck2 } from "lucide-react";
@@ -73,6 +74,8 @@ export default async function DetalheOs({ params }: PageProps<"/e/[empresaId]/os
       .order("posicao"),
   ]);
   if (!o) notFound();
+  // OS gerada com a venda: os itens da venda para separar e entregar
+  const { data: itensVenda } = o.venda_id ? await ctx.supabase.rpc("os_itens_da_venda", { p_ordem_id: o.id }) : { data: null };
   const etapa = o.etapa as EtapaOs;
   const agora = new Date().getTime();
   const and = andamento(o, agora);
@@ -163,6 +166,17 @@ export default async function DetalheOs({ params }: PageProps<"/e/[empresaId]/os
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
+          {o.venda_id || o.venda_numero ? (
+            <ItensDaVendaOs
+              empresaId={empresaId}
+              vendaId={o.venda_id}
+              vendaNumero={o.venda_numero}
+              forma={o.entrega_forma}
+              endereco={o.entrega_endereco}
+              itens={(itensVenda ?? []) as unknown as ItemDaVendaOs[]}
+              linkVenda={ctx.pode("gestao.vender")}
+            />
+          ) : null}
           <Card>
             <CardHeader>
               <CardTitle>Serviços</CardTitle>
