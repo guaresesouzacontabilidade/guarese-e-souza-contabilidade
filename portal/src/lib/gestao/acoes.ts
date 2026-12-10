@@ -412,6 +412,20 @@ export async function definirCaixaUnico(empresaId: string, ativo: boolean): Prom
   }
 }
 
+/** Liga ou desliga "Só um caixa por dia" (quem gerencia): depois do primeiro caixa do dia, só o gerente abre outro. */
+export async function definirUmCaixaPorDia(empresaId: string, ativo: boolean): Promise<ResultadoAcao> {
+  if (!UUID.test(empresaId)) return falha("Empresa inválida.");
+  try {
+    const ctx = await exigirPermissao(empresaId, "gestao.gerenciar");
+    const { error } = await ctx.supabase.rpc("loja_um_caixa_por_dia_definir", { p_empresa_id: empresaId, p_ativo: ativo });
+    if (error) return falha(mensagemErro(error));
+    revalidarLoja(empresaId);
+    return sucesso(ativo ? "Pronto: só um caixa pode ser aberto por dia." : "Desligado: a equipe pode abrir mais de um caixa no dia.");
+  } catch (e) {
+    return falha(mensagemErro(e));
+  }
+}
+
 export async function movimentarCaixa(empresaId: string, sessaoId: string, _a: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
   if (!UUID.test(empresaId) || !UUID.test(sessaoId)) return falha("Caixa inválido.");
   const ctx = await exigirPermissao(empresaId, "gestao.vender");

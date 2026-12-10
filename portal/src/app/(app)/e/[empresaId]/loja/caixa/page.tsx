@@ -9,7 +9,7 @@ import { Alerta, EstadoVazio } from "@/components/ui/feedback";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { LojaIndisponivel, NavegacaoLoja } from "@/components/loja/navegacao-loja";
 import { PainelCaixa } from "@/components/loja/painel-caixa";
-import { OpcaoCaixaUnico } from "@/components/loja/caixa-unico";
+import { OpcaoCaixaUnico, OpcaoUmCaixaPorDia } from "@/components/loja/caixa-unico";
 import { caixaDoUsuario } from "@/lib/gestao/caixa-aberto";
 import { contasParaSangria, obterContextoLoja } from "@/lib/gestao/contexto";
 import { carregarRelatorioCaixa } from "@/lib/gestao/dados";
@@ -34,6 +34,8 @@ export default async function PaginaCaixa({ params }: PageProps<"/e/[empresaId]/
       .limit(60),
   ]);
   const outros = abertos.filter((s) => s.id !== meu?.id);
+  const { data: cfgCaixa } = ctx.gerente ? await ctx.supabase.from("gestao_config").select("um_caixa_por_dia").eq("empresa_id", empresaId).maybeSingle() : { data: null };
+  const umCaixaPorDia = cfgCaixa?.um_caixa_por_dia === true;
   // Sangria e fechamento: quem abriu o caixa ou quem gerencia (no caixa único, o balcão só acompanha)
   const podeOperar = Boolean(meu) && (proprio || ctx.gerente);
   const [relatorio, contas] = await Promise.all([
@@ -49,7 +51,12 @@ export default async function PaginaCaixa({ params }: PageProps<"/e/[empresaId]/
       />
       <NavegacaoLoja empresaId={empresaId} configurar={ctx.gerente || ctx.equipe} />
       <div className="space-y-6">
-        {ctx.gerente ? <OpcaoCaixaUnico empresaId={empresaId} ativo={caixaUnico} /> : null}
+        {ctx.gerente ? (
+          <div className="grid gap-3 lg:grid-cols-2">
+            <OpcaoCaixaUnico empresaId={empresaId} ativo={caixaUnico} />
+            <OpcaoUmCaixaPorDia empresaId={empresaId} ativo={umCaixaPorDia} />
+          </div>
+        ) : null}
         {relatorio && meu && !proprio ? (
           <Alerta tom="info">
             Caixa único: as suas vendas entram no {meu.caixa_nome}, aberto por {meu.operador ?? "outra pessoa"}.
