@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileText, NotebookPen, Receipt, ShoppingCart, Wallet } from "lucide-react";
+import { FileDown, FileSpreadsheet, FileText, NotebookPen, Receipt, ShoppingCart, Wallet } from "lucide-react";
 import { CabecalhoPagina, Indicador, Paginacao, urlCom } from "@/components/ui/pagina";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -10,23 +10,15 @@ import { Input, Select } from "@/components/ui/form";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { LojaIndisponivel, NavegacaoLoja } from "@/components/loja/navegacao-loja";
 import { hojeLocal, obterContextoLoja } from "@/lib/gestao/contexto";
-import { FORMAS_PAGAMENTO, type FormaPagamento } from "@/lib/gestao/rotulos";
+import { FORMAS_PAGAMENTO, ORDEM_FORMAS } from "@/lib/gestao/rotulos";
+import { consultaPeriodo, consultaVendas, lerFiltroVendas, pagamentosDaVenda, parametrosDoFiltro, SITUACOES_VENDA as SITUACOES, totaisPorForma } from "@/lib/gestao/vendas-lista";
 import { dec, formatarMoeda } from "@/lib/dinheiro";
 import { formatarData } from "@/lib/formatos";
-import { aplicarBusca } from "@/lib/busca";
 import { CampoBusca } from "@/components/ui/campo-busca";
 
 export const metadata: Metadata = { title: "Vendas e orçamentos" };
 
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
 const POR_PAGINA = 50;
-
-const SITUACOES: Record<string, { rotulo: string; variante: "sucesso" | "perigo" | "info" | "neutro" }> = {
-  concluida: { rotulo: "Concluída", variante: "sucesso" },
-  cancelada: { rotulo: "Cancelada", variante: "perigo" },
-  aberto: { rotulo: "Em aberto", variante: "info" },
-  convertido: { rotulo: "Virou venda", variante: "neutro" },
-};
 
 export default async function PaginaVendas({ params, searchParams }: PageProps<"/e/[empresaId]/loja/vendas">) {
   const { empresaId } = await params;
@@ -34,45 +26,22 @@ export default async function PaginaVendas({ params, searchParams }: PageProps<"
   const ctx = await obterContextoLoja(empresaId);
   if (!ctx.vende) return <LojaIndisponivel empresaId={empresaId} equipe={ctx.equipe} ativa={ctx.lojaAtiva} notas={ctx.notas} />;
 
-  const tipo = sp.tipo === "orcamento" ? "orcamento" : "venda";
-  const hoje = hojeLocal();
-  const inicio = typeof sp.de === "string" && DATA.test(sp.de) ? sp.de : hoje.slice(0, 8) + "01";
-  const fim = typeof sp.ate === "string" && DATA.test(sp.ate) ? sp.ate : hoje;
-  const status = typeof sp.status === "string" ? sp.status : "";
-  const busca = typeof sp.q === "string" ? sp.q.trim() : "";
+  const filtro = lerFiltroVendas(sp, hojeLocal());
+  const { tipo, inicio, fim, status, busca, forma } = filtro;
   const pagina = Math.max(1, Number(sp.pagina) || 1);
 
-  let q = ctx.supabase
-    .from("vendas")
-    .select("id, numero, status, data, validade, cliente_nome, total, nfe_emissao_id, origem, venda_pagamentos(forma, valor)", { count: "exact" })
-    .eq("empresa_id", empresaId)
-    .eq("tipo", tipo)
-    .gte("data", inicio)
-    .lte("data", fim)
-    .order("numero", { ascending: false })
-    .range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1);
-  if (status) q = q.eq("status", status);
-  // Número curto é o número da venda; o resto busca cliente, CPF/CNPJ e telefone
-  q = /^\d{1,6}$/.test(busca) ? q.eq("numero", Number(busca)) : aplicarBusca(q, busca);
-
   const [{ data: vendas, count }, { data: periodo }] = await Promise.all([
-    q,
+    consultaVendas(ctx.supabase, empresaId, filtro).range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1),
     tipo === "venda"
-      ? ctx.supabase
-          .from("vendas")
-          .select("total, venda_pagamentos(forma, valor)")
-          .eq("empresa_id", empresaId)
-          .eq("tipo", "venda")
-          .eq("status", "concluida")
-          .gte("data", inicio)
-          .lte("data", fim)
-          .limit(20000)
+      ? consultaPeriodo(ctx.supabase, empresaId, filtro)
       : Promise.resolve({ data: [] as { total: number; venda_pagamentos: { forma: string; valor: number }[] }[] }),
   ]);
   const totalPeriodo = (periodo ?? []).reduce((s, v) => s.plus(dec(v.total)), dec(0));
   const prazo = (periodo ?? []).flatMap((v) => v.venda_pagamentos).filter((p) => p.forma === "a_prazo").reduce((s, p) => s.plus(dec(p.valor)), dec(0));
   const qtd = (periodo ?? []).length;
+  const porForma = totaisPorForma(periodo ?? [], forma);
   const base = `/e/${empresaId}/loja/vendas`;
+  const arquivo = (formato: "xlsx" | "pdf") => urlCom("/api/loja/vendas", {}, { empresa: empresaId, formato, ...parametrosDoFiltro(filtro) });
 
   return (
     <>
@@ -111,6 +80,25 @@ export default async function PaginaVendas({ params, searchParams }: PageProps<"
           <Indicador rotulo="À vista" valor={formatarMoeda(totalPeriodo.minus(prazo))} detalhe="dinheiro, PIX e cartão" icone={FileText} tom="sucesso" />
         </div>
       ) : null}
+      {tipo === "venda" && porForma.length ? (
+        <nav aria-label="Vendido por forma de pagamento" className="mb-4 flex flex-wrap gap-2" data-testid="vendas-por-forma">
+          {porForma.map((f) => {
+            const ativa = f.forma === forma;
+            return (
+              <Link
+                key={f.forma}
+                href={urlCom(base, sp, { forma: ativa ? null : f.forma, pagina: null })}
+                aria-current={ativa ? "true" : undefined}
+                className={`rounded-xl border px-3 py-2 text-sm transition-colors ${ativa ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-muted"}`}
+              >
+                <span className="block text-xs text-muted-foreground">{FORMAS_PAGAMENTO[f.forma]}</span>
+                <span className="font-semibold numero">{formatarMoeda(f.valor)}</span>
+                <span className="ml-1 text-xs text-muted-foreground">({f.vendas})</span>
+              </Link>
+            );
+          })}
+        </nav>
+      ) : null}
       <Card>
         <CardContent className="space-y-4 pt-5">
           <form className="flex flex-wrap items-end gap-2" action={base}>
@@ -131,10 +119,34 @@ export default async function PaginaVendas({ params, searchParams }: PageProps<"
                 </option>
               ))}
             </Select>
+            {tipo === "venda" ? (
+              <Select name="forma" defaultValue={forma ?? ""} className="w-48" aria-label="Forma de pagamento">
+                <option value="">Todas as formas de pagamento</option>
+                {ORDEM_FORMAS.map((f) => (
+                  <option key={f} value={f}>
+                    {FORMAS_PAGAMENTO[f]}
+                  </option>
+                ))}
+              </Select>
+            ) : null}
             <CampoBusca defaultValue={busca} placeholder="Número, cliente, CPF ou telefone" rotulo="Buscar venda" className="w-full sm:w-64" />
             <Button type="submit" variante="secundario">
               Filtrar
             </Button>
+            {(vendas ?? []).length ? (
+              <div className="flex gap-2 sm:ml-auto">
+                <Button asChild variante="contorno">
+                  <a href={arquivo("xlsx")} download>
+                    <FileSpreadsheet /> Baixar Excel
+                  </a>
+                </Button>
+                <Button asChild variante="contorno">
+                  <a href={arquivo("pdf")} download>
+                    <FileDown /> Baixar PDF
+                  </a>
+                </Button>
+              </div>
+            ) : null}
           </form>
           {(vendas ?? []).length ? (
             <>
@@ -170,7 +182,7 @@ export default async function PaginaVendas({ params, searchParams }: PageProps<"
                         </Td>
                         <Td className="text-xs">
                           {tipo === "venda"
-                            ? [...new Set(v.venda_pagamentos.map((p) => FORMAS_PAGAMENTO[p.forma as FormaPagamento]))].join(" + ")
+                            ? pagamentosDaVenda(v.venda_pagamentos)
                             : formatarData(v.validade)}
                         </Td>
                         <Td>
