@@ -203,6 +203,7 @@ export const MOMENTOS_FOTO = [
   { valor: "execucao", rotulo: "Durante o serviço" },
   { valor: "pronta", rotulo: "Serviço pronto" },
   { valor: "retirada", rotulo: "Retirada" },
+  { valor: "entrega", rotulo: "Entrega" },
   { valor: "outro", rotulo: "Outra" },
 ] as const;
 

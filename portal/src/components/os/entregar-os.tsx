@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { CheckCheck, Loader2, Wallet } from "lucide-react";
+import { CheckCheck, Loader2, Truck, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Alerta } from "@/components/ui/feedback";
-import { Campo, Input } from "@/components/ui/form";
+import { Campo, Input, Select } from "@/components/ui/form";
 import { formatarMoeda } from "@/lib/dinheiro";
 import { entregarOs } from "@/lib/os/acoes";
 import { QuadroAssinatura } from "./assinatura";
@@ -14,7 +14,8 @@ import { FormRecebimento, useResumoRecebimento, Valores } from "./receber-os";
 
 /**
  * Entrega da OS: confere o que falta receber (e recebe na hora, se precisar),
- * registra quem retirou, o documento e a assinatura na tela.
+ * registra quem retirou, o documento, a assinatura na tela e quem fez a
+ * entrega (obrigatório quando a forma de entrega leva ao endereço do cliente).
  */
 export function DialogoEntregar({ empresaId, osId, aoFechar, aoEntregar }: { empresaId: string; osId: string; aoFechar: () => void; aoEntregar: () => void }) {
   const { resumo, erro, carregar } = useResumoRecebimento(empresaId, osId);
@@ -24,11 +25,21 @@ export function DialogoEntregar({ empresaId, osId, aoFechar, aoEntregar }: { emp
   const [assinar, setAssinar] = React.useState(false);
   const [receber, setReceber] = React.useState(false);
   const [pendente, iniciar] = React.useTransition();
+  // Entregador: alguém da equipe ou "outro" (nome digitado)
+  const [informarEntregador, setInformarEntregador] = React.useState(false);
+  const [entregadorId, setEntregadorId] = React.useState("");
+  const [entregadorNome, setEntregadorNome] = React.useState("");
+  const [entregadorTelefone, setEntregadorTelefone] = React.useState("");
+  const [entregadorVeiculo, setEntregadorVeiculo] = React.useState("");
 
   const exigeAssinatura = Boolean(resumo?.exigirAssinatura);
   const bloqueadoPagamento = Boolean(resumo && resumo.exigirPagamento && resumo.falta > 0);
   const mostrarQuadro = exigeAssinatura || assinar;
-  const podeConfirmar = resumo && !bloqueadoPagamento && (!exigeAssinatura || (assinatura && nome.trim().length >= 2));
+  const exigeEntregador = Boolean(resumo?.entrega.levaAoEndereco);
+  const mostrarEntregador = exigeEntregador || informarEntregador;
+  const entregadorOk = entregadorId === "outro" ? entregadorNome.trim().length >= 2 : Boolean(entregadorId);
+  const podeConfirmar =
+    resumo && !bloqueadoPagamento && (!exigeAssinatura || (assinatura && nome.trim().length >= 2)) && (!exigeEntregador || entregadorOk);
 
   return (
     <Dialog open onOpenChange={(v) => !v && aoFechar()}>
@@ -42,7 +53,19 @@ export function DialogoEntregar({ empresaId, osId, aoFechar, aoEntregar }: { emp
               e.preventDefault();
               if (!podeConfirmar) return;
               iniciar(async () => {
-                const r = await entregarOs(empresaId, osId, { retirado_por: nome, retirado_documento: documento, assinatura: mostrarQuadro ? assinatura : null });
+                const r = await entregarOs(empresaId, osId, {
+                  retirado_por: nome,
+                  retirado_documento: documento,
+                  assinatura: mostrarQuadro ? assinatura : null,
+                  ...(mostrarEntregador && entregadorId
+                    ? {
+                        entregador_id: entregadorId === "outro" ? null : entregadorId,
+                        entregador_nome: entregadorId === "outro" ? entregadorNome : "",
+                        entregador_telefone: entregadorTelefone,
+                        entregador_veiculo: entregadorVeiculo,
+                      }
+                    : {}),
+                });
                 if (r.ok) {
                   toast.success(`OS nº ${resumo.numero} entregue.`);
                   aoEntregar();
@@ -77,8 +100,43 @@ export function DialogoEntregar({ empresaId, osId, aoFechar, aoEntregar }: { emp
                 ) : null}
               </div>
             ) : null}
+            {mostrarEntregador ? (
+              <section className="space-y-3 rounded-lg border border-border p-3" aria-label="Entregador">
+                <p className="flex items-center gap-1.5 text-sm font-medium">
+                  <Truck className="size-4 text-primary" /> Entregador{resumo.entrega.forma ? ` · ${resumo.entrega.forma}` : ""}
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+                  <Campo rotulo="Quem entregou?" htmlFor="os-entregador" obrigatorio={exigeEntregador}>
+                    <Select id="os-entregador" value={entregadorId} onChange={(e) => setEntregadorId(e.target.value)}>
+                      <option value="">Escolha</option>
+                      {resumo.equipe.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.nome}
+                        </option>
+                      ))}
+                      <option value="outro">Outra pessoa (digitar o nome)</option>
+                    </Select>
+                  </Campo>
+                  {entregadorId === "outro" ? (
+                    <Campo rotulo="Nome do entregador" htmlFor="os-entregador-nome" obrigatorio={exigeEntregador}>
+                      <Input id="os-entregador-nome" value={entregadorNome} onChange={(e) => setEntregadorNome(e.target.value)} maxLength={120} autoComplete="off" />
+                    </Campo>
+                  ) : null}
+                  <Campo rotulo="Telefone do entregador" htmlFor="os-entregador-tel" ajuda="Opcional.">
+                    <Input id="os-entregador-tel" inputMode="tel" value={entregadorTelefone} onChange={(e) => setEntregadorTelefone(e.target.value)} maxLength={20} autoComplete="off" />
+                  </Campo>
+                  <Campo rotulo="Veículo ou placa" htmlFor="os-entregador-veiculo" ajuda="Opcional (ex.: Moto ABC1D23).">
+                    <Input id="os-entregador-veiculo" value={entregadorVeiculo} onChange={(e) => setEntregadorVeiculo(e.target.value)} maxLength={60} autoComplete="off" />
+                  </Campo>
+                </div>
+              </section>
+            ) : (
+              <Button type="button" variante="link" tamanho="sm" onClick={() => setInformarEntregador(true)}>
+                <Truck /> Informar quem fez a entrega (opcional)
+              </Button>
+            )}
             <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
-              <Campo rotulo="Quem retirou?" htmlFor="os-retirado" obrigatorio={exigeAssinatura} ajuda={exigeAssinatura ? undefined : "Opcional."}>
+              <Campo rotulo={exigeEntregador ? "Quem recebeu?" : "Quem retirou?"} htmlFor="os-retirado" obrigatorio={exigeAssinatura} ajuda={exigeAssinatura ? undefined : "Opcional."}>
                 <Input id="os-retirado" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} autoComplete="off" />
               </Campo>
               <Campo rotulo="Documento (CPF ou RG)" htmlFor="os-retirado-doc" ajuda="Opcional.">

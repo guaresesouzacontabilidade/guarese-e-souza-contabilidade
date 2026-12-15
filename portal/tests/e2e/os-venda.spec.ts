@@ -129,6 +129,39 @@ test("toda venda gera OS: caixa, página da venda, OS, esteira e relatório", as
   await expect(itensVenda).toContainText(/Mourão de eucalipto/);
   await expect(itensVenda).toContainText("Rua E2E, 10 - Centro");
 
+  // Editar a OS da venda: a forma de entrega vem preenchida e o prazo combinado fica travado
+  await page.getByRole("button", { name: "Editar" }).click();
+  const edicao = page.getByRole("dialog");
+  await expect(edicao.getByLabel("Forma de entrega")).not.toHaveValue("", { timeout: 30_000 });
+  await expect(edicao.getByLabel("Prazo combinado com o cliente")).toBeDisabled();
+  await edicao.getByRole("button", { name: "Salvar alterações" }).click();
+  await expect(page.getByText("OS atualizada.").first()).toBeVisible({ timeout: 30_000 });
+
+  // Novo prazo combinado: guarda o original e quem combinou
+  await page.getByRole("button", { name: "Novo prazo combinado" }).click();
+  const novoPrazo = page.getByRole("dialog");
+  await novoPrazo.getByLabel("Novo prazo (data e hora)").fill("2030-12-18T17:00");
+  await novoPrazo.getByLabel("Motivo").fill("Cliente pediu para o dia 18");
+  await novoPrazo.getByRole("button", { name: "Registrar novo prazo" }).click();
+  const prazo = page.getByTestId("os-prazo-recombinado");
+  await expect(prazo).toContainText("18/12 às 17:00", { timeout: 30_000 });
+  await expect(prazo).toContainText("Prazo original");
+  await expect(prazo).toContainText("Cliente pediu para o dia 18");
+
+  // Entrega de moto: pede quem entregou
+  await page.getByRole("button", { name: "Iniciar" }).click();
+  await page.getByRole("button", { name: "Marcar pronta" }).click();
+  await page.getByRole("button", { name: "Entregar" }).click();
+  const entrega = page.getByRole("dialog");
+  const confirmar = entrega.getByRole("button", { name: "Confirmar entrega" });
+  await expect(entrega.getByLabel("Quem entregou?")).toBeVisible({ timeout: 30_000 });
+  await expect(confirmar).toBeDisabled();
+  await entrega.getByLabel("Quem entregou?").selectOption("outro");
+  await entrega.getByLabel("Nome do entregador").fill("Motoboy E2E");
+  await entrega.getByLabel("Veículo ou placa").fill("Moto ABC1D23");
+  await confirmar.click();
+  await expect(page.getByTestId("os-entregador")).toContainText("Motoboy E2E · MOTO ABC1D23", { timeout: 30_000 });
+
   // Esteira e relatório
   await page.goto(`/e/${empresaId}/os`);
   await expect(page.getByTestId("os-cartao-venda").filter({ hasText: `Venda nº ${venda!.numero} · Moto` })).toBeVisible({ timeout: 30_000 });

@@ -418,6 +418,10 @@ export interface ResumoRecebimentoOs {
   caixa: { id: string; nome: string } | null;
   exigirAssinatura: boolean;
   exigirPagamento: boolean;
+  /** Forma de entrega da OS e se ela leva ao endereço (aí o entregador é obrigatório). */
+  entrega: { forma: string | null; levaAoEndereco: boolean };
+  /** Equipe ativa da loja, para escolher o entregador. */
+  equipe: { id: string; nome: string }[];
   pagamentos: PagamentoOs[];
   /** Formas de pagamento da loja (com as taxas da maquininha). */
   formas: FormaPagamentoCaixa[];
@@ -428,10 +432,16 @@ export async function resumoRecebimentoOs(empresaId: string, id: string): Promis
   return executar(async () => {
     if (!UUID.test(id)) return falha("OS inválida.");
     const ctx = await contexto(empresaId);
-    const [{ data: o }, { data: pags }, { data: cfg }] = await Promise.all([
-      ctx.supabase.from("os_ordens").select("numero, cliente_nome, etapa, valor_total, valor_recebido, valor_a_receber").eq("id", id).eq("empresa_id", empresaId).maybeSingle(),
+    const [{ data: o }, { data: pags }, { data: cfg }, { data: equipe }] = await Promise.all([
+      ctx.supabase
+        .from("os_ordens")
+        .select("numero, cliente_nome, etapa, valor_total, valor_recebido, valor_a_receber, entrega_forma, forma:os_entrega_formas(pede_endereco)")
+        .eq("id", id)
+        .eq("empresa_id", empresaId)
+        .maybeSingle(),
       ctx.supabase.from("os_pagamentos").select("id, forma, forma_nome, taxa, valor, vencimento, sinal, created_at, cancelado_em, cancelado_motivo, registrado_por, sessao_id").eq("ordem_id", id).order("created_at"),
       ctx.supabase.from("os_config").select("exigir_assinatura, exigir_pagamento_entrega").eq("empresa_id", empresaId).maybeSingle(),
+      ctx.supabase.from("os_equipe").select("id, nome").eq("empresa_id", empresaId).eq("ativo", true).order("nome"),
     ]);
     if (!o) return falha("OS não encontrada.");
     const loja = ctx.acesso.loja;
@@ -466,6 +476,8 @@ export async function resumoRecebimentoOs(empresaId: string, id: string): Promis
       caixa: caixa ? { id: caixa.id, nome: caixa.caixa_nome } : null,
       exigirAssinatura: Boolean(cfg?.exigir_assinatura),
       exigirPagamento: Boolean(cfg?.exigir_pagamento_entrega),
+      entrega: { forma: o.entrega_forma, levaAoEndereco: Boolean((o.forma as { pede_endereco: boolean } | null)?.pede_endereco) },
+      equipe: equipe ?? [],
       pagamentos: (pags ?? []).map((p) => ({
         id: p.id,
         forma: p.forma,
@@ -533,7 +545,16 @@ const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 export async function entregarOs(
   empresaId: string,
   id: string,
-  dados: { retirado_por: string; retirado_documento?: string; assinatura?: string | null },
+  dados: {
+    retirado_por: string;
+    retirado_documento?: string;
+    assinatura?: string | null;
+    /** Quem entregou: alguém da equipe (id) ou o nome digitado. */
+    entregador_id?: string | null;
+    entregador_nome?: string;
+    entregador_telefone?: string;
+    entregador_veiculo?: string;
+  },
 ): Promise<ResultadoAcao> {
   return executar(async () => {
     if (!UUID.test(id)) return falha("OS inválida.");
@@ -557,6 +578,10 @@ export async function entregarOs(
         retirado_por: String(dados.retirado_por ?? "").trim().slice(0, 120),
         retirado_documento: String(dados.retirado_documento ?? "").trim().slice(0, 30),
         assinatura_caminho: caminho ?? "",
+        entregador_id: dados.entregador_id && UUID.test(dados.entregador_id) ? dados.entregador_id : "",
+        entregador_nome: String(dados.entregador_nome ?? "").trim().slice(0, 120),
+        entregador_telefone: String(dados.entregador_telefone ?? "").replace(/\D/g, "").slice(0, 11),
+        entregador_veiculo: String(dados.entregador_veiculo ?? "").trim().slice(0, 60),
       },
     });
     if (error) {
@@ -657,5 +682,24 @@ export async function testarWhatsappOs(empresaId: string, telefone: string): Pro
     if (r.enviado) return sucesso("Mensagem de teste enviada. Confira no celular.");
     if (r.motivo === "nao_configurado") return falha("O WhatsApp da loja ainda está desconectado: falta o Phone Number ID, o modelo ou o token.");
     return falha(`A Meta recusou o envio: ${r.erro ?? "erro desconhecido"}.`);
+  });
+}
+
+/**
+ * Novo prazo combinado com o cliente: o prazo dado na abertura fica guardado
+ * e a OS registra quem recombinou, quando e o motivo (o banco confere o acesso).
+ */
+export async function recombinarPrazoOs(empresaId: string, id: string, dados: { prazo: string; motivo: string }): Promise<ResultadoAcao> {
+  return executar(async () => {
+    if (!UUID.test(id)) return falha("OS inválida.");
+    const ctx = await contexto(empresaId);
+    // "AAAA-MM-DDTHH:MM" no horário de Brasília/Tocantins
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(dados.prazo ?? "")) return falha("Informe a data e a hora do novo prazo.", { prazo: ["Informe a data e a hora."] });
+    const motivo = String(dados.motivo ?? "").trim();
+    if (motivo.length < 3) return falha("Informe o motivo do novo prazo.", { motivo: ["Explique em poucas palavras (ex.: cliente pediu para o dia 18)."] });
+    const { error } = await ctx.supabase.rpc("os_recombinar_prazo", { p_id: id, p_prazo: `${dados.prazo}:00-03:00`, p_motivo: motivo.slice(0, 300) });
+    if (error) return falha(mensagemErro(error));
+    revalidar(empresaId);
+    return sucesso("Novo prazo combinado registrado.");
   });
 }

@@ -50,6 +50,8 @@ export interface OsCartao extends TempoOs, ValoresOs {
   /** OS gerada com a venda (número da venda e forma de entrega). */
   venda_numero?: number | null;
   entrega_forma?: string | null;
+  /** Quantas vezes o prazo foi recombinado com o cliente. */
+  prazo_recombinacoes?: number;
 }
 
 export interface FilaSetor {
@@ -713,7 +715,7 @@ function Cartao({
           </div>
           {entrega && (o.etapa === "fila" || o.etapa === "execucao") ? (
             <p className={cn("text-[11px]", atraso ? "font-semibold text-red-700" : "text-[#5b6170]")}>
-              {o.prazo ? "Prazo" : "Previsão"}: {formatarEntrega(entrega)}
+              {o.prazo_recombinacoes ? "Novo prazo" : o.prazo ? "Prazo" : "Previsão"}: {formatarEntrega(entrega)}
             </p>
           ) : null}
           {pagamento !== "sem_valor" || o.aviso_whatsapp === "enviado" ? (

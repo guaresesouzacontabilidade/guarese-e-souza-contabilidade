@@ -424,14 +424,21 @@
   "publico": "cliente",
   "secao": "Ordens de serviço (esteira de serviços)",
   "titulo": "Ordens de serviço (esteira de serviços) › Entregar",
-  "texto": "o portal mostra o que falta receber (dá para Receber agora), o nome e o documento de quem retirou e, se quiser, a assinatura na tela (com o dedo, no celular, ou o mouse). Em Regras da entrega, a loja pode exigir a assinatura e só entregar com a OS paga (ou deixada a receber). A OS entregue não muda mais (só quem gerencia reabre)."
+  "texto": "o portal mostra o que falta receber (dá para Receber agora), o nome e o documento de quem retirou ou recebeu e, se quiser, a assinatura na tela (com o dedo, no celular, ou o mouse). Em Regras da entrega, a loja pode exigir a assinatura (sem marcar, ela fica opcional) e só entregar com a OS paga (ou deixada a receber). A OS entregue não muda mais (só quem gerencia reabre). - Entregador: quando a forma de entrega leva ao endereço do cliente (moto, caminhão, carro do vendedor), a entrega pede quem entregou — alguém da equipe ou outra pessoa (digite o nome) — e, se quiser, o telefone e o veículo ou placa. Na retirada no balcão é opcional (Informar quem fez a entrega). O entregador aparece na OS, no histórico e na via impressa; se a OS for reaberta, ele sai junto."
+ },
+ {
+  "id": "ordens-de-servico-esteira-de-servicos-novo-prazo-combinado",
+  "publico": "cliente",
+  "secao": "Ordens de serviço (esteira de serviços)",
+  "titulo": "Ordens de serviço (esteira de serviços) › Novo prazo combinado",
+  "texto": "o prazo dado na abertura não muda na edição (o campo fica travado), para a equipe se guiar pelo que foi combinado. Se o cliente pedir outra data, ou se o prazo foi lançado errado, use Novo prazo combinado na página da OS: escolha a nova data e hora e escreva o motivo. A OS passa a mostrar o prazo original (riscado), o novo prazo, quem recombinou, quando e o motivo; a recombinação entra no histórico, e o atraso passa a contar pelo novo prazo. Pode recombinar mais de uma vez (o original da abertura continua guardado). Não vale para OS entregue ou cancelada."
  },
  {
   "id": "ordens-de-servico-esteira-de-servicos-fotos",
   "publico": "cliente",
   "secao": "Ordens de serviço (esteira de serviços)",
   "titulo": "Ordens de serviço (esteira de serviços) › Fotos",
-  "texto": "na página da OS e na bancada, Tirar foto (câmera de trás do celular) ou Escolher — material recebido, durante o serviço, serviço pronto ou retirada. Até 20 por OS; ficam guardadas só para a empresa e servem de prova se houver reclamação."
+  "texto": "na página da OS e na bancada, Tirar foto (câmera de trás do celular) ou Escolher — material recebido, durante o serviço, serviço pronto, retirada ou entrega. Até 20 por OS; ficam guardadas só para a empresa e servem de prova se houver reclamação."
  },
  {
   "id": "ordens-de-servico-esteira-de-servicos-bancada-qr-code",

@@ -66,7 +66,8 @@ function Via({ cliente, d }: { cliente: boolean; d: DadosVia }) {
           </p>
         ) : null}
         <p>
-          <strong>{o.prazo ? "Prazo" : "Previsão"}:</strong> {formatarEntrega(entrega)}
+          <strong>{o.prazo_recombinacoes ? "Novo prazo combinado" : o.prazo ? "Prazo" : "Previsão"}:</strong> {formatarEntrega(entrega)}
+          {o.prazo_recombinacoes && o.prazo_original ? ` (prazo original ${formatarDataHora(o.prazo_original)})` : ""}
         </p>
         {o.prioridade !== "normal" ? (
           <p>
@@ -222,7 +223,16 @@ function Via({ cliente, d }: { cliente: boolean; d: DadosVia }) {
                 Retirado por {o.retirado_por ?? "—"}
                 {o.retirado_documento ? ` (doc. ${o.retirado_documento})` : ""}
               </div>
-              <p className="border-t border-black pt-1 text-center">Retirada em {formatarDataHora(o.entregue_em)}</p>
+              <p className="border-t border-black pt-1 text-center">
+                {o.entregador_nome ? "Entregue" : "Retirada"} em {formatarDataHora(o.entregue_em)}
+                {o.entregador_nome ? (
+                  <>
+                    <br />
+                    Entregador: {o.entregador_nome}
+                    {o.entregador_veiculo ? ` · ${o.entregador_veiculo}` : ""}
+                  </>
+                ) : null}
+              </p>
             </div>
           ) : (
             <div className="mt-8 grid grid-cols-2 gap-6 text-xs">
@@ -256,7 +266,7 @@ function Etiqueta({ d }: { d: DadosVia }) {
           {itens.length > 4 ? <li>+ {itens.length - 4} serviço(s)</li> : null}
         </ul>
         <p className="mt-auto text-[10px]">
-          {o.prazo ? "Prazo" : "Previsão"}: <strong>{formatarEntrega(entrega)}</strong>
+          {o.prazo_recombinacoes ? "Novo prazo" : o.prazo ? "Prazo" : "Previsão"}: <strong>{formatarEntrega(entrega)}</strong>
           {o.prioridade !== "normal" ? <strong className="ml-1 border border-black px-1 uppercase">{PRIORIDADE[o.prioridade]?.rotulo}</strong> : null}
         </p>
       </div>

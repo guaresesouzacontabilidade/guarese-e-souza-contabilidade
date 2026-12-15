@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { AcoesOs } from "@/components/os/acoes-os";
 import { FotosOs } from "@/components/os/fotos-os";
+import { NovoPrazoOs } from "@/components/os/novo-prazo";
 import { RecebimentosOs } from "@/components/os/receber-os";
 import type { PessoaOs, ServicoOs } from "@/components/os/form-os";
 import { envPublico } from "@/lib/env";
@@ -129,6 +130,10 @@ export default async function DetalheOs({ params }: PageProps<"/e/[empresaId]/os
             responsavel_id: o.responsavel_id,
             prazo: o.prazo,
             avisar_whatsapp: o.avisar_whatsapp,
+            // OS da venda: sem isso o formulário não mostra a forma de entrega e o salvar é recusado
+            venda_numero: o.venda_numero,
+            entrega_forma_id: o.entrega_forma_id,
+            entrega_endereco: o.entrega_endereco,
             itens: (itens ?? []).map((i) => ({
               servico_id: i.servico_id,
               descricao: i.descricao,
@@ -384,9 +389,32 @@ export default async function DetalheOs({ params }: PageProps<"/e/[empresaId]/os
               <p className="pt-2">
                 <span className="text-muted-foreground">Responsável:</span> {pessoa?.nome ?? "—"}
               </p>
-              <p>
-                <span className="text-muted-foreground">{o.prazo ? "Prazo combinado" : "Previsão"}:</span> {formatarEntrega(entrega)}
-              </p>
+              {o.prazo_recombinacoes > 0 ? (
+                <div className="space-y-0.5" data-testid="os-prazo-recombinado">
+                  <p>
+                    <span className="text-muted-foreground">Prazo original:</span>{" "}
+                    {o.prazo_original ? <span className="line-through decoration-muted-foreground/60">{formatarDataHora(o.prazo_original)}</span> : "sem prazo combinado (só a previsão)"}
+                  </p>
+                  <p className="font-medium">
+                    <span className="text-muted-foreground">Novo prazo combinado:</span> {formatarEntrega(entrega)}
+                    {o.prazo_recombinacoes > 1 ? <span className="text-xs text-muted-foreground"> ({o.prazo_recombinacoes}ª vez)</span> : null}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Combinado por {o.prazo_recombinado_por_nome ?? "—"}
+                    {o.prazo_recombinado_em ? ` em ${formatarDataHora(o.prazo_recombinado_em)}` : ""}
+                    {o.prazo_recombinado_motivo ? ` · ${o.prazo_recombinado_motivo}` : ""}
+                  </p>
+                </div>
+              ) : (
+                <p>
+                  <span className="text-muted-foreground">{o.prazo ? "Prazo combinado" : "Previsão"}:</span> {formatarEntrega(entrega)}
+                </p>
+              )}
+              {!fechada ? (
+                <div className="pt-1">
+                  <NovoPrazoOs empresaId={empresaId} osId={o.id} prazoAtual={o.prazo} />
+                </div>
+              ) : null}
               {o.prazo && o.previsao ? (
                 <p>
                   <span className="text-muted-foreground">Previsão na abertura:</span> {formatarEntrega(o.previsao)}
@@ -406,6 +434,13 @@ export default async function DetalheOs({ params }: PageProps<"/e/[empresaId]/os
                     {o.retirado_por ? ` · retirado por ${o.retirado_por}` : ""}
                     {o.retirado_documento ? ` (doc. ${o.retirado_documento})` : ""}
                   </p>
+                  {o.entregador_nome ? (
+                    <p data-testid="os-entregador">
+                      <span className="text-muted-foreground">Entregador:</span> {o.entregador_nome}
+                      {o.entregador_veiculo ? ` · ${o.entregador_veiculo}` : ""}
+                      {o.entregador_telefone ? ` · ${formatarTelefone(o.entregador_telefone)}` : ""}
+                    </p>
+                  ) : null}
                   {o.assinatura_caminho ? (
                     // eslint-disable-next-line @next/next/no-img-element -- assinatura privada por link temporário
                     <img src={`/api/os/${empresaId}/assinatura/${o.id}`} alt={`Assinatura de ${o.retirado_por ?? "quem retirou"}`} className="h-20 w-auto rounded border border-border bg-white p-1" data-testid="os-assinatura" />

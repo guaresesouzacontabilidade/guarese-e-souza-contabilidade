@@ -120,6 +120,7 @@ export function FormOs({
   const [prioridade, setPrioridade] = React.useState(inicial?.prioridade ?? "normal");
   const [responsavel, setResponsavel] = React.useState(inicial?.responsavel_id ?? "");
   const [prazo, setPrazo] = React.useState(paraCampo(inicial?.prazo ?? null));
+  const prazoFixo = Boolean(inicial?.id && inicial?.prazo);
   const [descricao, setDescricao] = React.useState(inicial?.descricao ?? "");
   const [observacoes, setObservacoes] = React.useState(inicial?.observacoes ?? "");
   const [avisar, setAvisar] = React.useState(inicial?.avisar_whatsapp ?? true);
@@ -383,7 +384,7 @@ export function FormOs({
             <span>
               Previsão pela fila de hoje: <strong>{previsao ? formatarEntrega(previsao) : "—"}</strong>
             </span>
-            {previsao ? (
+            {previsao && !prazoFixo ? (
               <Button type="button" variante="link" tamanho="sm" onClick={() => setPrazo(paraCampo(previsao))}>
                 Usar como prazo
               </Button>
@@ -391,8 +392,13 @@ export function FormOs({
           </div>
         ) : null}
         <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
-          <Campo rotulo="Prazo combinado com o cliente" htmlFor="os-prazo" ajuda="Opcional. Sem prazo, o atraso é contado pela previsão.">
-            <Input id="os-prazo" type="datetime-local" value={prazo} onChange={(e) => setPrazo(e.target.value)} />
+          {/* O prazo já combinado não muda na edição: o novo vai pelo botão "Novo prazo combinado" da OS */}
+          <Campo
+            rotulo="Prazo combinado com o cliente"
+            htmlFor="os-prazo"
+            ajuda={prazoFixo ? "Já combinado. Para mudar, feche e use \u201cNovo prazo combinado\u201d na OS." : "Opcional. Sem prazo, o atraso é contado pela previsão."}
+          >
+            <Input id="os-prazo" type="datetime-local" value={prazo} onChange={(e) => setPrazo(e.target.value)} disabled={prazoFixo} />
           </Campo>
           <Campo rotulo="Responsável" htmlFor="os-responsavel">
             <Select id="os-responsavel" value={responsavel} onChange={(e) => setResponsavel(e.target.value)}>
