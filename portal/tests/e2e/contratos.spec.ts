@@ -101,10 +101,15 @@ test("contrato pela ficha: gerar, enviar, titular assina, via assinada e aditivo
   await expect(page.getByText(/^a\) Contabilidade/)).toBeVisible();
   await expect(page.getByText("Carta de Responsabilidade da Administração", { exact: false }).first()).toBeVisible();
 
+  // Rascunho: o PDF pode ser refeito com o modelo atual (o botão some depois de enviado)
+  await page.getByRole("button", { name: "Refazer o PDF" }).click();
+  await expect(page.getByText(/PDF refeito/).first()).toBeVisible({ timeout: 60_000 });
+
   // 2. Envia ao cliente
   await page.getByRole("button", { name: "Enviar ao cliente" }).click();
   await page.getByRole("button", { name: "Enviar", exact: true }).click();
   await expect(page.getByText(/Enviado: \d sócio/).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: "Refazer o PDF" })).toHaveCount(0);
 
   // 3. O colaborador vê, mas não assina
   const ctxColab = await browser.newContext();

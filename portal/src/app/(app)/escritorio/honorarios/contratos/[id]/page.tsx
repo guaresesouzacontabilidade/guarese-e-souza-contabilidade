@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { FileDown, Send, Upload } from "lucide-react";
+import { FileDown, RefreshCw, Send, Upload } from "lucide-react";
 import { CabecalhoPagina } from "@/components/ui/pagina";
 import { Alerta } from "@/components/ui/feedback";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CancelarContrato, GerarAditivo, GerarDistrato } from "@/components/honorarios/contratos";
 import { TextoContrato } from "@/components/honorarios/texto-contrato";
 import { exigirHonorarios } from "@/lib/honorarios/acesso";
-import { enviarContrato, publicarViaFinal } from "@/lib/honorarios/acoes-contratos";
+import { enviarContrato, publicarViaFinal, refazerPdfContrato } from "@/lib/honorarios/acoes-contratos";
 import type { Clausula, PartesContrato } from "@/lib/honorarios/contrato";
 import { SITUACOES_CONTRATO, TIPOS_CONTRATO, numeroContrato } from "@/lib/honorarios/contratos-comum";
 import { competenciaAtual, hojeISO, somarMeses } from "@/lib/competencia";
@@ -64,6 +64,11 @@ export default async function Contrato({ params, searchParams }: PageProps<"/esc
             confirmar={{ titulo: "Enviar para o cliente assinar?", descricao: "O sócio titular recebe o aviso no portal e por e-mail, lê e assina. Depois de enviado, o texto não muda (só por aditivo).", textoConfirmar: "Enviar" }}
           >
             <Send /> Enviar ao cliente
+          </BotaoAcao>
+        ) : null}
+        {c.situacao === "rascunho" ? (
+          <BotaoAcao variante="contorno" acao={refazerPdfContrato.bind(null, c.id)}>
+            <RefreshCw /> Refazer o PDF
           </BotaoAcao>
         ) : null}
         {c.situacao === "assinado" && !c.documento_id ? (

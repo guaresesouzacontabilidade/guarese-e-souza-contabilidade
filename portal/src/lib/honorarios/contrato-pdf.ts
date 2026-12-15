@@ -35,6 +35,7 @@ const AREIA = "#8e1018"; // vermelho da Catarinense (faixas)
 const LINHA_TABELA = "#c9d4cc";
 const TEXTO = "#2b2522";
 const CINZA = "#6f6862";
+const MARGEM = 56;
 
 export async function gerarPdfContrato(c: ContratoPdf): Promise<Buffer> {
   const pm = await carregarPdfMake();
@@ -43,7 +44,8 @@ export async function gerarPdfContrato(c: ContratoPdf): Promise<Buffer> {
   const clausulas: Content[] = c.clausulas.flatMap((cl, i) => {
     let paragrafo = 0;
     return [
-      { text: rotuloClausula(i, cl.titulo), bold: true, fontSize: 10.5, color: ESCURO, margin: [0, 12, 0, 4] as [number, number, number, number] },
+      // headlineLevel: o título da cláusula não fica sozinho no pé da página (ver pageBreakBefore)
+      { text: rotuloClausula(i, cl.titulo), bold: true, fontSize: 10.5, color: ESCURO, margin: [0, 12, 0, 4] as [number, number, number, number], headlineLevel: 1 },
       ...cl.paragrafos.map((p, j) => {
         const numerado = j > 0 && !item(p) && cl.paragrafos.filter((x) => !item(x)).length > 1;
         if (numerado) paragrafo += 1;
@@ -94,8 +96,12 @@ export async function gerarPdfContrato(c: ContratoPdf): Promise<Buffer> {
 
   const doc: TDocumentDefinitions = {
     pageSize: "A4",
-    pageMargins: [56, 56, 56, 56],
+    pageMargins: [MARGEM, MARGEM, MARGEM, MARGEM],
     info: { title: `${c.titulo} nº ${c.numero}`, author: c.escritorio.nome },
+    // Título de cláusula no fim da página, sem o texto dela embaixo, passa para a página seguinte
+    // (o rodapé também vem como "nó da página", com posição própria; só vale o que está abaixo do título)
+    pageBreakBefore: (no, consulta) =>
+      no.headlineLevel === 1 && !consulta.getFollowingNodesOnPage().some((n) => n.startPosition.top > no.startPosition.top),
     defaultStyle: { font: "Roboto", fontSize: 10, color: TEXTO, lineHeight: 1.25 },
     background: () => ({ canvas: [{ type: "rect", x: 0, y: 0, w: 595.28, h: 8, color: ESCURO }, { type: "rect", x: 0, y: 8, w: 595.28, h: 3, color: AREIA }] }),
     footer: (pagina: number, total: number) => ({
@@ -126,16 +132,22 @@ export async function gerarPdfContrato(c: ContratoPdf): Promise<Buffer> {
       ...c.preambulo.map((p) => ({ text: p, alignment: "justify" as const, margin: [0, 0, 0, 6] as [number, number, number, number] })),
       { text: "As partes acima identificadas têm entre si justo e contratado o seguinte:", margin: [0, 4, 0, 0] },
       ...clausulas,
-      { text: "E, por estarem de acordo, as partes assinam este instrumento eletronicamente.", margin: [0, 14, 0, 4] },
-      { text: c.localData, margin: [0, 0, 0, 30] },
+      // Fecho, local e data, linhas e nomes das partes sempre juntos na mesma página
       {
-        columns: [
-          { stack: [{ canvas: [{ type: "line", x1: 0, y1: 0, x2: 210, y2: 0, lineWidth: 0.6, lineColor: TEXTO }] }, { text: "CONTRATADA", bold: true, fontSize: 9, margin: [0, 4, 0, 0] }, { text: c.assinaturas.contratada, fontSize: 9 }] },
-          { stack: [{ canvas: [{ type: "line", x1: 0, y1: 0, x2: 210, y2: 0, lineWidth: 0.6, lineColor: TEXTO }] }, { text: "CONTRATANTE", bold: true, fontSize: 9, margin: [0, 4, 0, 0] }, { text: c.assinaturas.contratante, fontSize: 9 }] },
+        unbreakable: true,
+        stack: [
+          { text: "E, por estarem de acordo, as partes assinam este instrumento eletronicamente.", margin: [0, 14, 0, 4] },
+          { text: c.localData, margin: [0, 0, 0, 30] },
+          {
+            columns: [
+              { stack: [{ canvas: [{ type: "line", x1: 0, y1: 0, x2: 210, y2: 0, lineWidth: 0.6, lineColor: TEXTO }] }, { text: "CONTRATADA", bold: true, fontSize: 9, margin: [0, 4, 0, 0] }, { text: c.assinaturas.contratada, fontSize: 9 }] },
+              { stack: [{ canvas: [{ type: "line", x1: 0, y1: 0, x2: 210, y2: 0, lineWidth: 0.6, lineColor: TEXTO }] }, { text: "CONTRATANTE", bold: true, fontSize: 9, margin: [0, 4, 0, 0] }, { text: c.assinaturas.contratante, fontSize: 9 }] },
+            ],
+            columnGap: 30,
+          },
+          { text: "Assinado eletronicamente pelo portal. O registro das assinaturas acompanha a via final.", fontSize: 8, color: CINZA, margin: [0, 10, 0, 0] },
         ],
-        columnGap: 30,
       },
-      { text: "Assinado eletronicamente pelo portal. O registro das assinaturas acompanha a via final.", fontSize: 8, color: CINZA, margin: [0, 10, 0, 0] },
       ...registro,
     ],
   };

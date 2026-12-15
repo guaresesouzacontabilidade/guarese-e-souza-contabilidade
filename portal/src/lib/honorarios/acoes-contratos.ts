@@ -136,6 +136,19 @@ export async function enviarContrato(id: string): Promise<ResultadoAcao> {
     : sucesso("Enviado, mas a empresa não tem sócio titular com acesso ao portal. Convide o titular para ele assinar.");
 }
 
+/** Gera de novo o PDF do rascunho (com o modelo atual); depois de enviado, o arquivo não muda mais. */
+export async function refazerPdfContrato(id: string): Promise<ResultadoAcao> {
+  if (!UUID.test(id)) return falha("Contrato inválido.");
+  const s = await exigirHonorarios();
+  const { data: linha } = await s.supabase.from("honorarios_contratos").select("*").eq("id", id).maybeSingle();
+  if (!linha) return falha("Contrato não encontrado.");
+  if (linha.situacao !== "rascunho") return falha("Só o rascunho pode ter o PDF refeito. Depois de enviado, o texto só muda por aditivo.");
+  const arq = await gerarArquivoEnvio(s.supabase, linha);
+  if ("erro" in arq) return falha(arq.erro);
+  revalidatePath(BASE, "layout");
+  return sucesso(arq.aviso ? `PDF refeito, mas ${arq.aviso}.` : "PDF refeito com o modelo atual.");
+}
+
 export async function cancelarContrato(id: string, _anterior: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
   if (!UUID.test(id)) return falha("Contrato inválido.");
   const s = await exigirHonorarios();
