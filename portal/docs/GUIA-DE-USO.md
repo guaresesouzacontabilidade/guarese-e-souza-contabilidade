@@ -451,6 +451,7 @@ O menu **Financeiro** tem oito telas: **Visão geral**, **Contas a pagar**, **Co
   - **Desfazer renegociação** volta os originais, desde que nenhuma parcela do acordo tenha sido paga (estorne antes, se for o caso).
 - **Caixa e bancos**: contas bancárias, caixa, cartões e maquininhas com os saldos, e as **operações**: transferência entre contas, pagamento de fatura do cartão, aplicação, resgate, repasse da maquininha, compra no cartão, venda na maquininha, empréstimo e estoque. Transferência não é receita nem despesa: não muda o total disponível nem as contas a pagar e a receber.
 - **Conciliação**: importar extratos do banco (OFX ou planilha) e conciliar as movimentações com os títulos.
+  - **Quem confirma**: o escritório e quem tem a permissão **Conciliar** (grupo Financeiro). O cliente empresário já vem podendo **importar** o extrato e ver as sugestões, mas não confirmar; sem a permissão, a tela avisa. Para liberar: **Escritório → Empresas →** a empresa **→ Usuários e permissões →** ⋮ ao lado da pessoa **→ Editar permissões →** marque **Conciliar** e **Salvar permissões**.
 - **Fluxo de caixa**: entradas e saídas realizadas e previstas, por mês.
 - **Relatórios**: saúde financeira, resultado (DRE gerencial), fluxo de caixa e as planilhas de contas a pagar, a receber e inadimplência.
 - **Configurações**: plano de contas (categorias), clientes e fornecedores, centros de custo, projetos, recorrências e aprovação.

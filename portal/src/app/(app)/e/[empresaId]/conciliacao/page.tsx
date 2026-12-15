@@ -98,6 +98,12 @@ export default async function PaginaConciliacao({ params, searchParams }: PagePr
         }
       />
 
+      {!podeExecutar ? (
+        <Alerta tom="info" titulo="Seu acesso não confirma conciliações" className="mb-5">
+          Você pode importar o extrato e ver as sugestões. Quem confirma é o escritório, ou a pessoa que recebeu a permissão <strong>Conciliar</strong> (grupo
+          Financeiro) nos acessos desta empresa. Se quiser conciliar por aqui, peça ao escritório para liberar.
+        </Alerta>
+      ) : null}
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4 [&>*]:min-w-0">
         <Indicador
           rotulo="Pendentes"

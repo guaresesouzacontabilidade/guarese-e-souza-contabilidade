@@ -1145,7 +1145,7 @@
   "publico": "cliente",
   "secao": "Financeiro (quando liberado)",
   "titulo": "Financeiro (quando liberado) › Conciliação",
-  "texto": "importar extratos do banco (OFX ou planilha) e conciliar as movimentações com os títulos."
+  "texto": "importar extratos do banco (OFX ou planilha) e conciliar as movimentações com os títulos. - Quem confirma: o escritório e quem tem a permissão Conciliar (grupo Financeiro). O cliente empresário já vem podendo importar o extrato e ver as sugestões, mas não confirmar; sem a permissão, a tela avisa. Para liberar: Escritório → Empresas → a empresa → Usuários e permissões → ⋮ ao lado da pessoa → Editar permissões → marque Conciliar e Salvar permissões."
  },
  {
   "id": "financeiro-quando-liberado-fluxo-de-caixa",
