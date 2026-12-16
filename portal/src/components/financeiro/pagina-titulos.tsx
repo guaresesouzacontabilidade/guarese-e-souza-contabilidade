@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download, FileUp, Minus, Plus, Receipt, ReceiptText } from "lucide-react";
+import { Download, FileUp, Minus, Plus, Printer, Receipt, ReceiptText } from "lucide-react";
 import type { ContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina, Paginacao, urlCom } from "@/components/ui/pagina";
 import { Button } from "@/components/ui/button";
@@ -128,6 +128,11 @@ export async function PaginaTitulos({ ctx, empresaId, tipo, sp }: { ctx: Context
                 <Button asChild variante="contorno">
                   <a href={exportar("csv")}>
                     <Download /> CSV
+                  </a>
+                </Button>
+                <Button asChild variante="contorno">
+                  <a href={exportar("pdf")} target="_blank" rel="noopener">
+                    <Printer /> PDF para imprimir
                   </a>
                 </Button>
               </>

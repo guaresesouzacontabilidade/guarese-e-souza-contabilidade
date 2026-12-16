@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpenCheck, ChartLine, FileSpreadsheet, FileText, HeartPulse, Scale, Truck } from "lucide-react";
+import { BookOpenCheck, ChartLine, FileSpreadsheet, FileText, HeartPulse, Printer, Scale, Truck } from "lucide-react";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina } from "@/components/ui/pagina";
 import { Badge } from "@/components/ui/badge";
@@ -20,16 +20,18 @@ export default async function RelatoriosFinanceiro({ params }: PageProps<"/e/[em
       titulo: "Resultado e caixa",
       itens: [
         { titulo: "Saúde financeira", descricao: "Resultado, caixa, contas a pagar e a receber — com explicações simples.", href: `${f}/relatorios/saude`, icone: HeartPulse },
-        { titulo: "Resultado (DRE gerencial)", descricao: "Receitas, custos, despesas e lucro pela competência; abra a composição de cada linha.", href: `${f}/relatorios/dre`, icone: Scale },
+        { titulo: "Resultado (DRE gerencial)", descricao: "Receitas, custos, despesas e lucro pelo regime de caixa (o que entrou e saiu); abra a composição de cada linha.", href: `${f}/relatorios/dre`, icone: Scale },
         { titulo: "Fluxo de caixa", descricao: "Entradas e saídas realizadas e previstas, por mês.", href: `${f}/fluxo`, icone: ChartLine },
       ],
     },
     {
-      titulo: "Contas a pagar e a receber (planilhas com os filtros da tela)",
+      titulo: "Contas a pagar e a receber (planilhas e PDF para imprimir)",
       itens: exportar
         ? [
             { titulo: "Contas a pagar em Excel", descricao: "Tudo em aberto, com vencimento, fornecedor, valor original, pago e saldo.", href: `/api/financeiro/exportar?empresa=${empresaId}&formato=xlsx&tipo=pagar&situacao=em_aberto`, icone: FileSpreadsheet, externo: true },
             { titulo: "Contas a receber em Excel", descricao: "Tudo em aberto, com vencimento, cliente, valor original, recebido e saldo.", href: `/api/financeiro/exportar?empresa=${empresaId}&formato=xlsx&tipo=receber&situacao=em_aberto`, icone: FileSpreadsheet, externo: true },
+            { titulo: "Contas a pagar em PDF (imprimir)", descricao: "As contas em aberto com vencimento, fornecedor, valor, pago e saldo, prontas para imprimir.", href: `/api/financeiro/exportar?empresa=${empresaId}&formato=pdf&tipo=pagar&situacao=em_aberto`, icone: Printer, externo: true },
+            { titulo: "Contas a receber em PDF (imprimir)", descricao: "As contas em aberto com vencimento, cliente, valor, recebido e saldo, prontas para imprimir.", href: `/api/financeiro/exportar?empresa=${empresaId}&formato=pdf&tipo=receber&situacao=em_aberto`, icone: Printer, externo: true },
             { titulo: "Inadimplência (vencidos a receber)", descricao: "Os recebimentos vencidos, do mais antigo ao mais novo.", href: `/api/financeiro/exportar?empresa=${empresaId}&formato=xlsx&tipo=receber&situacao=em_aberto&prazo=vencido`, icone: FileSpreadsheet, externo: true },
           ]
         : [],
@@ -68,7 +70,7 @@ export default async function RelatoriosFinanceiro({ params }: PageProps<"/e/[em
                   return (
                     <li key={i.titulo}>
                       {i.externo ? (
-                        <a href={i.href} className={classe}>
+                        <a href={i.href} className={classe} {...(i.href.includes("formato=pdf") ? { target: "_blank", rel: "noopener" } : {})}>
                           {conteudo}
                         </a>
                       ) : (

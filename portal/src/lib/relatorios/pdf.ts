@@ -174,7 +174,7 @@ export async function gerarPdf(cab: Cabecalho, conteudo: Content[]): Promise<Buf
 }
 
 // ------------------------------------------------------------------ blocos
-const moeda = (v: string | number | null | undefined, sinal = false): TableCell => {
+export const moeda = (v: string | number | null | undefined, sinal = false): TableCell => {
   const d = dec(v ?? 0);
   return { text: d.isZero() ? "—" : formatarMoeda(d), alignment: "right", color: sinal && d.lessThan(0) ? COR.vermelho : undefined, noWrap: true };
 };

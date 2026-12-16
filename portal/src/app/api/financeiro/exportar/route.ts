@@ -1,10 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
+import type { Content, TableCell } from "pdfmake/interfaces";
 import { sessaoApi, obterEmpresasDoUsuario } from "@/lib/auth/sessao";
 import { hojeISO } from "@/lib/competencia";
-import { dec } from "@/lib/dinheiro";
+import { dec, formatarMoeda } from "@/lib/dinheiro";
+import { formatarData } from "@/lib/formatos";
+import { montarCabecalho } from "@/lib/relatorios/cabecalho";
+import { COR, gerarPdf, moeda, tabela } from "@/lib/relatorios/pdf";
 import { buscarTudo } from "@/lib/supabase/paginar";
 import { SITUACAO_LANCAMENTO } from "@/lib/rotulos";
-import { aplicarFiltros, colunaData, lerFiltros } from "@/lib/financeiro/filtros-titulos";
+import { aplicarFiltros, colunaData, lerFiltros, type FiltrosTitulos } from "@/lib/financeiro/filtros-titulos";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -15,7 +19,44 @@ function csv(valor: unknown) {
   return /[;"\n\r]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
 }
 
-/** Exporta os lançamentos filtrados em XLSX ou CSV (padrão brasileiro). */
+/** Limite de linhas no PDF (para imprimir); mais que isso, use o Excel. */
+const LIMITE_PDF = 2000;
+
+const ROTULO_SITUACAO: Record<string, string> = {
+  em_aberto: "em aberto",
+  aberto: "em aberto (sem pagamento)",
+  parcial: "pagas em parte",
+  quitado: "liquidadas",
+  cancelado: "canceladas",
+  renegociado: "renegociadas",
+  nao_canceladas: "todas (menos canceladas)",
+  todos: "todas",
+};
+const ROTULO_PRAZO: Record<string, string> = {
+  vencido: "vencidas",
+  hoje: "que vencem hoje",
+  proximos7: "dos próximos 7 dias",
+  proximos30: "dos próximos 30 dias",
+  a_vencer: "a vencer",
+};
+
+/** Filtros em texto, para o subtítulo do PDF. */
+function descreverFiltros(f: FiltrosTitulos, nomes: { contraparte?: string; categoria?: string; centro?: string }) {
+  const partes = [[ROTULO_SITUACAO[f.situacao] ?? "todas", f.prazo ? ROTULO_PRAZO[f.prazo] : null].filter(Boolean).join(", ")];
+  if (f.inicio || f.fim) {
+    const quando = f.por === "competencia" ? "competência" : "vencimento";
+    partes.push(f.inicio && f.fim ? `${quando} de ${formatarData(f.inicio)} a ${formatarData(f.fim)}` : f.inicio ? `${quando} a partir de ${formatarData(f.inicio)}` : `${quando} até ${formatarData(f.fim)}`);
+  }
+  if (f.contraparte) partes.push(nomes.contraparte ?? "um cliente/fornecedor");
+  if (f.categoria) partes.push(`categoria ${nomes.categoria ?? "escolhida"}`);
+  if (f.centro) partes.push(`centro de custo ${nomes.centro ?? "escolhido"}`);
+  if (f.aprovacao === "pendente") partes.push("aguardando aprovação");
+  if (f.revisao === "sugerido") partes.push("a conferir");
+  if (f.busca) partes.push(`busca "${f.busca}"`);
+  return partes.join(" · ");
+}
+
+/** Exporta os lançamentos filtrados em XLSX, CSV ou PDF (para imprimir). */
 export async function GET(req: NextRequest) {
   const s = await sessaoApi();
   if (!s) return new NextResponse("Sessão expirada.", { status: 401 });
@@ -74,7 +115,94 @@ export async function GET(req: NextRequest) {
       l.observacoes ?? "",
     ];
   });
-  const nomeBase = `lancamentos-${(acesso.nome_fantasia ?? acesso.razao_social).normalize("NFD").replace(/[^\w]+/g, "-").slice(0, 40)}-${hoje}`;
+  if (sp.get("formato") === "pdf") {
+    const pagar = f.tipo === "pagar";
+    const receber = f.tipo === "receber";
+    const titulo = pagar ? "Contas a pagar" : receber ? "Contas a receber" : "Contas a pagar e a receber";
+    const primeira = linhas[0];
+    const nomes = {
+      contraparte: (primeira?.contraparte as { nome: string } | null)?.nome,
+      categoria: (primeira?.categoria as { nome: string } | null)?.nome,
+      centro: (primeira?.centro as { nome: string } | null)?.nome,
+    };
+    const lista = linhas.slice(0, LIMITE_PDF);
+    let tValor = dec(0);
+    let tPago = dec(0);
+    let tSaldo = dec(0);
+    let tVencido = dec(0);
+    const corpo: TableCell[][] = lista.map((l) => {
+      const cat = l.categoria as { codigo: string; nome: string } | null;
+      const cp = l.contraparte as { nome: string } | null;
+      const emAberto = ["aberto", "parcial"].includes(l.situacao);
+      const saldo = emAberto ? dec(l.valor_previsto).minus(dec(l.valor_baixado)) : dec(0);
+      const vencido = emAberto && l.data_vencimento < hoje;
+      tValor = tValor.plus(dec(l.valor_previsto));
+      tPago = tPago.plus(dec(l.valor_baixado));
+      tSaldo = tSaldo.plus(saldo);
+      if (vencido) tVencido = tVencido.plus(saldo);
+      const detalhe = [cat?.nome, l.numero_documento ? `doc. ${l.numero_documento}` : null].filter(Boolean).join(" · ");
+      return [
+        { text: formatarData(l.data_vencimento), noWrap: true, color: vencido ? COR.vermelho : undefined, bold: vencido },
+        { stack: [{ text: l.descricao }, ...(detalhe ? [{ text: detalhe, fontSize: 6.5, color: COR.cinza }] : [])] },
+        { text: cp?.nome ?? "—" },
+        moeda(l.valor_previsto),
+        moeda(l.valor_baixado),
+        { ...(moeda(saldo.toFixed(2)) as object), bold: emAberto } as TableCell,
+        {
+          text: [SITUACAO_LANCAMENTO[l.situacao]?.rotulo ?? l.situacao, vencido ? "vencido" : null, l.aprovacao_status === "pendente" ? "aguarda aprovação" : null].filter(Boolean).join(" · "),
+          color: vencido ? COR.vermelho : COR.cinza,
+          fontSize: 6.5,
+        },
+      ];
+    });
+    corpo.push([
+      { text: "Total", bold: true },
+      { text: `${lista.length} ${lista.length === 1 ? "conta" : "contas"}`, bold: true },
+      { text: "" },
+      { ...(moeda(tValor.toFixed(2)) as object), bold: true } as TableCell,
+      { ...(moeda(tPago.toFixed(2)) as object), bold: true } as TableCell,
+      { ...(moeda(tSaldo.toFixed(2)) as object), bold: true } as TableCell,
+      { text: "" },
+    ]);
+    const blocos: Content[] = [
+      {
+        columns: [
+          { width: "*", stack: [{ text: "Em aberto", style: "nota" }, { text: formatarMoeda(tSaldo), bold: true, fontSize: 12 }] },
+          { width: "*", stack: [{ text: "Vencido", style: "nota" }, { text: formatarMoeda(tVencido), bold: true, fontSize: 12, color: tVencido.gt(0) ? COR.vermelho : undefined }] },
+          { width: "*", stack: [{ text: pagar ? "Já pago" : receber ? "Já recebido" : "Pago/recebido", style: "nota" }, { text: formatarMoeda(tPago), bold: true, fontSize: 12 }] },
+          { width: "*", stack: [{ text: "Contas", style: "nota" }, { text: String(lista.length), bold: true, fontSize: 12 }] },
+        ],
+        margin: [0, 0, 0, 10],
+      },
+      tabela(
+        ["Vencimento", "Descrição", pagar ? "Fornecedor" : receber ? "Cliente" : "Cliente/Fornecedor", "Valor", pagar ? "Pago" : receber ? "Recebido" : "Pago/rec.", "Saldo", "Situação"],
+        corpo,
+        [48, "*", 100, 56, 56, 56, 58],
+        { destaques: [corpo.length], fontSize: 7.5, esquerda: [1, 2, 6] },
+      ),
+    ];
+    if (linhas.length > LIMITE_PDF) {
+      blocos.push({ text: `Mostrando as primeiras ${LIMITE_PDF} de ${linhas.length} contas. Para a lista completa, use o Excel.`, style: "nota", margin: [0, 6, 0, 0] });
+    }
+    const cab = await montarCabecalho(s.supabase, empresaId, {
+      titulo,
+      subtitulo: `${descreverFiltros(f, nomes)} — posição em ${formatarData(hoje)}`,
+      situacao: "documento",
+    });
+    const arquivo = await gerarPdf(cab, blocos);
+    const nomePdf = `${pagar ? "contas-a-pagar" : receber ? "contas-a-receber" : "contas"}-${(acesso.nome_fantasia ?? acesso.razao_social).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w]+/g, "-").slice(0, 40)}-${hoje}.pdf`;
+    return new NextResponse(new Uint8Array(arquivo), {
+      headers: {
+        "Content-Type": "application/pdf",
+        // inline: abre no navegador, pronto para imprimir
+        "Content-Disposition": `inline; filename="${nomePdf}"`,
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+
+  const nomeBase = `lancamentos-${(acesso.nome_fantasia ?? acesso.razao_social).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w]+/g, "-").slice(0, 40)}-${hoje}`;
 
   if (sp.get("formato") === "csv") {
     const conteudo = [cabecalho, ...dados]
