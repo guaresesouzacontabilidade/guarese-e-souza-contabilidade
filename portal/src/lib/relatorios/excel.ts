@@ -1,6 +1,7 @@
 import "server-only";
 import ExcelJS from "exceljs";
-import { dec } from "@/lib/dinheiro";
+import { dec, formatarMoeda } from "@/lib/dinheiro";
+import { formatarData } from "@/lib/formatos";
 import { dimensoesImagem } from "@/lib/imagens";
 import { LOGO_ESCRITORIO_PNG } from "@/lib/marca/logo-png";
 import type { ImagemEmbutida } from "@/lib/marca/logos-relatorio";
@@ -94,8 +95,13 @@ export function planilhaDre(wb: ExcelJS.Workbook, info: InfoPlanilha, dre: Resul
   const varios = dre.meses.length > 1;
   cabecalhoPlanilha(ws, info, ["Descrição", ...(varios ? dre.meses.map(rotuloMesCurto) : []), "Total", "% da receita"], [52, ...(varios ? dre.meses.map(() => 15) : []), 16, 12]);
   for (const l of dre.linhas) {
+    const divisao = l.divisao
+      ? dec(l.divisao.periodo).isZero()
+        ? " (todo de vendas antigas)"
+        : ` (vendas do período ${formatarMoeda(l.divisao.periodo)} · vendas antigas ${formatarMoeda(l.divisao.antigas)})`
+      : "";
     const r = ws.addRow([
-      `${l.nivel === 1 ? "    " : ""}${l.rotulo}`,
+      `${l.nivel === 2 ? "        ↳ " : l.nivel === 1 ? "    " : ""}${l.rotulo}${divisao}`,
       ...(varios ? dre.meses.map((m) => num(l.valores[m])) : []),
       num(l.total),
       l.percentual === null ? null : l.percentual / 100,
@@ -104,8 +110,28 @@ export function planilhaDre(wb: ExcelJS.Workbook, info: InfoPlanilha, dre: Resul
       if (i > 1 && i < r.cellCount) c.numFmt = MOEDA;
       if (i === r.cellCount) c.numFmt = "0.0%";
     });
-    if (l.tipo !== "categoria") r.font = { bold: true };
+    if (l.tipo === "forma") r.font = { italic: true, color: { argb: "FF5F6B63" } };
+    else if (l.tipo !== "categoria") r.font = { bold: true };
     if (l.tipo === "total") r.eachCell((c) => (c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: BEGE } }));
+  }
+  ws.addRow([]);
+  ws.addRow([
+    dre.regime === "competencia"
+      ? "Pela competência. Juros, multas, descontos e taxas de pagamentos entram no mês do pagamento."
+      : "Regime de caixa: o que foi recebido e pago no período, na data do pagamento; vendas a prazo e contas em aberto entram quando forem pagas.",
+  ]).font = { italic: true, size: 9 };
+
+  const antigas = dre.recebimentosAntigos ?? [];
+  if (antigas.length) {
+    const va = wb.addWorksheet("Vendas antigas recebidas");
+    cabecalhoPlanilha(va, info, ["Recebido em", "Venda", "Cliente", "Vencimento", "Forma", "Valor"], [14, 44, 30, 14, 24, 15]);
+    for (const a of antigas) {
+      const r = va.addRow([formatarData(a.data), a.descricao, a.cliente ?? "", a.vencimento ? formatarData(a.vencimento) : "", a.forma, num(a.valor)]);
+      r.getCell(6).numFmt = MOEDA;
+    }
+    const t = va.addRow(["Total", "", "", "", "", num(antigas.reduce((s, a) => s.plus(dec(a.valor)), dec(0)).toFixed(2))]);
+    t.font = { bold: true };
+    t.getCell(6).numFmt = MOEDA;
   }
   return ws;
 }

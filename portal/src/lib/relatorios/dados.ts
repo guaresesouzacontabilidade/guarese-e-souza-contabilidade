@@ -2,7 +2,7 @@ import "server-only";
 import type { ContextoEmpresa } from "@/lib/auth/sessao";
 import { somarDias, somarMeses, ultimoDiaDoMes } from "@/lib/competencia";
 import { Decimal, dec, somar } from "@/lib/dinheiro";
-import { composicaoDespesas, montarDre, type LinhaDreBruta, type ResultadoDre } from "./dre";
+import { composicaoDespesas, FORMAS_DRE, montarDre, type LinhaDreBruta, type RecebimentoAntigo, type RegimeDre, type ResultadoDre } from "./dre";
 import { linhasDoModelo, type CategoriaModeloDre, type LinhaModeloDre, type ModeloDre } from "./modelo-dre";
 import { projetarSaldo, resumirFluxo, type LinhaFluxoBruta, type LinhaProjetadaBruta, type Projecao, type ResultadoFluxo } from "./fluxo";
 import { calcularIndicadores, resumoExecutivo, type DadosSaude, type Indicador } from "./indicadores";
@@ -22,25 +22,65 @@ export async function carregarDre(
   inicio: string,
   fim: string,
   filtros: { centro?: string; projeto?: string } = {},
-  opcoes: { modelo?: boolean } = {},
+  /** regime: caixa é o padrão (o que foi recebido e pago); antigas: traz a lista dos recebimentos de vendas antigas. */
+  opcoes: { modelo?: boolean; regime?: RegimeDre; antigas?: boolean } = {},
 ): Promise<ResultadoDre> {
-  const [{ data, error }, modelo] = await Promise.all([
-    supabase.rpc("relatorio_dre_linhas", {
-      p_empresa_id: empresaId,
-      p_inicio: inicio,
-      p_fim: fim,
-      p_centro_custo_id: filtros.centro || undefined,
-      p_projeto_id: filtros.projeto || undefined,
-    }),
+  const regime: RegimeDre = opcoes.regime ?? "caixa";
+  const params = {
+    p_empresa_id: empresaId,
+    p_inicio: inicio,
+    p_fim: fim,
+    p_centro_custo_id: filtros.centro || undefined,
+    p_projeto_id: filtros.projeto || undefined,
+  };
+  const [{ data, error }, modelo, antigas] = await Promise.all([
+    regime === "caixa" ? supabase.rpc("relatorio_dre_linhas_caixa", params) : supabase.rpc("relatorio_dre_linhas", params),
     opcoes.modelo ? carregarModeloDre(supabase, empresaId) : Promise.resolve(null),
+    regime === "caixa" && opcoes.antigas ? carregarRecebimentosAntigos(supabase, empresaId, inicio, fim, filtros) : Promise.resolve(undefined),
   ]);
   if (error) throw new Error(`Não foi possível calcular o resultado: ${error.message}`);
   const brutas = (data ?? []) as LinhaDreBruta[];
   const meses = listaMeses(inicio, fim);
-  const dre = montarDre(brutas, meses);
+  const dre = { ...montarDre(brutas, meses), regime, recebimentosAntigos: antigas };
   // DRE personalizado: muda só a apresentação das linhas; os totais (indicadores) seguem o padrão.
   if (modelo) return { ...dre, linhas: linhasDoModelo(brutas, meses, modelo), personalizado: true };
   return dre;
+}
+
+const TIPOS_RECEITA = ["receita_operacional", "receita_financeira", "outras_receitas"];
+
+/** Recebimentos de vendas antigas no período (regime de caixa), do mais antigo para o mais novo. */
+async function carregarRecebimentosAntigos(
+  supabase: Cliente,
+  empresaId: string,
+  inicio: string,
+  fim: string,
+  filtros: { centro?: string; projeto?: string },
+): Promise<RecebimentoAntigo[]> {
+  const { data, error } = await supabase
+    .rpc("relatorio_dre_composicao_caixa", {
+      p_empresa_id: empresaId,
+      p_inicio: inicio,
+      p_fim: fim,
+      p_tipos: TIPOS_RECEITA,
+      p_centro_custo_id: filtros.centro || undefined,
+      p_projeto_id: filtros.projeto || undefined,
+      p_antiga: true,
+    })
+    .limit(500);
+  if (error) throw new Error(`Não foi possível carregar os recebimentos de vendas antigas: ${error.message}`);
+  return (data ?? [])
+    .filter((r) => r.origem === "baixa")
+    .map((r) => ({
+      data: r.data,
+      descricao: r.descricao,
+      cliente: r.contraparte,
+      vencimento: r.vencimento,
+      forma: FORMAS_DRE[r.forma ?? "outras"] ?? FORMAS_DRE.outras,
+      valor: dec(r.valor).toFixed(2),
+      categoria_id: r.categoria_id,
+      lancamento_id: r.lancamento_id,
+    }));
 }
 
 /** Modelo do DRE da empresa (null quando segue o padrão). */
@@ -118,7 +158,8 @@ export async function carregarPainel(supabase: Cliente, empresaId: string, perio
     carregarFluxo(supabase, empresaId, inicioEvolucao, fimEvolucao),
     carregarProjecao(supabase, empresaId, hoje, 90),
     supabase.rpc("qualidade_dados", { p_empresa_id: empresaId, p_inicio: periodo.inicio, p_fim: periodo.fim }),
-    supabase.rpc("relatorio_dre_composicao", { p_empresa_id: empresaId, p_inicio: periodo.inicio, p_fim: periodo.fim, p_tipos: ["receita_operacional"] }),
+    // Mesmo regime da DRE do painel (caixa): receitas recebidas por cliente
+    supabase.rpc("relatorio_dre_composicao_caixa", { p_empresa_id: empresaId, p_inicio: periodo.inicio, p_fim: periodo.fim, p_tipos: ["receita_operacional"] }),
   ]);
 
   const evolucao = dre12.meses.map((m, i) => {
@@ -159,7 +200,7 @@ export async function carregarPainel(supabase: Cliente, empresaId: string, perio
   // Principais clientes (receitas por contraparte)
   const porCliente = new Map<string, Decimal>();
   for (const r of (receitasPorCliente.data ?? []) as { contraparte: string | null; valor: number; origem: string }[]) {
-    if (r.origem !== "lancamento") continue;
+    if (r.origem !== "baixa") continue;
     const nome = r.contraparte ?? "Vendas sem cliente identificado";
     porCliente.set(nome, (porCliente.get(nome) ?? new Decimal(0)).plus(dec(r.valor)));
   }

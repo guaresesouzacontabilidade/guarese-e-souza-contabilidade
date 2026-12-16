@@ -9760,9 +9760,19 @@ isOneToOne: false
               "ajuste_id": string,"baixa_id": string,"categoria_nome": string,"contraparte": string,"data": string,"descricao": string,"lancamento_id": string,"origem": string,"tipo_categoria": string,"valor": number
             }[]
                            },
+"relatorio_dre_composicao_caixa":
+{ Args: { "p_antiga"?: boolean,"p_categoria_id"?: string,"p_categorias"?: (string)[],"p_centro_custo_id"?: string,"p_empresa_id": string,"p_fim": string,"p_forma"?: string,"p_inicio": string,"p_projeto_id"?: string,"p_tipos": (string)[] }; Returns: {
+              "ajuste_id": string,"antiga": boolean,"baixa_id": string,"categoria_id": string,"categoria_nome": string,"contraparte": string,"data": string,"descricao": string,"forma": string,"lancamento_id": string,"origem": string,"tipo_categoria": string,"valor": number,"vencimento": string
+            }[]
+                           },
 "relatorio_dre_linhas":
 { Args: { "p_centro_custo_id"?: string,"p_empresa_id": string,"p_fim": string,"p_inicio": string,"p_projeto_id"?: string }; Returns: {
               "categoria_codigo": string,"categoria_id": string,"categoria_nome": string,"mes": string,"origem": string,"quantidade": number,"tipo": string,"valor": number
+            }[]
+                           },
+"relatorio_dre_linhas_caixa":
+{ Args: { "p_centro_custo_id"?: string,"p_empresa_id": string,"p_fim": string,"p_inicio": string,"p_projeto_id"?: string }; Returns: {
+              "antiga": boolean,"categoria_codigo": string,"categoria_id": string,"categoria_nome": string,"forma": string,"mes": string,"origem": string,"quantidade": number,"tipo": string,"valor": number
             }[]
                            },
 "relatorio_fluxo_projetado":

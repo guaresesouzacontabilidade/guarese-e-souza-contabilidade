@@ -31,6 +31,10 @@ export async function GET(req: NextRequest) {
   const periodo = lerPeriodo(sp.get("periodo"), hoje);
   const centro = UUID.test(sp.get("centro") ?? "") ? sp.get("centro")! : undefined;
   const projeto = UUID.test(sp.get("projeto") ?? "") ? sp.get("projeto")! : undefined;
+  // DRE pelo regime de caixa (padrão); a competência só para a equipe do escritório
+  const equipe = acesso.papel === "admin" || acesso.papel === "equipe";
+  const regime = equipe && sp.get("regime") === "competencia" ? "competencia" : "caixa";
+  const opcoesDre = { modelo: true, regime, antigas: regime === "caixa" } as const;
   const situacao = await situacaoPeriodo(s.supabase, empresaId, periodo.inicio, periodo.fim);
   const titulo = TITULOS[tipo];
   const empresaNome = acesso.nome_fantasia || acesso.razao_social;
@@ -44,14 +48,14 @@ export async function GET(req: NextRequest) {
         const proximas = (await carregarProjecao(s.supabase, empresaId, hoje, 30)).linhas.filter((l) => l.data <= somarDias(hoje, 30));
         blocos.push(...blocoIndicadores(p.indicadores, p.resumo), ...blocoDre(p.dre, periodo.rotulo), ...blocoProjecao(p.projecao, p.saldoHoje, proximas));
       } else if (tipo === "dre") {
-        blocos.push(...blocoDre(await carregarDre(s.supabase, empresaId, periodo.inicio, periodo.fim, { centro, projeto }, { modelo: true }), periodo.rotulo));
+        blocos.push(...blocoDre(await carregarDre(s.supabase, empresaId, periodo.inicio, periodo.fim, { centro, projeto }, opcoesDre), periodo.rotulo));
       } else {
         const [fluxo, prev] = await Promise.all([carregarFluxo(s.supabase, empresaId, periodo.inicio, periodo.fim), carregarProjecao(s.supabase, empresaId, hoje, 90)]);
         blocos.push(...blocoFluxo(fluxo), ...blocoProjecao(prev.projecao, prev.saldoHoje, prev.linhas.filter((l) => l.data <= somarDias(hoje, 30))));
       }
       const cab = await montarCabecalho(s.supabase, empresaId, {
         titulo,
-        subtitulo: `${periodo.rotulo}${centro || projeto ? " — filtrado por centro de custo/projeto" : ""}`,
+        subtitulo: `${periodo.rotulo}${tipo === "dre" ? (regime === "caixa" ? " — regime de caixa" : " — competência") : ""}${centro || projeto ? " — filtrado por centro de custo/projeto" : ""}`,
         situacao,
       });
       arquivo = await gerarPdf(cab, blocos);
@@ -72,7 +76,7 @@ export async function GET(req: NextRequest) {
         planilhaDre(wb, info, p.dre);
         planilhaProjecao(wb, info, prev.projecao, prev.saldoHoje, prev.linhas);
       } else if (tipo === "dre") {
-        planilhaDre(wb, info, await carregarDre(s.supabase, empresaId, periodo.inicio, periodo.fim, { centro, projeto }, { modelo: true }));
+        planilhaDre(wb, info, await carregarDre(s.supabase, empresaId, periodo.inicio, periodo.fim, { centro, projeto }, opcoesDre));
       } else {
         const [fluxo, prev] = await Promise.all([carregarFluxo(s.supabase, empresaId, periodo.inicio, periodo.fim), carregarProjecao(s.supabase, empresaId, hoje, 90)]);
         planilhaFluxo(wb, info, fluxo);
@@ -86,7 +90,7 @@ export async function GET(req: NextRequest) {
       p_entidade: "relatorios",
       p_entidade_id: empresaId,
       p_empresa_id: empresaId,
-      p_detalhes: { tipo, formato, periodo: periodo.chave },
+      p_detalhes: { tipo, formato, periodo: periodo.chave, ...(tipo === "dre" ? { regime } : {}) },
     });
     const nome = nomeArquivo([tipo === "painel" ? "saude-financeira" : tipo, empresaNome, periodo.chave], formato);
     return new NextResponse(new Uint8Array(arquivo), {

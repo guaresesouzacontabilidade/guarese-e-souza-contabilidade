@@ -150,7 +150,7 @@ export default async function ComparativoRegimes({ params, searchParams }: PageP
   let margemFinanceiro: Decimal | null = null;
   if (ctx.pode("relatorios.ver") || ctx.pode("financeiro.ver")) {
     try {
-      const dre = await carregarDre(ctx.supabase, empresaId, c.meses[0], ultimoDiaDoMes(fim));
+      const dre = await carregarDre(ctx.supabase, empresaId, c.meses[0], ultimoDiaDoMes(fim), {}, { regime: "competencia" });
       const receita = dec(dre.totais.receita_bruta?.total);
       if (receita.gt(0)) margemFinanceiro = dec(dre.totais.resultado_antes_impostos?.total).div(receita).times(100).toDecimalPlaces(1);
     } catch {

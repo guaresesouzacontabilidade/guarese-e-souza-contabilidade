@@ -1,10 +1,13 @@
 import { Decimal, dec } from "@/lib/dinheiro";
 
 /**
- * DRE gerencial (Demonstração do Resultado) por competência, a partir das
- * linhas de `relatorio_dre_linhas`. Valores das linhas vêm positivos; o sinal
- * é dado pelo grupo (receitas somam, deduções/custos/despesas subtraem).
+ * DRE gerencial (Demonstração do Resultado), a partir das linhas de
+ * `relatorio_dre_linhas` (competência) ou `relatorio_dre_linhas_caixa` (caixa).
+ * Valores das linhas vêm positivos; o sinal é dado pelo grupo (receitas
+ * somam, deduções/custos/despesas subtraem). No regime de caixa, as receitas
+ * trazem a forma de recebimento e se o recebimento é de uma venda antiga.
  */
+export type RegimeDre = "caixa" | "competencia";
 export interface LinhaDreBruta {
   mes: string;
   origem: string;
@@ -14,6 +17,34 @@ export interface LinhaDreBruta {
   tipo: string;
   valor: number | string;
   quantidade?: number;
+  /** Regime de caixa: forma de recebimento agrupada (só nas receitas). */
+  forma?: string | null;
+  /** Regime de caixa: recebimento de venda de antes do mês (ou conta importada do sistema anterior). */
+  antiga?: boolean | null;
+}
+
+/** Formas de recebimento agrupadas (mesmas chaves de app.dre_grupo_forma). */
+export const FORMAS_DRE: Record<string, string> = {
+  pix: "PIX",
+  prazo: "Boleto e vendas a prazo",
+  cartao_credito: "Cartão de crédito",
+  cartao_debito: "Cartão de débito",
+  dinheiro: "Dinheiro",
+  transferencia: "Transferência",
+  cheque: "Cheque",
+  outras: "Outras formas",
+};
+
+/** Recebimento de venda antiga (lista que acompanha a DRE de caixa). */
+export interface RecebimentoAntigo {
+  data: string;
+  descricao: string;
+  cliente: string | null;
+  vencimento: string | null;
+  forma: string;
+  valor: string;
+  categoria_id: string;
+  lancamento_id: string | null;
 }
 
 type Grupo = { chave: string; rotulo: string; tipos: string[]; sinal: 1 | -1 };
@@ -44,8 +75,8 @@ export const ESTRUTURA_DRE: (({ tipo: "grupo" } & Grupo) | ({ tipo: "total" } & 
 export interface LinhaDre {
   chave: string;
   rotulo: string;
-  tipo: "grupo" | "categoria" | "total";
-  nivel: 0 | 1;
+  tipo: "grupo" | "categoria" | "forma" | "total";
+  nivel: 0 | 1 | 2;
   destaque?: boolean;
   /** Valores com sinal por mês ("AAAA-MM-01" → "1234.56"). */
   valores: Record<string, string>;
@@ -56,6 +87,10 @@ export interface LinhaDre {
   tipos?: string[];
   /** DRE personalizado: contas que compõem a linha (para ver os lançamentos). */
   categoria_ids?: string[];
+  /** Linha de forma de recebimento (regime de caixa). */
+  forma?: string;
+  /** Quanto da linha é de vendas do período e quanto de vendas antigas (total do período). */
+  divisao?: { periodo: string; antigas: string };
 }
 
 export interface ResultadoDre {
@@ -63,7 +98,51 @@ export interface ResultadoDre {
   linhas: LinhaDre[];
   /** As linhas seguem o modelo personalizado da empresa (os totais seguem o padrão). */
   personalizado?: boolean;
+  regime?: RegimeDre;
+  /** Regime de caixa: os recebimentos de vendas antigas do período (já somados nas formas). */
+  recebimentosAntigos?: RecebimentoAntigo[];
   totais: Record<string, { valores: Record<string, string>; total: string }>;
+}
+
+/**
+ * Linhas de forma de recebimento de uma conta de receita (regime de caixa),
+ * da maior para a menor, com a divisão entre vendas do período e vendas antigas.
+ */
+export function linhasDeForma(
+  brutas: LinhaDreBruta[],
+  meses: string[],
+  chaveConta: string,
+  categoriaId: string,
+  tipos: string[] | undefined,
+  percentual: (v: Decimal) => number | null,
+): LinhaDre[] {
+  const porForma = new Map<string, { valores: Record<string, Decimal>; antigas: Decimal }>();
+  for (const b of brutas) {
+    if (b.categoria_id !== categoriaId || !b.forma) continue;
+    const mes = b.mes.slice(0, 8) + "01";
+    if (!meses.includes(mes)) continue;
+    if (!porForma.has(b.forma)) porForma.set(b.forma, { valores: Object.fromEntries(meses.map((m) => [m, new Decimal(0)])), antigas: new Decimal(0) });
+    const f = porForma.get(b.forma)!;
+    f.valores[mes] = f.valores[mes].plus(dec(b.valor));
+    if (b.antiga) f.antigas = f.antigas.plus(dec(b.valor));
+  }
+  return [...porForma.entries()]
+    .map(([forma, f]) => ({ forma, f, total: meses.reduce((a, m) => a.plus(f.valores[m]), new Decimal(0)) }))
+    .filter((x) => !x.total.isZero())
+    .sort((a, b) => b.total.comparedTo(a.total))
+    .map(({ forma, f, total }) => ({
+      chave: `${chaveConta}:forma:${forma}`,
+      rotulo: FORMAS_DRE[forma] ?? FORMAS_DRE.outras,
+      tipo: "forma" as const,
+      nivel: 2 as const,
+      valores: Object.fromEntries(meses.map((m) => [m, f.valores[m].toFixed(2)])),
+      total: total.toFixed(2),
+      percentual: percentual(total),
+      categoria_id: categoriaId,
+      tipos,
+      forma,
+      divisao: f.antigas.isZero() ? undefined : { periodo: total.minus(f.antigas).toFixed(2), antigas: f.antigas.toFixed(2) },
+    }));
 }
 
 export function montarDre(linhas: LinhaDreBruta[], meses: string[]): ResultadoDre {
@@ -127,6 +206,8 @@ export function montarDre(linhas: LinhaDreBruta[], meses: string[]): ResultadoDr
           categoria_id: c.id,
           tipos: item.tipos,
         });
+        // Regime de caixa: a conta de receita abre por forma de recebimento
+        if (item.sinal === 1) resultado.push(...linhasDeForma(linhas, meses, `${item.chave}:${c.id}`, c.id, item.tipos, percentual));
       }
     } else {
       resultado.push({ chave: item.chave, rotulo: item.rotulo, tipo: "total", nivel: 0, destaque: item.destaque, valores: texto(v), total: total.toFixed(2), percentual: percentual(total) });

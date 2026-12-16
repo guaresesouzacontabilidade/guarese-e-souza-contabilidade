@@ -80,7 +80,7 @@ function Caixa({ titulo, descricao, children, altura = 260 }: { titulo: string; 
 export function GraficoEvolucao({ dados }: { dados: { mes: string; receita: number; gastos: number; resultado: number }[] }) {
   const id = useIdGrafico();
   return (
-    <Caixa titulo="Receitas, gastos e resultado por mês" descricao="Pela competência (mês em que a venda ou a despesa aconteceu).">
+    <Caixa titulo="Receitas, gastos e resultado por mês" descricao="Pelo regime de caixa (mês em que o dinheiro entrou ou saiu).">
       <ComposedChart data={dados.map((d) => ({ ...d, rotulo: mesCurto(d.mes) }))} margin={{ top: 8, right: 8, left: 4, bottom: 0 }}>
         <defs>
           <Degrade id={`${id}-receita`} cor={CORES.receita} />

@@ -1,6 +1,6 @@
 import { Decimal, dec } from "@/lib/dinheiro";
 import { naturezaDoTipo, TIPOS_DRE } from "@/lib/financeiro/plano-contas";
-import { ESTRUTURA_DRE, type LinhaDre, type LinhaDreBruta } from "./dre";
+import { ESTRUTURA_DRE, linhasDeForma, type LinhaDre, type LinhaDreBruta } from "./dre";
 
 /**
  * DRE personalizado pela empresa (tabela dre_modelo_linhas).
@@ -145,6 +145,9 @@ export function linhasDoModelo(brutas: LinhaDreBruta[], meses: string[], modelo:
           categoria_id: c.id,
           tipos: [...TIPOS_DRE],
         });
+        // Regime de caixa: a conta de receita abre por forma de recebimento
+        const tipoConta = brutas.find((b) => b.categoria_id === c.id)?.tipo;
+        if (tipoConta && naturezaDoTipo(tipoConta) === "receita") resultado.push(...linhasDeForma(brutas, meses, `linha:${l.id}:${c.id}`, c.id, [...TIPOS_DRE], percentual));
       }
     } else {
       if (l.oculta && l.chave_padrao !== "resultado_liquido") continue;

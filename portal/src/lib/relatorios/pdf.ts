@@ -213,19 +213,60 @@ export function blocoDre(dre: ResultadoDre, rotuloPeriodo: string): Content[] {
   const destaques: number[] = [];
   const linhas = dre.linhas.map((l, i) => {
     if (l.tipo === "total") destaques.push(i + 1);
-    const negrito = l.tipo !== "categoria";
+    const forma = l.tipo === "forma";
+    const negrito = l.tipo !== "categoria" && !forma;
+    const cor = forma ? COR.cinza : undefined;
+    const divisao = l.divisao
+      ? dec(l.divisao.periodo).isZero()
+        ? "todo de vendas antigas"
+        : `vendas do período ${formatarMoeda(l.divisao.periodo)} · vendas antigas ${formatarMoeda(l.divisao.antigas)}`
+      : null;
     return [
-      { text: l.rotulo, bold: negrito, margin: [l.nivel === 1 ? 10 : 0, 0, 0, 0], fontSize: l.nivel === 1 ? 8 : undefined } as TableCell,
-      ...(varios ? dre.meses.map((m) => ({ ...(moeda(l.valores[m], true) as object), bold: negrito }) as TableCell) : []),
-      { ...(moeda(l.total, true) as object), bold: true } as TableCell,
+      {
+        text: divisao ? [`↳ ${l.rotulo}\n`, { text: divisao, fontSize: 6.5 }] : forma ? `↳ ${l.rotulo}` : l.rotulo,
+        bold: negrito,
+        color: cor,
+        margin: [l.nivel === 2 ? 20 : l.nivel === 1 ? 10 : 0, 0, 0, 0],
+        fontSize: l.nivel === 2 ? 7.5 : l.nivel === 1 ? 8 : undefined,
+      } as TableCell,
+      ...(varios ? dre.meses.map((m) => ({ ...(moeda(l.valores[m], true) as object), bold: negrito, color: cor }) as TableCell) : []),
+      { ...(moeda(l.total, true) as object), bold: !forma, color: cor } as TableCell,
       { text: l.percentual === null ? "" : `${l.percentual.toFixed(1).replace(".", ",")}%`, alignment: "right", color: COR.cinza } as TableCell,
     ];
   });
-  return [
-    { text: "Resultado do período (DRE gerencial)", style: "secao" },
+  const caixa = dre.regime !== "competencia";
+  const blocos: Content[] = [
+    { text: `Resultado do período (DRE gerencial${caixa ? " — regime de caixa" : " — competência"})`, style: "secao" },
     tabela(cab, linhas, ["*", ...(varios ? dre.meses.map(() => "auto") : []), "auto", 42], { destaques, fontSize: varios && dre.meses.length > 3 ? 7.5 : 8.5 }),
-    { text: "Pela competência. Juros, multas, descontos e taxas de pagamentos entram no mês do pagamento.", style: "nota", margin: [0, 4, 0, 0] },
+    {
+      text: caixa
+        ? "Regime de caixa: o que foi recebido e pago no período, na data do pagamento; vendas a prazo e contas em aberto entram quando forem pagas. Juros, multas, descontos e taxas entram no mês do pagamento."
+        : "Pela competência. Juros, multas, descontos e taxas de pagamentos entram no mês do pagamento.",
+      style: "nota",
+      margin: [0, 4, 0, 0],
+    },
   ];
+  const antigas = dre.recebimentosAntigos ?? [];
+  if (antigas.length) {
+    const total = antigas.reduce((t, a) => t.plus(dec(a.valor)), dec(0));
+    blocos.push(
+      { text: `Recebimentos de vendas antigas — ${antigas.length} ${antigas.length === 1 ? "parcela" : "parcelas"}, ${formatarMoeda(total)} (já somados nas receitas acima)`, bold: true, margin: [0, 10, 0, 4] },
+      tabela(
+        ["Recebido em", "Venda", "Cliente", "Vencimento", "Forma", "Valor"],
+        antigas.map((a) => [
+          { text: formatarData(a.data) },
+          { text: a.descricao },
+          { text: a.cliente ?? "—" },
+          { text: a.vencimento ? formatarData(a.vencimento) : "—" },
+          { text: a.forma },
+          moeda(a.valor),
+        ]),
+        ["auto", "*", "*", "auto", "auto", "auto"],
+        { esquerda: [1, 2, 3, 4], fontSize: 7.5 },
+      ),
+    );
+  }
+  return blocos;
 }
 
 export function blocoFluxo(fluxo: ResultadoFluxo): Content[] {

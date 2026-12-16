@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Table, TBody, TFoot, THead, Td, Th, Tr } from "@/components/ui/table";
 import { dec, formatarMoeda } from "@/lib/dinheiro";
 import { cn } from "@/lib/utils";
-import type { ResultadoDre } from "@/lib/relatorios/dre";
+import type { LinhaDre, ResultadoDre } from "@/lib/relatorios/dre";
+import { formatarData } from "@/lib/formatos";
 import { GRUPOS_FLUXO, type ResultadoFluxo } from "@/lib/relatorios/fluxo";
 import { rotuloMesCurto } from "@/lib/relatorios/periodo";
 
@@ -28,6 +29,12 @@ export function TabelaDre({
   ativa?: string | null;
 }) {
   const varios = dre.meses.length > 1;
+  const colunas = (varios ? dre.meses.length : 0) + 3;
+  // Regime de caixa: a lista das vendas antigas recebidas vai logo depois das formas da conta
+  const antigasPorConta = new Map<string, NonNullable<ResultadoDre["recebimentosAntigos"]>>();
+  for (const a of dre.recebimentosAntigos ?? []) antigasPorConta.set(a.categoria_id, [...(antigasPorConta.get(a.categoria_id) ?? []), a]);
+  const fimDaConta = (l: LinhaDre, proxima: LinhaDre | undefined) =>
+    !!l.categoria_id && l.tipo !== "total" && !(proxima?.tipo === "forma" && proxima.categoria_id === l.categoria_id) && antigasPorConta.has(l.categoria_id);
   return (
     <Table className="min-w-[640px]">
       <THead>
@@ -47,20 +54,24 @@ export function TabelaDre({
         </tr>
       </THead>
       <TBody>
-        {dre.linhas.map((l) => {
+        {dre.linhas.map((l, i) => {
           const href = hrefLinha && l.tipo !== "total" ? hrefLinha(l.chave) : null;
           const destaque = l.chave === ativa;
-          return (
+          const forma = l.tipo === "forma";
+          const antigas = fimDaConta(l, dre.linhas[i + 1]) ? antigasPorConta.get(l.categoria_id!)! : null;
+          return [
             <Tr key={l.chave} className={cn(l.tipo === "total" && "bg-muted/60", l.destaque && "bg-bege/70", destaque && "bg-info-bg")}>
               <Td
                 className={cn(
                   "sticky left-0 z-10",
-                  destaque ? "bg-info-bg" : l.destaque ? "bg-bege" : l.tipo === "total" ? "bg-muted" : "bg-card",
+                  destaque ? "bg-info-bg" : l.destaque ? "bg-bege" : l.tipo === "total" ? "bg-muted" : forma ? "bg-muted/40" : "bg-card",
                   l.nivel === 1 && "pl-8 text-sm",
-                  l.tipo !== "categoria" && "font-semibold",
+                  forma && "pl-14 text-sm text-muted-foreground",
+                  l.tipo !== "categoria" && !forma && "font-semibold",
                   l.destaque && "text-titulo",
                 )}
               >
+                {forma ? <span aria-hidden="true">↳ </span> : null}
                 {href ? (
                   <Link href={href} scroll={false} className="hover:underline">
                     {l.rotulo}
@@ -68,23 +79,76 @@ export function TabelaDre({
                 ) : (
                   l.rotulo
                 )}
+                {l.divisao ? (
+                  <span className="block pl-4 text-xs font-normal">
+                    {dec(l.divisao.periodo).isZero()
+                      ? "todo de vendas antigas"
+                      : `vendas do período ${formatarMoeda(l.divisao.periodo)} · vendas antigas ${formatarMoeda(l.divisao.antigas)}`}
+                  </span>
+                ) : null}
               </Td>
               {varios
                 ? dre.meses.map((m) => (
-                    <Td key={m} className="text-right text-sm">
-                      <Dinheiro v={l.valores[m]} sinal forte={l.tipo !== "categoria"} />
+                    <Td key={m} className={cn("text-right text-sm", forma && "bg-muted/40 text-muted-foreground")}>
+                      <Dinheiro v={l.valores[m]} sinal forte={l.tipo !== "categoria" && !forma} />
                     </Td>
                   ))
                 : null}
-              <Td className="text-right">
-                <Dinheiro v={l.total} sinal forte />
+              <Td className={cn("text-right", forma && "bg-muted/40 text-sm")}>
+                <Dinheiro v={l.total} sinal forte={!forma} />
               </Td>
-              <Td className="text-right text-sm text-muted-foreground numero">{l.percentual === null ? "" : `${l.percentual.toFixed(1).replace(".", ",")}%`}</Td>
-            </Tr>
-          );
+              <Td className={cn("text-right text-sm text-muted-foreground numero", forma && "bg-muted/40")}>
+                {l.percentual === null ? "" : `${l.percentual.toFixed(1).replace(".", ",")}%`}
+              </Td>
+            </Tr>,
+            antigas ? <LinhaVendasAntigas key={`${l.chave}:antigas`} antigas={antigas} colunas={colunas} /> : null,
+          ];
         })}
       </TBody>
     </Table>
+  );
+}
+
+/** Lista (abre e fecha) dos recebimentos de vendas antigas de uma conta, na DRE de caixa. */
+function LinhaVendasAntigas({ antigas, colunas }: { antigas: NonNullable<ResultadoDre["recebimentosAntigos"]>; colunas: number }) {
+  const total = antigas.reduce((t, a) => t.plus(dec(a.valor)), dec(0));
+  return (
+    <tr className="border-b bg-alerta-bg/40">
+      <td colSpan={colunas} className="px-3 pb-3 pt-1 sm:pl-14">
+        <details open={antigas.length <= 15}>
+          <summary className="cursor-pointer py-1 text-sm font-semibold">
+            Recebimentos de vendas antigas — {antigas.length} {antigas.length === 1 ? "parcela" : "parcelas"}, {formatarMoeda(total)}{" "}
+            <span className="font-normal text-muted-foreground">(já somados nas formas acima)</span>
+          </summary>
+          <div className="mt-1 overflow-x-auto rounded-md border bg-card">
+            <table className="w-full min-w-[560px] text-xs">
+              <thead>
+                <tr className="border-b text-left text-muted-foreground">
+                  <th className="px-2 py-1.5 font-medium">Recebido em</th>
+                  <th className="px-2 py-1.5 font-medium">Venda</th>
+                  <th className="px-2 py-1.5 font-medium">Cliente</th>
+                  <th className="px-2 py-1.5 font-medium">Vencimento</th>
+                  <th className="px-2 py-1.5 font-medium">Forma</th>
+                  <th className="px-2 py-1.5 text-right font-medium">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {antigas.map((a, i) => (
+                  <tr key={`${a.lancamento_id}-${i}`} className="border-b last:border-0">
+                    <td className="whitespace-nowrap px-2 py-1">{formatarData(a.data)}</td>
+                    <td className="max-w-[16rem] truncate px-2 py-1">{a.descricao}</td>
+                    <td className="max-w-[12rem] truncate px-2 py-1">{a.cliente ?? "—"}</td>
+                    <td className="whitespace-nowrap px-2 py-1">{a.vencimento ? formatarData(a.vencimento) : "—"}</td>
+                    <td className="whitespace-nowrap px-2 py-1">{a.forma}</td>
+                    <td className="whitespace-nowrap px-2 py-1 text-right numero">{formatarMoeda(a.valor)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </td>
+    </tr>
   );
 }
 
