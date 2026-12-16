@@ -18,6 +18,7 @@ import {
 } from "@/lib/rh/dados";
 import { formatarHoras } from "@/lib/escalas/horas";
 import { DIAS_CURTOS } from "@/lib/escalas/tipos";
+import { MODELO_POR_CHAVE } from "@/lib/escalas/modelos";
 
 export const metadata: Metadata = { title: "Funcionários" };
 
@@ -31,7 +32,7 @@ export default async function PaginaFuncionariosRh({
     ctx.supabase
       .from("escala_funcionarios")
       .select(
-        "id, nome, cargo, cargo_id, usuario_id, setor, jornada_semanal, nao_trabalha, domingo_quinzenal, menor_idade, preferencias, ativo",
+        "id, nome, cargo, cargo_id, usuario_id, setor, jornada_semanal, modalidade, nao_trabalha, domingo_quinzenal, menor_idade, preferencias, ativo",
       )
       .eq("empresa_id", empresaId)
       .order("ativo", { ascending: false })
@@ -71,6 +72,7 @@ export default async function PaginaFuncionariosRh({
               {acessos ? (
                 <Th className="hidden md:table-cell">Acesso ao portal</Th>
               ) : null}
+              <Th>Modalidade</Th>
               <Th className="text-right">Jornada</Th>
               <Th className="hidden lg:table-cell">Restrições</Th>
               <Th className="w-24">
@@ -100,6 +102,13 @@ export default async function PaginaFuncionariosRh({
                     )}
                   </Td>
                 ) : null}
+                <Td>
+                  {f.modalidade && f.modalidade in MODELO_POR_CHAVE ? (
+                    <Badge variante="contorno">{MODELO_POR_CHAVE[f.modalidade as keyof typeof MODELO_POR_CHAVE].nome}</Badge>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
+                </Td>
                 <Td className="text-right tabular-nums">
                   {formatarHoras(Number(f.jornada_semanal) * 60)}/sem.
                 </Td>

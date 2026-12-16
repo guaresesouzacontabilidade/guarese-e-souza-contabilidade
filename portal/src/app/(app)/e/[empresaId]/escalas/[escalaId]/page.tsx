@@ -88,7 +88,7 @@ export default async function PaginaEscala({ params }: PageProps<"/e/[empresaId]
   }
 
   const [{ data: funcionarios }, { data: situacao }] = await Promise.all([
-    ctx.supabase.from("escala_funcionarios").select("id, nome, cargo, jornada_semanal, nao_trabalha, domingo_quinzenal, menor_idade, ativo").eq("empresa_id", empresaId).order("nome"),
+    ctx.supabase.from("escala_funcionarios").select("id, nome, cargo, jornada_semanal, nao_trabalha, domingo_quinzenal, menor_idade, ativo, modalidade").eq("empresa_id", empresaId).order("nome"),
     ctx.supabase.rpc("escala_ia_situacao", { p_empresa_id: empresaId }),
   ]);
   const ia = situacao?.[0];

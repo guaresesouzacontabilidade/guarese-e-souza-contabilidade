@@ -2170,13 +2170,13 @@ isOneToOne: false
                   ]
                 },"escala_funcionarios": {
                   Row: {
-                    "ativo": boolean,"cargo": string | null,"cargo_id": string | null,"created_at": string,"criado_por": string | null,"domingo_quinzenal": boolean,"empresa_id": string,"id": string,"jornada_semanal": number,"menor_idade": boolean,"nao_trabalha": (number)[],"nome": string,"preferencias": string | null,"setor": string | null,"updated_at": string,"usuario_id": string | null
+                    "ativo": boolean,"cargo": string | null,"cargo_id": string | null,"created_at": string,"criado_por": string | null,"domingo_quinzenal": boolean,"empresa_id": string,"id": string,"jornada_semanal": number,"menor_idade": boolean,"modalidade": string | null,"nao_trabalha": (number)[],"nome": string,"preferencias": string | null,"setor": string | null,"updated_at": string,"usuario_id": string | null
                   }
                   Insert: {
-                    "ativo"?: boolean,"cargo"?: string | null,"cargo_id"?: string | null,"created_at"?: string,"criado_por"?: string | null,"domingo_quinzenal"?: boolean,"empresa_id": string,"id"?: string,"jornada_semanal"?: number,"menor_idade"?: boolean,"nao_trabalha"?: (number)[],"nome": string,"preferencias"?: string | null,"setor"?: string | null,"updated_at"?: string,"usuario_id"?: string | null
+                    "ativo"?: boolean,"cargo"?: string | null,"cargo_id"?: string | null,"created_at"?: string,"criado_por"?: string | null,"domingo_quinzenal"?: boolean,"empresa_id": string,"id"?: string,"jornada_semanal"?: number,"menor_idade"?: boolean,"modalidade"?: string | null,"nao_trabalha"?: (number)[],"nome": string,"preferencias"?: string | null,"setor"?: string | null,"updated_at"?: string,"usuario_id"?: string | null
                   }
                   Update: {
-                    "ativo"?: boolean,"cargo"?: string | null,"cargo_id"?: string | null,"created_at"?: string,"criado_por"?: string | null,"domingo_quinzenal"?: boolean,"empresa_id"?: string,"id"?: string,"jornada_semanal"?: number,"menor_idade"?: boolean,"nao_trabalha"?: (number)[],"nome"?: string,"preferencias"?: string | null,"setor"?: string | null,"updated_at"?: string,"usuario_id"?: string | null
+                    "ativo"?: boolean,"cargo"?: string | null,"cargo_id"?: string | null,"created_at"?: string,"criado_por"?: string | null,"domingo_quinzenal"?: boolean,"empresa_id"?: string,"id"?: string,"jornada_semanal"?: number,"menor_idade"?: boolean,"modalidade"?: string | null,"nao_trabalha"?: (number)[],"nome"?: string,"preferencias"?: string | null,"setor"?: string | null,"updated_at"?: string,"usuario_id"?: string | null
                   }
                   Relationships: [
                     {

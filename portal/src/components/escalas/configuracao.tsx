@@ -24,6 +24,13 @@ export interface FuncionarioCadastro {
   domingo_quinzenal: boolean;
   menor_idade: boolean;
   ativo: boolean;
+  /** Modalidade de trabalho do cadastro (5x2, 12x36...), quando definida. */
+  modalidade?: string | null;
+}
+
+/** Modalidade do cadastro, se for uma das conhecidas. */
+function modalidadeDoCadastro(f: FuncionarioCadastro): Pessoa["modelo"] | null {
+  return f.modalidade && (CHAVES_MODELO as readonly string[]).includes(f.modalidade) ? (f.modalidade as Pessoa["modelo"]) : null;
 }
 
 type Mudar = (f: (c: ConfigEscala) => ConfigEscala) => void;
@@ -60,7 +67,7 @@ function novaPessoa(f: FuncionarioCadastro, turno: string, i: number): Pessoa {
     naoTrabalha: f.nao_trabalha ?? [],
     domingoQuinzenal: f.domingo_quinzenal,
     menorIdade: f.menor_idade,
-    modelo: "6x1",
+    modelo: modalidadeDoCadastro(f) ?? "6x1",
     turnos: [turno],
     diasTrabalho: [1, 2, 3, 4, 5],
     folgasPreferidas: [],
@@ -83,6 +90,7 @@ export function ConfigPessoas({ config, mudar, funcionarios, empresaId }: { conf
         Number(f.jornada_semanal) !== p.jornadaSemanal ||
         f.domingo_quinzenal !== p.domingoQuinzenal ||
         f.menor_idade !== p.menorIdade ||
+        (modalidadeDoCadastro(f) !== null && modalidadeDoCadastro(f) !== p.modelo) ||
         [...(f.nao_trabalha ?? [])].sort().join() !== [...p.naoTrabalha].sort().join())
     );
   });
@@ -129,7 +137,16 @@ export function ConfigPessoas({ config, mudar, funcionarios, empresaId }: { conf
                 pessoas: c.pessoas.map((p) => {
                   const f = cadastro.get(p.id);
                   return f
-                    ? { ...p, nome: f.nome, cargo: f.cargo, jornadaSemanal: Number(f.jornada_semanal), naoTrabalha: f.nao_trabalha ?? [], domingoQuinzenal: f.domingo_quinzenal, menorIdade: f.menor_idade }
+                    ? {
+                        ...p,
+                        nome: f.nome,
+                        cargo: f.cargo,
+                        jornadaSemanal: Number(f.jornada_semanal),
+                        naoTrabalha: f.nao_trabalha ?? [],
+                        domingoQuinzenal: f.domingo_quinzenal,
+                        menorIdade: f.menor_idade,
+                        modelo: modalidadeDoCadastro(f) ?? p.modelo,
+                      }
                     : p;
                 }),
               }))

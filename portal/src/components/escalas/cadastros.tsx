@@ -7,7 +7,8 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { BotaoAcao, BotaoEnviar, FormularioAcao } from "@/components/ui/acao";
 import { Campo, Checkbox, Input, Select, Textarea } from "@/components/ui/form";
 import { criarEscala, excluirFuncionario, importarColaboradores, salvarFuncionario } from "@/lib/escalas/acoes";
-import { DIAS_CURTOS, ORDEM_SEMANA } from "@/lib/escalas/tipos";
+import { CHAVES_MODELO, DIAS_CURTOS, ORDEM_SEMANA } from "@/lib/escalas/tipos";
+import { JORNADA_SUGERIDA, MODELO_POR_CHAVE } from "@/lib/escalas/modelos";
 
 /** Valor da opção "Novo cargo" no cadastro do funcionário. */
 const NOVO_CARGO = "novo";
@@ -23,6 +24,8 @@ export interface FuncionarioTela {
   menor_idade: boolean;
   preferencias: string | null;
   ativo: boolean;
+  /** Modalidade de trabalho (5x2, 6x1, 12x36...): as escalas novas já montam a pessoa nela. */
+  modalidade?: string | null;
   cargo_id?: string | null;
   usuario_id?: string | null;
 }
@@ -47,6 +50,7 @@ export function DialogoFuncionario({
   const f = funcionario;
   // "Novo cargo": digita o nome ali mesmo (o cargo entra na lista de cargos ao salvar)
   const [cargoNovo, setCargoNovo] = React.useState(false);
+  const jornadaRef = React.useRef<HTMLInputElement>(null);
   return (
     <Dialog
       open={aberto}
@@ -123,8 +127,31 @@ export function DialogoFuncionario({
                 <Campo rotulo="Setor" htmlFor="setor" ajuda="Opcional (ex.: balcão, cozinha).">
                   <Input id="setor" name="setor" defaultValue={f?.setor ?? ""} maxLength={60} />
                 </Campo>
+                <Campo
+                  rotulo="Modalidade de trabalho"
+                  htmlFor="modalidade"
+                  erro={estado.erros?.modalidade}
+                  ajuda="Ex.: 5x2, 6x1 ou 12x36. As escalas novas já montam a pessoa nessa modalidade."
+                >
+                  <Select
+                    id="modalidade"
+                    name="modalidade"
+                    defaultValue={f?.modalidade ?? ""}
+                    onChange={(e) => {
+                      const sugerida = JORNADA_SUGERIDA[e.target.value as keyof typeof JORNADA_SUGERIDA];
+                      if (sugerida && jornadaRef.current) jornadaRef.current.value = String(sugerida);
+                    }}
+                  >
+                    <option value="">Não definida (escolhe na escala)</option>
+                    {CHAVES_MODELO.map((k) => (
+                      <option key={k} value={k}>
+                        {MODELO_POR_CHAVE[k].nome}
+                      </option>
+                    ))}
+                  </Select>
+                </Campo>
                 <Campo rotulo="Jornada do contrato (horas por semana)" htmlFor="jornada_semanal" erro={estado.erros?.jornada_semanal} ajuda="44 é o máximo da lei; jornada parcial vai até 30.">
-                  <Input id="jornada_semanal" name="jornada_semanal" inputMode="decimal" defaultValue={String(f?.jornada_semanal ?? 44).replace(".", ",")} />
+                  <Input ref={jornadaRef} id="jornada_semanal" name="jornada_semanal" inputMode="decimal" defaultValue={String(f?.jornada_semanal ?? 44).replace(".", ",")} />
                 </Campo>
               </div>
               <fieldset className="space-y-2">

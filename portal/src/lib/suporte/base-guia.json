@@ -1383,7 +1383,7 @@
   "publico": "cliente",
   "secao": "Escalas de trabalho (com assistente de IA)",
   "titulo": "Escalas de trabalho (com assistente de IA) › 1. Funcionários",
-  "texto": "(em Gestão de RH → Funcionários): cadastre cada pessoa com nome, cargo, jornada do contrato (44h, 36h, 30h...), os dias em que não trabalha (ex.: estuda no sábado), se tem domingo de folga a cada 15 dias (regra das empregadas mulheres, art. 386 da CLT) e se é menor de 18 anos. Salário e documentos não entram aqui. Se a empresa já usa os Cálculos, o botão Trazer do cadastro de colaboradores copia nome e cargo."
+  "texto": "(em Gestão de RH → Funcionários): cadastre cada pessoa com nome, cargo, modalidade de trabalho (5x2, 6x1, 12x36, 24x48, 4x3, 5x1, 6x2, revezamento, parcial ou personalizada — ao escolher, a jornada sugerida já aparece, ex.: 12x36 → 36h), jornada do contrato (44h, 36h, 30h...), os dias em que não trabalha (ex.: estuda no sábado), se tem domingo de folga a cada 15 dias (regra das empregadas mulheres, art. 386 da CLT) e se é menor de 18 anos. Salário e documentos não entram aqui. Se a empresa já usa os Cálculos, o botão Trazer do cadastro de colaboradores copia nome e cargo."
  },
  {
   "id": "escalas-de-trabalho-com-assistente-de-ia-2-nova-escala",
@@ -1397,7 +1397,7 @@
   "publico": "cliente",
   "secao": "Escalas de trabalho (com assistente de IA)",
   "titulo": "Escalas de trabalho (com assistente de IA) › 3. Ajuste a configuração",
-  "texto": "(no editor): - Turnos e funcionamento: horários de cada turno (entrada, saída e intervalo), dias e horários em que a empresa abre, mínimo de pessoas por turno em cada dia, regras da convenção coletiva (intervalo de 30 minutos, abrir nos feriados, revezamento de 8 horas) e os feriados do estado e do município. - Pessoas e modelos: o modelo de cada pessoa — 5x2, 6x1, 12x36, 24x48, 4x3, 5x1, 6x2, turnos de revezamento, jornada parcial ou personalizada —, o turno, a folga de preferência e a posição no ciclo. Espalhar folgas coloca cada pessoa num dia diferente. - Clique em Salvar e gerar a escala: o portal distribui as folgas respeitando o mínimo de cada turno, no máximo 6 dias seguidos de trabalho e o domingo de folga na vez de cada um."
+  "texto": "(no editor): - Turnos e funcionamento: horários de cada turno (entrada, saída e intervalo), dias e horários em que a empresa abre, mínimo de pessoas por turno em cada dia, regras da convenção coletiva (intervalo de 30 minutos, abrir nos feriados, revezamento de 8 horas) e os feriados do estado e do município. - Pessoas e modelos: o modelo de cada pessoa — 5x2, 6x1, 12x36, 24x48, 4x3, 5x1, 6x2, turnos de revezamento, jornada parcial ou personalizada —, o turno, a folga de preferência e a posição no ciclo. Espalhar folgas coloca cada pessoa num dia diferente. A escala nova já monta cada pessoa na modalidade do cadastro; aqui dá para trocar só naquele mês (ex.: cobrir férias) sem mudar o cadastro. Se mudar a modalidade no cadastro, use Atualizar pessoa(s) com o cadastro numa escala já aberta. - Clique em Salvar e gerar a escala: o portal distribui as folgas respeitando o mínimo de cada turno, no máximo 6 dias seguidos de trabalho e o domingo de folga na vez de cada um."
  },
  {
   "id": "escalas-de-trabalho-com-assistente-de-ia-4-grade-do-mes",

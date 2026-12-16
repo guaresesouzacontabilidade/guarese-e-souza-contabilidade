@@ -11,7 +11,7 @@ import { MODELO_POR_CHAVE } from "./modelos";
 import { criarApelidos } from "./apelidos";
 import { ajusteIaSchema, aplicarAjuste, aplicarSugestao, perguntaAjuste, perguntaSugestao, sugestaoIaSchema, type FuncionarioIa } from "./ia-prompt";
 import { credencialIa, mensagemDeErro, perguntarIa } from "./ia";
-import { configPadrao, configSchema, diasDoMes, gradeSchema, type ConfigEscala, type Grade, type Historico, type Pessoa } from "./tipos";
+import { CHAVES_MODELO, configPadrao, configSchema, diasDoMes, gradeSchema, type ChaveModelo, type ConfigEscala, type Grade, type Historico, type Pessoa } from "./tipos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -52,6 +52,9 @@ export async function salvarFuncionario(empresaId: string, funcionarioId: string
   const jornada = Number(String(fd.get("jornada_semanal") ?? "44").replace(",", "."));
   if (!Number.isFinite(jornada) || jornada <= 0 || jornada > 44) erros.jornada_semanal = ["Entre 1 e 44 horas por semana."];
   const naoTrabalha = fd.getAll("nao_trabalha").map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+  const modalidadeTexto = String(fd.get("modalidade") ?? "");
+  const modalidade = (CHAVES_MODELO as readonly string[]).includes(modalidadeTexto) ? (modalidadeTexto as ChaveModelo) : null;
+  if (modalidadeTexto && !modalidade) erros.modalidade = ["Escolha a modalidade da lista."];
   // Gestão de RH: "Novo cargo" digitado no cadastro (usa o que já existe com o mesmo nome)
   const cargoNovo = fd.get("cargo_id") === "novo" ? texto(fd, "cargo_novo", 80) : null;
   if (fd.get("cargo_id") === "novo" && (!cargoNovo || cargoNovo.length < 2)) erros.cargo_novo = ["Digite o nome do novo cargo."];
@@ -72,6 +75,7 @@ export async function salvarFuncionario(empresaId: string, funcionarioId: string
     cargo: texto(fd, "cargo", 80),
     setor: texto(fd, "setor", 60),
     jornada_semanal: Math.round(jornada * 10) / 10,
+    ...(fd.has("modalidade") ? { modalidade } : {}),
     nao_trabalha: [...new Set(naoTrabalha)].sort(),
     domingo_quinzenal: fd.get("domingo_quinzenal") === "on",
     menor_idade: fd.get("menor_idade") === "on",
@@ -136,6 +140,7 @@ interface LinhaFuncionario {
   nao_trabalha: number[];
   domingo_quinzenal: boolean;
   menor_idade: boolean;
+  modalidade: string | null;
 }
 
 function pessoaDoCadastro(f: LinhaFuncionario, anterior: Pessoa | undefined, turnoPadrao: string, turnos: Set<string>): Pessoa {
@@ -149,7 +154,7 @@ function pessoaDoCadastro(f: LinhaFuncionario, anterior: Pessoa | undefined, tur
         naoTrabalha: [],
         domingoQuinzenal: false,
         menorIdade: false,
-        modelo: "6x1",
+        modelo: "6x1" as ChaveModelo,
         turnos: [turnoPadrao],
         diasTrabalho: [1, 2, 3, 4, 5],
         folgasPreferidas: [],
@@ -163,6 +168,8 @@ function pessoaDoCadastro(f: LinhaFuncionario, anterior: Pessoa | undefined, tur
     naoTrabalha: f.nao_trabalha ?? [],
     domingoQuinzenal: f.domingo_quinzenal,
     menorIdade: f.menor_idade,
+    // A modalidade do cadastro vale para a escala nova (na escala do mês dá para trocar só naquele mês)
+    modelo: f.modalidade && (CHAVES_MODELO as readonly string[]).includes(f.modalidade) ? (f.modalidade as ChaveModelo) : base.modelo,
     turnos: base.turnos.length ? base.turnos : [turnoPadrao],
   };
 }
@@ -192,7 +199,7 @@ export async function criarEscala(empresaId: string, _a: ResultadoAcao, fd: Form
   const copiarDe = String(fd.get("copiar_de") ?? "");
 
   const [{ data: funcionarios }, anterior] = await Promise.all([
-    ctx.supabase.from("escala_funcionarios").select("id, nome, cargo, jornada_semanal, nao_trabalha, domingo_quinzenal, menor_idade").eq("empresa_id", empresaId).eq("ativo", true).order("nome"),
+    ctx.supabase.from("escala_funcionarios").select("id, nome, cargo, jornada_semanal, nao_trabalha, domingo_quinzenal, menor_idade, modalidade").eq("empresa_id", empresaId).eq("ativo", true).order("nome"),
     UUID.test(copiarDe)
       ? ctx.supabase.from("escalas").select("config").eq("id", copiarDe).eq("empresa_id", empresaId).maybeSingle()
       : ctx.supabase.from("escalas").select("config").eq("empresa_id", empresaId).order("competencia", { ascending: false }).limit(1).maybeSingle(),

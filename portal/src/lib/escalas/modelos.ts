@@ -301,6 +301,18 @@ export const MODELO_POR_CHAVE: Record<ChaveModelo, ModeloEscala> = Object.fromEn
   ModeloEscala
 >;
 
+/**
+ * Jornada semanal (horas) sugerida no cadastro ao escolher a modalidade.
+ * Só para as modalidades com jornada de contrato usual; nas outras, fica a que está.
+ */
+export const JORNADA_SUGERIDA: Partial<Record<ChaveModelo, number>> = {
+  "5x2": 44,
+  "6x1": 44,
+  "12x36": 36,
+  revezamento: 36,
+  parcial: 30,
+};
+
 /** Tamanho do ciclo (modelos de ciclo) ou 7 (modelos semanais). */
 export function tamanhoCiclo(m: ModeloEscala) {
   return m.ciclo ? m.ciclo.trabalho + m.ciclo.folga : 7;
