@@ -70,6 +70,7 @@ export default async function PaginaConfigLoja({ params }: PageProps<"/e/[empres
                       permitir_estoque_negativo: cfg.permitir_estoque_negativo,
                       permitir_venda_prazo: cfg.permitir_venda_prazo,
                       desconto_maximo_operador: cfg.desconto_maximo_operador == null ? null : String(cfg.desconto_maximo_operador),
+                      desconto_so_no_total: cfg.desconto_so_no_total,
                       validade_orcamento_dias: cfg.validade_orcamento_dias,
                       mensagem_comprovante: cfg.mensagem_comprovante,
                       conta_dinheiro_id: cfg.conta_dinheiro_id,

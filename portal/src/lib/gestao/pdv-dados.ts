@@ -22,6 +22,8 @@ export interface DadosPdv {
   /** Vendedores ativos (para a comissão); `meu` = ligado a quem está logado. */
   vendedores: { id: string; nome: string; meu: boolean }[];
   vendedorObrigatorio: boolean;
+  /** A empresa dá desconto só no total da venda (sem desconto por produto). */
+  descontoSoNoTotal: boolean;
   /** Formas de pagamento da loja (Pix Sicredi, Crédito InfinitePay...), com as taxas da maquininha. */
   formas: FormaPagamentoCaixa[];
 }
@@ -45,7 +47,7 @@ export async function carregarPdv(supabase: Cliente, empresaId: string, orcament
       .contains("papeis", ["cliente"])
       .order("nome")
       .limit(5000),
-    supabase.from("gestao_config").select("permitir_venda_prazo, balanca_etiqueta, balanca_digitos_codigo, vendedor_obrigatorio").eq("empresa_id", empresaId).maybeSingle(),
+    supabase.from("gestao_config").select("permitir_venda_prazo, balanca_etiqueta, balanca_digitos_codigo, vendedor_obrigatorio, desconto_so_no_total").eq("empresa_id", empresaId).maybeSingle(),
     orcamentoId
       ? supabase
           .from("vendas")
@@ -120,6 +122,7 @@ export async function carregarPdv(supabase: Cliente, empresaId: string, orcament
     // Os ativos e, num orçamento em edição, o vendedor dele mesmo que tenha sido desativado
     vendedores: (vendR.data ?? []).filter((v) => v.ativo || v.id === orcamento?.vendedorId).map((v) => ({ id: v.id, nome: v.nome, meu: Boolean(v.meu) })),
     vendedorObrigatorio: Boolean(cfg?.vendedor_obrigatorio),
+    descontoSoNoTotal: Boolean(cfg?.desconto_so_no_total),
     formas: lerFormasCaixa(formasR.data),
   };
 }

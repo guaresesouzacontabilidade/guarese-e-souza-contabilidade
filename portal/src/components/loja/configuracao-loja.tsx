@@ -15,6 +15,8 @@ export interface ConfigLoja {
   permitir_estoque_negativo: boolean;
   permitir_venda_prazo: boolean;
   desconto_maximo_operador: string | null;
+  /** Desconto só no total da venda e do orçamento (sem desconto por produto). */
+  desconto_so_no_total?: boolean;
   validade_orcamento_dias: number;
   mensagem_comprovante: string | null;
   conta_dinheiro_id: string | null;
@@ -154,6 +156,15 @@ export function FormConfigLoja({
                   <span>
                     Permitir vender sem estoque no sistema
                     <span className="block text-muted-foreground">Útil enquanto o estoque inicial ainda não foi lançado. Depois, deixe desligado.</span>
+                  </span>
+                </label>
+                <label className="flex items-start gap-2 text-sm">
+                  <Checkbox name="desconto_so_no_total" defaultChecked={c?.desconto_so_no_total ?? false} className="mt-0.5" />
+                  <span>
+                    Desconto só no total da venda
+                    <span className="block text-muted-foreground">
+                      Na venda e no orçamento, o desconto é dado num lugar só: no total. Some o campo de desconto de cada produto.
+                    </span>
                   </span>
                 </label>
                 <div className="grid gap-4 sm:grid-cols-2">

@@ -129,6 +129,7 @@ export default async function PaginaAlterarVenda({ params }: PageProps<"/e/[empr
         produtos={dados.produtos}
         clientes={dados.clientes}
         permitirPrazo={dados.permitirPrazo}
+        descontoSoNoTotal={dados.descontoSoNoTotal}
         orcamento={inicial}
         nota={nfe}
         etiqueta={dados.etiqueta}

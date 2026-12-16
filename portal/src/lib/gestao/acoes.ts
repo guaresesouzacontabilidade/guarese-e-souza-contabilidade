@@ -127,6 +127,11 @@ export async function salvarConfiguracaoLoja(empresaId: string, _a: ResultadoAca
   }
   const { error } = await ctx.supabase.rpc("gestao_configurar", { p_empresa_id: empresaId, p_dados: dados as Json });
   if (error) return falha(mensagemErro(error));
+  // Desconto só no total (só vem no formulário da loja completa)
+  if (fd.has("validade_orcamento_dias")) {
+    const { error: e3 } = await ctx.supabase.rpc("gestao_desconto_configurar", { p_empresa_id: empresaId, p_so_no_total: fd.get("desconto_so_no_total") === "on" });
+    if (e3) return falha(mensagemErro(e3));
+  }
   // Etiqueta da balança (só vem no formulário da loja completa)
   if (fd.has("balanca_etiqueta")) {
     const etiqueta = texto(fd, "balanca_etiqueta");

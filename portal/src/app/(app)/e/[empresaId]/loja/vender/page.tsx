@@ -132,6 +132,7 @@ export default async function PaginaVender({ params, searchParams }: PageProps<"
         produtos={dados.produtos}
         clientes={dados.clientes}
         permitirPrazo={dados.permitirPrazo}
+        descontoSoNoTotal={dados.descontoSoNoTotal}
         orcamento={orcamento}
         nota={nfe}
         etiqueta={dados.etiqueta}

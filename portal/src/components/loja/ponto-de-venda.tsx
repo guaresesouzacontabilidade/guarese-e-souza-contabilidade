@@ -190,6 +190,7 @@ export function PontoDeVenda({
   formas = [],
   alteracao = null,
   osVenda = null,
+  descontoSoNoTotal = false,
 }: {
   /** "orcamento": só monta e salva o orçamento (sem caixa, sem pagamento). "alteracao": corrige a venda do dia. */
   modo?: "venda" | "orcamento" | "alteracao";
@@ -214,6 +215,8 @@ export function PontoDeVenda({
   alteracao?: AlteracaoVenda | null;
   /** OS junto com a venda (forma de entrega e serviços); null quando as OS não valem aqui. */
   osVenda?: OsVendaConfig | null;
+  /** A empresa dá desconto só no total: some o desconto de cada produto. */
+  descontoSoNoTotal?: boolean;
 }) {
   const router = useRouter();
   const porId = React.useMemo(() => new Map(produtos.map((p) => [p.id, p])), [produtos]);
@@ -223,7 +226,9 @@ export function PontoDeVenda({
     (orcamento?.itens ?? []).flatMap((i) => {
       const p = porId.get(i.produto_id);
       if (!p) return [];
-      return [{ chave: novaChave(), produto: p, pecas: i.pecas ? formatarQuantidade(i.pecas, 3) : "", comprimento: i.comprimento_m ? formatarQuantidade(i.comprimento_m, 3) : "", quantidade: i.pecas ? "" : formatarQuantidade(i.quantidade), preco: BR(i.preco_unitario), desconto: Number(i.desconto) ? { modo: "reais", texto: BR(i.desconto) } : SEM_DESCONTO, bruto: "" }];
+      // Desconto só no total: o desconto que o item tinha passa para o total (abaixo)
+      const descontoItem: Desconto = !descontoSoNoTotal && Number(i.desconto) ? { modo: "reais", texto: BR(i.desconto) } : SEM_DESCONTO;
+      return [{ chave: novaChave(), produto: p, pecas: i.pecas ? formatarQuantidade(i.pecas, 3) : "", comprimento: i.comprimento_m ? formatarQuantidade(i.comprimento_m, 3) : "", quantidade: i.pecas ? "" : formatarQuantidade(i.quantidade), preco: BR(i.preco_unitario), desconto: descontoItem, bruto: "" }];
     }),
   );
   const [cliente, setCliente] = React.useState<ClientePdv | null>(orcamento?.cliente ?? null);
@@ -234,7 +239,11 @@ export function PontoDeVenda({
   const soOrcamento = modo === "orcamento";
   const alterando = modo === "alteracao" && alteracao !== null;
   const [motivo, setMotivo] = React.useState("");
-  const [desconto, setDesconto] = React.useState<Desconto>(orcamento && Number(orcamento.desconto) ? { modo: "reais", texto: BR(orcamento.desconto) } : SEM_DESCONTO);
+  const [desconto, setDesconto] = React.useState<Desconto>(() => {
+    if (!orcamento) return SEM_DESCONTO;
+    const total = (descontoSoNoTotal ? orcamento.itens.reduce((s, i) => s.plus(new Decimal(i.desconto || 0)), new Decimal(orcamento.desconto || 0)) : new Decimal(orcamento.desconto || 0)).toDecimalPlaces(2);
+    return total.gt(0) ? { modo: "reais", texto: BR(total.toFixed(2)) } : SEM_DESCONTO;
+  });
   const [frete, setFrete] = React.useState(orcamento && Number(orcamento.frete) ? BR(orcamento.frete) : "");
   const [observacao, setObservacao] = React.useState(orcamento?.observacao ?? "");
   const [entrega, setEntrega] = React.useState(orcamento?.entrega ?? "");
@@ -309,11 +318,19 @@ export function PontoDeVenda({
         comprimento: modo === "direto" ? "" : p.comprimento_m ? formatarQuantidade(p.comprimento_m, 3) : "",
         quantidade: pesado ? pesado.quantidade : pesar ? "" : modo === "direto" ? "1" : "",
         preco: BR(p.valor_unitario),
-        desconto: pesado?.desconto ? { modo: "reais", texto: pesado.desconto } : SEM_DESCONTO,
+        desconto: pesado?.desconto && !descontoSoNoTotal ? { modo: "reais", texto: pesado.desconto } : SEM_DESCONTO,
         bruto: "",
         daEtiqueta: Boolean(pesado),
       },
     ]);
+    // Desconto só no total: o acerto de centavos da etiqueta da balança vai para o desconto do total
+    if (pesado?.desconto && descontoSoNoTotal) {
+      const extra = lerValorBR(pesado.desconto) ?? new Decimal(0);
+      setDesconto((d) => {
+        const atual = descontoEmReais(subtotal, d);
+        return { modo: "reais", texto: BR(atual.plus(extra).toFixed(2)) };
+      });
+    }
     setBusca("");
     if (pesar) {
       // Produto por quilo: lê a balança (se conectada) ou deixa o cursor no peso
@@ -720,9 +737,11 @@ export function PontoDeVenda({
                         <Campo rotulo={`Preço por ${un(l.produto.unidade)}`} htmlFor={`v-${l.chave}`}>
                           <Input id={`v-${l.chave}`} inputMode="decimal" value={l.preco} onChange={(e) => atualizarLinha(l.chave, "preco", e.target.value)} />
                         </Campo>
-                        <Campo rotulo="Desconto" htmlFor={`d-${l.chave}`}>
-                          <CampoDesconto id={`d-${l.chave}`} valor={l.desconto} base={brutoDaLinha(l)} aoMudar={(d) => mudarDescontoLinha(l.chave, d)} />
-                        </Campo>
+                        {descontoSoNoTotal ? null : (
+                          <Campo rotulo="Desconto" htmlFor={`d-${l.chave}`}>
+                            <CampoDesconto id={`d-${l.chave}`} valor={l.desconto} base={brutoDaLinha(l)} aoMudar={(d) => mudarDescontoLinha(l.chave, d)} />
+                          </Campo>
+                        )}
                       </div>
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                         <span className="text-muted-foreground">

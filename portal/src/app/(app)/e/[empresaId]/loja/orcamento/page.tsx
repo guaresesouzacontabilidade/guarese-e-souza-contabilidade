@@ -71,6 +71,7 @@ export default async function PaginaOrcamento({ params, searchParams }: PageProp
         produtos={dados.produtos}
         clientes={dados.clientes}
         permitirPrazo={false}
+        descontoSoNoTotal={dados.descontoSoNoTotal}
         orcamento={orcamento}
         nota={SEM_NOTA}
         etiqueta={dados.etiqueta}

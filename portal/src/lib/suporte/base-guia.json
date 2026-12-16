@@ -1992,7 +1992,7 @@
   "publico": "equipe",
   "secao": "Gestão da loja (ligar para um cliente)",
   "titulo": "Gestão da loja (ligar para um cliente)",
-  "texto": "No menu da empresa → Gestão da loja (ou Loja → Configurações): marque Gestão da loja ligada, escolha como a empresa emite nota e salve. O portal cria o plano de contas, se faltar, e as contas Caixa da loja, Banco (PIX e transferências) e Maquininha de cartão no Financeiro. Ajuste se a empresa vende a prazo, o desconto máximo do vendedor, a validade dos orçamentos e a mensagem do comprovante. Depois, cadastre os produtos com o cliente (NCM e unidade conferidos pelo escritório) e lance o estoque inicial (Entrada ou Inventário). As vendas aparecem no Financeiro com origem \"venda\", prontas para a conciliação e o fechamento."
+  "texto": "No menu da empresa → Gestão da loja (ou Loja → Configurações): marque Gestão da loja ligada, escolha como a empresa emite nota e salve. O portal cria o plano de contas, se faltar, e as contas Caixa da loja, Banco (PIX e transferências) e Maquininha de cartão no Financeiro. Ajuste se a empresa vende a prazo, o desconto máximo do vendedor, a validade dos orçamentos e a mensagem do comprovante. Marque Desconto só no total da venda para o desconto ficar num lugar só: na venda e no orçamento some o desconto de cada produto e fica só o do total (em R$ ou %). Orçamento antigo com desconto nos produtos, ao ser aberto, já vem com esse desconto somado no total. Depois, cadastre os produtos com o cliente (NCM e unidade conferidos pelo escritório) e lance o estoque inicial (Entrada ou Inventário). As vendas aparecem no Financeiro com origem \"venda\", prontas para a conciliação e o fechamento."
  },
  {
   "id": "maquininhas-da-carteira-formato-novo",
