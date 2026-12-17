@@ -34,6 +34,7 @@ export interface CteDisponivel {
 }
 
 const placa = (p: string) => (/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3)}` : p);
+const cep = (c: string) => (/^\d{8}$/.test(c) ? `${c.slice(0, 5)}-${c.slice(5)}` : c);
 const peso = (n: number | string) => `${Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 4 })} kg`;
 /** Valor digitado no padrão brasileiro ("92.500,00") no formato do banco ("92500.00"). */
 const valorBanco = (t: string) => {
@@ -342,8 +343,8 @@ export function NovoMdfe({
         ) : (
           <p className="text-sm text-muted-foreground">Escolha os CT-e para ver os estados da viagem.</p>
         )}
-        <Campo rotulo="Início previsto da viagem" htmlFor="inicio" ajuda="Opcional. Hora do local de carregamento.">
-          <Input id="inicio" type="datetime-local" value={inicio} onChange={(e) => setInicio(e.target.value)} className="max-w-xs" />
+        <Campo rotulo="Início previsto da viagem" htmlFor="inicio" className="max-w-xs" ajuda="Opcional. Hora do local de carregamento.">
+          <Input id="inicio" type="datetime-local" value={inicio} onChange={(e) => setInicio(e.target.value)} />
         </Campo>
       </section>
 
@@ -463,7 +464,7 @@ export function ResumoPrevia({ previa }: { previa: PreviaMdfe }) {
           ],
         ] as [string, React.ReactNode][])
       : []),
-    ...(d.produto.lotacao ? ([["Lotação", `CEP ${d.produto.lotacao.cepCarregamento} → CEP ${d.produto.lotacao.cepDescarga}`]] as [string, React.ReactNode][]) : []),
+    ...(d.produto.lotacao ? ([["Lotação", `CEP ${cep(d.produto.lotacao.cepCarregamento)} → CEP ${cep(d.produto.lotacao.cepDescarga)}`]] as [string, React.ReactNode][]) : []),
   ];
   return (
     <div className="space-y-3 text-sm">

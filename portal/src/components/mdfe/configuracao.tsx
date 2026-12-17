@@ -34,7 +34,7 @@ export function FormConfiguracaoMdfe({ empresaId, cfg, estabelecimentos }: { emp
   const [ambiente, setAmbiente] = React.useState(cfg.ambiente);
   const [recebimento, setRecebimento] = React.useState<string>(cfg.recebimento_tipo ?? "");
   return (
-    <FormularioAcao acao={salvarConfiguracaoMdfe.bind(null, empresaId)} className="space-y-5">
+    <FormularioAcao acao={salvarConfiguracaoMdfe.bind(null, empresaId)} manterAoErrar className="space-y-5">
       {({ estado, pendente }) => {
         const e = estado.erros ?? {};
         return (

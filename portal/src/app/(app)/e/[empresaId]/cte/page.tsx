@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Calculator, PlugZap, Plus, Route, Settings2 } from "lucide-react";
+import { Calculator, MapPinned, PlugZap, Plus, Route, Settings2 } from "lucide-react";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina, Indicador } from "@/components/ui/pagina";
 import { Alerta, EstadoVazio } from "@/components/ui/feedback";
@@ -59,6 +59,11 @@ export default async function ListaCte({ params, searchParams }: PageProps<"/e/[
         acoes={
           <>
             <SeletorCompetencia valor={comp.slice(0, 7)} opcoes={listaCompetencias(24, 0)} rotulo="Mês" />
+            <Button asChild variante="contorno">
+              <Link href={`/e/${empresaId}/mdfe`}>
+                <MapPinned /> MDF-e da viagem
+              </Link>
+            </Button>
             {configurar ? (
               <Button asChild variante="contorno">
                 <Link href={`${base}/configuracao`}>

@@ -56,7 +56,7 @@ function FormVeiculo({ empresaId, veiculo, aoSalvar }: { empresaId: string; veic
   const [tipo, setTipo] = React.useState(veiculo?.tipo ?? "cavalo");
   const carreta = tipo === "carreta";
   return (
-    <FormularioAcao acao={salvarVeiculoMdfe.bind(null, empresaId, veiculo?.id ?? null)} aoSucesso={aoSalvar} className="space-y-4">
+    <FormularioAcao acao={salvarVeiculoMdfe.bind(null, empresaId, veiculo?.id ?? null)} aoSucesso={aoSalvar} manterAoErrar className="space-y-4">
       {({ estado, pendente }) => {
         const e = estado.erros ?? {};
         return (
@@ -209,7 +209,7 @@ export function VeiculosMdfe({ empresaId, veiculos }: { empresaId: string; veicu
 
 function FormMotorista({ empresaId, motorista, aoSalvar }: { empresaId: string; motorista?: MotoristaCadastro; aoSalvar: () => void }) {
   return (
-    <FormularioAcao acao={salvarMotorista.bind(null, empresaId, motorista?.id ?? null)} aoSucesso={aoSalvar} className="space-y-4">
+    <FormularioAcao acao={salvarMotorista.bind(null, empresaId, motorista?.id ?? null)} aoSucesso={aoSalvar} manterAoErrar className="space-y-4">
       {({ estado, pendente }) => {
         const e = estado.erros ?? {};
         return (

@@ -75,7 +75,7 @@ export interface EntradaMdfe extends DadosMdfe {
 
 /** Tipo de carga (Resolução ANTT 5.849/2019 e NT 2025.001) */
 export const TIPOS_CARGA: { valor: string; rotulo: string }[] = [
-  { valor: "01", rotulo: "Granel sólido (grãos, minério...)" },
+  { valor: "01", rotulo: "Granel sólido" },
   { valor: "02", rotulo: "Granel líquido" },
   { valor: "03", rotulo: "Frigorificada" },
   { valor: "04", rotulo: "Conteinerizada" },
@@ -152,30 +152,46 @@ export function percursoValido(inicio: string, fim: string, percurso: string[]):
   return true;
 }
 
+/** Centro aproximado de cada estado (latitude, longitude), para escolher entre caminhos do mesmo tamanho. */
+const CENTRO: Record<string, [number, number]> = {
+  AC: [-9.0, -70.5], AL: [-9.6, -36.6], AM: [-4.0, -63.0], AP: [1.0, -52.0], BA: [-12.5, -41.7], CE: [-5.2, -39.5], DF: [-15.8, -47.9],
+  ES: [-19.6, -40.5], GO: [-16.0, -49.6], MA: [-5.0, -45.3], MG: [-18.5, -44.5], MS: [-20.5, -54.8], MT: [-13.0, -56.0], PA: [-4.0, -52.5],
+  PB: [-7.1, -36.7], PE: [-8.4, -37.9], PI: [-7.7, -42.7], PR: [-24.6, -51.6], RJ: [-22.3, -42.7], RN: [-5.8, -36.6], RO: [-10.9, -63.0],
+  RR: [2.0, -61.4], RS: [-29.7, -53.2], SC: [-27.2, -50.5], SE: [-10.6, -37.4], SP: [-22.3, -48.6], TO: [-10.2, -48.3],
+};
+const distancia = (a: string, b: string) => Math.hypot(CENTRO[a][0] - CENTRO[b][0], CENTRO[a][1] - CENTRO[b][1]);
+
 /**
- * Sugestão de percurso: o caminho com menos estados (pelas divisas), sem o
- * DF quando há outro caminho do mesmo tamanho. O motorista confere: a rota
- * real pode passar por outros estados.
+ * Sugestão de percurso: entre os caminhos com menos estados (pelas divisas),
+ * o mais curto no mapa (ex.: de TO para MG passa por GO, não pela BA). O
+ * motorista confere: a rota real pode passar por outros estados.
  */
 export function sugerirPercurso(inicio: string, fim: string): string[] {
   if (inicio === fim || !DIVISAS[inicio] || !DIVISAS[fim]) return [];
-  const anterior = new Map<string, string | null>([[inicio, null]]);
-  let fila = [inicio];
-  while (fila.length && !anterior.has(fim)) {
+  // Distância (em estados) até o destino, de trás para a frente
+  const passos = new Map<string, number>([[fim, 0]]);
+  let fila = [fim];
+  while (fila.length) {
     const proxima: string[] = [];
     for (const uf of fila) {
-      // DF por último: só entra no caminho se não houver outro do mesmo tamanho
-      const vizinhos = [...DIVISAS[uf]].sort((a, b) => (a === "DF" ? 1 : 0) - (b === "DF" ? 1 : 0));
-      for (const v of vizinhos) {
-        if (anterior.has(v)) continue;
-        anterior.set(v, uf);
+      for (const v of DIVISAS[uf]) {
+        if (passos.has(v)) continue;
+        passos.set(v, passos.get(uf)! + 1);
         proxima.push(v);
       }
     }
     fila = proxima;
   }
-  if (!anterior.has(fim)) return [];
-  const caminho: string[] = [];
-  for (let uf = anterior.get(fim); uf && uf !== inicio; uf = anterior.get(uf)) caminho.unshift(uf);
-  return caminho;
+  if (!passos.has(inicio)) return [];
+  // Todos os caminhos mínimos (poucos: o mapa é pequeno), escolhendo o mais curto no mapa
+  let melhor: { caminho: string[]; custo: number } | null = null;
+  const andar = (uf: string, caminho: string[], custo: number) => {
+    if (uf === fim) {
+      if (!melhor || custo < melhor.custo) melhor = { caminho: caminho.slice(1, -1), custo };
+      return;
+    }
+    for (const v of DIVISAS[uf]) if (passos.get(v) === passos.get(uf)! - 1) andar(v, [...caminho, v], custo + distancia(uf, v));
+  };
+  andar(inicio, [inicio], 0);
+  return (melhor as { caminho: string[] } | null)?.caminho ?? [];
 }

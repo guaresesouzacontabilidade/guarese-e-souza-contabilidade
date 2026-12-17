@@ -392,7 +392,7 @@ Modalidade da gestão para quem vende soja, milho e outros grãos e só precisa 
 4. **Emitir NF-e**: abre a nota já preenchida com o comprador, a quantidade pelo **peso líquido**, o preço, o frete, a transportadora, a placa e o RNTRC, e a pesagem nas informações complementares. Confira a operação e o pagamento e envie. A ordem fica **Com NF-e** e não muda mais (se a nota for cancelada ou descartada, a ordem pode ser corrigida e ganhar outra nota).
 - **Cancelar ordem**: com o motivo; o número continua reservado e o PDF passa a sair com a marca "CANCELADA". Ordem com NF-e válida não é cancelada (cancele a nota antes).
 - **Quem pode**: quem tem a permissão **Emitir nota de produto** (ex.: o operador da balança).
-- A ordem é um **controle interno**: não substitui a NF-e nem os documentos do transporte. Quem transporta a própria carga em MT precisa do **MDF-e** (não emitido pelo portal); quem presta frete para terceiros, do **CT-e** (veja abaixo).
+- A ordem é um **controle interno**: não substitui a NF-e nem os documentos do transporte. Quem transporta a própria carga em MT precisa do **MDF-e** de carga própria (ainda não emitido pelo portal); quem presta frete para terceiros, do **CT-e** e do **MDF-e** da transportadora (veja abaixo).
 - **Emitir CT-e** (empresa que também transporta, com o CT-e configurado): abre o CT-e com o comprador como destinatário, quem paga o frete pela modalidade da ordem, a NF-e da ordem, o produto, o **peso da balança** e a placa nas observações. Transporte próprio (quem vende leva a própria mercadoria) não precisa de CT-e.
 
 ### Emitir CT-e (frete — transportadoras)
@@ -406,6 +406,19 @@ Para transportadoras com a emissão configurada pelo escritório (menu **Emitir 
 - **Cancelar CT-e**: em regra até 7 dias depois da autorização e antes do início do transporte, com o motivo (15 a 255 letras).
 - **Carta de correção**: no CT-e ela é **campo a campo**: escolha o campo (observações, produto predominante, outras características, valor da carga ou RNTRC) e o valor certo. Não corrige valores do frete, impostos, partes nem datas.
 - **Emissão desconectada**: enquanto o escritório não liga a emissão (certificado digital e credenciamento na SEFAZ), o formulário abre em **modo de conferência**: calcula o frete e não envia nada.
+- **Quem pode**: quem tem a permissão **Emitir CT-e** (o empresário, por padrão).
+
+### MDF-e (manifesto da viagem — transportadoras)
+Menu **MDF-e (manifesto)** (ou o botão **MDF-e da viagem** na tela do CT-e). O MDF-e é o documento que acompanha o caminhão: junta os CT-e da viagem, o caminhão, as carretas e o motorista (modelo 58, leiaute 3.00b, autorizado pela SEFAZ Virtual do RS para todos os estados).
+1. **Caminhões e motoristas** (uma vez): cadastre o caminhão (cavalo, truck ou toco) e as carretas com placa, RENAVAM, **tara**, capacidade, tipo de carroceria e UF, como no documento do veículo (CRLV); e os motoristas com nome e **CPF**. O veículo é o mesmo da Rentabilidade da frota. A lista mostra **Pronto** ou o que falta em cada veículo.
+2. **Novo MDF-e**: marque os **CT-e autorizados** da viagem (só aparecem os que ainda não estão em outro MDF-e aberto), escolha o caminhão, até 3 carretas e o motorista. O portal monta os municípios de carregamento e de descarga, o peso e o valor da carga. Um MDF-e tem **um estado de carregamento e um de descarga**: CT-e para estados diferentes vão em MDF-e separados.
+3. **Percurso**: o portal sugere os estados do caminho pelas divisas (ex.: de TO para MG, passando por GO). Confira com o motorista; tire ou acrescente estados na ordem da viagem.
+4. **Carga e seguro**: tipo de carga, produto predominante (vem do CT-e) e o número da **averbação** do seguro (a seguradora dá ao averbar cada CT-e). Com **um só CT-e** (carga lotação), a SEFAZ também pede o **NCM** do produto, os **CEPs** de carregamento e descarga (vêm do remetente e do destinatário, se ficarem em branco) e se o frete é pago **à vista ou a prazo**.
+5. **Conferir e emitir**: o portal mostra o resumo da viagem e a **Prévia do DAMDFE**; confirme para enviar. Autorizado, imprima o **DAMDFE** para o motorista levar.
+- **Encerrar viagem**: quando a carga for entregue, abra o MDF-e e clique em **Encerrar viagem** (município e data). **Sem encerrar, a SEFAZ não autoriza o próximo MDF-e da mesma placa**; a lista mostra os MDF-e em viagem e avisa os abertos há mais de 5 dias. **MDF-e em aberto na SEFAZ** consulta na hora os manifestos sem encerramento, inclusive os emitidos fora do portal.
+- **Incluir motorista**: troca ou revezamento no caminho. **Cancelar**: só até 24 horas depois da autorização e se a viagem não aconteceu (se a carga saiu, encerre).
+- **Rejeitado**: veja o motivo, **Corrigir e enviar de novo** (mesmo número) ou **Descartar**. Se a SEFAZ recusar porque há MDF-e não encerrado da placa, a tela mostra qual é: encerre aquele e envie de novo.
+- **Emissão desconectada**: enquanto o escritório não liga o MDF-e (certificado digital e autorização), dá para cadastrar os veículos, montar a viagem e baixar a **prévia do DAMDFE** sem valor fiscal. Nada vai para a SEFAZ.
 - **Quem pode**: quem tem a permissão **Emitir CT-e** (o empresário, por padrão).
 
 ### Meus documentos
@@ -881,7 +894,16 @@ Menu da empresa → **Emitir CT-e (frete) → Configurar emissão**:
 5. **Autorização do cliente** registrada e a emissão ligada **no ambiente de teste**. Use **Testar conexão com a SEFAZ**, emita um CT-e de teste, confira o DACTE e só então passe para **produção**.
 - Em produção, cada CT-e autorizado (e cada evento) entra sozinho nos documentos fiscais da empresa. Os de teste não entram.
 - **CT-e emitidos** (menu do escritório) mostra, por empresa, os CT-e do mês, os valores e os rejeitados ou sem resposta.
-- O **MDF-e** (manifesto da viagem) não é emitido pelo portal.
+- O **MDF-e** (manifesto da viagem) tem configuração própria, abaixo.
+
+### Emissão de MDF-e — transportadoras (configurar)
+Menu da empresa → **MDF-e (manifesto) → Configurar emissão**:
+1. **Certificado digital A1** da empresa e a transportadora **habilitada como emissora de MDF-e** no estado. O autorizador é a SEFAZ Virtual do RS (SVRS) para todos os estados.
+2. **Estabelecimento** e **RNTRC** (já vêm do CT-e), **série** e o **próximo número** (se a empresa já emitia MDF-e em outro programa, o número seguinte ao último).
+3. **Seguro da carga** (obrigatório para a transportadora): seguradora (até 30 letras), CNPJ e **apólice** do RCTR-C. A averbação de cada viagem é informada por quem emite.
+4. **Como a transportadora recebe o frete**: PIX, banco e agência ou IPEF. Desde a NT 2025.001, o MDF-e de carga lotação (um só CT-e) leva o pagamento do frete com essa conta.
+5. **Autorização do cliente** registrada e a emissão ligada **no ambiente de teste**. Use **Testar conexão com a SEFAZ**, emita um MDF-e de teste com um CT-e de teste, **encerre-o**, confira o DAMDFE e só então passe para **produção**.
+- Esta versão emite o MDF-e da transportadora com os CT-e emitidos pelo portal, com caminhão e carretas da própria frota. MDF-e de carga própria (só com NF-e), com veículo de terceiro (agregado, com CIOT) ou com CT-e emitido em outro programa ainda não é emitido pelo portal.
 
 ### Gestão da loja (ligar para um cliente)
 No menu da empresa → **Gestão da loja** (ou **Loja → Configurações**): marque **Gestão da loja ligada**, escolha como a empresa emite nota e salve. O portal cria o plano de contas, se faltar, e as contas **Caixa da loja**, **Banco (PIX e transferências)** e **Maquininha de cartão** no Financeiro. Ajuste se a empresa vende a prazo, o desconto máximo do vendedor, a validade dos orçamentos e a mensagem do comprovante. Marque **Desconto só no total da venda** para o desconto ficar num lugar só: na venda e no orçamento some o desconto de cada produto e fica só o do total (em R$ ou %). Orçamento antigo com desconto nos produtos, ao ser aberto, já vem com esse desconto somado no total. Depois, cadastre os produtos com o cliente (NCM e unidade conferidos pelo escritório) e lance o estoque inicial (Entrada ou Inventário). As vendas aparecem no Financeiro com origem "venda", prontas para a conciliação e o fechamento.

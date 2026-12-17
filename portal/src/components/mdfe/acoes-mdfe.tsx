@@ -32,7 +32,7 @@ export function EncerrarMdfe({
       </Button>
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent titulo={`Encerrar o MDF-e nº ${numero}`} descricao="Encerre quando a carga for entregue. Sem encerrar, a SEFAZ não autoriza o próximo MDF-e desta placa.">
-          <FormularioAcao acao={encerrarMdfe.bind(null, empresaId, id)} aoSucesso={() => setAberto(false)} className="space-y-3">
+          <FormularioAcao acao={encerrarMdfe.bind(null, empresaId, id)} aoSucesso={() => setAberto(false)} manterAoErrar className="space-y-3">
             {({ estado, pendente }) => (
               <>
                 <Campo rotulo="Onde a viagem terminou" htmlFor="municipio_ibge" obrigatorio>
@@ -70,7 +70,7 @@ export function CancelarMdfe({ empresaId, id, numero }: { empresaId: string; id:
       </Button>
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent titulo={`Cancelar o MDF-e nº ${numero}`} descricao="Só até 24 horas depois da autorização e se a viagem não aconteceu. Se a carga saiu, encerre em vez de cancelar.">
-          <FormularioAcao acao={cancelarMdfe.bind(null, empresaId, id)} aoSucesso={() => setAberto(false)} className="space-y-3">
+          <FormularioAcao acao={cancelarMdfe.bind(null, empresaId, id)} aoSucesso={() => setAberto(false)} manterAoErrar className="space-y-3">
             {({ estado, pendente }) => (
               <>
                 <Campo rotulo="Motivo do cancelamento" htmlFor="justificativa" obrigatorio erro={estado.erros?.justificativa} ajuda="De 15 a 255 caracteres.">
@@ -99,7 +99,7 @@ export function IncluirMotoristaMdfe({ empresaId, id, motoristas }: { empresaId:
       </Button>
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent titulo="Incluir motorista na viagem" descricao="Para troca ou revezamento de motorista no caminho. O motorista novo entra no MDF-e na SEFAZ.">
-          <FormularioAcao acao={incluirMotoristaMdfe.bind(null, empresaId, id)} aoSucesso={() => setAberto(false)} className="space-y-3">
+          <FormularioAcao acao={incluirMotoristaMdfe.bind(null, empresaId, id)} aoSucesso={() => setAberto(false)} manterAoErrar className="space-y-3">
             {({ estado, pendente }) => (
               <>
                 <Campo rotulo="Motorista" htmlFor="motorista_id" obrigatorio erro={estado.erros?.motorista_id}>

@@ -167,7 +167,9 @@ describe("MDF-e: chave, percurso e endereços", () => {
     expect(sugerirPercurso("GO", "MG")).toEqual([]);
     expect(sugerirPercurso("GO", "SP")).toEqual(["MG"]);
     expect(sugerirPercurso("GO", "RS")).toEqual(["MS", "PR", "SC"]);
-    expect(sugerirPercurso("MT", "BA")).toEqual(["GO"]);
+    expect(sugerirPercurso("MT", "BA")).toEqual(["TO"]);
+    expect(sugerirPercurso("TO", "MG")).toEqual(["GO"]);
+    expect(sugerirPercurso("GO", "PE")).toEqual(["BA"]);
     expect(sugerirPercurso("GO", "GO")).toEqual([]);
     expect(percursoValido("GO", "SP", ["MG"])).toBe(true);
     expect(percursoValido("GO", "SP", ["MS"])).toBe(true);
