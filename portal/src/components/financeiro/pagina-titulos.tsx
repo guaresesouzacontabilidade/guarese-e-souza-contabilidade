@@ -46,7 +46,7 @@ export async function PaginaTitulos({ ctx, empresaId, tipo, sp }: { ctx: Context
     ctx.supabase.from("categorias_financeiras").select("id, nome, codigo, natureza, sintetica").eq("empresa_id", empresaId).eq("ativa", true).order("codigo"),
     ctx.supabase.from("contrapartes").select("id, nome").eq("empresa_id", empresaId).eq("ativo", true).order("nome").limit(2000),
     ctx.supabase.from("centros_custo").select("id, nome").eq("empresa_id", empresaId).eq("ativo", true).order("nome"),
-    ctx.supabase.from("contas_financeiras").select("id, nome").eq("empresa_id", empresaId).eq("ativa", true).order("nome"),
+    ctx.supabase.from("contas_financeiras").select("id, nome, saldo_inicial_data").eq("empresa_id", empresaId).eq("ativa", true).order("nome"),
     // Em aberto que ainda não foram conferidos (vieram de nota, extrato ou importação): ficam fora dos atalhos e da Visão geral
     ctx.supabase.from("lancamentos").select("valor_previsto, valor_baixado").eq("empresa_id", empresaId).eq("tipo", tipo).eq("status_revisao", "sugerido").in("situacao", ["aberto", "parcial"]).limit(5000),
   ]);

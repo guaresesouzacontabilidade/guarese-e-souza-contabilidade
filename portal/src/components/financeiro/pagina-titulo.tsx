@@ -97,7 +97,7 @@ export async function PaginaTitulo({ ctx, empresaId, lancamentoId, tipoRota, sp 
     l.parcelamento_id
       ? ctx.supabase.from("lancamentos").select("id, parcela_numero, parcela_total, data_vencimento, situacao").eq("parcelamento_id", l.parcelamento_id).order("parcela_numero")
       : Promise.resolve({ data: null }),
-    ctx.supabase.from("contas_financeiras").select("id, nome, tipo").eq("empresa_id", empresaId).eq("ativa", true).order("nome"),
+    ctx.supabase.from("contas_financeiras").select("id, nome, tipo, saldo_inicial_data").eq("empresa_id", empresaId).eq("ativa", true).order("nome"),
     ctx.pode("documentos.ver")
       ? ctx.supabase.from("documentos").select("id, nome_original, titulo, competencia").eq("empresa_id", empresaId).eq("upload_status", "concluido").is("excluido_em", null).order("enviado_em", { ascending: false }).limit(200)
       : Promise.resolve({ data: [] }),

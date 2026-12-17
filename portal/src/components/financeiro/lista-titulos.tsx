@@ -15,6 +15,7 @@ import { formatarData } from "@/lib/formatos";
 import { dec, formatarMoeda, lerValorBR, somar } from "@/lib/dinheiro";
 import { APROVACAO_PAGAMENTO, ORIGEM_LANCAMENTO, SITUACAO_LANCAMENTO } from "@/lib/rotulos";
 import { alterarEmLote, baixarEmLote, decidirAprovacao, renegociarTitulos } from "@/lib/financeiro/acoes-titulos";
+import { AvisoSaldoInicial, type ContaComSaldoInicial } from "./aviso-saldo-inicial";
 import type { ResultadoAcao } from "@/lib/acoes";
 import { dividir, somarMeses } from "@/lib/financeiro/parcelas";
 import { cn } from "@/lib/utils";
@@ -72,7 +73,7 @@ export function ListaTitulos({
   hoje: string;
   voltar: string;
   permissoes: { editar: boolean; baixar: boolean; aprovar: boolean };
-  contas: { id: string; nome: string }[];
+  contas: ContaComSaldoInicial[];
   categorias: { id: string; nome: string }[];
   centros: { id: string; nome: string }[];
 }) {
@@ -317,7 +318,7 @@ export function DialogoAcao({
   acao: Acao;
   titulos: LinhaTitulo[];
   hoje: string;
-  contas: { id: string; nome: string }[];
+  contas: ContaComSaldoInicial[];
   categorias: { id: string; nome: string }[];
   centros: { id: string; nome: string }[];
   aoFechar: () => void;
@@ -438,6 +439,7 @@ export function DialogoAcao({
               <p className="text-xs text-muted-foreground sm:col-span-3">
                 Cada título é baixado pelo saldo em aberto. Para pagar só uma parte, com juros, multa ou desconto, abra o título e use “{pagar ? "Pagar" : "Receber"}”.
               </p>
+              <AvisoSaldoInicial data={data} conta={contas.find((c) => c.id === conta)} className="sm:col-span-3" />
             </div>
           ) : null}
 

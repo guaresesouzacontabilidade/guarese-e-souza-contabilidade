@@ -96,7 +96,7 @@ export default async function VisaoFinanceira({ params, searchParams }: PageProp
 
   const [painelR, { data: contasLista }, { data: centros }] = await Promise.all([
     ctx.supabase.rpc("financeiro_painel", { p_empresa_id: empresaId, p_conta_id: conta || undefined, p_centro_custo_id: centro || undefined }),
-    ctx.supabase.from("contas_financeiras").select("id, nome").eq("empresa_id", empresaId).eq("ativa", true).order("nome"),
+    ctx.supabase.from("contas_financeiras").select("id, nome, saldo_inicial_data").eq("empresa_id", empresaId).eq("ativa", true).order("nome"),
     ctx.supabase.from("centros_custo").select("id, nome").eq("empresa_id", empresaId).eq("ativo", true).order("nome"),
   ]);
   if (painelR.error || !painelR.data) return <Alerta tom="perigo">Não foi possível carregar o painel agora. Tente de novo em instantes.</Alerta>;

@@ -13,6 +13,7 @@ import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { TIPOS_CONTA } from "@/lib/rotulos";
 import { formatarMoeda } from "@/lib/dinheiro";
 import { formatarData } from "@/lib/formatos";
+import { hojeISO, somarDias } from "@/lib/competencia";
 import { salvarConta } from "@/lib/financeiro/acoes-cadastros";
 
 export interface ContaFinanceira {
@@ -32,6 +33,11 @@ export interface ContaFinanceira {
   compoe_saldo_disponivel: boolean;
   ativa: boolean;
   observacoes: string | null;
+}
+
+/** Conta nova começa com o saldo do fim de ontem: assim o que for pago hoje já entra no saldo. */
+function ontemISO() {
+  return somarDias(hojeISO(), -1);
 }
 
 export function FormularioConta({
@@ -92,8 +98,14 @@ export function FormularioConta({
             >
               <CampoValor id="conta-saldo" name="saldo_inicial" valorInicial={conta?.saldo_inicial ?? ""} permitirNegativo />
             </Campo>
-            <Campo rotulo="Data de referência do saldo" htmlFor="conta-data" obrigatorio erro={estado.erros?.saldo_inicial_data}>
-              <Input id="conta-data" name="saldo_inicial_data" type="date" defaultValue={conta?.saldo_inicial_data ?? ""} />
+            <Campo
+              rotulo="Data de referência do saldo"
+              htmlFor="conta-data"
+              obrigatorio
+              erro={estado.erros?.saldo_inicial_data}
+              ajuda="O saldo acima é o do fim deste dia. Pagamentos, recebimentos e transferências com data até este dia não mudam o saldo da conta. Para começar a lançar hoje, use a data de ontem."
+            >
+              <Input id="conta-data" name="saldo_inicial_data" type="date" defaultValue={conta?.saldo_inicial_data ?? ontemISO()} />
             </Campo>
             {tipo === "cartao_credito" ? (
               <>

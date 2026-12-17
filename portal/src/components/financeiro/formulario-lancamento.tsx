@@ -20,13 +20,14 @@ import { contasMaisUsadas, sugerirConta, type LancamentoHistorico } from "@/lib/
 import { calcularSha256, enviarParaArmazenamento } from "@/lib/documentos/envio-navegador";
 import { concluirEnvio, iniciarEnvio } from "@/lib/documentos/acoes";
 import { AvisoSugestao, SeletorConta, type OpcaoConta } from "./seletor-conta";
+import { AvisoSaldoInicial } from "./aviso-saldo-inicial";
 
 export interface OpcoesLancamento {
   categorias: { id: string; codigo: string; nome: string; natureza: string; tipo: string }[];
   contrapartes: { id: string; nome: string }[];
   centros: { id: string; nome: string }[];
   projetos: { id: string; nome: string }[];
-  contas: { id: string; nome: string; tipo: string }[];
+  contas: { id: string; nome: string; tipo: string; saldo_inicial_data?: string | null }[];
   /** Lançamentos recentes da empresa (mais recente primeiro), para atalhos e sugestão de conta. */
   historico?: LancamentoHistorico[];
   /** Último banco/caixa usado para pagar e para receber. */
@@ -378,6 +379,7 @@ function CorpoFormulario({
                   ) : (
                     <p className="text-xs text-muted-foreground">Fica em aberto nas contas a {tipo === "receber" ? "receber" : "pagar"} até você dar baixa.</p>
                   )}
+                  {jaPago ? <AvisoSaldoInicial data={data} conta={contasPagamento.find((c) => c.id === contaPagamento)} /> : null}
                 </div>
               ) : null}
 

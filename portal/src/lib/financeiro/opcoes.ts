@@ -14,7 +14,7 @@ export async function carregarOpcoes(ctx: ContextoEmpresa, empresaId: string): P
     ctx.supabase.from("contrapartes").select("id, nome").eq("empresa_id", empresaId).eq("ativo", true).order("nome").limit(2000),
     ctx.supabase.from("centros_custo").select("id, nome").eq("empresa_id", empresaId).eq("ativo", true).order("nome"),
     ctx.supabase.from("projetos").select("id, nome").eq("empresa_id", empresaId).eq("ativo", true).order("nome"),
-    ctx.supabase.from("contas_financeiras").select("id, nome, tipo").eq("empresa_id", empresaId).eq("ativa", true).order("nome"),
+    ctx.supabase.from("contas_financeiras").select("id, nome, tipo, saldo_inicial_data").eq("empresa_id", empresaId).eq("ativa", true).order("nome"),
     ctx.supabase
       .from("lancamentos")
       .select("tipo, descricao, categoria_id, contraparte_id")

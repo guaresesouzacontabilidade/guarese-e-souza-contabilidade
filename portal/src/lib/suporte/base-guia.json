@@ -1187,7 +1187,7 @@
   "publico": "cliente",
   "secao": "Financeiro (quando liberado)",
   "titulo": "Financeiro (quando liberado) › Caixa e bancos",
-  "texto": "contas bancárias, caixa, cartões e maquininhas com os saldos, e as operações: transferência entre contas, pagamento de fatura do cartão, aplicação, resgate, repasse da maquininha, compra no cartão, venda na maquininha, empréstimo e estoque. Transferência não é receita nem despesa: não muda o total disponível nem as contas a pagar e a receber."
+  "texto": "contas bancárias, caixa, cartões e maquininhas com os saldos, e as operações: transferência entre contas, pagamento de fatura do cartão, aplicação, resgate, repasse da maquininha, compra no cartão, venda na maquininha, empréstimo e estoque. Transferência não é receita nem despesa: não muda o total disponível nem as contas a pagar e a receber. - Data do saldo inicial: o saldo inicial de cada conta é o saldo do fim desse dia. Pagamentos, recebimentos e transferências com data até esse dia ficam dentro do saldo inicial e não mudam o saldo da conta. Por isso, conta nova já vem com a data de ontem (o que for pago hoje entra no saldo). Se houver movimentos nessa situação, a tabela de saldos avisa embaixo do nome da conta, e a tela de pagamento/recebimento avisa antes de você salvar. Para corrigir, mude a data do saldo inicial no lápis da conta."
  },
  {
   "id": "financeiro-quando-liberado-conciliacao",

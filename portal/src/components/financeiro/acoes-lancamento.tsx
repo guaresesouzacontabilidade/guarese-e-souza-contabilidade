@@ -11,6 +11,7 @@ import { BotaoEnviar, FormularioAcao } from "@/components/ui/acao";
 import { CampoValor } from "@/components/ui/campo-valor";
 import { dec, formatarMoeda, lerValorBR } from "@/lib/dinheiro";
 import type { ResultadoAcao } from "@/lib/acoes";
+import { AvisoSaldoInicial, type ContaComSaldoInicial } from "./aviso-saldo-inicial";
 import {
   cancelarLancamento,
   confirmarLancamentos,
@@ -52,10 +53,12 @@ export function RegistrarBaixa({
   lancamentoId: string;
   tipo: "receber" | "pagar";
   aberto: string;
-  contas: { id: string; nome: string }[];
+  contas: ContaComSaldoInicial[];
   hoje: string;
 }) {
   const [aberta, setAberta] = useState(false);
+  const [data, setData] = useState(hoje);
+  const [contaId, setContaId] = useState("");
   const [v, setV] = useState({ principal: aberto, juros: "", multa: "", desconto: "", taxas: "" });
   // Uma chave por abertura do formulário: clique duplo não registra dois pagamentos
   const [chave, setChave] = useState(() => crypto.randomUUID());
@@ -90,10 +93,10 @@ export function RegistrarBaixa({
               <input type="hidden" name="chave" value={chave} />
               <div className="grid gap-4 sm:grid-cols-2">
                 <Campo rotulo="Data" htmlFor="b-data" obrigatorio erro={estado.erros?.data_pagamento}>
-                  <Input id="b-data" name="data_pagamento" type="date" defaultValue={hoje} />
+                  <Input id="b-data" name="data_pagamento" type="date" defaultValue={hoje} onChange={(e) => setData(e.target.value)} />
                 </Campo>
                 <Campo rotulo="Conta" htmlFor="b-conta" obrigatorio erro={estado.erros?.conta_financeira_id}>
-                  <Select id="b-conta" name="conta_financeira_id" defaultValue="">
+                  <Select id="b-conta" name="conta_financeira_id" defaultValue="" onChange={(e) => setContaId(e.target.value)}>
                     <option value="">Selecione...</option>
                     {contas.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -134,6 +137,7 @@ export function RegistrarBaixa({
                 <Campo rotulo="Observação" htmlFor="b-obs" className="sm:col-span-2">
                   <Textarea id="b-obs" name="observacao" rows={2} />
                 </Campo>
+                <AvisoSaldoInicial data={data} conta={contas.find((c) => c.id === contaId)} className="sm:col-span-2" />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted p-3 text-sm">
                 <span>{tipo === "receber" ? "Valor que entra na conta" : "Valor que sai da conta"}</span>

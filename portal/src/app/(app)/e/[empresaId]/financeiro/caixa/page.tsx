@@ -63,6 +63,28 @@ export default async function CaixaEBancos({ params }: PageProps<"/e/[empresaId]
       .limit(30),
   ]);
   const lista = (saldos ?? []) as Saldo[];
+  // Movimentos com data até a do saldo inicial ficam dentro dele e não mudam o saldo (aviso por conta)
+  const ativas = (contas ?? []).filter((c) => c.ativa) as { id: string; saldo_inicial_data: string }[];
+  const contagens = await Promise.all(
+    ativas.map(async (c) => {
+      const [baixas, transf] = await Promise.all([
+        ctx.supabase
+          .from("baixas")
+          .select("id", { count: "exact", head: true })
+          .eq("empresa_id", empresaId)
+          .eq("conta_financeira_id", c.id)
+          .lte("data_pagamento", c.saldo_inicial_data),
+        ctx.supabase
+          .from("transferencias")
+          .select("id", { count: "exact", head: true })
+          .eq("empresa_id", empresaId)
+          .or(`conta_origem_id.eq.${c.id},conta_destino_id.eq.${c.id}`)
+          .lte("data", c.saldo_inicial_data),
+      ]);
+      return [c.id, { quantidade: (baixas.count ?? 0) + (transf.count ?? 0), data: c.saldo_inicial_data }] as const;
+    }),
+  );
+  const foraDoSaldo = new Map(contagens.filter(([, v]) => v.quantidade > 0));
   const disponiveis = new Set((contas ?? []).filter((c) => c.ativa && c.compoe_saldo_disponivel).map((c) => c.id as string));
   const totalDisponivel = somar(lista.filter((s) => disponiveis.has(s.conta_id)).map((s) => s.saldo_sistema ?? 0));
 
@@ -125,6 +147,13 @@ export default async function CaixaEBancos({ params }: PageProps<"/e/[empresaId]
                       {TIPOS_CONTA[s.tipo]}
                       {disponiveis.has(s.conta_id) ? "" : " · fora do saldo disponível"}
                     </span>
+                    {foraDoSaldo.has(s.conta_id) ? (
+                      <span className="mt-0.5 block max-w-xs text-xs text-alerta-fg">
+                        {foraDoSaldo.get(s.conta_id)!.quantidade === 1 ? "1 movimento" : `${foraDoSaldo.get(s.conta_id)!.quantidade} movimentos`} até{" "}
+                        {formatarData(foraDoSaldo.get(s.conta_id)!.data)} {foraDoSaldo.get(s.conta_id)!.quantidade === 1 ? "fica" : "ficam"} fora do saldo: é a data
+                        do saldo inicial. Para mudar, use o lápis da conta, mais abaixo.
+                      </span>
+                    ) : null}
                   </Td>
                   <Td className={`text-right numero ${(s.saldo_sistema ?? 0) < 0 ? "text-perigo" : ""}`}>{s.saldo_sistema != null ? formatarMoeda(s.saldo_sistema) : "—"}</Td>
                   <Td className="text-right numero">
