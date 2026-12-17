@@ -50,6 +50,14 @@ const MANIPULADORES: Record<string, () => Promise<Manipulador>> = {
     const { eventoCte } = await import("@/lib/cte-emissao/emitir");
     return (admin, job) => eventoCte(admin, job);
   },
+  emitir_mdfe: async () => {
+    const { emitirMdfe } = await import("@/lib/mdfe-emissao/emitir");
+    return (admin, job) => emitirMdfe(admin, job);
+  },
+  evento_mdfe: async () => {
+    const { eventoMdfe } = await import("@/lib/mdfe-emissao/emitir");
+    return (admin, job) => eventoMdfe(admin, job);
+  },
   gerar_lote_xml: async () => {
     const { gerarLoteXml } = await import("@/lib/lotes-xml/gerar");
     return (admin, job, contexto) => gerarLoteXml(admin, job, contexto);

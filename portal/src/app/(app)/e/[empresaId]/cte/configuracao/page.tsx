@@ -101,7 +101,7 @@ export default async function ConfiguracaoCte({ params }: PageProps<"/e/[empresa
 
       <Alerta tom="info" className="mb-4" titulo="Credenciamento na SEFAZ">
         A transportadora precisa estar credenciada como emissora de CT-e na SEFAZ do estado. Sem o credenciamento, a SEFAZ recusa o CT-e. Depois de salvar, use &quot;Testar
-        conexão com a SEFAZ&quot; e emita um CT-e de teste antes de passar para produção. O MDF-e (manifesto da viagem) não é emitido pelo portal.
+        conexão com a SEFAZ&quot; e emita um CT-e de teste antes de passar para produção. O MDF-e (manifesto da viagem) tem configuração própria, em MDF-e.
       </Alerta>
 
       {operacoesSemRegra.length ? (

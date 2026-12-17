@@ -43,6 +43,7 @@ import {
   Truck,
   UserRound,
   Contact,
+  MapPinned,
   Route,
   Inbox,
   BedDouble,
@@ -310,7 +311,10 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
   if (p.has("nfse.emitir") || p.has("nfse.configurar")) notas.push({ rotulo: "Emitir nota de serviço", href: `${base}/notas-servico`, icone: ReceiptText });
   if (p.has("nfe.emitir") || p.has("nfe.configurar")) notas.push({ rotulo: "Emitir nota de produto", href: `${base}/notas-produto`, icone: PackageCheck });
   // CT-e: para a equipe sempre; para o cliente, quando o escritório configurou o CT-e (transportadoras)
-  if (p.has("cte.configurar") || (p.has("cte.emitir") && empresa.cte)) notas.push({ rotulo: "Emitir CT-e (frete)", href: `${base}/cte`, icone: Route });
+  if (p.has("cte.configurar") || (p.has("cte.emitir") && empresa.cte)) {
+    notas.push({ rotulo: "Emitir CT-e (frete)", href: `${base}/cte`, icone: Route });
+    notas.push({ rotulo: "MDF-e (manifesto)", href: `${base}/mdfe`, icone: MapPinned });
+  }
   if (p.has("certificado.gerenciar") || p.has("documentos.ver")) notas.push({ rotulo: "Notas automáticas", href: `${base}/notas-automaticas`, icone: CloudDownload });
 
   if (p.has("documentos.enviar")) documentos.push({ rotulo: "Enviar documentos", href: `${base}/enviar`, icone: Upload });

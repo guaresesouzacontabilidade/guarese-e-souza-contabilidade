@@ -3379,15 +3379,34 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"frota_veiculos": {
+                },"frota_motoristas": {
                   Row: {
-                    "ativo": boolean,"created_at": string,"custo_motorista_mensal": number,"depreciacao_mensal": number,"descricao": string,"empresa_id": string,"financiamento_mensal": number,"id": string,"km_inicial": number | null,"outros_fixos_mensal": number,"placa": string,"seguro_mensal": number,"tipo": string,"updated_at": string
+                    "ativo": boolean,"cpf": string,"created_at": string,"empresa_id": string,"id": string,"nome": string,"telefone": string | null,"updated_at": string
                   }
                   Insert: {
-                    "ativo"?: boolean,"created_at"?: string,"custo_motorista_mensal"?: number,"depreciacao_mensal"?: number,"descricao": string,"empresa_id": string,"financiamento_mensal"?: number,"id"?: string,"km_inicial"?: number | null,"outros_fixos_mensal"?: number,"placa": string,"seguro_mensal"?: number,"tipo"?: string,"updated_at"?: string
+                    "ativo"?: boolean,"cpf": string,"created_at"?: string,"empresa_id": string,"id"?: string,"nome": string,"telefone"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "ativo"?: boolean,"created_at"?: string,"custo_motorista_mensal"?: number,"depreciacao_mensal"?: number,"descricao"?: string,"empresa_id"?: string,"financiamento_mensal"?: number,"id"?: string,"km_inicial"?: number | null,"outros_fixos_mensal"?: number,"placa"?: string,"seguro_mensal"?: number,"tipo"?: string,"updated_at"?: string
+                    "ativo"?: boolean,"cpf"?: string,"created_at"?: string,"empresa_id"?: string,"id"?: string,"nome"?: string,"telefone"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "frota_motoristas_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"frota_veiculos": {
+                  Row: {
+                    "ativo": boolean,"capacidade_kg": number | null,"capacidade_m3": number | null,"created_at": string,"custo_motorista_mensal": number,"depreciacao_mensal": number,"descricao": string,"empresa_id": string,"financiamento_mensal": number,"id": string,"km_inicial": number | null,"outros_fixos_mensal": number,"placa": string,"renavam": string | null,"seguro_mensal": number,"tara_kg": number | null,"tipo": string,"tipo_carroceria": string | null,"tipo_rodado": string | null,"uf_licenciamento": string | null,"updated_at": string
+                  }
+                  Insert: {
+                    "ativo"?: boolean,"capacidade_kg"?: number | null,"capacidade_m3"?: number | null,"created_at"?: string,"custo_motorista_mensal"?: number,"depreciacao_mensal"?: number,"descricao": string,"empresa_id": string,"financiamento_mensal"?: number,"id"?: string,"km_inicial"?: number | null,"outros_fixos_mensal"?: number,"placa": string,"renavam"?: string | null,"seguro_mensal"?: number,"tara_kg"?: number | null,"tipo"?: string,"tipo_carroceria"?: string | null,"tipo_rodado"?: string | null,"uf_licenciamento"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "ativo"?: boolean,"capacidade_kg"?: number | null,"capacidade_m3"?: number | null,"created_at"?: string,"custo_motorista_mensal"?: number,"depreciacao_mensal"?: number,"descricao"?: string,"empresa_id"?: string,"financiamento_mensal"?: number,"id"?: string,"km_inicial"?: number | null,"outros_fixos_mensal"?: number,"placa"?: string,"renavam"?: string | null,"seguro_mensal"?: number,"tara_kg"?: number | null,"tipo"?: string,"tipo_carroceria"?: string | null,"tipo_rodado"?: string | null,"uf_licenciamento"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -5086,6 +5105,111 @@ isOneToOne: false
       columns: ["taxa_id"]
 isOneToOne: false
       referencedRelation: "maquininha_taxas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mdfe_config": {
+                  Row: {
+                    "ambiente": string,"apolice": string | null,"ativa": boolean,"atualizado_por": string | null,"autorizacao_texto": string | null,"autorizado_em": string | null,"autorizado_por": string | null,"autorizar_escritorio_xml": boolean,"created_at": string,"emitente_id": string | null,"empresa_id": string,"informacoes_padrao": string | null,"proximo_numero_homologacao": number,"proximo_numero_producao": number,"recebimento_agencia": string | null,"recebimento_banco": string | null,"recebimento_ipef_cnpj": string | null,"recebimento_pix": string | null,"recebimento_tipo": string | null,"rntrc": string | null,"seguradora_cnpj": string | null,"seguradora_nome": string | null,"serie": number,"updated_at": string
+                  }
+                  Insert: {
+                    "ambiente"?: string,"apolice"?: string | null,"ativa"?: boolean,"atualizado_por"?: string | null,"autorizacao_texto"?: string | null,"autorizado_em"?: string | null,"autorizado_por"?: string | null,"autorizar_escritorio_xml"?: boolean,"created_at"?: string,"emitente_id"?: string | null,"empresa_id": string,"informacoes_padrao"?: string | null,"proximo_numero_homologacao"?: number,"proximo_numero_producao"?: number,"recebimento_agencia"?: string | null,"recebimento_banco"?: string | null,"recebimento_ipef_cnpj"?: string | null,"recebimento_pix"?: string | null,"recebimento_tipo"?: string | null,"rntrc"?: string | null,"seguradora_cnpj"?: string | null,"seguradora_nome"?: string | null,"serie"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "ambiente"?: string,"apolice"?: string | null,"ativa"?: boolean,"atualizado_por"?: string | null,"autorizacao_texto"?: string | null,"autorizado_em"?: string | null,"autorizado_por"?: string | null,"autorizar_escritorio_xml"?: boolean,"created_at"?: string,"emitente_id"?: string | null,"empresa_id"?: string,"informacoes_padrao"?: string | null,"proximo_numero_homologacao"?: number,"proximo_numero_producao"?: number,"recebimento_agencia"?: string | null,"recebimento_banco"?: string | null,"recebimento_ipef_cnpj"?: string | null,"recebimento_pix"?: string | null,"recebimento_tipo"?: string | null,"rntrc"?: string | null,"seguradora_cnpj"?: string | null,"seguradora_nome"?: string | null,"serie"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mdfe_config_atualizado_por_fkey"
+      columns: ["atualizado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mdfe_config_autorizado_por_fkey"
+      columns: ["autorizado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mdfe_config_emitente_id_fkey"
+      columns: ["emitente_id"]
+isOneToOne: false
+      referencedRelation: "nfe_emitentes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mdfe_config_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: true
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mdfe_emissoes": {
+                  Row: {
+                    "ambiente": string,"autorizada_em": string | null,"cancelada_em": string | null,"chave": string | null,"codigo_numerico": string,"created_at": string,"cte_chaves": (string)[],"dados": NonNullable<Json>,"descartada_em": string | null,"documento_id": string | null,"emitida_em": string | null,"empresa_id": string,"encerrada_em": string | null,"id": string,"mensagens": Json | null,"motoristas": string,"municipios_carregamento": string,"municipios_descarga": string,"numero": number,"pedido": NonNullable<Json>,"pedido_por": string | null,"peso_kg": number,"placa": string,"protocolo": string | null,"qtd_cte": number,"serie": number,"situacao": string,"tentativas": number,"uf_fim": string,"uf_inicio": string,"ultimo_envio_em": string | null,"updated_at": string,"valor_carga": number,"veiculo_id": string | null,"xml_assinado": string | null,"xml_autorizado": string | null
+                  }
+                  Insert: {
+                    "ambiente": string,"autorizada_em"?: string | null,"cancelada_em"?: string | null,"chave"?: string | null,"codigo_numerico": string,"created_at"?: string,"cte_chaves"?: (string)[],"dados": NonNullable<Json>,"descartada_em"?: string | null,"documento_id"?: string | null,"emitida_em"?: string | null,"empresa_id": string,"encerrada_em"?: string | null,"id"?: string,"mensagens"?: Json | null,"motoristas": string,"municipios_carregamento": string,"municipios_descarga": string,"numero": number,"pedido": NonNullable<Json>,"pedido_por"?: string | null,"peso_kg": number,"placa": string,"protocolo"?: string | null,"qtd_cte": number,"serie": number,"situacao"?: string,"tentativas"?: number,"uf_fim": string,"uf_inicio": string,"ultimo_envio_em"?: string | null,"updated_at"?: string,"valor_carga": number,"veiculo_id"?: string | null,"xml_assinado"?: string | null,"xml_autorizado"?: string | null
+                  }
+                  Update: {
+                    "ambiente"?: string,"autorizada_em"?: string | null,"cancelada_em"?: string | null,"chave"?: string | null,"codigo_numerico"?: string,"created_at"?: string,"cte_chaves"?: (string)[],"dados"?: NonNullable<Json>,"descartada_em"?: string | null,"documento_id"?: string | null,"emitida_em"?: string | null,"empresa_id"?: string,"encerrada_em"?: string | null,"id"?: string,"mensagens"?: Json | null,"motoristas"?: string,"municipios_carregamento"?: string,"municipios_descarga"?: string,"numero"?: number,"pedido"?: NonNullable<Json>,"pedido_por"?: string | null,"peso_kg"?: number,"placa"?: string,"protocolo"?: string | null,"qtd_cte"?: number,"serie"?: number,"situacao"?: string,"tentativas"?: number,"uf_fim"?: string,"uf_inicio"?: string,"ultimo_envio_em"?: string | null,"updated_at"?: string,"valor_carga"?: number,"veiculo_id"?: string | null,"xml_assinado"?: string | null,"xml_autorizado"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mdfe_emissoes_documento_id_fkey"
+      columns: ["documento_id"]
+isOneToOne: false
+      referencedRelation: "documentos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mdfe_emissoes_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mdfe_emissoes_pedido_por_fkey"
+      columns: ["pedido_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mdfe_emissoes_veiculo_id_fkey"
+      columns: ["veiculo_id"]
+isOneToOne: false
+      referencedRelation: "frota_veiculos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mdfe_eventos": {
+                  Row: {
+                    "created_at": string,"dados": Json | null,"emissao_id": string,"empresa_id": string,"id": string,"mensagens": Json | null,"pedido_por": string | null,"protocolo": string | null,"registrado_em": string | null,"sequencia": number,"situacao": string,"tentativas": number,"texto": string,"tipo": string,"updated_at": string,"xml": string | null
+                  }
+                  Insert: {
+                    "created_at"?: string,"dados"?: Json | null,"emissao_id": string,"empresa_id": string,"id"?: string,"mensagens"?: Json | null,"pedido_por"?: string | null,"protocolo"?: string | null,"registrado_em"?: string | null,"sequencia": number,"situacao"?: string,"tentativas"?: number,"texto": string,"tipo": string,"updated_at"?: string,"xml"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"dados"?: Json | null,"emissao_id"?: string,"empresa_id"?: string,"id"?: string,"mensagens"?: Json | null,"pedido_por"?: string | null,"protocolo"?: string | null,"registrado_em"?: string | null,"sequencia"?: number,"situacao"?: string,"tentativas"?: number,"texto"?: string,"tipo"?: string,"updated_at"?: string,"xml"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mdfe_eventos_emissao_id_fkey"
+      columns: ["emissao_id"]
+isOneToOne: false
+      referencedRelation: "mdfe_emissoes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mdfe_eventos_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mdfe_eventos_pedido_por_fkey"
+      columns: ["pedido_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
       referencedColumns: ["id"]
     }
                   ]
@@ -8893,6 +9017,9 @@ isOneToOne: false
 "formas_pagamento_situacao":
 { Args: { "p_ativa": boolean,"p_id": string }; Returns: undefined
                            },
+"frota_motorista_salvar":
+{ Args: { "p_dados": Json,"p_empresa_id": string,"p_id": string }; Returns: string
+                           },
 "gerar_checklist_competencia":
 { Args: { "p_competencia": string,"p_empresa_id": string }; Returns: number
                            },
@@ -9406,6 +9533,39 @@ isOneToOne: false
                            },
 "marcar_conversa_lida":
 { Args: { "p_conversa_id": string }; Returns: undefined
+                           },
+"mdfe_avisar":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"mdfe_cadastros":
+{ Args: { "p_empresa_id": string }; Returns: Json
+                           },
+"mdfe_cancelar":
+{ Args: { "p_id": string,"p_justificativa": string }; Returns: undefined
+                           },
+"mdfe_configurar":
+{ Args: { "p_dados": Json,"p_empresa_id": string }; Returns: undefined
+                           },
+"mdfe_descartar":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"mdfe_emitir":
+{ Args: { "p_dados": Json,"p_empresa_id": string,"p_id"?: string }; Returns: Json
+                           },
+"mdfe_encerrar":
+{ Args: { "p_dados": Json,"p_id": string }; Returns: undefined
+                           },
+"mdfe_incluir_condutor":
+{ Args: { "p_id": string,"p_motorista_id": string }; Returns: undefined
+                           },
+"mdfe_previa":
+{ Args: { "p_dados": Json,"p_empresa_id": string }; Returns: Json
+                           },
+"mdfe_tentar_de_novo":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"mdfe_veiculo_salvar":
+{ Args: { "p_dados": Json,"p_empresa_id": string,"p_id": string }; Returns: string
                            },
 "minhas_sessoes":
 { Args: Record<PropertyKey, never>; Returns: {
