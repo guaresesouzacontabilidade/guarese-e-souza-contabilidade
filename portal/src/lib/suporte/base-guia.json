@@ -683,7 +683,7 @@
   "publico": "cliente",
   "secao": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja)",
   "titulo": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja) › Entrada por nota, item a item",
-  "texto": "para cada item da nota escolha o produto da loja ou + Criar produto novo com este item (nome, NCM e unidade já vêm da nota; informe o preço de venda). Se a nota vem em outra unidade — por exemplo, 1 caixa = 12 kg —, informe o fator: a quantidade e o custo por unidade da loja se ajustam sozinhos. Com Lembrar marcado, o portal guarda que aquele código daquele fornecedor é aquele produto, e a próxima nota já vem ligada (“Ligado na nota anterior”). Item com o mesmo código de barras de um produto também já vem sugerido."
+  "texto": "para cada item da nota escolha o produto da loja ou + Criar produto novo com este item (nome, NCM e unidade já vêm da nota; informe o preço de venda). Se a nota vem em outra unidade — por exemplo, 1 caixa = 12 kg —, informe o fator: a quantidade e o custo por unidade da loja se ajustam sozinhos. Com Lembrar marcado, o portal guarda que aquele código daquele fornecedor é aquele produto, e a próxima nota já vem ligada (“Ligado na nota anterior”). Item com o mesmo código de barras de um produto também já vem sugerido. - Itens sem entrada: item que fica em Não dar entrada aparece marcado Sem entrada, e antes do botão o portal lista esses itens. Depois de salvar, a nota fica como lançada e esses itens não entram mais por ela — por isso o portal pede confirmação. Se são produtos que a loja ainda não tem, use Criar produto novo para todos eles e informe o preço de venda de cada um."
  },
  {
   "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--20",

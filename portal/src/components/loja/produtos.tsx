@@ -8,7 +8,7 @@ import { BotaoAcao, BotaoEnviar, FormularioAcao } from "@/components/ui/acao";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CampoValor } from "@/components/ui/campo-valor";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Confirmacao, Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Campo, Checkbox, Input, Select } from "@/components/ui/form";
 import { Alerta } from "@/components/ui/feedback";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
@@ -691,6 +691,10 @@ function fatorDoCadastro(p: ProdutoLoja | undefined, unidadeNota: string | null)
   return f ? formatarQuantidade(f, 6) : null;
 }
 
+function textoBotaoEntrada(n: number) {
+  return `Dar entrada no estoque (${n} ${n === 1 ? "item" : "itens"})`;
+}
+
 /** Entrada pela nota de compra: liga cada item do XML a um produto da loja (ou cria o produto) e lembra o vínculo. */
 export function EntradaPorNota({
   empresaId,
@@ -746,6 +750,10 @@ export function EntradaPorNota({
   const mudarFator = (n: number, fator: string) =>
     setLinhas((ls) => ls.map((x, i) => (i === n ? { ...x, fator, ...(converter(x.item, fator) ?? {}) } : x)));
   const escolhidas = linhas.filter((l) => l.escolha);
+  // Itens em "Não dar entrada": depois de salvar a nota fica lançada e eles não entram mais por ela
+  const semEntrada = linhas.filter((l) => !l.escolha);
+  const criarTodosNovos = () =>
+    setLinhas((ls) => ls.map((x) => (x.escolha ? x : { ...x, escolha: "novo", origem: null, fator: "1", ...(converter(x.item, "1") ?? {}) })));
 
   async function salvar() {
     setEnviando(true);
@@ -793,6 +801,7 @@ export function EntradaPorNota({
                   </p>
                 </div>
                 {l.origem && l.escolha && l.escolha !== "novo" ? <Badge variante="sucesso">{ORIGEM[l.origem]}</Badge> : null}
+                {!l.escolha ? <Badge variante="alerta">Sem entrada</Badge> : null}
               </div>
               <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Campo rotulo="Produto da loja" htmlFor={`produto-${id}`} className="lg:col-span-1">
@@ -890,10 +899,50 @@ export function EntradaPorNota({
           );
         })}
       </ul>
+      {semEntrada.length ? (
+        <Alerta
+          tom="alerta"
+          titulo={
+            semEntrada.length === 1
+              ? "1 item da nota vai ficar sem entrada no estoque"
+              : `${semEntrada.length} itens da nota vão ficar sem entrada no estoque`
+          }
+        >
+          <ul className="my-1 list-disc pl-5">
+            {semEntrada.map((l) => (
+              <li key={l.item.numero_item}>
+                Item {l.item.numero_item}: {l.item.descricao}
+              </li>
+            ))}
+          </ul>
+          <p>
+            Depois de salvar, a nota fica como lançada e {semEntrada.length === 1 ? "esse item não entra" : "esses itens não entram"} mais por ela. Se{" "}
+            {semEntrada.length === 1 ? "é um produto" : "são produtos"} que a loja ainda não tem, escolha “+ Criar produto novo com este item” e informe o preço de
+            venda.
+          </p>
+          <Button variante="contorno" tamanho="sm" className="mt-2" onClick={criarTodosNovos}>
+            <PackagePlus /> Criar produto novo para {semEntrada.length === 1 ? "este item" : "todos eles"}
+          </Button>
+        </Alerta>
+      ) : null}
       <div className="flex justify-end">
-        <Button onClick={salvar} disabled={enviando || !escolhidas.length}>
-          {enviando ? "Registrando..." : `Dar entrada no estoque (${escolhidas.length} ${escolhidas.length === 1 ? "item" : "itens"})`}
-        </Button>
+        {semEntrada.length && escolhidas.length ? (
+          <Confirmacao
+            gatilho={<Button disabled={enviando}>{enviando ? "Registrando..." : textoBotaoEntrada(escolhidas.length)}</Button>}
+            titulo={`Dar entrada em só ${escolhidas.length} de ${linhas.length} itens?`}
+            descricao={
+              semEntrada.length === 1
+                ? "1 item fica fora do estoque e não poderá ser lançado depois por esta nota."
+                : `${semEntrada.length} itens ficam fora do estoque e não poderão ser lançados depois por esta nota.`
+            }
+            textoConfirmar="Dar entrada mesmo assim"
+            aoConfirmar={salvar}
+          />
+        ) : (
+          <Button onClick={salvar} disabled={enviando || !escolhidas.length}>
+            {enviando ? "Registrando..." : textoBotaoEntrada(escolhidas.length)}
+          </Button>
+        )}
       </div>
     </div>
   );

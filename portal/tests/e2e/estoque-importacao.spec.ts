@@ -301,6 +301,53 @@ test("nota de compra: fator da caixa, produto criado do item e entrada automáti
   expect(pendente).toEqual({ situacao: "pendente", faltam: 1 });
 });
 
+test("nota de compra: avisa os itens que ficam sem entrada e pede confirmação", async ({ page }) => {
+  test.setTimeout(180_000);
+  const nota = await criarNota(`6${sufixo.slice(0, 3)}`, [
+    { codigo: `SA1-${sufixo}`, descricao: `SUPORTE TESTE AVISO ${sufixo}`, ncm: "83024200", unidade: "UN", quantidade: 4, valor_total: 40 },
+    { codigo: `SA2-${sufixo}`, descricao: `PUXADOR TESTE AVISO ${sufixo}`, ncm: "83024200", unidade: "UN", quantidade: 2, valor_total: 30 },
+  ]);
+  const descricao = `Suporte aviso E2E ${sufixo}`;
+  try {
+    await entrar(page, `madeireira@${DOMINIO}`);
+    await page.goto(`/e/${empresaId}/loja/produtos/entrada-nota?nota=${nota}`);
+    await expect(page.getByText("2 itens da nota vão ficar sem entrada no estoque")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Sem entrada", { exact: true })).toHaveCount(2);
+    await expect(page.getByRole("button", { name: "Dar entrada no estoque (0 itens)" })).toBeDisabled();
+
+    // Um clique marca todos como produto novo
+    await page.getByRole("button", { name: "Criar produto novo para todos eles" }).click();
+    await expect(page.getByLabel("Produto do item 1")).toHaveValue("novo");
+    await expect(page.getByLabel("Produto do item 2")).toHaveValue("novo");
+    await expect(page.getByText(/sem entrada no estoque/)).toHaveCount(0);
+
+    // Volta o item 2 para "Não dar entrada": o aviso lista só ele
+    await page.getByLabel("Produto do item 2").selectOption("");
+    await expect(page.getByText("1 item da nota vai ficar sem entrada no estoque")).toBeVisible();
+    await expect(page.getByText(`Item 2: PUXADOR TESTE AVISO ${sufixo}`)).toBeVisible();
+
+    await page.locator("#novo-desc-1").fill(descricao);
+    await page.getByLabel("Preço de venda do item 1").fill("19,90");
+    await page.getByRole("button", { name: "Dar entrada no estoque (1 item)" }).click();
+    await expect(page.getByText("Dar entrada em só 1 de 2 itens?")).toBeVisible();
+    await expect(page.getByText("1 item fica fora do estoque e não poderá ser lançado depois por esta nota.")).toBeVisible();
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    expect(await produto({ descricao })).toBeNull();
+
+    await page.getByRole("button", { name: "Dar entrada no estoque (1 item)" }).click();
+    await page.getByRole("button", { name: "Dar entrada mesmo assim" }).click();
+    await expect(page.getByText("Entrada registrada: 1 item(ns) da nota no estoque.")).toBeVisible({ timeout: 30_000 });
+    expect(Number((await produto({ descricao }))!.estoque_atual)).toBe(4);
+  } finally {
+    const criado = await produto({ descricao });
+    if (criado) {
+      await servico!.from("estoque_movimentos").delete().eq("produto_id", criado.id);
+      await servico!.from("estoque_vinculos").delete().eq("produto_id", criado.id);
+      await servico!.from("nfe_produtos").delete().eq("id", criado.id);
+    }
+  }
+});
+
 test("balconista (só vende) não importa planilha, não baixa os produtos nem vê a entrada por nota", async ({ page }) => {
   test.setTimeout(120_000);
   await entrar(page, `balcao@${DOMINIO}`);
