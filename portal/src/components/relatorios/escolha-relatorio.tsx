@@ -38,6 +38,7 @@ export function EscolhaRelatorio({
   selecao,
   inicial,
   hoje,
+  periodoInicial,
 }: {
   endpoint: string;
   empresaId: string;
@@ -45,11 +46,13 @@ export function EscolhaRelatorio({
   selecao?: FiltroSelecao;
   inicial: { relatorio: string; selecao: string };
   hoje: string;
+  /** Período que já vem preenchido (padrão: do dia 1º do mês até hoje) */
+  periodoInicial?: { inicio: string; fim: string };
 }) {
   const [tipo, setTipo] = React.useState(relatorios.some((r) => r.tipo === inicial.relatorio) ? inicial.relatorio : relatorios[0].tipo);
   const [escolha, setEscolha] = React.useState(inicial.selecao);
-  const [inicio, setInicio] = React.useState(`${hoje.slice(0, 7)}-01`);
-  const [fim, setFim] = React.useState(hoje);
+  const [inicio, setInicio] = React.useState(periodoInicial?.inicio ?? `${hoje.slice(0, 7)}-01`);
+  const [fim, setFim] = React.useState(periodoInicial?.fim ?? hoje);
   const [mes, setMes] = React.useState(hoje.slice(0, 7));
   const def = relatorios.find((r) => r.tipo === tipo)!;
   const modo = selecao ? def.selecao : "nenhuma";

@@ -217,6 +217,13 @@
   "texto": "Menu Documentos → Contratos com o escritório: O escritório envia o contrato de prestação de serviços (e, depois, aditivos ou o distrato). Você recebe o aviso no portal e por e-mail. Abra, leia o texto inteiro (ou baixe o PDF) e, se você é o sócio titular, assine: confirme seu nome completo e CPF, clique em Enviar código, digite o código de 6 números que chegou no seu e-mail, marque que leu e clique em Assinar. Depois de assinado, baixe a via assinada: ela traz no fim o registro das assinaturas (seus dados, data e hora, e a assinatura digital do escritório). Ela também fica em Documentos → Contratos."
  },
  {
+  "id": "agenda-de-pagamentos-relatorio",
+  "publico": "cliente",
+  "secao": "Agenda de pagamentos",
+  "titulo": "Agenda de pagamentos › Relatório",
+  "texto": "(botão no alto da tela): as guias com vencimento no período escolhido (já vem o mês inteiro), em PDF para imprimir ou Excel: quanto foi pago, quanto falta e o que venceu sem pagamento, com a data e o valor pago de cada guia, o total por mês e as guias de antes do período ainda sem pagamento. No Excel aparece também se o comprovante foi enviado."
+ },
+ {
   "id": "agenda-de-pagamentos",
   "publico": "cliente",
   "secao": "Agenda de pagamentos",
@@ -243,6 +250,13 @@
   "secao": "Vencimentos",
   "titulo": "Vencimentos › Arquivar",
   "texto": "quando o documento não é mais necessário (para de avisar). Excluir é só com o escritório."
+ },
+ {
+  "id": "vencimentos-relatorio",
+  "publico": "cliente",
+  "secao": "Vencimentos",
+  "titulo": "Vencimentos › Relatório",
+  "texto": "(botão no alto da tela): a lista de hoje, do que vence primeiro ao último, com a situação (vencido, vence em X dias, em dia) e quem renova, em PDF para imprimir ou Excel (com número, órgão, emissão, arquivo anexado e observação). Os arquivados vêm à parte."
  },
  {
   "id": "vencimentos",

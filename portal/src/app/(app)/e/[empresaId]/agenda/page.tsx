@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, FileBarChart, FileText } from "lucide-react";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina, Indicador } from "@/components/ui/pagina";
 import { Alerta, EstadoVazio } from "@/components/ui/feedback";
@@ -155,6 +155,11 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
             <Button asChild variante="contorno" tamanho="icone" aria-label="Próximo mês">
               <Link href={linkMes(somarMeses(mes, 1))}>
                 <ChevronRight />
+              </Link>
+            </Button>
+            <Button asChild variante="contorno" className="ml-2">
+              <Link href={`${base}/relatorio-pagamentos?relatorio=guias`}>
+                <FileBarChart /> Relatório
               </Link>
             </Button>
           </div>

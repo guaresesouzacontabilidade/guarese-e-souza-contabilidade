@@ -110,6 +110,7 @@ As guias publicadas pelo escritório (DAS, DARF, FGTS etc.) aparecem no mês do 
 - Informou por engano? Use **Desfazer**.
 - Guias de meses anteriores sem pagamento informado aparecem no topo, em destaque.
 - Quando a guia ainda não foi publicada, aparece a **previsão** (estimativa) dos impostos do mês, se a previsão já estiver liberada.
+- **Relatório** (botão no alto da tela): as guias com vencimento no período escolhido (já vem o mês inteiro), em PDF para imprimir ou Excel: quanto foi pago, quanto falta e o que venceu sem pagamento, com a data e o valor pago de cada guia, o total por mês e as guias de antes do período ainda sem pagamento. No Excel aparece também se o comprovante foi enviado.
 
 ### Vencimentos
 Certificado digital, alvará de funcionamento, licenças (sanitária, bombeiros, ambiental), certidões negativas (CND federal, estadual e municipal, CRF do FGTS, CNDT), procurações e contratos com data de validade. O portal avisa **30, 15 e 5 dias antes e no dia do vencimento** — no sino, por e-mail e, se você autorizou, por WhatsApp. A Visão geral mostra o que vence nos próximos 30 dias.
@@ -117,6 +118,7 @@ Certificado digital, alvará de funcionamento, licenças (sanitária, bombeiros,
 - **Novo vencimento**: escolha o tipo, informe a validade e quem renova (o escritório ou a empresa). Dá para ligar o arquivo do documento que já está no portal.
 - **Renovar**: informe a nova validade; os avisos recomeçam pela nova data.
 - **Arquivar**: quando o documento não é mais necessário (para de avisar). Excluir é só com o escritório.
+- **Relatório** (botão no alto da tela): a lista de hoje, do que vence primeiro ao último, com a situação (vencido, vence em X dias, em dia) e quem renova, em PDF para imprimir ou Excel (com número, órgão, emissão, arquivo anexado e observação). Os arquivados vêm à parte.
 
 ### Notas automáticas
 Com o **certificado digital A1** da empresa (e-CNPJ; para o produtor rural pessoa física, o e-CPF), o portal busca sozinho as notas fiscais nos serviços oficiais — as NF-e que a empresa recebe (SEFAZ) e as NFS-e emitidas e tomadas (Ambiente Nacional da NFS-e) — e as coloca em **Meus documentos**, sem ninguém precisar enviar.

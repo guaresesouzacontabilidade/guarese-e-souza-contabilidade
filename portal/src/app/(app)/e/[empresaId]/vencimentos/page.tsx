@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { CalendarClock } from "lucide-react";
+import Link from "next/link";
+import { CalendarClock, FileBarChart } from "lucide-react";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina } from "@/components/ui/pagina";
 import { Alerta, EstadoVazio } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ListaVencimentos, NovoVencimento, type Vencimento } from "@/components/vencimentos/vencimentos";
 import { situacaoVencimento } from "@/lib/vencimentos/rotulos";
@@ -61,7 +63,18 @@ export default async function PaginaVencimentos({ params }: PageProps<"/e/[empre
       <CabecalhoPagina
         titulo="Vencimentos"
         descricao="Certificados digitais, alvarás, licenças e certidões da empresa. O portal avisa 30, 15 e 5 dias antes de vencer e no dia."
-        acoes={podeEditar ? <NovoVencimento empresaId={empresaId} documentos={documentos} /> : null}
+        acoes={
+          <div className="flex flex-wrap gap-2">
+            {itens.length ? (
+              <Button asChild variante="contorno">
+                <Link href={`/e/${empresaId}/relatorio-pagamentos?relatorio=vencimentos`}>
+                  <FileBarChart /> Relatório
+                </Link>
+              </Button>
+            ) : null}
+            {podeEditar ? <NovoVencimento empresaId={empresaId} documentos={documentos} /> : null}
+          </div>
+        }
       />
       {lista.error ? <Alerta tom="perigo" className="mb-4">{mensagemErro(lista.error)}</Alerta> : null}
       {atencao.length ? (
