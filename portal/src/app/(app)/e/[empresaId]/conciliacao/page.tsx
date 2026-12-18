@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CircleCheck, FileUp, GitCompareArrows, Inbox, Landmark, Search, Sparkles } from "lucide-react";
+import { CircleCheck, FileUp, GitCompareArrows, Inbox, Landmark, Printer, Search, Sparkles } from "lucide-react";
 import { obterContextoEmpresa, type ContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina, Indicador, Paginacao, urlCom } from "@/components/ui/pagina";
 import { AbasLink } from "@/components/ui/abas";
@@ -94,6 +94,11 @@ export default async function PaginaConciliacao({ params, searchParams }: PagePr
                 </Link>
               </Button>
             ) : null}
+            <Button asChild variante="contorno">
+              <Link href={`/e/${empresaId}/financeiro/relatorios/bancos?relatorio=conciliacao${conta ? `&conta=${conta}` : ""}`}>
+                <Printer /> Relatórios
+              </Link>
+            </Button>
           </>
         }
       />

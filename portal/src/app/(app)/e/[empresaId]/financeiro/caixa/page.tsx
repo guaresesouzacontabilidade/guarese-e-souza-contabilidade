@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, Banknote, CreditCard, FileUp, GitCompareArrows, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Banknote, CreditCard, FileUp, GitCompareArrows, Printer, Trash2 } from "lucide-react";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina } from "@/components/ui/pagina";
 import { Alerta } from "@/components/ui/feedback";
@@ -112,6 +112,11 @@ export default async function CaixaEBancos({ params }: PageProps<"/e/[empresaId]
             <Button asChild variante="contorno">
               <Link href={`/e/${empresaId}/conciliacao`}>
                 <GitCompareArrows /> Conciliação
+              </Link>
+            </Button>
+            <Button asChild variante="contorno">
+              <Link href={`${base}/relatorios/bancos?relatorio=extrato`}>
+                <Printer /> Relatórios
               </Link>
             </Button>
           </>

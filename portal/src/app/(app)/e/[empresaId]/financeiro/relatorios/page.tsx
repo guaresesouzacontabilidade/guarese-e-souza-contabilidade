@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpenCheck, ChartLine, FileSpreadsheet, FileText, HeartPulse, Printer, Scale, Truck } from "lucide-react";
+import { ArrowLeftRight, BookOpenCheck, ChartLine, FileSpreadsheet, FileText, GitCompareArrows, HeartPulse, Landmark, Printer, ReceiptText, Scale, Truck, Wallet } from "lucide-react";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina } from "@/components/ui/pagina";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +35,16 @@ export default async function RelatoriosFinanceiro({ params }: PageProps<"/e/[em
             { titulo: "Inadimplência (vencidos a receber)", descricao: "Os recebimentos vencidos, do mais antigo ao mais novo.", href: `/api/financeiro/exportar?empresa=${empresaId}&formato=xlsx&tipo=receber&situacao=em_aberto&prazo=vencido`, icone: FileSpreadsheet, externo: true },
           ]
         : [],
+    },
+    {
+      titulo: "Bancos e conciliação (PDF para imprimir e Excel)",
+      itens: [
+        { titulo: "Conciliação bancária", descricao: "Saldo do banco × portal, o que está no banco e não no portal (e o contrário) e os itens ignorados.", href: `${f}/relatorios/bancos?relatorio=conciliacao`, icone: GitCompareArrows },
+        { titulo: "Extrato da conta", descricao: "Entradas, saídas e o saldo dia a dia de cada conta, com o que já foi conferido com o banco.", href: `${f}/relatorios/bancos?relatorio=extrato`, icone: ReceiptText },
+        { titulo: "Saldos das contas", descricao: "Saldo no portal e no extrato de cada banco, caixa, cartão e maquininha numa data.", href: `${f}/relatorios/bancos?relatorio=saldos`, icone: Wallet },
+        { titulo: "Movimentos do extrato importado", descricao: "Linhas do extrato do banco, situação, a que foram ligadas e quem conciliou.", href: `${f}/relatorios/bancos?relatorio=movimentos`, icone: Landmark },
+        { titulo: "Transferências entre contas", descricao: "De qual conta, para qual, valor e se já foram conferidas.", href: `${f}/relatorios/bancos?relatorio=transferencias`, icone: ArrowLeftRight },
+      ],
     },
     {
       titulo: "Outros",
