@@ -10,6 +10,8 @@ import { Alerta } from "@/components/ui/feedback";
 import { Table, TBody, TFoot, Td, Th, THead, Tr } from "@/components/ui/table";
 import { LojaIndisponivel, NavegacaoLoja } from "@/components/loja/navegacao-loja";
 import { CancelarVenda } from "@/components/loja/acoes-venda";
+import { CancelarVendaFechada, type PagamentoParaDevolver } from "@/components/loja/cancelar-venda-fechada";
+import { cancelarVendaCaixaFechado } from "@/lib/gestao/cancelar-autorizado";
 import { TrocarVendedor } from "@/components/loja/vendedores";
 import { NotaDaVenda } from "@/components/loja/nota-da-venda";
 import { notaNaVenda, situacaoNotaDaVendaCom } from "@/lib/gestao/nfe-venda";
@@ -106,6 +108,29 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
           : { rotulo: "Virou venda", variante: "neutro" as const };
   // Quem vende pede o cancelamento; quem pode cancelar autoriza com a senha
   const podeCancelar = orcamento ? v.status === "aberto" : v.status === "concluida" && sessao?.status === "aberto" && !notaPrende;
+  // Caixa da venda já fechado: cancela com a senha do empresário e devolve hoje (o fechamento daquele dia não muda)
+  const podeCancelarFechada = !orcamento && v.status === "concluida" && sessao !== null && sessao.status !== "aberto" && !notaPrende;
+  const [previaR, autorizadoresFechadaR] = podeCancelarFechada
+    ? await Promise.all([
+        ctx.supabase.rpc("gestao_venda_cancelamento_previa", { p_venda_id: v.id }),
+        ctx.supabase.rpc("loja_autorizadores_cancelamento_fechada", { p_empresa_id: empresaId }),
+      ])
+    : [{ data: null }, { data: null }];
+  const previa = previaR.data as unknown as {
+    pagamentos: { id: string; forma: string; nome: string; recebido: number | string; em_aberto: number | string; conta_id: string | null }[];
+    itens: { descricao: string; quantidade: number | string; unidade: string; estoque: boolean }[];
+    contas: { id: string; nome: string }[];
+    caixa_aberto: { nome: string } | null;
+  } | null;
+  const pagamentosDevolver: PagamentoParaDevolver[] = (previa?.pagamentos ?? []).map((p) => ({
+    id: p.id,
+    nome: p.nome,
+    dinheiro: p.forma === "dinheiro",
+    cartao: p.forma === "cartao_credito" || p.forma === "cartao_debito",
+    recebido: Number(p.recebido),
+    emAberto: Number(p.em_aberto),
+    contaId: p.conta_id,
+  }));
   // Alterar a venda do dia (preço, quantidade, desconto e pagamento): mesmo dia, caixa aberto, sem nota
   const podeAlterar = !orcamento && v.status === "concluida" && ctx.pode("gestao.alterar") && v.data === hojeLocal() && sessao?.status === "aberto" && !notaPrende;
   const notaAtiva = Boolean(nota?.situacao && !["cancelada", "descartada", "rejeitada", "denegada", "falha"].includes(nota.situacao));
@@ -182,6 +207,19 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
               </Button>
             ) : null}
             {podeCancelar ? <CancelarVenda empresaId={empresaId} vendaId={v.id} orcamento={orcamento} autorizadores={(autorizadores ?? []).map((a) => ({ id: a.id, nome: a.nome }))} /> : null}
+            {podeCancelarFechada && previa && sessao ? (
+              <CancelarVendaFechada
+                numero={v.numero}
+                caixa={{ nome: sessao.caixa_nome, data: v.data }}
+                hoje={hojeLocal()}
+                itens={previa.itens.map((i) => ({ descricao: i.descricao, quantidade: Number(i.quantidade), unidade: i.unidade, estoque: i.estoque }))}
+                pagamentos={pagamentosDevolver}
+                contas={previa.contas}
+                caixaAberto={previa.caixa_aberto}
+                autorizadores={(autorizadoresFechadaR.data ?? []).map((a) => ({ id: a.id, nome: a.nome }))}
+                acao={cancelarVendaCaixaFechado.bind(null, empresaId, v.id)}
+              />
+            ) : null}
           </>
         }
       />
@@ -190,12 +228,11 @@ export default async function PaginaVenda({ params }: PageProps<"/e/[empresaId]/
         {v.status === "cancelada" ? (
           <Alerta tom="perigo" titulo={`${orcamento ? "Orçamento cancelado" : "Venda cancelada"} em ${formatarDataHora(v.cancelada_em)}${nome(v.cancelador) ? ` por ${nome(v.cancelador)}` : ""}`}>
             Motivo: {v.motivo_cancelamento ?? "—"}
-            {!orcamento ? " Os produtos voltaram ao estoque e os recebimentos foram cancelados no Financeiro." : ""}
-          </Alerta>
-        ) : null}
-        {!orcamento && v.status === "concluida" && !podeCancelar && !notaPrende && ctx.gerente && sessao?.status !== "aberto" ? (
-          <Alerta tom="info">
-            O caixa desta venda já foi fechado, então ela não pode mais ser cancelada aqui. Para devolução de mercadoria, fale com o escritório.
+            {orcamento
+              ? ""
+              : v.cancelada_apos_fechamento
+                ? ` Cancelada depois do fechamento do caixa: o fechamento daquele dia não mudou, os produtos voltaram ao estoque, as parcelas a prazo em aberto foram canceladas${Number(v.devolucao_total ?? 0) > 0 ? ` e a devolução de ${formatarMoeda(v.devolucao_total)} entrou no Financeiro em ${formatarData(v.cancelada_em)}` : ""}.`
+                : " Os produtos voltaram ao estoque e os recebimentos foram cancelados no Financeiro."}
           </Alerta>
         ) : null}
         {origem ? (

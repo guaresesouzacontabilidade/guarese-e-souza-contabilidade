@@ -19,6 +19,9 @@ export interface ResumoCaixa {
   suprimentos: number;
   qtd_sangrias: number;
   qtd_suprimentos: number;
+  /** Devoluções em dinheiro de vendas canceladas depois do fechamento de outro caixa */
+  devolucoes?: number;
+  qtd_devolucoes?: number;
   dinheiro_esperado: number;
   contado?: number;
   diferenca?: number;
@@ -68,6 +71,8 @@ export interface VendaDoCaixa {
   total: string;
   troco: string;
   motivo_cancelamento: string | null;
+  /** Cancelada depois que este caixa fechou: conta no fechamento dele, a devolução entrou em outro dia */
+  cancelada_depois: boolean;
   nfe: boolean;
   itens: { descricao: string; unidade: string; pecas: string | null; comprimento_m: string | null; quantidade: string; preco_unitario: string; desconto: string; total: string }[];
   pagamentos: { forma: FormaPagamento; nome?: string | null; valor: string; valor_recebido: string | null; parcelas: number; primeiro_vencimento: string | null }[];
@@ -75,7 +80,7 @@ export interface VendaDoCaixa {
 
 export interface MovimentoDoCaixa {
   id: string;
-  tipo: "sangria" | "suprimento";
+  tipo: "sangria" | "suprimento" | "devolucao";
   valor: string;
   motivo: string;
   hora: string;
@@ -138,7 +143,7 @@ export async function carregarRelatorioCaixa(supabase: Cliente, sessaoId: string
     supabase
       .from("vendas")
       .select(
-        "id, numero, status, created_at, cliente_nome, subtotal, desconto, frete, total, troco, motivo_cancelamento, nfe_emissao_id, vendedor:perfis!vendas_vendedor_id_fkey(nome), venda_itens(ordem, descricao, unidade, pecas, comprimento_m, quantidade, preco_unitario, desconto, total), venda_pagamentos(forma, forma_nome, valor, valor_recebido, parcelas, primeiro_vencimento)",
+        "id, numero, status, cancelada_apos_fechamento, created_at, cliente_nome, subtotal, desconto, frete, total, troco, motivo_cancelamento, nfe_emissao_id, vendedor:perfis!vendas_vendedor_id_fkey(nome), venda_itens(ordem, descricao, unidade, pecas, comprimento_m, quantidade, preco_unitario, desconto, total), venda_pagamentos(forma, forma_nome, valor, valor_recebido, parcelas, primeiro_vencimento)",
       )
       .eq("sessao_id", sessaoId)
       .eq("tipo", "venda")
@@ -177,6 +182,7 @@ export async function carregarRelatorioCaixa(supabase: Cliente, sessaoId: string
     total: String(v.total),
     troco: String(v.troco),
     motivo_cancelamento: v.motivo_cancelamento,
+    cancelada_depois: Boolean(v.cancelada_apos_fechamento),
     nfe: Boolean(v.nfe_emissao_id),
     itens: [...(v.venda_itens ?? [])]
       .sort((a, b) => a.ordem - b.ordem)
@@ -203,7 +209,7 @@ export async function carregarRelatorioCaixa(supabase: Cliente, sessaoId: string
   // Total vendido por produto (só vendas concluídas)
   const porProduto = new Map<string, { descricao: string; unidade: string; quantidade: ReturnType<typeof dec>; pecas: ReturnType<typeof dec> | null; total: ReturnType<typeof dec> }>();
   for (const v of vendas) {
-    if (v.status !== "concluida") continue;
+    if (v.status !== "concluida" && !v.cancelada_depois) continue;
     for (const i of v.itens) {
       const chave = `${i.descricao}|${i.unidade}`;
       const atual = porProduto.get(chave) ?? { descricao: i.descricao, unidade: i.unidade, quantidade: dec(0), pecas: null, total: dec(0) };

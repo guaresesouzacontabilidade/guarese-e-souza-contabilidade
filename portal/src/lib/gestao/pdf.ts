@@ -46,7 +46,7 @@ export async function gerarPdfRelatorioCaixa(d: DadosPdfCaixa): Promise<Buffer> 
   const clinicaDinheiro = Number(r.clinica_por_forma?.dinheiro?.valor ?? 0);
   const osDinheiro = Number(r.os_por_forma?.dinheiro?.valor ?? 0);
   const fechado = s.status === "fechado";
-  const concluidas = vendas.filter((v) => v.status === "concluida");
+  const concluidas = vendas.filter((v) => v.status === "concluida" || v.cancelada_depois);
   const media = concluidas.length ? dec(r.vendas_total).div(concluidas.length) : dec(0);
 
   const cab = (textos: string[], direita: number[] = []): TableCell[] =>
@@ -115,6 +115,7 @@ export async function gerarPdfRelatorioCaixa(d: DadosPdfCaixa): Promise<Buffer> 
     ...(osDinheiro ? [["+ Ordens de serviço em dinheiro (sinal e restante)", { text: R$(osDinheiro), alignment: "right" }] as TableCell[]] : []),
     [`+ Suprimentos (${r.qtd_suprimentos})`, { text: R$(r.suprimentos), alignment: "right" }],
     [`− Sangrias (${r.qtd_sangrias})`, { text: R$(r.sangrias), alignment: "right" }],
+    ...(Number(r.devolucoes ?? 0) > 0 ? [[`− Devoluções de vendas (${r.qtd_devolucoes ?? 0})`, { text: R$(r.devolucoes ?? 0), alignment: "right" }] as TableCell[]] : []),
     [{ text: "= Dinheiro que deve estar na gaveta", bold: true, fillColor: COR.bege }, { text: R$(r.dinheiro_esperado), alignment: "right", bold: true, fillColor: COR.bege }],
   ];
   if (fechado) {
@@ -132,7 +133,7 @@ export async function gerarPdfRelatorioCaixa(d: DadosPdfCaixa): Promise<Buffer> 
 
   // Vendas, uma por uma
   const linhasVendas: TableCell[][] = vendas.map((v) => {
-    const cancelada = v.status === "cancelada";
+    const cancelada = v.status === "cancelada" && !v.cancelada_depois;
     const cor = cancelada ? COR.cinza : undefined;
     const extras: string[] = [];
     if (dec(v.desconto).gt(0)) extras.push(`desconto ${R$(v.desconto)}`);
@@ -146,6 +147,9 @@ export async function gerarPdfRelatorioCaixa(d: DadosPdfCaixa): Promise<Buffer> 
           ...v.itens.map((i) => ({ text: textoItem(i), color: cor, decoration: cancelada ? ("lineThrough" as const) : undefined })),
           ...(extras.length ? [{ text: extras.join(" · "), color: COR.cinza, italics: true }] : []),
           ...(cancelada ? [{ text: `CANCELADA${v.motivo_cancelamento ? ` — ${v.motivo_cancelamento}` : ""}`, color: COR.vermelho, bold: true }] : []),
+          ...(v.cancelada_depois
+            ? [{ text: `CANCELADA DEPOIS DO FECHAMENTO (devolução em outro dia)${v.motivo_cancelamento ? ` — ${v.motivo_cancelamento}` : ""}`, color: COR.amarelo, bold: true }]
+            : []),
         ],
       },
       { stack: v.pagamentos.map((p) => ({ text: textoPagamento(p), color: cor })) },
@@ -264,10 +268,10 @@ export async function gerarPdfRelatorioCaixa(d: DadosPdfCaixa): Promise<Buffer> 
               cab(["Hora", "Tipo", "Motivo", "Conta / quem fez", "Valor"], [4]),
               ...movimentos.map((m): TableCell[] => [
                 hora(m.hora),
-                { text: m.tipo === "sangria" ? "Sangria" : "Suprimento", bold: true, color: m.tipo === "sangria" ? COR.vermelho : COR.verde },
+                { text: m.tipo === "sangria" ? "Sangria" : m.tipo === "devolucao" ? "Devolução" : "Suprimento", bold: true, color: m.tipo === "suprimento" ? COR.verde : COR.vermelho },
                 m.motivo,
                 [m.conta, m.quem].filter(Boolean).join(" · ") || "—",
-                { text: `${m.tipo === "sangria" ? "−" : "+"} ${R$(m.valor)}`, alignment: "right", noWrap: true },
+                { text: `${m.tipo === "suprimento" ? "+" : "−"} ${R$(m.valor)}`, alignment: "right", noWrap: true },
               ]),
             ],
           },

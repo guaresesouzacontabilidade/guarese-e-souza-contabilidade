@@ -17,6 +17,8 @@ import { ComprovantesDoPagamento } from "@/components/hotel/comprovantes";
 import { FecharCaixa, MovimentoCaixa, type ContaOpcao } from "./formularios-caixa";
 
 /** Caixa (aberto ou fechado): resumo, gaveta, vendas uma a uma, sangrias e produtos. */
+const ROTULO_MOVIMENTO = { sangria: "Sangria", suprimento: "Suprimento", devolucao: "Devolução de venda" } as const;
+
 export function PainelCaixa({
   empresaId,
   relatorio,
@@ -154,7 +156,7 @@ export function PainelCaixa({
                   </THead>
                   <TBody>
                     {vendas.map((v) => (
-                      <Tr key={v.id} className={v.status === "cancelada" ? "opacity-60" : undefined}>
+                      <Tr key={v.id} className={v.status === "cancelada" && !v.cancelada_depois ? "opacity-60" : undefined}>
                         <Td className="align-top font-semibold">
                           <Link href={`/e/${empresaId}/loja/vendas/${v.id}`} className="hover:underline">
                             {v.numero}
@@ -165,13 +167,19 @@ export function PainelCaixa({
                           <p className="font-medium">{v.cliente ?? "Consumidor"}</p>
                           <ul className="text-xs text-muted-foreground">
                             {v.itens.map((i, n) => (
-                              <li key={n} className={v.status === "cancelada" ? "line-through" : undefined}>
+                              <li key={n} className={v.status === "cancelada" && !v.cancelada_depois ? "line-through" : undefined}>
                                 {i.pecas ? `${formatarQuantidade(i.pecas, 3)} pç = ` : ""}
                                 {formatarQuantidade(i.quantidade)} {un(i.unidade)} {i.descricao}
                               </li>
                             ))}
                           </ul>
-                          {v.status === "cancelada" ? <Badge variante="perigo">Cancelada</Badge> : null}
+                          {v.status === "cancelada" ? (
+                            v.cancelada_depois ? (
+                              <Badge variante="alerta">Cancelada depois do fechamento (devolvida em outro dia)</Badge>
+                            ) : (
+                              <Badge variante="perigo">Cancelada</Badge>
+                            )
+                          ) : null}
                         </Td>
                         <Td className="align-top text-xs">
                           {v.pagamentos.map((p, n) => (
@@ -314,6 +322,7 @@ export function PainelCaixa({
                 {osDinheiro ? <Linha rotulo="+ Ordens de serviço em dinheiro" valor={formatarMoeda(osDinheiro)} /> : null}
                 <Linha rotulo={`+ Suprimentos (${r.qtd_suprimentos})`} valor={formatarMoeda(r.suprimentos)} />
                 <Linha rotulo={`− Sangrias (${r.qtd_sangrias})`} valor={formatarMoeda(r.sangrias)} />
+                {Number(r.devolucoes ?? 0) > 0 ? <Linha rotulo={`− Devoluções de vendas (${r.qtd_devolucoes ?? 0})`} valor={formatarMoeda(r.devolucoes ?? 0)} /> : null}
                 <div className="border-t border-border pt-1.5">
                   <Linha rotulo="Deve ter na gaveta" valor={formatarMoeda(r.dinheiro_esperado)} forte />
                 </div>
@@ -353,15 +362,15 @@ export function PainelCaixa({
                     <li key={m.id} className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="font-medium">
-                          {m.tipo === "sangria" ? "Sangria" : "Suprimento"} <span className="font-normal text-muted-foreground">· {hora(m.hora)}</span>
+                          {ROTULO_MOVIMENTO[m.tipo]} <span className="font-normal text-muted-foreground">· {hora(m.hora)}</span>
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {m.motivo}
                           {m.conta ? ` → ${m.conta}` : ""}
                         </p>
                       </div>
-                      <span className={`shrink-0 whitespace-nowrap font-semibold numero ${m.tipo === "sangria" ? "text-perigo" : "text-sucesso"}`}>
-                        {m.tipo === "sangria" ? "−" : "+"} {formatarMoeda(m.valor)}
+                      <span className={`shrink-0 whitespace-nowrap font-semibold numero ${m.tipo === "suprimento" ? "text-sucesso" : "text-perigo"}`}>
+                        {m.tipo === "suprimento" ? "+" : "−"} {formatarMoeda(m.valor)}
                       </span>
                     </li>
                   ))}
