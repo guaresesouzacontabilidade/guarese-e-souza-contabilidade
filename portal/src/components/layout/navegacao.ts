@@ -316,6 +316,8 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
     notas.push({ rotulo: "Emitir CT-e (frete)", href: `${base}/cte`, icone: Route });
     notas.push({ rotulo: "MDF-e (manifesto)", href: `${base}/mdfe`, icone: MapPinned });
   }
+  if (["nfse.emitir", "nfse.configurar", "nfe.emitir", "nfe.configurar", "cte.emitir", "cte.configurar"].some((x) => p.has(x as Permissao)))
+    notas.push({ rotulo: "Relatório de notas emitidas", href: `${base}/relatorio-notas`, icone: FileBarChart });
   if (p.has("certificado.gerenciar") || p.has("documentos.ver")) notas.push({ rotulo: "Notas automáticas", href: `${base}/notas-automaticas`, icone: CloudDownload });
 
   if (p.has("documentos.enviar")) documentos.push({ rotulo: "Enviar documentos", href: `${base}/enviar`, icone: Upload });

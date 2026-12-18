@@ -25,7 +25,7 @@ describe("menu agrupado", () => {
     const graos = gruposEmpresa(empresa(["nfe.emitir", "cte.emitir", "documentos.ver"], { loja: true, modalidade: "notas", cte: true }), false);
     const notas = graos.find((g) => g.id === "notas")!;
     expect(notas.rotulo).toBe("Notas e transporte");
-    expect(notas.itens.map((i) => i.rotulo)).toEqual(["Ordens de carregamento", "Emitir nota de produto", "Emitir CT-e (frete)", "MDF-e (manifesto)", "Notas automáticas"]);
+    expect(notas.itens.map((i) => i.rotulo)).toEqual(["Ordens de carregamento", "Emitir nota de produto", "Emitir CT-e (frete)", "MDF-e (manifesto)", "Relatório de notas emitidas", "Notas automáticas"]);
     expect(graos.some((g) => g.id === "loja")).toBe(false);
   });
 
