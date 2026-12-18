@@ -283,6 +283,7 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
     fisioterapia.push({ rotulo: "Pacientes", href: `${base}/fisioterapia/pacientes`, icone: Users });
     fisioterapia.push({ rotulo: "Recebimentos", href: `${base}/fisioterapia/recebimentos`, icone: ReceiptText });
     if (p.has("gestao.gerenciar")) fisioterapia.push({ rotulo: "Repasse dos profissionais", href: `${base}/fisioterapia/repasse`, icone: HandCoins });
+    if (p.has("gestao.vender") || p.has("gestao.gerenciar")) fisioterapia.push({ rotulo: "Relatórios da clínica", href: `${base}/fisioterapia/relatorios`, icone: FileBarChart });
     if (p.has("gestao.gerenciar")) configuracoes.push({ rotulo: "Configurações da clínica", href: `${base}/fisioterapia/configuracoes`, icone: Activity });
   } else if (adv) {
     // Escritório de advocacia: processos e documentos são sigilosos (a equipe da contabilidade não vê)

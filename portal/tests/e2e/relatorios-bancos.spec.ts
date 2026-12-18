@@ -59,9 +59,9 @@ test("escolhe a conciliação de uma conta, abre o PDF e baixa o Excel", async (
 
   // A conciliação pede a conta; com ela, os botões liberam
   await expect(page.getByText("Escolha a conta.")).toBeVisible();
-  await page.locator("#rb-conta").selectOption({ label: "Sicredi — Conta corrente (DEMO)" });
-  await page.locator("#rb-inicio").fill("2026-10-01");
-  await page.locator("#rb-fim").fill("2026-11-30");
+  await page.locator("#rel-selecao").selectOption({ label: "Sicredi — Conta corrente (DEMO)" });
+  await page.locator("#rel-inicio").fill("2026-10-01");
+  await page.locator("#rel-fim").fill("2026-11-30");
   const pdf = await page.getByRole("link", { name: "Abrir PDF para imprimir" }).getAttribute("href");
   expect(pdf).toContain("relatorio=conciliacao");
   expect(pdf).toContain("inicio=2026-10-01");
@@ -77,8 +77,8 @@ test("escolhe a conciliação de uma conta, abre o PDF e baixa o Excel", async (
 
   // Saldos: sem conta, com a data da posição
   await page.getByRole("radio", { name: "Saldos das contas" }).check();
-  await expect(page.locator("#rb-data")).toBeVisible();
-  await expect(page.locator("#rb-conta")).toHaveCount(0);
+  await expect(page.locator("#rel-data")).toBeVisible();
+  await expect(page.locator("#rel-selecao")).toHaveCount(0);
   const saldos = await page.getByRole("link", { name: "Abrir PDF para imprimir" }).getAttribute("href");
   expect((await page.request.get(saldos!)).status()).toBe(200);
 

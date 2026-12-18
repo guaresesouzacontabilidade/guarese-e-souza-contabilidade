@@ -3,7 +3,7 @@ import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina } from "@/components/ui/pagina";
 import { Alerta } from "@/components/ui/feedback";
 import { Card, CardContent } from "@/components/ui/card";
-import { RelatoriosBancos } from "@/components/financeiro/relatorios-bancos";
+import { EscolhaRelatorio } from "@/components/relatorios/escolha-relatorio";
 import { ORDEM_RELATORIOS_BANCO, RELATORIOS_BANCO } from "@/lib/relatorios/bancos";
 import { hojeISO } from "@/lib/competencia";
 
@@ -34,11 +34,22 @@ export default async function RelatoriosBancosPagina({ params, searchParams }: P
       />
       <Card>
         <CardContent className="pt-5">
-          <RelatoriosBancos
+          <EscolhaRelatorio
+            endpoint="/api/financeiro/bancos"
             empresaId={empresaId}
-            relatorios={ORDEM_RELATORIOS_BANCO.map((t) => ({ tipo: t, ...RELATORIOS_BANCO[t] }))}
-            contas={(contas ?? []).map((c) => ({ id: c.id, nome: `${c.nome}${c.ativa ? "" : " (inativa)"}`, banco: COM_EXTRATO.has(c.tipo) }))}
-            inicial={{ relatorio: um(sp.relatorio), conta: um(sp.conta) }}
+            relatorios={ORDEM_RELATORIOS_BANCO.map((t) => {
+              const r = RELATORIOS_BANCO[t];
+              return { tipo: t, titulo: r.titulo, descricao: r.descricao, selecao: r.conta, periodo: r.periodo };
+            })}
+            selecao={{
+              parametro: "conta",
+              rotulo: "Conta",
+              todos: "Todas as contas",
+              escolher: "Escolha a conta do banco…",
+              falta: "Escolha a conta.",
+              opcoes: (contas ?? []).map((c) => ({ id: c.id, nome: `${c.nome}${c.ativa ? "" : " (inativa)"}`, paraObrigatoria: COM_EXTRATO.has(c.tipo) })),
+            }}
+            inicial={{ relatorio: um(sp.relatorio), selecao: um(sp.conta) }}
             hoje={hojeISO()}
           />
         </CardContent>
