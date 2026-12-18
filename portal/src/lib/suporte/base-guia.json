@@ -934,39 +934,46 @@
   "id": "clinica-veterinaria-agenda-prontuario-receitas-vacinas-e-con-3",
   "publico": "cliente",
   "secao": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica)",
+  "titulo": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica) › Relatórios da clínica",
+  "texto": "(menu Clínica): Atendimentos do período (todos ou de um veterinário), com o total por tipo e por veterinário e a lista com animal, tutor, tipo e situação — sem os dados do prontuário; e Contas da clínica: as contas abertas no período com total, desconto, pago e o que falta receber, e os recebimentos do período por forma de pagamento. Em PDF para imprimir ou Excel; a recepção também pode gerar."
+ },
+ {
+  "id": "clinica-veterinaria-agenda-prontuario-receitas-vacinas-e-con-4",
+  "publico": "cliente",
+  "secao": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica)",
   "titulo": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica) › Ficha do animal",
   "texto": "dados, alergias em destaque, atendimentos, vacinas, receitas, atestados e termos, e os botões Carteira de vacinação (PDF) e Cópia do prontuário (PDF) — o tutor tem direito à cópia (entregue em até 5 dias úteis, pela Res. CFMV nº 1.321/2020)."
  },
  {
-  "id": "clinica-veterinaria-agenda-prontuario-receitas-vacinas-e-con-4",
+  "id": "clinica-veterinaria-agenda-prontuario-receitas-vacinas-e-con-5",
   "publico": "cliente",
   "secao": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica)",
   "titulo": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica) › Documentos da clínica",
   "texto": "todos os PDFs saem só com a logo e os dados da clínica (razão social, CNPJ, registro no CRMV, endereço e contatos), sem a marca do escritório e sem propaganda, como pede o CFMV, e com a identificação do animal, do tutor (nome, CPF e endereço) e do veterinário (nome e CRMV)."
  },
  {
-  "id": "clinica-veterinaria-agenda-prontuario-receitas-vacinas-e-con-5",
+  "id": "clinica-veterinaria-agenda-prontuario-receitas-vacinas-e-con-6",
   "publico": "cliente",
   "secao": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica)",
   "titulo": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica) › Quem pode",
   "texto": "a recepção precisa só de Vender no caixa (agenda, cadastros, vacina anterior, lembretes e contas); o responsável (Gerenciar a loja) cuida das configurações, veterinários, vacinas, serviços, estornos e exclusões; os atos clínicos (prontuário, vacina aplicada, receita, atestado e termo) são só do veterinário ligado ao próprio usuário. Cliente de outra empresa não vê nada."
  },
  {
-  "id": "clinica-veterinaria-agenda-prontuario-receitas-vacinas-e-con-6",
+  "id": "clinica-veterinaria-agenda-prontuario-receitas-vacinas-e-con-7",
   "publico": "cliente",
   "secao": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica)",
   "titulo": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica) › Guarda",
   "texto": "o prontuário fica guardado (o CFMV pede no mínimo 5 anos); tutor e animal com atendimento não são excluídos — desative o animal ou registre o óbito."
  },
  {
-  "id": "clinica-veterinaria-agenda-prontuario-receitas-vacinas-e-con-7",
+  "id": "clinica-veterinaria-agenda-prontuario-receitas-vacinas-e-con-8",
   "publico": "cliente",
   "secao": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica)",
   "titulo": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica) › Nota fiscal",
   "texto": "consulta e procedimento são serviço — a nota é a NFS-e (Notas → Emitir nota de serviço, quando o escritório liga a emissão); ração e produtos do pet shop saem pela venda da loja (NF-e). Ração e outros produtos com ICMS já retido (ST) podem ter a regra fiscal própria (5.405/CSOSN 500) na configuração da NF-e: na mesma nota, eles saem com essa regra e o resto com a operação da loja (5.102)."
  },
  {
-  "id": "clinica-veterinaria-agenda-prontuario-receitas-vacinas-e-con-8",
+  "id": "clinica-veterinaria-agenda-prontuario-receitas-vacinas-e-con-9",
   "publico": "cliente",
   "secao": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica)",
   "titulo": "Clínica veterinária: agenda, prontuário, receitas, vacinas e contas (quem aderiu à gestão da clínica)",
@@ -1440,6 +1447,13 @@
   "secao": "Gestão de RH: funcionários, cargos e tarefas da equipe",
   "titulo": "Gestão de RH: funcionários, cargos e tarefas da equipe › Envio do extrato",
   "texto": "se o extrato foi enviado por fora do portal (e-mail, WhatsApp), quem enviou confirma a semana de referência ao concluir; o portal não consegue conferir sozinho o que saiu por fora."
+ },
+ {
+  "id": "gestao-de-rh-funcionarios-cargos-e-tarefas-da-equipe-relator",
+  "publico": "cliente",
+  "secao": "Gestão de RH: funcionários, cargos e tarefas da equipe",
+  "titulo": "Gestão de RH: funcionários, cargos e tarefas da equipe › Relatórios da equipe",
+  "texto": "(menu Gestão de RH): Funcionários (cargo, setor, modalidade, horas por semana, situação e, no Excel, as restrições da escala e quem tem acesso ao portal, com o total por cargo) e, para o responsável pelo RH, Tarefas da equipe com prazo no período (toda a equipe ou um funcionário): concluídas no prazo, com atraso, atrasadas e a vencer, o % no prazo de cada pessoa e a lista de cada tarefa. Em PDF para imprimir ou Excel."
  },
  {
   "id": "gestao-de-rh-funcionarios-cargos-e-tarefas-da-equipe",

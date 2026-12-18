@@ -106,6 +106,7 @@ describe("clínica veterinária: menu", () => {
       "Tutores e animais",
       "Vacinas e retornos",
       "Contas da clínica",
+      "Relatórios da clínica",
     ]);
     expect(recepcao.find((g) => g.id === "loja")!.rotulo).toBe("Pet shop e farmácia");
     expect(recepcao.find((g) => g.id === "configuracoes")?.itens.some((i) => i.rotulo === "Configurações da clínica") ?? false).toBe(false);

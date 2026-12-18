@@ -270,6 +270,7 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
     veterinaria.push({ rotulo: "Tutores e animais", href: `${base}/veterinaria/pacientes`, icone: Stethoscope });
     veterinaria.push({ rotulo: "Vacinas e retornos", href: `${base}/veterinaria/lembretes`, icone: Syringe });
     veterinaria.push({ rotulo: "Contas da clínica", href: `${base}/veterinaria/contas`, icone: ReceiptText });
+    veterinaria.push({ rotulo: "Relatórios da clínica", href: `${base}/veterinaria/relatorios`, icone: FileBarChart });
     loja.push({ rotulo: "Painel do pet shop", href: `${base}/loja`, icone: Store, exato: true });
     loja.push({ rotulo: "Vender", href: `${base}/loja/vender`, icone: ShoppingCart });
     loja.push({ rotulo: "Caixa do dia", href: `${base}/loja/caixa`, icone: Banknote });
@@ -372,6 +373,7 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
   if (p.has("escalas.gerenciar") || p.has("escalas.ver")) equipeEmpresa.push({ rotulo: "Escalas de trabalho", href: `${base}/escalas`, icone: ClipboardClock });
   if (p.has("rh.gerenciar")) equipeEmpresa.push({ rotulo: "Tarefas da equipe", href: `${base}/rh/tarefas`, icone: SquareKanban });
   else if (p.has("rh.tarefas") && empresa.rhFuncionario) equipeEmpresa.push({ rotulo: "Minhas tarefas", href: `${base}/rh/tarefas`, icone: ListChecks });
+  if (p.has("rh.gerenciar") || p.has("escalas.gerenciar")) equipeEmpresa.push({ rotulo: "Relatórios da equipe", href: `${base}/rh/relatorios`, icone: FileBarChart });
   if (p.has("mensagens.usar")) {
     falar.push({ rotulo: "Mensagens", href: `${base}/mensagens`, icone: MessagesSquare });
     falar.push({ rotulo: "Solicitações", href: `${base}/solicitacoes`, icone: ClipboardList });
