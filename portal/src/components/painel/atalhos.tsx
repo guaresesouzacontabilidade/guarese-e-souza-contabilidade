@@ -65,7 +65,7 @@ export function AtalhosPainel({ opcoes, padrao }: { opcoes: Atalho[]; padrao: st
   });
   if (!opcoes.length) return null;
   return (
-    <nav aria-label="Atalhos" className="flex items-start gap-2">
+    <nav aria-label="Atalhos escolhidos" className="flex items-start gap-2">
       <div className="-mx-3 min-w-0 flex-1 overflow-x-auto px-3 [contain:inline-size] sm:mx-0 sm:px-0 sm:[contain:none]">
         <ul className="flex min-w-max gap-2 sm:min-w-0 sm:flex-wrap">
           {visiveis.map((a) => {

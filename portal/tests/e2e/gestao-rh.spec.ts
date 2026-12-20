@@ -127,7 +127,7 @@ test("1 e 2: cadastros na Gestão de RH; o gestor liga a tarefa ao cargo e atrib
   await expect(page.getByRole("heading", { name: "Funcionários", level: 1 })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Balconista da Madeireira (DEMO)", exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Pedro do Pátio (DEMO)", exact: true })).toBeVisible();
-  await expect(page.getByRole("navigation").getByText("Gestão de RH").first()).toBeVisible();
+  await expect(page.getByRole("navigation").getByText("Gestão de pessoas").first()).toBeVisible();
 
   // Cargo novo com a conferência do estoque como responsabilidade
   await page.goto(`/e/${empresaId}/rh/cargos`);

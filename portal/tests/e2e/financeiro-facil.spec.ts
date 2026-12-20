@@ -199,10 +199,3 @@ test("celular: o botão + da barra de baixo lança despesa ou receita", async ({
   await page.getByRole("dialog", { name: "Ações rápidas" }).getByRole("link", { name: "Nova receita" }).click();
   await expect(page.getByRole("heading", { name: "Nova receita" })).toBeVisible();
 });
-  const empresa = await entrar(page);
-  await page.goto(`${empresa}/financeiro/contas`);
-  await page.getByRole("button", { name: "Lançar despesa ou receita" }).click();
-  await page.getByRole("menuitem", { name: "Receita" }).click();
-  await expect(page.getByRole("heading", { name: "Nova receita" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Lançar despesa ou receita" })).toHaveCount(0);
-});

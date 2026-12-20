@@ -83,7 +83,8 @@ function LinhaItem({
           type="button"
           onClick={aoFavoritar}
           aria-pressed={favorito}
-          aria-label={favorito ? `Tirar ${item.rotulo} dos favoritos` : `Fixar ${item.rotulo} nos favoritos`}
+          aria-label={favorito ? "Tirar dos favoritos" : "Fixar nos favoritos"}
+          title={favorito ? `Tirar ${item.rotulo} dos favoritos` : `Fixar ${item.rotulo} nos favoritos`}
           className={cn(
             "absolute right-1 top-1 grid size-6 place-items-center rounded-md text-sidebar-muted opacity-0 transition-opacity hover:bg-card hover:text-foreground focus-visible:opacity-100 group-hover/item:opacity-100",
             favorito && "text-primary",

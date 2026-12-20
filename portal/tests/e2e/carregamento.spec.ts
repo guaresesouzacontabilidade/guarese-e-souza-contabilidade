@@ -94,8 +94,8 @@ test("ao clicar no menu, o desenho da página aparece na hora, mesmo com a inter
   await expect(page.getByText("MADEIREIRA REFLORESTAR").first()).toBeVisible();
   await esperarPagina(page, cdp, `${base}/financeiro/pagar`);
 
-  await clicarComInternetLenta(page, cdp, `${base}/loja/vendas`, `${MENU} a[href="${base}/loja/produtos"]`);
+  await clicarComInternetLenta(page, cdp, `${base}/loja/vendas`, `${MENU} a[href="${base}/loja/clientes"]`);
   await expect(esqueleto).toBeVisible({ timeout: 1_000 });
-  await esperarPagina(page, cdp, `${base}/loja/produtos`);
+  await esperarPagina(page, cdp, `${base}/loja/clientes`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
