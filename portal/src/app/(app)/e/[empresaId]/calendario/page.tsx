@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NovoCompromisso } from "@/components/calendario/novo-compromisso";
 import { Suspense } from "react";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina } from "@/components/ui/pagina";
@@ -35,7 +36,7 @@ export default async function PaginaCalendario({ params, searchParams }: PagePro
   const verSol = ctx.pode("mensagens.usar") && !desligada("solicitacoes");
   const vazio = Promise.resolve({ data: [] as never[] });
 
-  const [guias, contas, venc, itens, sols] = await Promise.all([
+  const [guias, contas, venc, itens, sols, meus] = await Promise.all([
     verGuias
       ? ctx.supabase
           .from("documentos")
@@ -64,6 +65,8 @@ export default async function PaginaCalendario({ params, searchParams }: PagePro
       ? ctx.supabase.from("checklist_itens").select("id, titulo, prazo, status, competencia").eq("empresa_id", empresaId).in("status", ["pendente", "correcao"]).gte("prazo", ini).lte("prazo", fim)
       : vazio,
     verSol ? ctx.supabase.from("solicitacoes").select("id, numero, titulo, prazo, status").eq("empresa_id", empresaId).not("prazo", "is", null).gte("prazo", ini).lte("prazo", fim) : vazio,
+    // Compromissos da própria pessoa (o banco só devolve os dela)
+    ctx.supabase.from("compromissos").select("id, titulo, data, hora, observacao").eq("empresa_id", empresaId).gte("data", ini).lte("data", fim),
   ]);
 
   const tomPrazo = (d: string): EventoCalendario["tom"] => (d < hoje ? "perigo" : d === hoje ? "alerta" : "info");
@@ -125,11 +128,26 @@ export default async function PaginaCalendario({ params, searchParams }: PagePro
       href: `${base}/solicitacoes/${s.id}`,
       acao: "Acompanhar",
     })),
+    ...(meus.data ?? []).map((c) => ({
+      id: `c-${c.id}`,
+      data: c.data,
+      tipo: "compromisso" as const,
+      titulo: `${c.hora ? `${c.hora.slice(0, 5)} · ` : ""}${c.titulo}`,
+      situacao: c.observacao ? c.observacao.slice(0, 80) : "Compromisso seu",
+      tom: "info" as const,
+      href: `${base}/calendario?dia=${c.data}`,
+      acao: "Ver",
+      apagar: { empresaId, id: c.id },
+    })),
   ].sort((a, b) => a.data.localeCompare(b.data));
 
   return (
     <>
-      <CabecalhoPagina titulo="Calendário" descricao="Impostos, contas a pagar e a receber, certificados e licenças, documentos a enviar e solicitações. Toque num dia para ver os compromissos." />
+      <CabecalhoPagina
+        titulo="Calendário"
+        descricao="Impostos, contas a pagar e a receber, certificados e licenças, documentos a enviar, solicitações e os seus compromissos. Toque num dia para ver o que tem nele."
+        acoes={<NovoCompromisso empresaId={empresaId} dataInicial={hoje} />}
+      />
       <Suspense>
         <CalendarioEmpresa eventos={eventos} mes={ini} hoje={hoje} />
       </Suspense>

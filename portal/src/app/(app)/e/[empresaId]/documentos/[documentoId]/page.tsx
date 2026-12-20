@@ -13,6 +13,7 @@ import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { LeituraDocumento } from "@/components/documentos/leitura-documento";
 import { BotaoPaguei } from "@/components/agenda/paguei";
 import { BotaoCopiarCodigo } from "@/components/guias/copiar-codigo";
+import { LinkDuvida } from "@/components/mensagens/link-duvida";
 import { extrairCodigosGuia } from "@/lib/guias/codigos";
 import {
   AcoesConferencia,
@@ -122,13 +123,23 @@ export default async function PaginaDocumento({ params }: PageProps<"/e/[empresa
           </>
         }
         acoes={
-          podeBaixar ? (
-            <Button asChild>
-              <a href={`/api/documentos/${doc.id}/arquivo?modo=baixar`}>
-                <Download /> Baixar
-              </a>
-            </Button>
-          ) : null
+          <div className="flex flex-wrap items-center gap-3">
+            {ctx.pode("mensagens.usar") && !ctx.equipe ? (
+              <LinkDuvida
+                base={`/e/${empresaId}`}
+                setor={ehGuia ? "fiscal" : "contabil"}
+                assunto={`Dúvida sobre ${ehGuia ? "a guia" : "o documento"} ${titulo}`}
+                contexto={`${categoria?.nome ?? "Documento"}: ${titulo}, competência ${formatarCompetencia(doc.competencia)}${doc.vencimento ? `, vencimento ${formatarData(doc.vencimento)}` : ""}`}
+              />
+            ) : null}
+            {podeBaixar ? (
+              <Button asChild>
+                <a href={`/api/documentos/${doc.id}/arquivo?modo=baixar`}>
+                  <Download /> Baixar
+                </a>
+              </Button>
+            ) : null}
+          </div>
         }
       />
 

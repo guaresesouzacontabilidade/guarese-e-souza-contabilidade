@@ -1,5 +1,6 @@
 "use client";
 
+import { ApagarCompromisso } from "./novo-compromisso";
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -9,7 +10,7 @@ import { Folha } from "@/components/ui/dialog";
 import { formatarMoeda } from "@/lib/dinheiro";
 import { formatarData } from "@/lib/formatos";
 
-export type TipoEvento = "imposto" | "pagar" | "receber" | "certificado" | "documento" | "solicitacao";
+export type TipoEvento = "imposto" | "pagar" | "receber" | "certificado" | "documento" | "solicitacao" | "compromisso";
 
 export interface EventoCalendario {
   id: string;
@@ -23,6 +24,8 @@ export interface EventoCalendario {
   tom: "perigo" | "alerta" | "info" | "sucesso";
   href: string;
   acao: string;
+  /** Compromisso próprio: dá para apagar */
+  apagar?: { empresaId: string; id: string };
 }
 
 export const TIPOS_EVENTO: [TipoEvento, string][] = [
@@ -32,6 +35,7 @@ export const TIPOS_EVENTO: [TipoEvento, string][] = [
   ["certificado", "Certificados e licenças"],
   ["documento", "Documentos"],
   ["solicitacao", "Solicitações"],
+  ["compromisso", "Meus compromissos"],
 ];
 
 const COR: Record<TipoEvento, string> = {
@@ -41,6 +45,7 @@ const COR: Record<TipoEvento, string> = {
   certificado: "bg-atencao",
   documento: "bg-info",
   solicitacao: "bg-muted-foreground",
+  compromisso: "bg-institucional",
 };
 const TOM: Record<EventoCalendario["tom"], string> = {
   perigo: "bg-perigo-bg text-perigo-fg",
@@ -260,9 +265,13 @@ function LinhaEvento({ e }: { e: EventoCalendario }) {
         </span>
         <span className={cn("mt-1 inline-flex h-5 items-center rounded px-1.5 text-[11px] font-medium", TOM[e.tom])}>{e.situacao}</span>
       </span>
-      <Link href={e.href} className="inline-flex h-8 shrink-0 items-center rounded-lg border border-input px-3 text-xs font-medium hover:border-primary hover:text-primary">
-        {e.acao}
-      </Link>
+      {e.apagar ? (
+        <ApagarCompromisso empresaId={e.apagar.empresaId} id={e.apagar.id} />
+      ) : (
+        <Link href={e.href} className="inline-flex h-8 shrink-0 items-center rounded-lg border border-input px-3 text-xs font-medium hover:border-primary hover:text-primary">
+          {e.acao}
+        </Link>
+      )}
     </li>
   );
 }

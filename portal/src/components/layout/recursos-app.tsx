@@ -22,7 +22,8 @@ function modoAplicativo() {
  * - avisa quando a internet cai (os dados na tela podem estar desatualizados)
  *   e quando volta (oferece atualizar);
  * - avisa quando sai uma versão nova do portal, sem recarregar sozinho;
- * - no aplicativo instalado, puxar a tela para baixo no topo atualiza os dados;
+ * - no aplicativo instalado, puxar a tela para baixo no topo atualiza os dados
+ *   e deslizar da borda esquerda volta para a tela anterior;
  * - os rascunhos guardados no aparelho são de quem está usando agora.
  */
 export function RecursosApp({ usuarioId }: { usuarioId: string }) {
@@ -129,6 +130,27 @@ export function RecursosApp({ usuarioId }: { usuarioId: string }) {
       window.removeEventListener("touchmove", mover);
       window.removeEventListener("touchend", soltar);
       window.removeEventListener("touchcancel", soltar);
+    };
+  }, [router]);
+
+  // Voltar deslizando da borda esquerda (só no aplicativo instalado, que não tem a barra do navegador)
+  React.useEffect(() => {
+    if (!modoAplicativo()) return;
+    let inicio: { x: number; y: number } | null = null;
+    const comecar = (e: TouchEvent) => {
+      const t = e.touches[0];
+      inicio = e.touches.length === 1 && t.clientX <= 24 && !(e.target instanceof Element && e.target.closest('[role="dialog"], [data-sem-puxar]')) ? { x: t.clientX, y: t.clientY } : null;
+    };
+    const soltar = (e: TouchEvent) => {
+      const t = e.changedTouches[0];
+      if (inicio && t && t.clientX - inicio.x > 90 && Math.abs(t.clientY - inicio.y) < 50 && window.history.length > 1) router.back();
+      inicio = null;
+    };
+    window.addEventListener("touchstart", comecar, { passive: true });
+    window.addEventListener("touchend", soltar);
+    return () => {
+      window.removeEventListener("touchstart", comecar);
+      window.removeEventListener("touchend", soltar);
     };
   }, [router]);
 

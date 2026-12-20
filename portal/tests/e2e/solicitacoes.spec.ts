@@ -48,7 +48,7 @@ test("cliente abre solicitação e acompanha o andamento ao vivo", async ({ page
   await escritorio.goto(url);
   await escritorio.selectOption("#and-status", "aguardando_cliente");
   await escritorio.fill("#and-com", "Envie o faturamento de setembro, por favor.");
-  await escritorio.getByRole("button", { name: "Atualizar" }).click();
+  await escritorio.getByRole("button", { name: "Atualizar", exact: true }).click();
   await expect(escritorio.getByText("Solicitação atualizada.")).toBeVisible({ timeout: 30_000 });
 
   // O cliente vê sem recarregar

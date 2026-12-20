@@ -30,7 +30,7 @@ export default async function PaginaConversa({ params }: PageProps<"/e/[empresaI
     .maybeSingle();
   if (!conversa) notFound();
 
-  const [{ data: mensagens }, { data: cat }, { data: esc }] = await Promise.all([
+  const [{ data: mensagens }, { data: cat }, { data: esc }, , { data: outras }] = await Promise.all([
     ctx.supabase
       .from("mensagens")
       .select("id, corpo, interna, documento_ids, created_at, autor_id, autor:perfis!mensagens_autor_id_fkey(nome, tipo)")
@@ -39,6 +39,8 @@ export default async function PaginaConversa({ params }: PageProps<"/e/[empresaI
     ctx.supabase.from("categorias_documento").select("codigo, extensoes").in("codigo", [ctx.equipe ? "esc_outros" : "outros"]),
     ctx.supabase.from("escritorio").select("upload_tamanho_maximo_mb").single(),
     ctx.supabase.rpc("marcar_conversa_lida", { p_conversa_id: conversaId }),
+    // Lista ao lado (tablet deitado e computador): as conversas recentes da empresa
+    ctx.supabase.from("conversas").select("id, assunto, status, ultima_mensagem_em, departamento").eq("empresa_id", empresaId).order("ultima_mensagem_em", { ascending: false }).limit(25),
   ]);
   const idsAnexos = [...new Set((mensagens ?? []).flatMap((m) => m.documento_ids))];
   const { data: anexos } = idsAnexos.length
@@ -48,7 +50,30 @@ export default async function PaginaConversa({ params }: PageProps<"/e/[empresaI
   const base = `/e/${empresaId}`;
 
   return (
-    <>
+    <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6">
+      <aside className="hidden lg:block" aria-label="Outras conversas">
+        <nav className="sticky top-20 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-xl border border-border bg-card">
+          <p className="border-b border-border px-3 py-2 text-xs font-semibold text-muted-foreground">Conversas</p>
+          <ul className="divide-y divide-border">
+            {(outras ?? []).map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={`${base}/mensagens/${c.id}`}
+                  aria-current={c.id === conversaId ? "page" : undefined}
+                  className={cn("block px-3 py-2 text-sm hover:bg-muted", c.id === conversaId && "bg-secondary font-medium text-titulo")}
+                >
+                  <span className="block truncate">{c.assunto}</span>
+                  <span className="block text-[11px] text-muted-foreground">
+                    {ROTULO_DEPARTAMENTO[lerDepartamento(c.departamento) ?? "geral"]} · {formatarDataHora(c.ultima_mensagem_em)}
+                    {c.status === "resolvida" ? " · resolvida" : ""}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+      <div className="min-w-0">
       <CabecalhoPagina
         voltar={{ href: `${base}/mensagens`, rotulo: "Mensagens" }}
         titulo={conversa.assunto}
@@ -121,6 +146,7 @@ export default async function PaginaConversa({ params }: PageProps<"/e/[empresaI
           limiteMb: esc?.upload_tamanho_maximo_mb ?? 50,
         }}
       />
-    </>
+      </div>
+    </div>
   );
 }

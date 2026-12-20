@@ -219,6 +219,7 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, comp
       {/* O Assist abre pelo topo: sem botão flutuante cobrindo a página */}
       <RecursosApp usuarioId={usuario.id} />
       <BotaoSuporte
+        key={empresaAtual?.id ?? "escritorio"}
         semBotao
         equipe={equipe}
         empresaId={empresaAtual?.id ?? null}

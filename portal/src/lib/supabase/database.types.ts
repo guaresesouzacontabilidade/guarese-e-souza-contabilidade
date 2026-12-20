@@ -1220,6 +1220,31 @@ isOneToOne: false
       referencedColumns: ["empresa_id","id"]
     }
                   ]
+                },"compromissos": {
+                  Row: {
+                    "avisado_em": string | null,"avisar": boolean,"created_at": string,"data": string,"empresa_id": string,"hora": string | null,"id": string,"observacao": string | null,"titulo": string,"updated_at": string,"user_id": string
+                  }
+                  Insert: {
+                    "avisado_em"?: string | null,"avisar"?: boolean,"created_at"?: string,"data": string,"empresa_id": string,"hora"?: string | null,"id"?: string,"observacao"?: string | null,"titulo": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "avisado_em"?: string | null,"avisar"?: boolean,"created_at"?: string,"data"?: string,"empresa_id"?: string,"hora"?: string | null,"id"?: string,"observacao"?: string | null,"titulo"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "compromissos_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "compromissos_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"conciliacao_itens": {
                   Row: {
                     "ativo": boolean,"baixa_id": string | null,"conciliacao_id": string,"empresa_id": string,"id": string,"lancamento_id": string | null,"movimento_id": string | null,"transferencia_id": string | null,"valor": number
@@ -10252,6 +10277,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "rotina_auditor_fiscal":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"rotina_compromissos":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "rotina_diaria":

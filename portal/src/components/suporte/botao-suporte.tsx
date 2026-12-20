@@ -63,6 +63,7 @@ export function BotaoSuporte({
   semBotao?: boolean;
 }) {
   const caminho = usePathname();
+  const chaveConversa = `${CHAVE}:${empresaId ?? "geral"}`;
   const [aberto, setAberto] = React.useState(false);
   const [mensagens, setMensagens] = React.useState<Mensagem[]>([]);
   const [texto, setTexto] = React.useState("");
@@ -186,7 +187,9 @@ export function BotaoSuporte({
   // Conversa guardada só nesta aba (some ao fechar o navegador)
   React.useEffect(() => {
     try {
-      const salvo = sessionStorage.getItem(CHAVE);
+      // A conversa é de cada empresa (trocar de empresa não mostra os números da anterior)
+      sessionStorage.removeItem(CHAVE);
+      const salvo = sessionStorage.getItem(chaveConversa);
       if (salvo) {
         const lista = JSON.parse(salvo) as Mensagem[];
         seq.current = (lista.at(-1)?.id ?? 0) + 1;
@@ -196,15 +199,17 @@ export function BotaoSuporte({
     } catch {
       /* sem armazenamento: começa vazia */
     }
-  }, []);
+  }, [chaveConversa]);
   React.useEffect(() => {
     try {
-      sessionStorage.setItem(CHAVE, JSON.stringify(mensagens.slice(-20)));
+      // Só grava quando há conversa: gravar a lista vazia da montagem apagaria a
+      // conversa guardada antes de ela ser lida de volta
+      if (mensagens.length) sessionStorage.setItem(chaveConversa, JSON.stringify(mensagens.slice(-20)));
     } catch {
       /* sem armazenamento */
     }
     fim.current?.scrollIntoView({ block: "end" });
-  }, [mensagens]);
+  }, [mensagens, chaveConversa]);
   React.useEffect(() => {
     if (!aberto) return;
     if (!info) void infoSuporte().then((i) => setInfo(i)).catch(() => setInfo({ ia: false, whatsapp: null }));

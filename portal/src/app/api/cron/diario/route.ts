@@ -52,6 +52,8 @@ async function executar(req: Request) {
   const datajud = await admin.rpc("rotina_adv_datajud");
   // Alertas que cada pessoa escolheu (guias, contas, saldo baixo, documentos): um aviso por dia, no máximo
   const alertas = await admin.rpc("rotina_alertas_pessoais");
+  // Compromissos anotados no calendário: aviso no dia
+  const compromissos = await admin.rpc("rotina_compromissos");
   const resultado = {
     ...(data as Record<string, unknown>),
     obrigacoes: operacional.data,
@@ -66,6 +68,7 @@ async function executar(req: Request) {
     rh_tarefas: rh.error ? { erro: rh.error.message } : rh.data,
     adv_datajud: datajud.error ? { erro: datajud.error.message } : datajud.data,
     alertas_pessoais: alertas.error ? { erro: alertas.error.message } : alertas.data,
+    compromissos: compromissos.error ? { erro: compromissos.error.message } : compromissos.data,
   };
   await registrarRotina(admin, "diaria", { ok: true, resultado });
   const fila = await processarFila({ limite: 50, tempoMaximoMs: 30_000 });

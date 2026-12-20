@@ -11,6 +11,16 @@ import { SIMPLES } from "@/lib/calculos/tabelas";
 import { situacaoVencimento } from "@/lib/vencimentos/rotulos";
 import { REGIMES } from "@/lib/rotulos";
 import { cn } from "@/lib/utils";
+import { LinkDuvida } from "@/components/mensagens/link-duvida";
+import type { Departamento } from "@/lib/mensagens/departamentos";
+
+const SETOR_AREA: Record<string, Departamento> = {
+  "Saúde financeira": "financeiro",
+  "Situação fiscal (guias)": "fiscal",
+  "Documentos do mês": "contabil",
+  Contabilidade: "contabil",
+  "Departamento pessoal": "pessoal",
+};
 
 export const metadata: Metadata = { title: "Minha empresa" };
 
@@ -48,7 +58,7 @@ export default async function MinhaEmpresa({ params }: PageProps<"/e/[empresaId]
   const verCalc = ctx.pode("calculos.ver");
   const agora = new Date().toISOString();
 
-  const [fin, guiasVencidas, resumo, competencia, vencimentos, dados] = await Promise.all([
+  const [fin, guiasVencidas, resumo, competencia, vencimentos, dados, guiasPessoal, funcionarios] = await Promise.all([
     verFin ? ctx.supabase.rpc("financeiro_painel", { p_empresa_id: empresaId }) : Promise.resolve({ data: null }),
     verDocs
       ? ctx.supabase
@@ -66,6 +76,22 @@ export default async function MinhaEmpresa({ params }: PageProps<"/e/[empresaId]
     ctx.supabase.from("competencias").select("status, updated_at").eq("empresa_id", empresaId).eq("competencia", comp).maybeSingle(),
     verDocs ? ctx.supabase.from("vencimentos").select("id, tipo, descricao, validade, updated_at").eq("empresa_id", empresaId).eq("situacao", "ativo").order("validade") : Promise.resolve({ data: null }),
     verCalc ? ctx.supabase.rpc("dados_previsao_impostos", { p_empresa_id: empresaId, p_competencia: comp }) : Promise.resolve({ data: null }),
+    // Encargos da folha: guias do FGTS e do INSS (DCTFWeb/GPS) dos últimos meses
+    verDocs
+      ? ctx.supabase
+          .from("documentos")
+          .select("id, titulo, nome_original, competencia, vencimento, valor, created_at, pagamento:guia_pagamentos!guia_pagamentos_guia_fk(pago_em)")
+          .eq("empresa_id", empresaId)
+          .eq("direcao", "escritorio")
+          .eq("categoria_codigo", "esc_guia")
+          .not("publicado_em", "is", null)
+          .is("excluido_em", null)
+          .gte("vencimento", somarDias(hoje, -75))
+          .order("vencimento", { ascending: false })
+      : Promise.resolve({ data: null }),
+    ctx.pode("escalas.gerenciar") || ctx.pode("rh.gerenciar")
+      ? ctx.supabase.from("escala_funcionarios").select("id", { count: "exact", head: true }).eq("empresa_id", empresaId).eq("ativo", true)
+      : Promise.resolve({ count: null }),
   ]);
 
   const areas: Area[] = [];
@@ -123,8 +149,39 @@ export default async function MinhaEmpresa({ params }: PageProps<"/e/[empresaId]
         }
       : { area: "Contabilidade", situacao: "sem_dados", resumo: `Sem informação do fechamento de ${formatarCompetencia(comp)}.`, fonte: "Fechamento do mês", atualizado: null },
   );
-  // Trabalhista: o portal ainda não recebe a folha; diz isso em vez de supor
-  areas.push({ area: "Departamento pessoal", situacao: "sem_dados", resumo: "A situação trabalhista (folha, FGTS, eSocial) é acompanhada pelo escritório e ainda não vem para o portal.", fonte: "Escritório", atualizado: null, acao: ctx.pode("mensagens.usar") ? { rotulo: "Perguntar ao escritório", href: `${base}/solicitacoes/nova?servico=outro&titulo=${encodeURIComponent("Situação do departamento pessoal")}` } : undefined });
+  // Trabalhista: os encargos da folha pelas guias do FGTS e do INSS publicadas (a folha em si fica com o escritório)
+  {
+    const pessoal = (guiasPessoal.data ?? []).filter((g) => /FGTS|DCTFWEB|PREVIDENCI|INSS|\bGPS\b/i.test(g.titulo ?? g.nome_original));
+    const pago = (g: (typeof pessoal)[number]) => Boolean(Array.isArray(g.pagamento) ? g.pagamento.length : g.pagamento);
+    const vencidas = pessoal.filter((g) => !pago(g) && g.vencimento && g.vencimento < hoje);
+    const abertas = pessoal.filter((g) => !pago(g) && g.vencimento && g.vencimento >= hoje);
+    const qtdFunc = (funcionarios as { count: number | null }).count;
+    const func = qtdFunc != null ? ` ${qtdFunc} funcionário(s) ativo(s) cadastrado(s) no portal.` : "";
+    const nomeGuia = (g: (typeof pessoal)[number]) => `${(g.titulo ?? g.nome_original).replace(/\s+—\s+\d{2}\/\d{4}$/, "")} ${formatarCompetencia(g.competencia)}`;
+    areas.push(
+      pessoal.length
+        ? {
+            area: "Departamento pessoal",
+            situacao: vencidas.length ? "perigo" : abertas.length ? "atencao" : "ok",
+            resumo: vencidas.length
+              ? `${vencidas.map(nomeGuia).join(", ")} vencida(s) sem pagamento informado.${func}`
+              : abertas.length
+                ? `A pagar: ${abertas.map((g) => `${nomeGuia(g)} (vence ${formatarData(g.vencimento)}${g.valor != null ? `, ${formatarMoeda(Number(g.valor))}` : ""})`).join("; ")}.${func}`
+                : `FGTS e INSS dos últimos meses com pagamento informado.${func}`,
+            fonte: "Guias do FGTS e do INSS publicadas pelo escritório e pagamentos informados (a folha é calculada pelo escritório)",
+            atualizado: pessoal.map((g) => g.created_at).sort().at(-1) ?? null,
+            acao: { rotulo: vencidas.length ? "Ver guias vencidas" : "Central de impostos", href: `${base}/agenda${vencidas.length ? "?situacao=vencidas" : ""}` },
+          }
+        : {
+            area: "Departamento pessoal",
+            situacao: "sem_dados",
+            resumo: `Sem guias do FGTS ou do INSS publicadas no portal nos últimos meses. Se a empresa tem funcionários, o escritório publica as guias aqui.${func}`,
+            fonte: "Guias publicadas pelo escritório",
+            atualizado: null,
+            acao: ctx.pode("mensagens.usar") ? { rotulo: "Perguntar ao escritório", href: `${base}/mensagens?nova=1&setor=pessoal&assunto=${encodeURIComponent("Situação do departamento pessoal")}` } : undefined,
+          },
+    );
+  }
 
   // Limite do Simples (estimativa pelo faturamento das notas ou informado)
   const d = dados.data as unknown as DadosPrevisao | null;
@@ -140,7 +197,7 @@ export default async function MinhaEmpresa({ params }: PageProps<"/e/[empresaId]
       <CabecalhoPagina titulo="Minha empresa" descricao={`${REGIMES[ctx.acesso.regime_tributario ?? ""] ?? "Regime não informado"} · competência de trabalho ${formatarCompetencia(comp)}`} />
       <section aria-label="Situação por área" className="mb-5 divide-y divide-border rounded-2xl border border-border bg-card">
         {areas.map((a) => (
-          <div key={a.area} className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
+          <div key={a.area} className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4 sm:px-5" data-testid="area-minha-empresa">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-[0.95rem] font-semibold text-titulo">{a.area}</h2>
@@ -152,11 +209,22 @@ export default async function MinhaEmpresa({ params }: PageProps<"/e/[empresaId]
                 {a.atualizado ? ` · atualizado em ${formatarDataHora(a.atualizado)}` : ""}
               </p>
             </div>
-            {a.acao ? (
-              <Link href={a.acao.href} className="inline-flex h-9 w-fit shrink-0 items-center rounded-lg border border-input px-3 text-sm font-medium hover:border-primary hover:text-primary">
-                {a.acao.rotulo}
-              </Link>
-            ) : null}
+            <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
+              {a.acao ? (
+                <Link href={a.acao.href} className="inline-flex h-9 w-fit shrink-0 items-center rounded-lg border border-input px-3 text-sm font-medium hover:border-primary hover:text-primary">
+                  {a.acao.rotulo}
+                </Link>
+              ) : null}
+              {ctx.pode("mensagens.usar") ? (
+                <LinkDuvida
+                  base={base}
+                  setor={SETOR_AREA[a.area] ?? "geral"}
+                  assunto={`Dúvida: ${a.area}`}
+                  contexto={`${a.area}: ${a.resumo}`}
+                  className="inline-flex min-h-8 items-center gap-1.5 text-xs text-primary underline-offset-2 hover:underline"
+                />
+              ) : null}
+            </div>
           </div>
         ))}
       </section>
