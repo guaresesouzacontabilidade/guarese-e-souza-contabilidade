@@ -9192,6 +9192,11 @@ isOneToOne: false
 "gta_sidago_salvar_acesso":
 { Args: { "p_conteudo_cifrado": string,"p_empresa_id": string,"p_login_mascarado": string }; Returns: undefined
                            },
+"guias_conferencia":
+{ Args: { "p_empresa_id": string }; Returns: {
+              "conferido_em": string,"guia_id": string
+            }[]
+                           },
 "honorarios_acesso_definir":
 { Args: { "p_ativo": boolean,"p_user_id": string }; Returns: undefined
                            },

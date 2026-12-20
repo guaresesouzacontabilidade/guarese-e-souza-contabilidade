@@ -13,6 +13,8 @@ import { competenciaAtual, hojeISO, lerCompetencia, somarMeses, ultimoDiaDoMes }
 import { dec, formatarMoeda } from "@/lib/dinheiro";
 import { formatarCompetencia, formatarData } from "@/lib/formatos";
 import { parametro } from "@/lib/busca";
+import { BotaoCompartilhar } from "@/components/agenda/compartilhar";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Agenda de pagamentos" };
 
@@ -42,7 +44,8 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
   const base = `/e/${empresaId}`;
   const podePagar = ctx.pode("documentos.enviar");
 
-  const [guiasRes, itensRes, previsaoRes] = await Promise.all([
+  const filtro = parametro(sp, "situacao", ["a_vencer", "vencidas", "pagas"]);
+  const [guiasRes, itensRes, previsaoRes, conferidasRes] = await Promise.all([
     ctx.supabase
       .from("documentos")
       .select("id, titulo, nome_original, competencia, vencimento, valor, pagamento:guia_pagamentos!guia_pagamentos_guia_fk(pago_em, valor_pago, comprovante_documento_id)")
@@ -66,7 +69,11 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
     ctx.pode("calculos.ver")
       ? ctx.supabase.rpc("dados_previsao_impostos", { p_empresa_id: empresaId, p_competencia: somarMeses(mes, -1) })
       : Promise.resolve({ data: null }),
+    // Pagamentos já conferidos pelo escritório (a tarefa de pagamento concluída)
+    ctx.supabase.rpc("guias_conferencia", { p_empresa_id: empresaId }),
   ]);
+  const conferidas = new Map((conferidasRes.data ?? []).map((c: { guia_id: string; conferido_em: string }) => [c.guia_id, c.conferido_em]));
+  const solicitar = ctx.pode("mensagens.usar");
 
   const guias: Guia[] = (guiasRes.data ?? []).map((g) => {
     const pg = (Array.isArray(g.pagamento) ? g.pagamento[0] : g.pagamento) as Guia["pagamento"] | undefined;
@@ -80,7 +87,10 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
     };
   });
   const itemPorComp = new Map((itensRes.data ?? []).map((i) => [String(i.competencia).slice(0, 7), i.id]));
-  const doMes = guias.filter((g) => g.vencimento >= mes);
+  const doMesTodas = guias.filter((g) => g.vencimento >= mes);
+  const doMes = doMesTodas.filter((g) =>
+    filtro === "pagas" ? Boolean(g.pagamento) : filtro === "vencidas" ? !g.pagamento && g.vencimento < hoje : filtro === "a_vencer" ? !g.pagamento && g.vencimento >= hoje : true,
+  );
   const atrasadas = guias.filter((g) => g.vencimento < mes && !g.pagamento);
   const vencidasNoMes = doMes.filter((g) => !g.pagamento && g.vencimento < hoje);
   const soma = (l: Guia[]) => l.reduce((s, g) => s.plus(dec(g.valor ?? 0)), dec(0));
@@ -99,8 +109,10 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
 
   const linkMes = (c: string) => `${base}/agenda?mes=${c.slice(0, 7)}`;
 
+  // Pagamento informado (pelo cliente) × conferido (pelo escritório): copiar ou anexar não confirma sozinho
   const situacao = (g: Guia) => {
-    if (g.pagamento) return <Badge variante="sucesso">Pago em {formatarData(g.pagamento.pago_em)}</Badge>;
+    if (g.pagamento && conferidas.has(g.id)) return <Badge variante="sucesso">Pagamento confirmado</Badge>;
+    if (g.pagamento) return <Badge variante="info">Pago em {formatarData(g.pagamento.pago_em)} · em conferência</Badge>;
     if (g.vencimento < hoje) return <Badge variante="perigo">Vencida</Badge>;
     if (g.vencimento === hoje) return <Badge variante="alerta">Vence hoje</Badge>;
     return <Badge variante="info">A vencer</Badge>;
@@ -132,7 +144,26 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
             itemComprovanteId={itemPorComp.get(g.competencia.slice(0, 7)) ?? null}
           />
         ) : null}
-        {podePagar && g.pagamento ? <DesfazerPagamento empresaId={empresaId} guiaId={g.id} /> : null}
+        {podePagar && g.pagamento && !conferidas.has(g.id) ? <DesfazerPagamento empresaId={empresaId} guiaId={g.id} /> : null}
+        <BotaoCompartilhar titulo={g.titulo} caminho={`${base}/documentos/${g.id}`} />
+        {solicitar && !g.pagamento && g.vencimento < hoje ? (
+          <Button asChild variante="contorno" tamanho="sm">
+            <Link
+              href={`${base}/solicitacoes/nova?servico=outro&titulo=${encodeURIComponent(`Atualizar guia vencida: ${g.titulo}`)}&descricao=${encodeURIComponent(`Peço a atualização da guia ${g.titulo} (competência ${formatarCompetencia(g.competencia)}, vencida em ${formatarData(g.vencimento)}).`)}`}
+            >
+              Solicitar atualização
+            </Link>
+          </Button>
+        ) : null}
+        {solicitar ? (
+          <Button asChild variante="fantasma" tamanho="sm">
+            <Link
+              href={`${base}/solicitacoes/nova?servico=outro&titulo=${encodeURIComponent(`Dúvida sobre a guia ${g.titulo}`)}&descricao=${encodeURIComponent(`Sobre a guia ${g.titulo} (competência ${formatarCompetencia(g.competencia)}, vencimento ${formatarData(g.vencimento)}): `)}`}
+            >
+              Tenho uma dúvida
+            </Link>
+          </Button>
+        ) : null}
       </div>
     </li>
   );
@@ -141,7 +172,7 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
     <>
       <CabecalhoPagina
         titulo="Agenda de pagamentos"
-        descricao="As guias do mês publicadas pelo escritório, com vencimento e valor. Depois de pagar, toque em Paguei e anexe o comprovante."
+        descricao="Central de impostos: as guias do mês publicadas pelo escritório, com competência, vencimento e valor. Depois de pagar, toque em Paguei e anexe o comprovante; o escritório confere e a guia passa a “Pagamento confirmado”."
         acoes={
           <div className="flex items-center gap-1">
             <Button asChild variante="contorno" tamanho="icone" aria-label="Mês anterior">
@@ -165,6 +196,32 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
           </div>
         }
       />
+
+      <nav aria-label="Situação das guias" className="-mx-3 mb-4 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+        <ul className="flex min-w-max gap-1.5">
+          {(
+            [
+              ["", "Todas", doMesTodas.length],
+              ["a_vencer", "A vencer", doMesTodas.filter((g) => !g.pagamento && g.vencimento >= hoje).length],
+              ["vencidas", "Vencidas", doMesTodas.filter((g) => !g.pagamento && g.vencimento < hoje).length],
+              ["pagas", "Pagas", doMesTodas.filter((g) => g.pagamento).length],
+            ] as const
+          ).map(([v, rotulo, n]) => (
+            <li key={rotulo}>
+              <Link
+                href={`${base}/agenda?mes=${mes.slice(0, 7)}${v ? `&situacao=${v}` : ""}`}
+                aria-current={(filtro || "") === v ? "true" : undefined}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px]",
+                  (filtro || "") === v ? "border-primary bg-secondary font-medium text-secondary-foreground" : "border-border text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {rotulo} <span className="numero text-xs font-semibold text-foreground">{n}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       {atrasadas.length ? (
         <Card className="mb-4 border-perigo/40">

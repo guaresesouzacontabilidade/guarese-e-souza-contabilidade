@@ -41,7 +41,7 @@ describe("menu agrupado", () => {
     expect(grupoAtivo(`/e/${ID}`, grupos)?.id).toBe("inicio");
     expect(grupoAtivo(`/e/${ID}/nada`, grupos)).toBeNull();
     // A lista completa continua com todos os itens, na ordem dos grupos
-    expect(menuEmpresa(empresa(["mensagens.usar"]), false).map((i) => i.rotulo)).toEqual(["Início", "Contratos com o escritório", "Mensagens", "Solicitações", "Configurações"]);
+    expect(menuEmpresa(empresa(["mensagens.usar"]), false).map((i) => i.rotulo)).toEqual(["Início", "Minha empresa", "Contratos com o escritório", "Mensagens", "Solicitações", "Configurações"]);
   });
 });
 
@@ -73,10 +73,13 @@ describe("ferramentas por empresa", () => {
   it("o menu da empresa esconde o que o escritório desligou", () => {
     const madeireira = empresa(["documentos.ver", "documentos.enviar", "mensagens.usar"], { desligadas: ["agenda", "solicitacoes"] });
     const grupos = gruposEmpresa(madeireira, false);
-    expect(grupos.find((g) => g.id === "pagamentos")!.itens.map((i) => i.rotulo)).toEqual(["Vencimentos"]);
+    expect(grupos.find((g) => g.id === "pagamentos")!.itens.map((i) => i.rotulo)).toEqual(["Calendário", "Vencimentos"]);
     expect(grupos.find((g) => g.id === "falar")!.itens.map((i) => i.rotulo)).toEqual(["Mensagens"]);
-    // Grupo que fica vazio some
+    // Sem agenda e sem vencimentos, o grupo fica só com o calendário (que então mostra contas, documentos e solicitações)
     const semPagamentos = gruposEmpresa(empresa(["documentos.ver"], { desligadas: ["agenda", "vencimentos"] }), false);
-    expect(semPagamentos.some((g) => g.id === "pagamentos")).toBe(false);
+    expect(semPagamentos.find((g) => g.id === "pagamentos")!.itens.map((i) => i.rotulo)).toEqual(["Calendário"]);
+    // Grupo que fica vazio some
+    const semFalar = gruposEmpresa(empresa(["documentos.ver", "mensagens.usar"], { desligadas: ["solicitacoes"] }), false);
+    expect(semFalar.find((g) => g.id === "falar")!.itens.map((i) => i.rotulo)).toEqual(["Mensagens"]);
   });
 });

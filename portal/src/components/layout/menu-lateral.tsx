@@ -159,7 +159,7 @@ export function MenuLateral({ equipe, empresa, naEmpresa, empresas, grupos, cami
             <Search className="size-4" />
           </button>
         </div>
-        <nav aria-label="Menu principal" className="flex-1 space-y-1 overflow-y-auto py-3">
+        <nav aria-label="Menu principal (ícones)" className="flex-1 space-y-1 overflow-y-auto py-3">
           {grupos.map((g, n) => {
             const Icone = g.icone;
             const ativo = g === grupoDaPagina;

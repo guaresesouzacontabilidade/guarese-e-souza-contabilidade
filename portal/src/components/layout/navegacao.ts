@@ -341,6 +341,7 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
   if (p.has("certificado.gerenciar") || p.has("documentos.ver")) notas.push({ rotulo: "Notas automáticas", href: `${base}/notas-automaticas`, icone: CloudDownload });
 
   if (p.has("documentos.enviar")) documentos.push({ rotulo: "Enviar documentos", href: `${base}/enviar`, icone: Upload });
+  if (p.has("documentos.ver") || p.has("financeiro.ver")) pagamentos.push({ rotulo: "Calendário", href: `${base}/calendario`, icone: CalendarRange });
   if (p.has("documentos.ver")) {
     documentos.push({ rotulo: equipe ? "Documentos" : "Meus documentos", href: `${base}/documentos`, icone: FolderOpen });
     documentos.push({ rotulo: "Pendências", href: `${base}/pendencias`, icone: ListChecks });
@@ -405,7 +406,16 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
   const C = "Contabilidade";
   const P = "Pessoas e atendimento";
   const grupos: GrupoMenu[] = [
-    { id: "inicio", rotulo: "Início", icone: Home, itens: [{ rotulo: "Início", href: base, icone: Home, exato: true }] },
+    {
+      id: "inicio",
+      rotulo: "Início",
+      icone: Home,
+      plano: true,
+      itens: [
+        { rotulo: "Início", href: base, icone: Home, exato: true },
+        { rotulo: "Minha empresa", href: `${base}/minha-empresa`, icone: Building2 },
+      ],
+    },
     { id: "financeiro", rotulo: "Financeiro", icone: Wallet, secao: G, itens: financeiro },
     { id: "hotel", rotulo: "Hotel", icone: BedDouble, secao: G, itens: hospedagem },
     { id: "veterinaria", rotulo: "Clínica", icone: PawPrint, secao: G, itens: veterinaria },
