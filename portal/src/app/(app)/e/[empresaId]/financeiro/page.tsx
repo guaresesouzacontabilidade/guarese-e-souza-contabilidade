@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, CalendarClock, ClipboardCheck, FileUp, Landmark, Minus, Plus, TrendingDown, TrendingUp, UserRound } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, ClipboardCheck, FileUp, Minus, Plus, UserRound } from "lucide-react";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina } from "@/components/ui/pagina";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { formatarData } from "@/lib/formatos";
 import { formatarMoeda } from "@/lib/dinheiro";
 import { TIPOS_CONTA } from "@/lib/rotulos";
 import { parametro } from "@/lib/busca";
+import { AlternarValores } from "@/components/painel/ocultar-valores";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Financeiro" };
@@ -36,44 +37,13 @@ type Painel = {
   pendencias: { sugeridos: number; aprovacoes: number; aprovacoes_total: number; conciliar: number; conciliar_total: number; sem_categoria: number };
 };
 
-/** Um número do painel que abre a lista já filtrada. */
-function Numero({
-  rotulo,
-  valor,
-  qtd,
-  href,
-  tom,
-  icone: Icone,
-  ajuda,
-  destaque,
-}: {
-  rotulo: string;
-  valor: number;
-  qtd?: number;
-  href: string;
-  tom?: "sucesso" | "perigo" | "alerta" | "info";
-  icone?: typeof TrendingUp;
-  ajuda?: string;
-  destaque?: boolean;
-}) {
-  const cor = tom === "sucesso" ? "text-sucesso" : tom === "perigo" ? "text-perigo" : tom === "alerta" ? "text-alerta-fg" : "";
+/** Célula do quadro de compromissos: o valor e a quantidade, abrindo a lista já filtrada. */
+function Celula({ rotulo, faixa, href, tom }: { rotulo: string; faixa: { total: number; qtd: number }; href: string; tom?: "perigo" | "sucesso" | "alerta" }) {
+  const cor = faixa.total === 0 ? "text-muted-foreground" : tom === "perigo" ? "text-perigo" : tom === "sucesso" ? "text-sucesso" : tom === "alerta" ? "text-alerta-fg" : "text-titulo";
   return (
-    <Link
-      href={href}
-      className={cn(
-        "group flex flex-col justify-between rounded-2xl border bg-card p-4 transition-colors hover:border-primary/50",
-        destaque && tom === "perigo" && valor > 0 ? "border-perigo/40 bg-perigo-bg" : "border-border",
-      )}
-    >
-      <span className="flex items-start justify-between gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {rotulo}
-        {Icone ? <Icone className={cn("size-4", cor || "text-muted-foreground")} aria-hidden /> : null}
-      </span>
-      <span className={cn("mt-1 text-xl font-bold numero", valor === 0 ? "text-muted-foreground" : cor)}>{formatarMoeda(valor)}</span>
-      <span className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span>{qtd !== undefined ? `${qtd} título(s)` : ajuda}</span>
-        <ArrowRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
-      </span>
+    <Link href={href} aria-label={`${rotulo}: ${formatarMoeda(faixa.total)}, ${faixa.qtd} título(s)`} className="group block rounded-md px-2 py-1.5 text-right transition-colors hover:bg-muted">
+      <span className={cn("block font-semibold numero valor-sensivel", cor)}>{formatarMoeda(faixa.total)}</span>
+      <span className="block text-xs text-muted-foreground">{faixa.qtd} título(s)</span>
     </Link>
   );
 }
@@ -145,6 +115,7 @@ export default async function VisaoFinanceira({ params, searchParams }: PageProp
                 </Link>
               </Button>
             ) : null}
+            <AlternarValores className="border border-input bg-card text-foreground hover:bg-muted" />
           </>
         }
       />
@@ -178,106 +149,151 @@ export default async function VisaoFinanceira({ params, searchParams }: PageProp
         ) : null}
       </form>
 
-      {/* Dinheiro agora e saldo projetado */}
-      <div className="mb-5 grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide">
-              <Landmark className="size-4" /> {conta ? "Saldo da conta agora" : "Dinheiro disponível agora"}
-            </CardDescription>
-            <CardTitle className={cn("text-3xl numero", p.saldo_selecionado < 0 ? "text-perigo" : "")} data-testid="saldo-disponivel">
+      {/* Cartão de saldos: o dinheiro de agora, por conta, e para onde ele vai nos próximos 30 dias */}
+      <section aria-label="Saldos" className="mb-5 grid overflow-hidden rounded-2xl bg-primary text-primary-foreground [--cor-tarja:rgb(255_255_255/0.22)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="px-5 py-5 sm:px-6">
+          <p className="text-xs font-medium text-primary-foreground/75">{conta ? "Saldo da conta agora" : "Dinheiro disponível agora"}</p>
+          <p className={cn("mt-1 text-[2rem] font-semibold leading-none tracking-tight numero", p.saldo_selecionado < 0 && "text-[#ffd7d4]")}>
+            <span className="valor-sensivel" data-testid="saldo-disponivel">
               {formatarMoeda(p.saldo_selecionado)}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="divide-y divide-border text-sm" aria-label="Saldo por conta">
-              {contasDisponiveis.slice(0, 6).map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-2 py-1.5">
-                  <span className="min-w-0">
-                    <span className="block truncate">{c.nome}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {TIPOS_CONTA[c.tipo]}
-                      {c.pendentes ? ` · ${c.pendentes} a conciliar` : ""}
-                      {c.extrato_data ? ` · extrato até ${formatarData(c.extrato_data)}` : ""}
-                    </span>
+            </span>
+          </p>
+          <ul className="mt-4 divide-y divide-primary-foreground/15 border-t border-primary-foreground/15 text-sm" aria-label="Saldo por conta">
+            {contasDisponiveis.slice(0, 6).map((c) => (
+              <li key={c.id} className="flex items-center justify-between gap-3 py-2">
+                <span className="min-w-0">
+                  <span className="block truncate">{c.nome}</span>
+                  <span className="text-xs text-primary-foreground/70">
+                    {TIPOS_CONTA[c.tipo]}
+                    {c.pendentes ? ` · ${c.pendentes} a conciliar` : ""}
+                    {c.extrato_data ? ` · extrato até ${formatarData(c.extrato_data)}` : ""}
                   </span>
-                  <span className={cn("numero shrink-0 whitespace-nowrap font-medium", c.saldo < 0 ? "text-perigo" : "")}>{formatarMoeda(c.saldo)}</span>
-                </li>
-              ))}
-            </ul>
-            <Link href={`${base}/caixa`} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-              Caixa e bancos <ArrowRight className="size-4" />
-            </Link>
-          </CardContent>
-        </Card>
-        <Card className={negativo ? "border-perigo/40" : undefined}>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide">
-              <CalendarClock className="size-4" /> Saldo projetado
-            </CardDescription>
-            <CardTitle className={cn("text-3xl numero", (p.projecao.d30 ?? 0) < 0 ? "text-perigo" : "")} data-testid="saldo-projetado">
+                </span>
+                <span className={cn("numero valor-sensivel shrink-0 whitespace-nowrap font-medium", c.saldo < 0 && "text-[#ffd7d4]")}>{formatarMoeda(c.saldo)}</span>
+              </li>
+            ))}
+          </ul>
+          <Link href={`${base}/caixa`} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary-foreground underline-offset-4 hover:underline">
+            Caixa e bancos <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        <div className="border-t border-primary-foreground/15 px-5 py-5 sm:px-6 lg:border-l lg:border-t-0">
+          <p className="text-xs font-medium text-primary-foreground/75">Saldo projetado em 30 dias</p>
+          <p className={cn("mt-1 text-[2rem] font-semibold leading-none tracking-tight numero", (p.projecao.d30 ?? 0) < 0 && "text-[#ffd7d4]")}>
+            <span className="valor-sensivel" data-testid="saldo-projetado">
               {formatarMoeda(p.projecao.d30 ?? p.projecao.hoje)}
-            </CardTitle>
-            <CardDescription>em 30 dias, pelo que vence (sem os vencidos)</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            <div className="flex justify-between gap-2">
-              <span className="text-muted-foreground">Fim de hoje (com o que vence hoje)</span>
-              <span className="numero shrink-0 whitespace-nowrap font-medium">{formatarMoeda(p.projecao.hoje)}</span>
-            </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-muted-foreground">Em 7 dias</span>
-              <span className={cn("numero shrink-0 whitespace-nowrap font-medium", (p.projecao.d7 ?? 0) < 0 ? "text-perigo" : "")}>{formatarMoeda(p.projecao.d7 ?? 0)}</span>
-            </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-muted-foreground">Em 30 dias, se os vencidos forem pagos e recebidos</span>
-              <span className="numero shrink-0 whitespace-nowrap font-medium">{formatarMoeda(p.projecao.com_vencidos_d30)}</span>
-            </div>
-            {negativo ? (
-              <Alerta tom="perigo" titulo={`O saldo fica negativo em ${formatarData(negativo)}`}>
-                Antecipe recebimentos, renegocie pagamentos ou transfira de outra conta antes dessa data.
-              </Alerta>
-            ) : (
-              <p className="text-xs text-sucesso">O saldo projetado cobre os compromissos dos próximos 30 dias.</p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+            </span>
+          </p>
+          <p className="mt-1 text-xs text-primary-foreground/70">pelo que vence (sem os vencidos)</p>
+          <dl className="mt-4 divide-y divide-primary-foreground/15 border-t border-primary-foreground/15 text-sm">
+            {(
+              [
+                ["Fim de hoje (com o que vence hoje)", p.projecao.hoje],
+                ["Em 7 dias", p.projecao.d7 ?? 0],
+                ["Em 30 dias, se os vencidos forem pagos e recebidos", p.projecao.com_vencidos_d30],
+              ] as const
+            ).map(([rotulo, valor]) => (
+              <div key={rotulo} className="flex justify-between gap-3 py-2">
+                <dt className="text-primary-foreground/80">{rotulo}</dt>
+                <dd className={cn("numero valor-sensivel shrink-0 whitespace-nowrap font-medium", valor < 0 && "text-[#ffd7d4]")}>{formatarMoeda(valor)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className={cn("mt-3 text-xs", negativo ? "font-semibold text-[#ffd7d4]" : "text-primary-foreground/75")}>
+            {negativo
+              ? `O saldo fica negativo em ${formatarData(negativo)}: antecipe recebimentos, renegocie pagamentos ou transfira de outra conta antes dessa data.`
+              : "O saldo projetado cobre os compromissos dos próximos 30 dias."}
+          </p>
+        </div>
+      </section>
 
-      {/* Hoje */}
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Hoje</h2>
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Numero rotulo="A receber hoje" valor={r.hoje.total} qtd={r.hoje.qtd} href={`${receber}?prazo=hoje&revisao=confirmado${filtroCentro}`} tom="sucesso" icone={ArrowDownLeft} />
-        <Numero rotulo="A pagar hoje" valor={g.hoje.total} qtd={g.hoje.qtd} href={`${pagar}?prazo=hoje&revisao=confirmado${filtroCentro}`} tom="alerta" icone={ArrowUpRight} />
-        <Numero rotulo="Recebido hoje" valor={p.realizado.recebido_hoje} href={`${receber}?situacao=todos&por=vencimento`} ajuda={`no mês: ${formatarMoeda(p.realizado.recebido_mes)}`} tom="sucesso" icone={TrendingUp} />
-        <Numero rotulo="Pago hoje" valor={p.realizado.pago_hoje} href={`${pagar}?situacao=todos&por=vencimento`} ajuda={`no mês: ${formatarMoeda(p.realizado.pago_mes)}`} icone={TrendingDown} />
-      </div>
-
-      {/* Vencidos e próximos dias */}
-      <div className="mb-5 grid gap-4 lg:grid-cols-2">
-        <section aria-labelledby="t-receber">
-          <h2 id="t-receber" className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            A receber
+      {/* Compromissos: a receber e a pagar lado a lado, por prazo */}
+      <section aria-labelledby="compromissos" className="mb-5 rounded-2xl border border-border bg-card">
+        <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-4 py-3 sm:px-5">
+          <h2 id="compromissos" className="text-[0.95rem] font-semibold text-titulo">
+            Compromissos
           </h2>
-          <div className="grid grid-cols-2 gap-3">
-            <Numero rotulo="Recebimentos vencidos" valor={r.vencido.total} qtd={r.vencido.qtd} href={`${receber}?prazo=vencido&revisao=confirmado${filtroCentro}`} tom="perigo" icone={AlertTriangle} destaque />
-            <Numero rotulo="Próximos 7 dias" valor={r.d7.total} qtd={r.d7.qtd} href={`${receber}?prazo=proximos7&revisao=confirmado${filtroCentro}`} tom="sucesso" />
-            <Numero rotulo="Próximos 30 dias" valor={r.d30.total} qtd={r.d30.qtd} href={`${receber}?prazo=proximos30&revisao=confirmado${filtroCentro}`} tom="sucesso" />
-            <Numero rotulo="Futuro (tudo a vencer)" valor={r.futuro.total} qtd={r.futuro.qtd} href={`${receber}?prazo=a_vencer&revisao=confirmado${filtroCentro}`} />
-          </div>
-        </section>
-        <section aria-labelledby="t-pagar">
-          <h2 id="t-pagar" className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            A pagar
-          </h2>
-          <div className="grid grid-cols-2 gap-3">
-            <Numero rotulo="Pagamentos vencidos" valor={g.vencido.total} qtd={g.vencido.qtd} href={`${pagar}?prazo=vencido&revisao=confirmado${filtroCentro}`} tom="perigo" icone={AlertTriangle} destaque />
-            <Numero rotulo="Próximos 7 dias" valor={g.d7.total} qtd={g.d7.qtd} href={`${pagar}?prazo=proximos7&revisao=confirmado${filtroCentro}`} tom="alerta" />
-            <Numero rotulo="Próximos 30 dias" valor={g.d30.total} qtd={g.d30.qtd} href={`${pagar}?prazo=proximos30&revisao=confirmado${filtroCentro}`} tom="alerta" />
-            <Numero rotulo="Futuro (tudo a vencer)" valor={g.futuro.total} qtd={g.futuro.qtd} href={`${pagar}?prazo=a_vencer&revisao=confirmado${filtroCentro}`} />
-          </div>
-        </section>
-      </div>
+          <p className="text-xs text-muted-foreground">
+            Recebido hoje <span className="numero valor-sensivel font-medium text-sucesso">{formatarMoeda(p.realizado.recebido_hoje)}</span> (no mês{" "}
+            <span className="numero valor-sensivel">{formatarMoeda(p.realizado.recebido_mes)}</span>) · Pago hoje{" "}
+            <span className="numero valor-sensivel font-medium text-titulo">{formatarMoeda(p.realizado.pago_hoje)}</span> (no mês <span className="numero valor-sensivel">{formatarMoeda(p.realizado.pago_mes)}</span>)
+          </p>
+        </header>
+        <div className="overflow-x-auto px-2 py-1 sm:px-3">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
+                <th scope="col" className="px-2 py-2 text-left font-semibold">
+                  Prazo
+                </th>
+                <th scope="col" className="px-2 py-2 text-right font-semibold">
+                  A receber
+                </th>
+                <th scope="col" className="px-2 py-2 text-right font-semibold">
+                  A pagar
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              <tr>
+                <th scope="row" className="px-2 text-left font-medium text-perigo">
+                  Vencidos
+                </th>
+                <td>
+                  <Celula rotulo="Recebimentos vencidos" faixa={r.vencido} href={`${receber}?prazo=vencido&revisao=confirmado${filtroCentro}`} tom="perigo" />
+                </td>
+                <td>
+                  <Celula rotulo="Pagamentos vencidos" faixa={g.vencido} href={`${pagar}?prazo=vencido&revisao=confirmado${filtroCentro}`} tom="perigo" />
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" className="px-2 text-left font-medium text-titulo">
+                  Hoje
+                </th>
+                <td>
+                  <Celula rotulo="A receber hoje" faixa={r.hoje} href={`${receber}?prazo=hoje&revisao=confirmado${filtroCentro}`} tom="sucesso" />
+                </td>
+                <td>
+                  <Celula rotulo="A pagar hoje" faixa={g.hoje} href={`${pagar}?prazo=hoje&revisao=confirmado${filtroCentro}`} tom="alerta" />
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" className="px-2 text-left font-normal text-foreground">
+                  Próximos 7 dias
+                </th>
+                <td>
+                  <Celula rotulo="A receber nos próximos 7 dias" faixa={r.d7} href={`${receber}?prazo=proximos7&revisao=confirmado${filtroCentro}`} tom="sucesso" />
+                </td>
+                <td>
+                  <Celula rotulo="A pagar nos próximos 7 dias" faixa={g.d7} href={`${pagar}?prazo=proximos7&revisao=confirmado${filtroCentro}`} tom="alerta" />
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" className="px-2 text-left font-normal text-foreground">
+                  Próximos 30 dias
+                </th>
+                <td>
+                  <Celula rotulo="A receber nos próximos 30 dias" faixa={r.d30} href={`${receber}?prazo=proximos30&revisao=confirmado${filtroCentro}`} tom="sucesso" />
+                </td>
+                <td>
+                  <Celula rotulo="A pagar nos próximos 30 dias" faixa={g.d30} href={`${pagar}?prazo=proximos30&revisao=confirmado${filtroCentro}`} tom="alerta" />
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" className="px-2 text-left font-normal text-foreground">
+                  Futuro (tudo a vencer)
+                </th>
+                <td>
+                  <Celula rotulo="A receber no futuro" faixa={r.futuro} href={`${receber}?prazo=a_vencer&revisao=confirmado${filtroCentro}`} />
+                </td>
+                <td>
+                  <Celula rotulo="A pagar no futuro" faixa={g.futuro} href={`${pagar}?prazo=a_vencer&revisao=confirmado${filtroCentro}`} />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <div className="mb-5">
         <GraficoEntradasSaidas pontos={p.serie} hoje={p.hoje} />
