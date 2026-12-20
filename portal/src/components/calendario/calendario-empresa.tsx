@@ -215,7 +215,7 @@ export function CalendarioEmpresa({ eventos, mes, hoje }: { eventos: EventoCalen
                   className={cn(
                     "flex flex-col items-center border-b border-r border-border px-0.5 py-2 text-sm transition-colors hover:bg-muted/60 [&:nth-child(7n)]:border-r-0",
                     vista === "semana" ? "min-h-40 items-stretch px-1.5 text-left" : "min-h-14 sm:min-h-20",
-                    !doMes && "text-muted-foreground/50",
+                    !doMes && "bg-muted/30 text-muted-foreground",
                     selecionada === d && "bg-secondary",
                   )}
                 >

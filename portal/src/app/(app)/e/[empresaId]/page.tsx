@@ -464,9 +464,21 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
               {metricas.map((m) => {
                 const v = variacaoPct(m.valor, m.anterior);
                 const melhor = v == null ? null : m.bom === "sobe" ? v >= 0 : v <= 0;
-                const corpo = (
-                  <>
-                    <dt className="text-xs font-medium text-muted-foreground">{m.rotulo}</dt>
+                // O link fica no título e cobre o quadro todo (a lista de definição só aceita dt e dd)
+                return (
+                  <div
+                    key={m.rotulo}
+                    className={cn("relative min-w-0 bg-card px-4 py-3.5 sm:px-5", m.href && "transition-colors focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-ring hover:bg-muted/50")}
+                  >
+                    <dt className="text-xs font-medium text-muted-foreground">
+                      {m.href ? (
+                        <Link href={m.href} className="outline-none after:absolute after:inset-0">
+                          {m.rotulo}
+                        </Link>
+                      ) : (
+                        m.rotulo
+                      )}
+                    </dt>
                     <dd className="mt-1 text-[1.25rem] font-semibold leading-tight tracking-tight numero text-titulo">
                       <span className={cn("valor-sensivel", m.sinal && m.valor < 0 && "text-perigo")}>{formatarMoeda(m.valor)}</span>
                     </dd>
@@ -478,15 +490,6 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
                         </span>
                       </dd>
                     )}
-                  </>
-                );
-                return m.href ? (
-                  <Link key={m.rotulo} href={m.href} className="block min-w-0 bg-card px-4 py-3.5 transition-colors hover:bg-muted/50 sm:px-5">
-                    {corpo}
-                  </Link>
-                ) : (
-                  <div key={m.rotulo} className="min-w-0 bg-card px-4 py-3.5 sm:px-5">
-                    {corpo}
                   </div>
                 );
               })}

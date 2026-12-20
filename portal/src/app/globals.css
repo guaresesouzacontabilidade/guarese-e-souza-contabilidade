@@ -25,7 +25,7 @@
   --card: #ffffff;
   --card-foreground: #161b22;
   --muted: #f1f3f5;
-  --muted-foreground: #667085;
+  --muted-foreground: #5f6a7d;
   --bege: #f4f6f7;
   --bege-forte: #e9ecef;
   --border: #e6e9ed;
@@ -51,7 +51,7 @@
 
   --sidebar: #ffffff;
   --sidebar-foreground: #344054;
-  --sidebar-muted: #667085;
+  --sidebar-muted: #5f6a7d;
   --sidebar-ativo: #e7f4ee;
   --sidebar-ativo-fundo: #e7f4ee;
   --sidebar-ativo-borda: transparent;
@@ -94,7 +94,8 @@
   --marca-nome: #003d2b;
   --marca-acento: #8e1018;
   /* Vidro da barra do celular */
-  --vidro-barra: rgb(255 255 255 / 0.72);
+  /* Quase opaca: o texto da barra mantém o contraste com qualquer conteúdo atrás */
+  --vidro-barra: rgb(255 255 255 / 0.95);
   --vidro-borda: rgb(255 255 255 / 0.65);
   color-scheme: light;
 }
@@ -163,7 +164,7 @@
 
   --marca-nome: #ffffff;
   --marca-acento: #ff9d9d;
-  --vidro-barra: rgb(20 26 24 / 0.72);
+  --vidro-barra: rgb(20 26 24 / 0.95);
   --vidro-borda: rgb(255 255 255 / 0.08);
   color-scheme: dark;
 }

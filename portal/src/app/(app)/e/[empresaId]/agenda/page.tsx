@@ -195,13 +195,13 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
         titulo="Agenda de pagamentos"
         descricao="Central de impostos: as guias do mês publicadas pelo escritório, com competência, vencimento e valor. Depois de pagar, toque em Paguei e anexe o comprovante; o escritório confere e a guia passa a “Pagamento confirmado”."
         acoes={
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             <Button asChild variante="contorno" tamanho="icone" aria-label="Mês anterior">
               <Link href={linkMes(somarMeses(mes, -1))}>
                 <ChevronLeft />
               </Link>
             </Button>
-            <span className="min-w-40 text-center text-sm font-semibold">
+            <span className="min-w-36 text-center text-sm font-semibold sm:min-w-40">
               {formatarCompetencia(mes, true).charAt(0).toUpperCase() + formatarCompetencia(mes, true).slice(1)}
             </span>
             <Button asChild variante="contorno" tamanho="icone" aria-label="Próximo mês">

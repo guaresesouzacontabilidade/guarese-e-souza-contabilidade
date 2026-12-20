@@ -369,3 +369,18 @@ Funcionam sem chaves externas. O código de confirmação vai pelo e-mail do por
 - **Acesso**: o financeiro do escritório monta e envia; o cliente vê os contratos da própria empresa já enviados (titular ou quem tem `financeiro.ver`).
 - **Banco**: `honorarios_contratos`, `honorarios_contrato_codigos`, categoria de documento `esc_contrato` (migração `20261204010000_honorarios_contratos.sql`, testes `72_honorarios_contratos.test.sql`).
 
+
+## 24. Guias atualizadas pela Receita (Integra Contador, do Serpro)
+
+Sem isso, o pedido de guia atualizada funciona do mesmo jeito: a equipe gera a guia no sistema oficial e publica pelo portal. A integração só automatiza o **DAS**.
+
+1. **Contratar**: na Loja Serpro, contrate o **Integra Contador** com o CNPJ do escritório. Em **Minhas contratações**, pegue a **Consumer Key** e a **Consumer Secret**.
+2. **Certificado do escritório**: cadastre o **A1 (e-CNPJ) do escritório** no portal (a mesma tela dos certificados). O Serpro exige o certificado na conexão.
+3. **Procuração dos clientes**: cada empresa precisa dar ao escritório a **procuração eletrônica no e-CAC** com o serviço do Simples Nacional (código **00146**). Sem ela, o Serpro recusa e o portal mostra a mensagem da Receita.
+4. **No portal** (administrador): **Configurações → Integrações → Guias atualizadas pela Receita**: cole as duas chaves e clique em **Guardar chaves**. É preciso a variável `CERTIFICADOS_CHAVE` (a mesma que cifra os certificados) no servidor. O portal testa a autenticação, guarda cifrado e mostra só o final.
+5. Marque **Ligar**. A partir daí, a solicitação de guia atualizada de um DAS mostra **Gerar o DAS atualizado pelo Serpro**.
+
+- Custo: cobrado pelo Serpro por consulta, conforme o contrato do escritório.
+- **Testar conexão** confere de novo; **Remover chaves** desconecta.
+- Banco: `integra_contador`, `integra_contador_segredo` (só o servidor lê), `integra_contador_usos` (migração `20270101080000_integra_contador.sql`); guias: `guia_substituicoes`, `solicitar_atualizacao_guia`, `guia_substituir` (migração `20270101070000_guia_atualizada.sql`, testes `99_guia_atualizada.test.sql`).
+- Ainda não verificado com o contrato real: o formato exato da resposta do GERARDAS12 segue a documentação pública do Serpro. Ao ativar, faça um teste com uma empresa e confira o PDF antes de usar na carteira.

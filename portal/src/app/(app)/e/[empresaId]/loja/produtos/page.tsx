@@ -195,7 +195,7 @@ export default async function PaginaProdutos({ params, searchParams }: PageProps
                     ativo ? "border-primary bg-primary/10 font-medium text-primary" : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground",
                   )}
                 >
-                  {f.rotulo} <span className="numero text-xs opacity-80">{f.n}</span>
+                  {f.rotulo} <span className="numero text-xs">{f.n}</span>
                 </Link>
               );
             })}
@@ -295,7 +295,7 @@ export default async function PaginaProdutos({ params, searchParams }: PageProps
                 const qtd = dec(m.quantidade);
                 return (
                   <li key={m.id} className="flex items-center gap-3 py-2 text-sm">
-                    <Badge variante={qtd.gt(0) ? "sucesso" : "neutro"} className="shrink-0">
+                    <Badge variante={qtd.gt(0) ? "sucesso" : "neutro"} className="hidden shrink-0 sm:inline-flex">
                       {TIPOS_MOVIMENTO[m.tipo] ?? m.tipo}
                     </Badge>
                     <span className="min-w-0 flex-1 truncate">
@@ -306,7 +306,10 @@ export default async function PaginaProdutos({ params, searchParams }: PageProps
                       ) : (
                         "Produto removido"
                       )}
-                      <span className="block text-xs text-muted-foreground">{formatarDataHora(m.created_at)}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        <span className="sm:hidden">{TIPOS_MOVIMENTO[m.tipo] ?? m.tipo} · </span>
+                        {formatarDataHora(m.created_at)}
+                      </span>
                     </span>
                     <span className={cn("shrink-0 text-right numero", qtd.gt(0) ? "text-sucesso" : undefined)}>
                       {qtd.gt(0) ? "+" : ""}

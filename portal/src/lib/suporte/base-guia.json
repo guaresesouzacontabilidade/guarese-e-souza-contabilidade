@@ -88,7 +88,7 @@
   "publico": "todos",
   "secao": "Catarinense Assist (suporte e números da empresa)",
   "titulo": "Catarinense Assist (suporte e números da empresa) › Dúvidas sobre como usar o portal",
-  "texto": "Escreva a dúvida do seu jeito (ex.: \"onde pago o boleto?\", \"como emito uma nota?\") ou toque numa das sugestões da tela em que você está. O suporte mostra a explicação do guia e o botão Ir para a tela certa — só das telas que você pode abrir. Se não resolver, Mandar esta dúvida ao escritório abre uma solicitação já com a pergunta escrita. Com o assistente de IA ligado pelo escritório, a resposta vem escrita pela IA, com base no guia (aparece o selo \"Assistente com IA\"); sem ele, aparece \"Busca no guia\". A conversa fica só nesta aba do navegador."
+  "texto": "Escreva a dúvida do seu jeito (ex.: \"onde pago o boleto?\", \"como emito uma nota?\") ou toque numa das sugestões da tela em que você está. O suporte mostra a explicação do guia e o botão Ir para a tela certa — só das telas que você pode abrir. Se não resolver, Mandar esta dúvida ao escritório abre uma solicitação já com a pergunta escrita. Com o assistente de IA ligado pelo escritório, a resposta vem escrita pela IA, com base no guia (aparece o selo \"Assistente com IA\"); sem ele, aparece \"Busca no guia\". A conversa fica só nesta aba do navegador e é separada por empresa: ao trocar de empresa, a conversa (e os números) da outra não aparecem; ao voltar, ela continua lá."
  },
  {
   "id": "catarinense-assist-suporte-e-numeros-da-empresa-mudar-o-bota",
@@ -266,11 +266,39 @@
   "texto": "(saída e entrada), Esta semana (guias, documentos a enviar e vencimentos de cada dia) e Atalhos para o que você mais usa."
  },
  {
+  "id": "visao-geral-atalhos-do-seu-trabalho",
+  "publico": "cliente",
+  "secao": "Visão geral",
+  "titulo": "Visão geral › Atalhos do seu trabalho",
+  "texto": "os atalhos já vêm na ordem de quem entra — o empresário vê primeiro o financeiro e o resultado do mês; quem vende, venda, orçamento, clientes e produtos; quem cuida do RH, funcionários, escalas e tarefas; quem cuida do financeiro, receitas, despesas e conciliação; a equipe do escritório, documentos, impostos, pendências e fechamento. Só aparece o que a pessoa pode usar, e dá para trocar os atalhos quando quiser (fica guardado no aparelho)."
+ },
+ {
   "id": "visao-geral",
   "publico": "cliente",
   "secao": "Visão geral",
   "titulo": "Visão geral",
   "texto": "O resumo do mês em blocos: no topo, o faturamento do mês (com a variação sobre o mês anterior), os impostos previstos e os documentos entregues;"
+ },
+ {
+  "id": "minha-empresa",
+  "publico": "cliente",
+  "secao": "Minha empresa",
+  "titulo": "Minha empresa",
+  "texto": "O retrato da empresa por área, com a situação de cada uma (em dia, atenção, pendente ou sem dados) e de onde veio a informação: saúde financeira, situação fiscal (guias), documentos, contabilidade e departamento pessoal (as guias do FGTS e do INSS publicadas pelo escritório e quantos funcionários ativos estão cadastrados). Em cada área, Tenho uma dúvida abre a conversa já no setor certo do escritório (financeiro, fiscal, contábil ou departamento pessoal), com o assunto escrito. Embaixo ficam as certidões, o certificado digital, licenças e alvarás, e o limite do Simples Nacional."
+ },
+ {
+  "id": "calendario-e-compromissos-novo-compromisso",
+  "publico": "cliente",
+  "secao": "Calendário e compromissos",
+  "titulo": "Calendário e compromissos › Novo compromisso",
+  "texto": "anote os seus compromissos (ex.: reunião com o banco), com data, hora e uma anotação. Só você vê os seus compromissos: nem os colegas da empresa nem o escritório. Com Avisar no dia, o aviso chega pela manhã no sino e no celular. Para tirar, use a lixeira ao lado do compromisso."
+ },
+ {
+  "id": "calendario-e-compromissos",
+  "publico": "cliente",
+  "secao": "Calendário e compromissos",
+  "titulo": "Calendário e compromissos",
+  "texto": "Em Pagamentos e prazos → Calendário, o mês com tudo o que tem data: impostos, contas a pagar e a receber, certificados e licenças, documentos a enviar e solicitações. Toque num dia para ver o que tem nele; a vista em lista mostra o mês inteiro."
  },
  {
   "id": "enviar-documentos",
@@ -299,6 +327,27 @@
   "secao": "Contratos com o escritório",
   "titulo": "Contratos com o escritório",
   "texto": "Menu Documentos → Contratos com o escritório: O escritório envia o contrato de prestação de serviços (e, depois, aditivos ou o distrato). Você recebe o aviso no portal e por e-mail. Abra, leia o texto inteiro (ou baixe o PDF) e, se você é o sócio titular, assine: confirme seu nome completo e CPF, clique em Enviar código, digite o código de 6 números que chegou no seu e-mail, marque que leu e clique em Assinar. Depois de assinado, baixe a via assinada: ela traz no fim o registro das assinaturas (seus dados, data e hora, e a assinatura digital do escritório). Ela também fica em Documentos → Contratos."
+ },
+ {
+  "id": "agenda-de-pagamentos-guia-vencida-quanto-fica-hoje",
+  "publico": "cliente",
+  "secao": "Agenda de pagamentos",
+  "titulo": "Agenda de pagamentos › Guia vencida — quanto fica hoje",
+  "texto": "nas guias federais (DAS, DARF, DCTFWeb, GPS) vencidas, o portal mostra uma estimativa do valor atualizado para pagar hoje: multa de 0,33% por dia de atraso (até 20%) e juros pela taxa Selic acumulada (do mês seguinte ao vencimento até o mês anterior ao pagamento, mais 1% no mês do pagamento — Lei 9.430/1996, art. 61). Como calculamos mostra a conta. É só estimativa: o banco só aceita a guia nova. FGTS, ICMS e ISS seguem regras próprias e ficam sem estimativa."
+ },
+ {
+  "id": "agenda-de-pagamentos-pedir-guia-atualizada",
+  "publico": "cliente",
+  "secao": "Agenda de pagamentos",
+  "titulo": "Agenda de pagamentos › Pedir guia atualizada",
+  "texto": "abre uma solicitação ao escritório com a guia como referência. O escritório gera a guia nova no sistema oficial e publica; a antiga sai da lista, a nova aparece marcada guia atualizada pelo escritório e você é avisado. A solicitação mostra as etapas (pedido recebido, guia recalculada, guia nova publicada)."
+ },
+ {
+  "id": "agenda-de-pagamentos-copiar-codigo",
+  "publico": "cliente",
+  "secao": "Agenda de pagamentos",
+  "titulo": "Agenda de pagamentos › Copiar código",
+  "texto": "nas guias ainda a vencer, quando o PDF traz a linha digitável (código de barras) ou o Pix copia e cola, os botões copiam o código para colar no aplicativo do banco. O portal confere os dígitos antes de mostrar o botão. Também aparece na página da guia, junto com Tenho uma dúvida."
  },
  {
   "id": "agenda-de-pagamentos-relatorio",
@@ -885,8 +934,15 @@
   "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--33",
   "publico": "cliente",
   "secao": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja)",
+  "titulo": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja) › Produtos e estoque",
+  "texto": "os números do topo (ativos, valor do estoque, abaixo do mínimo, sem estoque) e os filtros rápidos com a contagem de cada um (ativos, estoque baixo, sem estoque, margem abaixo da meta, inativos) — a busca e o grupo continuam valendo ao trocar o filtro. Embaixo, as movimentações recentes do estoque (vendas, entradas, ajustes e inventário), com o saldo que ficou; o nome abre o produto. Os mais vendidos estão em Análise do estoque (curva ABC)."
+ },
+ {
+  "id": "loja-vender-caixa-do-dia-estoque-e-orcamentos-quem-aderiu-a--34",
+  "publico": "cliente",
+  "secao": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja)",
   "titulo": "Loja: vender, caixa do dia, estoque e orçamentos (quem aderiu à gestão da loja)",
-  "texto": "Serviço opcional do escritório. Quando ligado, o menu ganha Loja, Vender, Orçamento, Caixa do dia, Produtos e estoque, Vendas e orçamentos, Clientes, Fornecedores, Pedidos de compra, Vendedores e Comissões. Tudo o que é vendido aqui baixa o estoque e entra no Financeiro sozinho (à vista como recebido, a prazo como conta a receber), e o escritório recebe tudo pronto para a contabilidade. Abrir o caixa: em Vender, informe o nome do caixa (ex.: Caixa 1) e o troco inicial que está na gaveta. Vender: busque o produto pelo nome, código ou código de barras (Enter adiciona). Para madeira vendida em m³, digite as peças e o comprimento: o portal calcula os m³ pelas medidas da peça (ex.: 10 caibros 5 × 6 cm de 3 m = 0,09 m³). Ajuste preço e desconto se precisar. - Desconto em reais ou em porcentagem: no item (sobre quantidade × preço) e no total (sobre o valor dos produtos), o botão R$ / % ao lado do campo escolhe como digitar — ou digite direto com o símbolo (ex.: 10%). Embaixo aparece o equivalente (= R$ 24,99 ou = 10%) e o total já sai calculado; trocar R$ ↔ % mantém o mesmo desconto. Vale também no orçamento e em Alterar venda. A venda e a nota guardam o desconto em reais. Desconto acima de 100% ou maior que o valor não deixa concluir, e o limite de desconto do vendedor (Loja → Configurações) continua valendo. Cliente: busque no cadastro, digite só o nome ou cadastre na hora (botão ao lado). Sem cadastro, dá para colocar também o CPF/CNPJ e o telefone (opcionais; o portal confere os números). Venda a prazo exige o cliente. Pagamento: toque na forma (Dinheiro, A prazo e as formas cadastradas — ex.: Pix Sicredi, Crédito InfinitePay) — dá para dividir em mais de uma. Com maquininha, aparece a taxa e o líquido. Em dinheiro, digite quanto o cliente entregou e o portal mostra o troco. A prazo: escolha as parcelas e o 1º vencimento. Concluir venda: abre o comprovante para imprimir (bobina de 80 mm ou folha A4 — \"não é documento fiscal\"). Salvar orçamento guarda a proposta com validade; depois, em Vendas e orçamentos, use Vender este orçamento. - Venda a prazo (fiado): o comprovante vira o Termo de confirmação de entrega de mercadoria, com o endereço do cliente, as parcelas, a confissão da dívida (\"Reconheço a dívida acima e me comprometo a pagá-la nos vencimentos\"), a declaração \"Pelo presente termo declaro que recebi a integralidade da mercadoria acima discriminada\" e os campos de assinatura, nome legível, CPF/CNPJ e data de quem recebeu. O botão Duplicatas (na janela "
+  "texto": "Serviço opcional do escritório. Quando ligado, o menu ganha Loja, Vender, Orçamento, Caixa do dia, Produtos e estoque, Vendas e orçamentos, Clientes, Fornecedores, Pedidos de compra, Vendedores e Comissões. Tudo o que é vendido aqui baixa o estoque e entra no Financeiro sozinho (à vista como recebido, a prazo como conta a receber), e o escritório recebe tudo pronto para a contabilidade. Abrir o caixa: em Vender, informe o nome do caixa (ex.: Caixa 1) e o troco inicial que está na gaveta. Vender: busque o produto pelo nome, código ou código de barras (Enter adiciona; leitor de código de barras também funciona, porque ele \"digita\" o código e aperta Enter). Nos produtos vendidos por unidade, os botões − e + mudam a quantidade de 1 em 1. Atalhos do teclado (no computador): F2 volta para a busca do produto, F4 vai para o cliente, F8 para o pagamento, F9 conclui (ou salva o orçamento) e Esc limpa a busca. No computador, a coluna do cliente e do pagamento fica fixa ao lado enquanto você rola a lista; no celular e no tablet, o resumo do carrinho (itens e total) fica no alto da tela, com o atalho para o pagamento. Para madeira vendida em m³, digite as peças e o comprimento: o portal calcula os m³ pelas medidas da peça (ex.: 10 caibros 5 × 6 cm de 3 m = 0,09 m³). Ajuste preço e desconto se precisar. - Desconto em reais ou em porcentagem: no item (sobre quantidade × preço) e no total (sobre o valor dos produtos), o botão R$ / % ao lado do campo escolhe como digitar — ou digite direto com o símbolo (ex.: 10%). Embaixo aparece o equivalente (= R$ 24,99 ou = 10%) e o total já sai calculado; trocar R$ ↔ % mantém o mesmo desconto. Vale também no orçamento e em Alterar venda. A venda e a nota guardam o desconto em reais. Desconto acima de 100% ou maior que o valor não deixa concluir, e o limite de desconto do vendedor (Loja → Configurações) continua valendo. Cliente: busque no cadastro, digite só o nome ou cadastre na hora (botão ao lado). Sem cadastro, dá para colocar também o CPF/CNPJ e o telefone (opcionais; o portal confere os números). Venda a prazo exige o cliente. Pagamento: toque na forma (Dinheiro, A prazo e as formas cadastradas — ex.: Pix Sicredi, Crédito InfinitePay) — dá para dividir em mais de uma. Com maquininha, aparece a taxa e o líquido. Em dinheiro, digite quanto o cliente entregou e o portal mostra o troco. A prazo: escolha as parcelas e o 1º vencimento. Concluir venda: abre o comprovante para imprimir (bobina de 80 mm ou folha A4 — \"não é documento fis"
  },
  {
   "id": "hotel-reservas-quartos-conta-do-hospede-e-restaurante-quem-a",
@@ -1596,6 +1652,13 @@
   "texto": "descreva a empresa em palavras simples (“padaria aberta todo dia das 6h às 20h, 2 no balcão de manhã e 1 à tarde”) para receber uma proposta de modelos, turnos e cobertura, ou peça um ajuste (“troque a folga do dia 10 para o dia 12”). A proposta aparece conferida e só muda a escala se você clicar em Aplicar. Os nomes não são enviados: a IA recebe apelidos (P1, P2...). Fica desconectado até o escritório ligar (veja Configurações do administrador)."
  },
  {
+  "id": "escalas-de-trabalho-com-assistente-de-ia-equipe-por-horario",
+  "publico": "cliente",
+  "secao": "Escalas de trabalho (com assistente de IA)",
+  "titulo": "Escalas de trabalho (com assistente de IA) › Equipe por horário",
+  "texto": "(no alto da tela das escalas): o dia em linha do tempo, com o turno de cada pessoa, quantas pessoas há em cada hora (hora sem ninguém fica em vermelho), quem está trabalhando agora (no dia de hoje) e quem está de folga, férias ou afastado. As setas trocam o dia. O turno da noite aparece até a meia-noite e continua na madrugada seguinte. Quem só tem Ver escalas enxerga as escalas publicadas."
+ },
+ {
   "id": "escalas-de-trabalho-com-assistente-de-ia-modelos-de-escala",
   "publico": "cliente",
   "secao": "Escalas de trabalho (com assistente de IA)",
@@ -1649,7 +1712,7 @@
   "publico": "cliente",
   "secao": "Mensagens",
   "titulo": "Mensagens",
-  "texto": "Converse com o escritório por assunto, com anexos. Ao abrir uma conversa, escolha o setor (contábil, fiscal, departamento pessoal, societário, financeiro, suporte técnico ou atendimento geral) para ir direto a quem cuida do assunto; na lista, dá para filtrar por setor e pesquisar pelo assunto. Na Central de impostos, Tenho uma dúvida abre a conversa já no setor fiscal, com a guia como referência (você vê a referência antes de enviar). O que você está escrevendo fica guardado no aparelho até enviar. Com a conversa aberta, as respostas aparecem na hora, sem atualizar a página. Fora dela, chegam no sino de avisos, por e-mail (se você deixou ativado) e por WhatsApp (se você autorizou). Para não encher sua caixa, o e-mail e o WhatsApp esperam 2 minutos e não são enviados se você já leu a resposta no portal; vários avisos seguidos chegam numa única mensagem."
+  "texto": "Converse com o escritório por assunto, com anexos. Ao abrir uma conversa, escolha o setor (contábil, fiscal, departamento pessoal, societário, financeiro, suporte técnico ou atendimento geral) para ir direto a quem cuida do assunto; na lista, dá para filtrar por setor e pesquisar pelo assunto. Na Central de impostos, Tenho uma dúvida abre a conversa já no setor fiscal, com a guia como referência (você vê a referência antes de enviar). O que você está escrevendo fica guardado no aparelho até enviar. Com a conversa aberta, as respostas aparecem na hora, sem atualizar a página. No computador, as outras conversas ficam numa lista ao lado para trocar sem voltar. Fora dela, chegam no sino de avisos, por e-mail (se você deixou ativado) e por WhatsApp (se você autorizou). Para não encher sua caixa, o e-mail e o WhatsApp esperam 2 minutos e não são enviados se você já leu a resposta no portal; vários avisos seguidos chegam numa única mensagem."
  },
  {
   "id": "meus-alertas",
@@ -1747,7 +1810,7 @@
   "publico": "equipe",
   "secao": "Mapa da carteira (empresa por empresa)",
   "titulo": "Mapa da carteira (empresa por empresa)",
-  "texto": "Em Visão geral → Mapa da carteira, cada empresa que você atende é uma linha e as 6 etapas do mês são colunas: Documentos do cliente, Notas da SEFAZ, Extrato e conciliação, Impostos e guias, Obrigações entregues e Fechamento. O mês mostrado é o de trabalho (em novembro, outubro); as setas trocam o mês. Cada quadradinho tem cor, símbolo e uma palavra curta, calculados sozinhos com o que o portal já tem: Os cartões (todas, mês fechado, em dia, perto do prazo, com atraso, esperando o cliente) também filtram a lista. Toda a carteira / Minhas empresas mostra só as empresas em que você é o responsável; há busca, responsável, regime e ordem (mais urgentes primeiro, nome ou responsável). Cada coluna mostra quantas empresas já terminaram a etapa; a mais atrasada ganha o aviso Gargalo do mês. No celular, cada empresa vira um cartão com as 6 etapas. O nome da empresa abre a ficha operacional: o próximo passo em destaque, as 6 etapas com os botões, Como foi nos últimos meses (6 meses: no prazo, feito com atraso, atrasado, ainda não; quando uma etapa atrasa em 2 meses ou mais, aparece um aviso), os prazos deste mês, o que está esperando o cliente (com Cobrar o cliente agora), as anotações da equipe (recados internos; o cliente não vê; só quem escreveu ou o administrador apaga) e as últimas ações na empresa. O mapa e a ficha são só da equipe: o cliente não vê."
+  "texto": "Em Visão geral → Mapa da carteira, cada empresa que você atende é uma linha e as 6 etapas do mês são colunas: Documentos do cliente, Notas da SEFAZ, Extrato e conciliação, Impostos e guias, Obrigações entregues e Fechamento. O mês mostrado é o de trabalho (em novembro, outubro); as setas trocam o mês. Cada quadradinho tem cor, símbolo e uma palavra curta, calculados sozinhos com o que o portal já tem: Os cartões (todas, mês fechado, em dia, perto do prazo, com atraso, esperando o cliente) também filtram a lista. Toda a carteira / Minhas empresas mostra só as empresas em que você é o responsável; há busca, responsável, regime e ordem (mais urgentes primeiro, nome ou responsável). Cada coluna mostra quantas empresas já terminaram a etapa; a mais atrasada ganha o aviso Gargalo do mês. No mesmo painel, os detalhes da etapa: o que falta (os itens do checklist, as guias, as tarefas, as notas ou as contas ainda sem extrato), o que já chegou e o histórico (marcações da equipe, lembretes enviados ao cliente e documentos recebidos). Quando o documento chegou por fora do portal (e-mail, WhatsApp), Recebido dá o item como entregue, com uma justificativa que fica registrada. Os títulos das colunas e o nome das empresas ficam fixos ao rolar o mapa. No celular, cada empresa vira um cartão com as 6 etapas. O nome da empresa abre a ficha operacional: o próximo passo em destaque, as 6 etapas com os botões, Como foi nos últimos meses (6 meses: no prazo, feito com atraso, atrasado, ainda não; quando uma etapa atrasa em 2 meses ou mais, aparece um aviso), os prazos deste mês, o que está esperando o cliente (com Cobrar o cliente agora), as anotações da equipe (recados internos; o cliente não vê; só quem escreveu ou o administrador apaga) e as últimas ações na empresa. O mapa e a ficha são só da equipe: o cliente não vê."
  },
  {
   "id": "rotina-do-mes-passo-a-passo",
@@ -2044,6 +2107,48 @@
   "texto": "Em Cálculos → Comparativo de regimes (só a equipe vê), o portal mostra quanto a empresa teria pago no Simples Nacional, no Lucro Presumido e no Lucro Real nos 12 meses escolhidos, com os mesmos dados da previsão (notas, receita informada, colaboradores e pró-labore): Escolha o período (12 meses até a competência). Preencha as premissas que as notas não informam: a margem de lucro para o Lucro Real (lucro antes do IRPJ e da CSLL, em % da receita — se a empresa usa o Financeiro, o portal sugere a margem do resultado do período), a alíquota média do ICMS nas vendas fora do Simples (quando as notas já destacam ICMS, a média delas é usada) e a alíquota do ISS (vem da configuração). Os créditos de PIS/Cofins do Lucro Real são calculados sobre as compras das notas de entrada de pessoa jurídica com PIS/Cofins: compra de produtor pessoa física (ex.: milho comprado do produtor) e compra sem as contribuições (CST 04 a 09 na nota do fornecedor, 70 a 75 na entrada) não geram crédito. O crédito presumido da agroindústria (Lei 10.925/2004, art. 8º) — só para quem industrializa o produto, não para a cerealista que limpa, seca, armazena e revende — fica na apuração do escritório. Clique em Recalcular. Aparecem o total de cada regime, a carga em % da receita, o regime de menor custo estimado, a economia em relação ao regime atual, a tabela por tributo, o mês a mês, as premissas usadas, os avisos e as fontes. Regras do cálculo: o DAS de cada mês usa a receita dos 12 meses anteriores a ele (por isso o portal busca 24 meses; meses sem receita viram aviso); o Presumido calcula o IRPJ e a CSLL por trimestre, com o adicional e o acréscimo da LC 224/2025; o Real usa a margem informada com o adicional anual; ICMS (débito menos os créditos das notas de entrada) e ISS entram só fora do Simples; a contribuição patronal (com 13º e 1/3 de férias) entra fora do Simples e no Anexo IV. Um regime sem alguma premissa aparece como incompleto e só fica fora da escolha se ainda puder sair mais barato. FGTS e descontos dos empregados são iguais em todos os regimes e não entram. O regime vale para o ano todo e só muda no começo do ano, e a reforma tributária troca o PIS/Cofins pela CBS a partir de 2027 — o comparativo é um apoio para a análise do escritório, não uma decisão automática."
  },
  {
+  "id": "central-de-inteligencia-fiscal-economia-potencial",
+  "publico": "equipe",
+  "secao": "Central de inteligência fiscal",
+  "titulo": "Central de inteligência fiscal › Economia potencial",
+  "texto": "(achados ainda para revisar), economia em análise (revisada pela equipe, ainda não apresentada), economia confirmada (apresentada ao cliente) e riscos identificados, com a barra \"do achado à economia confirmada\"."
+ },
+ {
+  "id": "central-de-inteligencia-fiscal-recomendacoes",
+  "publico": "equipe",
+  "secao": "Central de inteligência fiscal",
+  "titulo": "Central de inteligência fiscal › Recomendações",
+  "texto": "os riscos primeiro, depois as maiores economias, com a empresa, a origem (auditor ou planejamento), o valor e a situação. Revisar abre o achado com a memória de cálculo e a fundamentação — nada chega ao cliente sem a revisão da equipe."
+ },
+ {
+  "id": "central-de-inteligencia-fiscal-ferramentas",
+  "publico": "equipe",
+  "secao": "Central de inteligência fiscal",
+  "titulo": "Central de inteligência fiscal › Ferramentas",
+  "texto": "auditor fiscal, planejamento tributário, apuração do ICMS, previsão de impostos, notas automáticas e obrigações fiscais, cada uma com a situação de agora (ex.: quantos achados para revisar, quantas obrigações vencem em 7 dias)."
+ },
+ {
+  "id": "central-de-inteligencia-fiscal-onde-trocar-de-regime-compens",
+  "publico": "equipe",
+  "secao": "Central de inteligência fiscal",
+  "titulo": "Central de inteligência fiscal › Onde trocar de regime compensa",
+  "texto": "as empresas em que outro regime sai mais barato, em barras pela economia por ano; clicar abre o Comparativo de regimes da empresa, que também ganhou as barras com o custo de cada regime."
+ },
+ {
+  "id": "central-de-inteligencia-fiscal",
+  "publico": "equipe",
+  "secao": "Central de inteligência fiscal",
+  "titulo": "Central de inteligência fiscal",
+  "texto": "Em Inteligência fiscal → Central fiscal, tudo o que o auditor fiscal e o planejamento tributário encontraram na carteira, num lugar só:"
+ },
+ {
+  "id": "guias-atualizadas-pedido-do-cliente",
+  "publico": "equipe",
+  "secao": "Guias atualizadas (pedido do cliente)",
+  "titulo": "Guias atualizadas (pedido do cliente)",
+  "texto": "Quando o cliente toca em Pedir guia atualizada numa guia vencida, chega uma solicitação \"Atualizar guia vencida\" com a guia antiga e a estimativa. Na solicitação: Gere a guia nova no sistema oficial (PGDAS-D, Sicalc, DCTFWeb...) e publique em Documentos → Publicar como guia (o atalho já abre na categoria certa). Volte à solicitação, escolha a guia nova (já publicada) e toque em Trocar pela guia escolhida. A antiga sai da Central de impostos do cliente, a nova aparece marcada como atualizada, a solicitação é concluída e o cliente é avisado. DAS pelo Serpro: com o Integra Contador ligado (veja Configurações do administrador), a solicitação de um DAS mostra Gerar o DAS atualizado pelo Serpro: escolha a data de pagamento e o portal busca a guia na Receita, publica e troca sozinho. Enquanto não estiver contratado e ligado, aparece Desconectado e nada é enviado."
+ },
+ {
   "id": "auditor-fiscal-imposto-pago-a-mais-e-riscos",
   "publico": "equipe",
   "secao": "Auditor fiscal (imposto pago a mais e riscos)",
@@ -2314,7 +2419,7 @@
   "publico": "equipe",
   "secao": "Cadastrar uma empresa nova (administrador)",
   "titulo": "Cadastrar uma empresa nova (administrador)",
-  "texto": "Empresas → Nova empresa: digite o CNPJ e clique na lupa ao lado. O portal busca os dados abertos da Receita Federal e preenche razão social, nome fantasia, CNAE e atividade principal, endereço, telefone e e-mail; sugere o regime (MEI ou Simples pela opção registrada na Receita; Presumido ou Real pela última tributação declarada) e mostra a situação cadastral (aviso em vermelho se não estiver ATIVA), abertura, natureza jurídica, porte, atividades secundárias e o quadro de sócios. Marque se quer cadastrar os sócios como contatos. Confira, complete o que faltar (inscrições, contador responsável, serviços contratados) e salve. O município do IBGE (usado nos prazos municipais) é preenchido sozinho. Na edição da empresa, a lupa atualiza os dados (o regime só é preenchido se estiver em branco). O plano de contas gerencial e o checklist padrão são criados sozinhos. A base da Receita é atualizada uma vez por mês: empresas abertas há poucas semanas podem ainda não aparecer — aí é só preencher à mão. Na empresa: Contas bancárias (contas, saldos iniciais, cartões) e Checklist mensal (ajuste os documentos e prazos). Usuários e permissões → Convidar usuário: convide o empresário como Cliente empresário (titular). Sem e-mail configurado, o portal mostra o link para copiar e enviar pelo WhatsApp. Se o cliente autorizar, informe o WhatsApp dele no convite para que receba os avisos de documentos, mensagens e solicitações (depois, pelo menu da pessoa → WhatsApp para avisos). Responsáveis e contatos: cadastre quem recebe os lembretes."
+  "texto": "O cadastro vai em 4 etapas: Identificação, Endereço e contato, Atendimento e Conferir e cadastrar. Cada etapa confere os campos antes de seguir (CNPJ ou CPF válido, regime, razão social, UF com 2 letras, e-mail, ao menos um serviço) e mostra o que corrigir; Enter num campo leva à etapa seguinte. Na última, o resumo mostra tudo o que vai ser cadastrado, com Alterar para voltar à etapa. Se o servidor recusar algo, o formulário volta para a etapa do campo. A edição da empresa continua numa página só. Empresas → Nova empresa: digite o CNPJ e clique na lupa ao lado. O portal busca os dados abertos da Receita Federal e preenche razão social, nome fantasia, CNAE e atividade principal, endereço, telefone e e-mail; sugere o regime (MEI ou Simples pela opção registrada na Receita; Presumido ou Real pela última tributação declarada) e mostra a situação cadastral (aviso em vermelho se não estiver ATIVA), abertura, natureza jurídica, porte, atividades secundárias e o quadro de sócios. Marque se quer cadastrar os sócios como contatos. Confira, complete o que faltar (inscrições, contador responsável, serviços contratados) e salve. O município do IBGE (usado nos prazos municipais) é preenchido sozinho. Na edição da empresa, a lupa atualiza os dados (o regime só é preenchido se estiver em branco). O plano de contas gerencial e o checklist padrão são criados sozinhos. A base da Receita é atualizada uma vez por mês: empresas abertas há poucas semanas podem ainda não aparecer — aí é só preencher à mão. Na empresa: Contas bancárias (contas, saldos iniciais, cartões) e Checklist mensal (ajuste os documentos e prazos). Usuários e permissões → Convidar usuário: convide o empresário como Cliente empresário (titular). Sem e-mail configurado, o portal mostra o link para copiar e enviar pelo WhatsApp. Se o cliente autorizar, informe o WhatsApp dele no convite para que receba os avisos de documentos, mensagens e solicitações (depois, pelo menu da pessoa → WhatsApp para avisos). Responsáveis e contatos: cadastre quem recebe os lembretes."
  },
  {
   "id": "equipe-e-permissoes-administrador-convidar-pessoa-da-equipe",
@@ -2350,6 +2455,13 @@
   "secao": "Configurações (administrador)",
   "titulo": "Configurações (administrador) › Consulta de processos nos tribunais (DataJud)",
   "texto": "(aba Integrações): usada só pelos clientes com o escritório de advocacia. Fica desconectada até você cadastrar a chave pública do DataJud, que o próprio CNJ divulga na página de acesso da API pública (o link está na tela). Copie a chave inteira (com ou sem a palavra “APIKey”), cole em Chave pública do DataJud e clique em Guardar chave: o portal testa no CNJ, guarda cifrada, mostra só o final e liga a consulta. Se o CNJ trocar a chave, o teste e as consultas passam a avisar “recusou a chave”: cole a nova. Testar conexão confere de novo; Desligar suspende as consultas sem apagar a chave; Remover chave desconecta todos os escritórios de advocacia. Vai ao CNJ só o número do processo."
+ },
+ {
+  "id": "configuracoes-administrador-guias-atualizadas-pela-receita-i",
+  "publico": "equipe",
+  "secao": "Configurações (administrador)",
+  "titulo": "Configurações (administrador) › Guias atualizadas pela Receita (Integra Contador, do Serpro)",
+  "texto": "(aba Integrações): fica desconectado até o escritório contratar o Integra Contador na loja do Serpro. Para ligar: (1) contrate o serviço na Loja Serpro com o CNPJ do escritório e pegue a Consumer Key e a Consumer Secret; (2) cadastre no portal o certificado digital A1 (e-CNPJ) do escritório (a mesma tela dos certificados); (3) cada cliente precisa dar ao escritório a procuração eletrônica no e-CAC com o serviço do Simples Nacional (código 00146); (4) cole as chaves em Guardar chaves: o portal testa a autenticação no Serpro, guarda cifrado e mostra só o final; (5) marque Ligar. Por enquanto o portal usa o Integra Contador para gerar o DAS atualizado na solicitação de guia atualizada; DARF e outras guias continuam pelo sistema oficial. Testar conexão confere de novo; Remover chaves desconecta. Cada uso fica registrado (CNPJ do cliente, competência, data e resultado)."
  },
  {
   "id": "configuracoes-administrador",

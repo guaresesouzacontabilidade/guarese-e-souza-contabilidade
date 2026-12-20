@@ -91,5 +91,6 @@ test("isolamento: o cliente da padaria não acha nada da madeireira na busca ger
   await expect(page.getByText(/Nada encontrado para “Carpinteiro”/)).toBeVisible({ timeout: 20_000 });
   await caixa.fill("Madeireira Reflorestar");
   await expect(page.getByText(/Nada encontrado/)).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("option", { name: /Madeireira/i })).toHaveCount(0);
+  // (a sugestão "Perguntar ao Assist" só repete o que foi digitado)
+  await expect(page.getByRole("option", { name: /Madeireira/i }).filter({ hasNotText: "Perguntar ao Assist" })).toHaveCount(0);
 });

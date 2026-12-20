@@ -138,8 +138,12 @@ export function QuadroTarefas({
   return (
     <div className="space-y-4">
       <div
-        className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0"
+        className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 focus-visible:outline-2 focus-visible:outline-ring sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0"
         data-testid="rh-resumo"
+        // No celular o resumo rola para o lado: precisa receber o foco do teclado
+        tabIndex={0}
+        role="region"
+        aria-label="Resumo das tarefas"
       >
         <Resumo
           rotulo="A fazer"

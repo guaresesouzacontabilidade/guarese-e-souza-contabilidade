@@ -266,6 +266,10 @@ export function BuscaGeral({
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
+            {/* Só sobrou a sugestão de perguntar ao Assist: diz que a busca não achou nada no portal */}
+            {termo && !buscando && itens.length > 0 && itens.every((i) => i.chave === "assist") ? (
+              <p className="px-3 pb-1 pt-4 text-center text-sm text-muted-foreground">Nada encontrado para “{termo}” nas telas e nos cadastros.</p>
+            ) : null}
             {!termo && !itens.length ? (
               <div className="space-y-2 px-3 py-6 text-sm text-muted-foreground">
                 <p className="font-medium text-foreground">O que você procura?</p>
