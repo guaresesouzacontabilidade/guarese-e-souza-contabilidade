@@ -39,6 +39,14 @@ async function entrar(page: Page, email: string) {
 const servico = clienteServico();
 test.skip(!servico, "Precisa do Supabase local (.env.local).");
 
+/** Abre a ajuda: no tema Catarinense Premium (computador) pelo topo; nos outros, pelo botão flutuante. */
+async function abrirAjuda(page: Page) {
+  await page.waitForLoadState("networkidle");
+  const topo = page.getByRole("button", { name: "Abrir a ajuda (suporte 24h)" });
+  if (await topo.isVisible()) await topo.click();
+  else await page.getByTestId("botao-suporte").click();
+}
+
 test("cliente pergunta ao suporte, vai direto para a tela e manda a dúvida ao escritório", async ({ page }) => {
   test.setTimeout(180_000);
   // Só letras (números entrariam na busca do guia)
@@ -47,8 +55,9 @@ test("cliente pergunta ao suporte, vai direto para a tela e manda a dúvida ao e
   const { data: emp } = await servico!.from("empresas").select("id").eq("razao_social", "MADEIREIRA REFLORESTAR EXEMPLO LTDA (DEMONSTRAÇÃO)").single();
   await entrar(page, `madeireira@${DOMINIO}`);
   await page.goto(`/e/${emp!.id}/os`);
+  await page.waitForLoadState("networkidle");
 
-  await page.getByTestId("botao-suporte").click();
+  await abrirAjuda(page);
   const painel = page.getByTestId("painel-suporte");
   await expect(painel).toBeVisible();
   await expect(painel.getByText("Busca no guia")).toBeVisible();
@@ -75,7 +84,7 @@ test("cliente pergunta ao suporte, vai direto para a tela e manda a dúvida ao e
   await expect(painel).toBeHidden();
 
   // Sem resposta no guia: mandar a dúvida ao escritório (solicitação já escrita)
-  await page.getByTestId("botao-suporte").click();
+  await abrirAjuda(page);
   await expect(painel.getByTestId("resposta-suporte")).toHaveCount(2); // a conversa continua na aba
   await painel.getByLabel("Sua dúvida").fill(`xyzw qwerty asdfgh ${marca} 88877766655`);
   await painel.getByRole("button", { name: "Enviar dúvida" }).click();
@@ -104,6 +113,8 @@ test("cliente pergunta ao suporte, vai direto para a tela e manda a dúvida ao e
 });
 
 test("o botão de ajuda pode ser arrastado para outro lugar e fica lá depois de recarregar", async ({ page }) => {
+  // O botão flutuante (que se arrasta) é o dos outros temas no computador; no Premium a ajuda fica no topo
+  await page.addInitScript(() => localStorage.setItem("theme", "catarinense"));
   await entrar(page, `cliente@${DOMINIO}`);
   const botao = page.getByTestId("botao-suporte");
   await expect(botao).toBeVisible();

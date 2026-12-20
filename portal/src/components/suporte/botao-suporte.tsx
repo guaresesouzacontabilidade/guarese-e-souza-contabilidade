@@ -73,6 +73,12 @@ export function BotaoSuporte({ equipe, empresaId, podeSolicitar, comBarraInferio
     },
     [baixoMinimo],
   );
+  // Outros botões (ex.: "Ajuda" no topo do tema Premium) abrem o suporte por este evento
+  React.useEffect(() => {
+    const abrir = () => setAberto(true);
+    window.addEventListener("suporte:abrir", abrir);
+    return () => window.removeEventListener("suporte:abrir", abrir);
+  }, []);
   React.useEffect(() => {
     const salvo = lerPosicao();
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -235,7 +241,7 @@ export function BotaoSuporte({ equipe, empresaId, podeSolicitar, comBarraInferio
         aria-label={aberto ? "Fechar o suporte" : "Abrir o suporte 24h"}
         title="Clique para abrir a ajuda. Segure e arraste para mudar o botão de lugar."
         className={cn(
-          "fixed z-40 h-12 touch-none select-none rounded-full px-4 shadow-lg premium:h-10 premium:rounded-lg premium:px-3 premium:shadow-md",
+          "fixed z-40 h-12 touch-none select-none rounded-full px-4 shadow-lg premium:h-10 premium:rounded-lg premium:px-3 premium:shadow-md premium:lg:hidden",
           arraste ? "cursor-grabbing transition-none" : "",
           posicao || arraste ? "" : cn("right-4 lg:bottom-6", comBarraInferior ? "bottom-[5.5rem]" : "bottom-5"),
         )}

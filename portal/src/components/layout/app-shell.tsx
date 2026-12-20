@@ -16,6 +16,7 @@ import {
   ChevronDown,
   ChevronsUpDown,
   Gem,
+  LifeBuoy,
   GlassWater,
   LogOut,
   Menu as IconeMenu,
@@ -146,6 +147,16 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, chil
             admin={usuario.tipo === "admin"}
             honorarios={Boolean(usuario.honorarios)}
           />
+          {/* Tema Premium no computador: a ajuda fica aqui no topo, sem cobrir a tela */}
+          <Button
+            variante="fantasma"
+            tamanho="sm"
+            className="hidden premium:lg:inline-flex"
+            onClick={() => window.dispatchEvent(new Event("suporte:abrir"))}
+            aria-label="Abrir a ajuda (suporte 24h)"
+          >
+            <LifeBuoy /> Ajuda
+          </Button>
           <SinoNotificacoes naoLidasIniciais={naoLidas} usuarioId={usuario.id} chavePush={chavePush} />
           <AlternarTema />
           <MenuUsuario usuario={usuario} />
