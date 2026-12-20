@@ -11,6 +11,7 @@ import { AtualizarAoVivo, RolarAoChegar } from "@/components/tempo-real/atualiza
 import { cn } from "@/lib/utils";
 import { competenciaAtual, somarMeses } from "@/lib/competencia";
 import { formatarCompetencia, formatarDataHora } from "@/lib/formatos";
+import { ROTULO_DEPARTAMENTO, lerDepartamento } from "@/lib/mensagens/departamentos";
 
 export const metadata: Metadata = { title: "Conversa" };
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -23,7 +24,7 @@ export default async function PaginaConversa({ params }: PageProps<"/e/[empresaI
 
   const { data: conversa } = await ctx.supabase
     .from("conversas")
-    .select("id, assunto, tipo, status, aguardando, competencia, created_at, documento_id, checklist_item_id")
+    .select("id, assunto, tipo, status, aguardando, competencia, created_at, documento_id, checklist_item_id, departamento")
     .eq("id", conversaId)
     .eq("empresa_id", empresaId)
     .maybeSingle();
@@ -53,7 +54,7 @@ export default async function PaginaConversa({ params }: PageProps<"/e/[empresaI
         titulo={conversa.assunto}
         descricao={
           <>
-            {conversa.tipo === "solicitacao" ? "Solicitação do escritório" : "Mensagem"} · iniciada em {formatarDataHora(conversa.created_at)}
+            {conversa.tipo === "solicitacao" ? "Solicitação do escritório" : "Mensagem"} · setor {ROTULO_DEPARTAMENTO[lerDepartamento(conversa.departamento) ?? "geral"].toLowerCase()} · iniciada em {formatarDataHora(conversa.created_at)}
             {conversa.competencia ? ` · competência ${formatarCompetencia(conversa.competencia)}` : ""}
           </>
         }

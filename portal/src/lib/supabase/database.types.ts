@@ -1389,13 +1389,13 @@ isOneToOne: false
                   ]
                 },"conversas": {
                   Row: {
-                    "aguardando": string | null,"assunto": string,"checklist_item_id": string | null,"competencia": string | null,"created_at": string,"criado_por": string | null,"documento_id": string | null,"empresa_id": string,"id": string,"status": string,"tipo": string,"ultima_mensagem_em": string,"updated_at": string
+                    "aguardando": string | null,"assunto": string,"checklist_item_id": string | null,"competencia": string | null,"created_at": string,"criado_por": string | null,"departamento": string,"documento_id": string | null,"empresa_id": string,"id": string,"status": string,"tipo": string,"ultima_mensagem_em": string,"updated_at": string
                   }
                   Insert: {
-                    "aguardando"?: string | null,"assunto": string,"checklist_item_id"?: string | null,"competencia"?: string | null,"created_at"?: string,"criado_por"?: string | null,"documento_id"?: string | null,"empresa_id": string,"id"?: string,"status"?: string,"tipo"?: string,"ultima_mensagem_em"?: string,"updated_at"?: string
+                    "aguardando"?: string | null,"assunto": string,"checklist_item_id"?: string | null,"competencia"?: string | null,"created_at"?: string,"criado_por"?: string | null,"departamento"?: string,"documento_id"?: string | null,"empresa_id": string,"id"?: string,"status"?: string,"tipo"?: string,"ultima_mensagem_em"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "aguardando"?: string | null,"assunto"?: string,"checklist_item_id"?: string | null,"competencia"?: string | null,"created_at"?: string,"criado_por"?: string | null,"documento_id"?: string | null,"empresa_id"?: string,"id"?: string,"status"?: string,"tipo"?: string,"ultima_mensagem_em"?: string,"updated_at"?: string
+                    "aguardando"?: string | null,"assunto"?: string,"checklist_item_id"?: string | null,"competencia"?: string | null,"created_at"?: string,"criado_por"?: string | null,"departamento"?: string,"documento_id"?: string | null,"empresa_id"?: string,"id"?: string,"status"?: string,"tipo"?: string,"ultima_mensagem_em"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -6925,13 +6925,13 @@ isOneToOne: false
                   ]
                 },"servicos_catalogo": {
                   Row: {
-                    "area": string,"ativo": boolean,"codigo": string,"descricao": string | null,"documentos_necessarios": string | null,"nome": string,"ordem": number,"prazo_dias": number
+                    "area": string,"ativo": boolean,"codigo": string,"descricao": string | null,"documentos_necessarios": string | null,"etapas": (string)[] | null,"nome": string,"ordem": number,"prazo_dias": number
                   }
                   Insert: {
-                    "area": string,"ativo"?: boolean,"codigo": string,"descricao"?: string | null,"documentos_necessarios"?: string | null,"nome": string,"ordem"?: number,"prazo_dias"?: number
+                    "area": string,"ativo"?: boolean,"codigo": string,"descricao"?: string | null,"documentos_necessarios"?: string | null,"etapas"?: (string)[] | null,"nome": string,"ordem"?: number,"prazo_dias"?: number
                   }
                   Update: {
-                    "area"?: string,"ativo"?: boolean,"codigo"?: string,"descricao"?: string | null,"documentos_necessarios"?: string | null,"nome"?: string,"ordem"?: number,"prazo_dias"?: number
+                    "area"?: string,"ativo"?: boolean,"codigo"?: string,"descricao"?: string | null,"documentos_necessarios"?: string | null,"etapas"?: (string)[] | null,"nome"?: string,"ordem"?: number,"prazo_dias"?: number
                   }
                   Relationships: [
                     
@@ -6988,13 +6988,13 @@ isOneToOne: false
                   ]
                 },"solicitacoes": {
                   Row: {
-                    "concluida_em": string | null,"conversa_id": string | null,"created_at": string,"descricao": string | null,"empresa_id": string,"id": string,"numero": number,"prazo": string | null,"prioridade": string,"responsavel_id": string | null,"servico_codigo": string,"solicitado_por": string | null,"status": string,"titulo": string,"updated_at": string
+                    "concluida_em": string | null,"conversa_id": string | null,"created_at": string,"descricao": string | null,"empresa_id": string,"etapa_atual": number,"id": string,"numero": number,"prazo": string | null,"prioridade": string,"responsavel_id": string | null,"servico_codigo": string,"solicitado_por": string | null,"status": string,"titulo": string,"updated_at": string
                   }
                   Insert: {
-                    "concluida_em"?: string | null,"conversa_id"?: string | null,"created_at"?: string,"descricao"?: string | null,"empresa_id": string,"id"?: string,"numero"?: never,"prazo"?: string | null,"prioridade"?: string,"responsavel_id"?: string | null,"servico_codigo": string,"solicitado_por"?: string | null,"status"?: string,"titulo": string,"updated_at"?: string
+                    "concluida_em"?: string | null,"conversa_id"?: string | null,"created_at"?: string,"descricao"?: string | null,"empresa_id": string,"etapa_atual"?: number,"id"?: string,"numero"?: never,"prazo"?: string | null,"prioridade"?: string,"responsavel_id"?: string | null,"servico_codigo": string,"solicitado_por"?: string | null,"status"?: string,"titulo": string,"updated_at"?: string
                   }
                   Update: {
-                    "concluida_em"?: string | null,"conversa_id"?: string | null,"created_at"?: string,"descricao"?: string | null,"empresa_id"?: string,"id"?: string,"numero"?: never,"prazo"?: string | null,"prioridade"?: string,"responsavel_id"?: string | null,"servico_codigo"?: string,"solicitado_por"?: string | null,"status"?: string,"titulo"?: string,"updated_at"?: string
+                    "concluida_em"?: string | null,"conversa_id"?: string | null,"created_at"?: string,"descricao"?: string | null,"empresa_id"?: string,"etapa_atual"?: number,"id"?: string,"numero"?: never,"prazo"?: string | null,"prioridade"?: string,"responsavel_id"?: string | null,"servico_codigo"?: string,"solicitado_por"?: string | null,"status"?: string,"titulo"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -8614,6 +8614,9 @@ isOneToOne: false
 "confirmar_upload":
 { Args: { "p_versao_id": string }; Returns: Json
                            },
+"conversa_definir_departamento":
+{ Args: { "p_conversa_id": string,"p_departamento": string }; Returns: undefined
+                           },
 "criar_conversa":
 { Args: { "p_assunto": string,"p_checklist_item_id"?: string,"p_competencia"?: string,"p_corpo": string,"p_documento_id"?: string,"p_documento_ids"?: (string)[],"p_empresa_id": string,"p_tipo"?: string }; Returns: string
                            },
@@ -10176,6 +10179,9 @@ isOneToOne: false
                            },
 "sistema_push_resultado":
 { Args: { "p_aparelho_id": string,"p_entregue": boolean,"p_remover"?: boolean }; Returns: undefined
+                           },
+"solicitacao_definir_etapa":
+{ Args: { "p_comentario"?: string,"p_etapa": number,"p_id": string }; Returns: undefined
                            },
 "solicitar_correcao_item":
 { Args: { "p_item_id": string,"p_motivo": string }; Returns: undefined

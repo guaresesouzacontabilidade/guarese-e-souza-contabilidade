@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { EstadoVazio } from "@/components/ui/feedback";
 import { formatarCompetencia, formatarDataHora } from "@/lib/formatos";
+import { ROTULO_DEPARTAMENTO } from "@/lib/mensagens/departamentos";
 
 export interface LinhaConversa {
   id: string;
@@ -16,6 +17,7 @@ export interface LinhaConversa {
   competencia: string | null;
   ultima_mensagem_em: string;
   nao_lida: boolean;
+  departamento?: string | null;
 }
 
 export function ListaConversas({ conversas, lado, mostrarEmpresa = false }: { conversas: LinhaConversa[]; lado: "cliente" | "escritorio"; mostrarEmpresa?: boolean }) {
@@ -35,6 +37,7 @@ export function ListaConversas({ conversas, lado, mostrarEmpresa = false }: { co
               <span className="block truncate text-xs text-muted-foreground">
                 {mostrarEmpresa && c.empresa_nome ? `${c.empresa_nome} · ` : ""}
                 {c.tipo === "solicitacao" ? "Solicitação" : "Mensagem"}
+                {c.departamento && c.departamento !== "geral" ? ` · ${ROTULO_DEPARTAMENTO[c.departamento] ?? c.departamento}` : ""}
                 {c.competencia ? ` · competência ${formatarCompetencia(c.competencia)}` : ""}
               </span>
             </span>

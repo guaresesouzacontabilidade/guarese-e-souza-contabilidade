@@ -158,7 +158,7 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
         {solicitar ? (
           <Button asChild variante="fantasma" tamanho="sm">
             <Link
-              href={`${base}/solicitacoes/nova?servico=outro&titulo=${encodeURIComponent(`Dúvida sobre a guia ${g.titulo}`)}&descricao=${encodeURIComponent(`Sobre a guia ${g.titulo} (competência ${formatarCompetencia(g.competencia)}, vencimento ${formatarData(g.vencimento)}): `)}`}
+              href={`${base}/mensagens?nova=1&setor=fiscal&assunto=${encodeURIComponent(`Dúvida sobre a guia ${g.titulo}`)}&contexto=${encodeURIComponent(`Guia ${g.titulo}, competência ${formatarCompetencia(g.competencia)}, vencimento ${formatarData(g.vencimento)}${g.valor != null ? `, ${formatarMoeda(g.valor)}` : ""}`)}`}
             >
               Tenho uma dúvida
             </Link>

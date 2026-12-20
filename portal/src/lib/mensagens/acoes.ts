@@ -20,6 +20,7 @@ const esquemaConversa = z.object({
   tipo: z.enum(["mensagem", "solicitacao"]).default("mensagem"),
   competencia: z.string().optional().nullable(),
   anexos: z.array(z.string().regex(UUID)).max(20).default([]),
+  departamento: z.enum(["contabil", "fiscal", "pessoal", "societario", "financeiro", "suporte", "geral"]).default("geral"),
 });
 
 export async function criarConversa(empresaId: string, entrada: z.input<typeof esquemaConversa>): Promise<ResultadoAcao<{ id: string }>> {
@@ -37,6 +38,8 @@ export async function criarConversa(empresaId: string, entrada: z.input<typeof e
     p_documento_ids: d.data.anexos,
   });
   if (error) return falha(mensagemErro(error));
+  // Setor da conversa (a conversa já existe; se o setor falhar, ela fica em "Atendimento geral")
+  if (d.data.departamento !== "geral") await ctx.supabase.rpc("conversa_definir_departamento", { p_conversa_id: data as string, p_departamento: d.data.departamento });
   processarFilaDepois({ tipos: ["enviar_envio"] });
   revalidar(empresaId);
   return sucesso("Mensagem enviada.", { id: data as string });

@@ -6,6 +6,9 @@ import { AtualizarAoVivo } from "@/components/tempo-real/atualizar-ao-vivo";
 import { Select } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { ListaConversas, type LinhaConversa } from "@/components/mensagens/lista";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { DEPARTAMENTOS, lerDepartamento } from "@/lib/mensagens/departamentos";
 import { parametro } from "@/lib/busca";
 
 export const metadata: Metadata = { title: "Central de mensagens" };
@@ -19,16 +22,18 @@ export default async function CentralMensagens({ searchParams }: PageProps<"/esc
   const empresas = await obterEmpresasDoUsuario();
   const nomes = new Map(empresas.map((e) => [e.id, e.nome_fantasia ?? e.razao_social]));
   const rota = "/escritorio/mensagens";
+  const setor = lerDepartamento(parametro(sp, "setor"));
 
   let q = s.supabase
     .from("conversas")
-    .select("id, empresa_id, assunto, tipo, status, aguardando, competencia, ultima_mensagem_em")
+    .select("id, empresa_id, assunto, tipo, status, aguardando, competencia, ultima_mensagem_em, departamento")
     .order("ultima_mensagem_em", { ascending: filtro === "aguardando" })
     .limit(300);
   if (filtro === "aguardando") q = q.eq("status", "aberta").eq("aguardando", "escritorio");
   if (filtro === "abertas") q = q.eq("status", "aberta");
   if (filtro === "resolvidas") q = q.eq("status", "resolvida");
   if (empresa) q = q.eq("empresa_id", empresa);
+  if (setor) q = q.eq("departamento", setor);
   const [{ data }, { data: leituras }] = await Promise.all([q, s.supabase.from("conversa_leituras").select("conversa_id, lida_em").eq("user_id", s.usuarioId)]);
   const lidas = new Map((leituras ?? []).map((l) => [l.conversa_id, l.lida_em]));
   const conversas: LinhaConversa[] = (data ?? []).map((c) => ({
@@ -68,6 +73,25 @@ export default async function CentralMensagens({ searchParams }: PageProps<"/esc
           { valor: "todas", rotulo: "Todas", href: urlCom(rota, { empresa }, { filtro: "todas" }) },
         ]}
       />
+      {/* Setor: cada pessoa da equipe vê o que é do seu setor */}
+      <nav aria-label="Setores" className="-mx-3 mb-4 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+        <ul className="flex min-w-max gap-1.5">
+          {[["", "Todos os setores"] as const, ...DEPARTAMENTOS].map(([v, r]) => (
+            <li key={r}>
+              <Link
+                href={urlCom(rota, { empresa, filtro: filtro === "aguardando" ? "" : filtro }, { setor: v || null })}
+                aria-current={(setor ?? "") === v ? "true" : undefined}
+                className={cn(
+                  "inline-flex h-8 items-center rounded-full border px-3 text-[13px]",
+                  (setor ?? "") === v ? "border-primary bg-secondary font-medium text-secondary-foreground" : "border-border text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {r}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <ListaConversas conversas={conversas} lado="escritorio" mostrarEmpresa />
       <AtualizarAoVivo canal="central-mensagens" assinaturas={[{ tabela: "conversas" }]} />
     </>

@@ -10,7 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AtualizarAoVivo } from "@/components/tempo-real/atualizar-ao-vivo";
 import { AcoesCliente, FormAndamentoEquipe } from "@/components/solicitacoes/solicitacoes";
 import { EM_ABERTO, STATUS_SOLICITACAO } from "@/lib/solicitacoes/rotulos";
-import { hojeISO } from "@/lib/competencia";
+import { competenciaAtual, hojeISO, somarMeses } from "@/lib/competencia";
+import { FormEtapaEquipe, LinhaEtapas } from "@/components/solicitacoes/etapas";
+import { AnexarNaSolicitacao } from "@/components/solicitacoes/anexar";
 import { formatarData, formatarDataHora } from "@/lib/formatos";
 
 export const metadata: Metadata = { title: "Solicitação" };
@@ -18,6 +20,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 const DESCRICAO_EVENTO: Record<string, string> = {
   criada: "Solicitação aberta",
+  etapa: "Etapa do serviço",
   status: "Situação alterada",
   responsavel: "Responsável definido",
   prazo: "Prazo definido",
@@ -31,21 +34,24 @@ export default async function PaginaSolicitacao({ params }: PageProps<"/e/[empre
   if (!ctx.pode("mensagens.usar")) notFound();
   const { data: s } = await ctx.supabase
     .from("solicitacoes")
-    .select("*, servico:servicos_catalogo(nome, documentos_necessarios), responsavel:perfis!solicitacoes_responsavel_id_fkey(nome), autor:perfis!solicitacoes_solicitado_por_fkey(nome)")
+    .select("*, servico:servicos_catalogo(nome, documentos_necessarios, etapas), responsavel:perfis!solicitacoes_responsavel_id_fkey(nome), autor:perfis!solicitacoes_solicitado_por_fkey(nome)")
     .eq("id", solicitacaoId)
     .eq("empresa_id", empresaId)
     .maybeSingle();
   if (!s) notFound();
-  const [eventos, equipe] = await Promise.all([
+  const [eventos, equipe, catAnexo, esc] = await Promise.all([
     ctx.supabase
       .from("solicitacao_eventos")
       .select("id, tipo, status_anterior, status_novo, comentario, ocorrido_em, usuario:perfis!solicitacao_eventos_usuario_id_fkey(nome)")
       .eq("solicitacao_id", solicitacaoId)
       .order("ocorrido_em"),
     ctx.equipe ? ctx.supabase.from("perfis").select("id, nome").in("tipo", ["admin", "equipe"]).eq("ativo", true).order("nome") : Promise.resolve({ data: [] }),
+    ctx.supabase.from("categorias_documento").select("extensoes").eq("codigo", ctx.equipe ? "esc_outros" : "outros").maybeSingle(),
+    ctx.supabase.from("escritorio").select("upload_tamanho_maximo_mb").single(),
   ]);
   const st = STATUS_SOLICITACAO[s.status];
-  const servico = s.servico as unknown as { nome: string; documentos_necessarios: string | null } | null;
+  const servico = s.servico as unknown as { nome: string; documentos_necessarios: string | null; etapas: string[] | null } | null;
+  const etapas = servico?.etapas?.length ? servico.etapas : null;
   const nome = (v: unknown) => (v as { nome: string } | null)?.nome ?? null;
   const atrasada = s.prazo && s.prazo < hojeISO() && EM_ABERTO.includes(s.status);
 
@@ -60,7 +66,7 @@ export default async function PaginaSolicitacao({ params }: PageProps<"/e/[empre
       />
       <CabecalhoPagina
         titulo={`#${s.numero} · ${s.titulo}`}
-        descricao={servico?.nome}
+        descricao={`${servico?.nome ?? "Solicitação"} · protocolo nº ${s.numero}`}
         voltar={{ href: `/e/${empresaId}/solicitacoes`, rotulo: "Solicitações" }}
         acoes={
           s.conversa_id ? (
@@ -74,9 +80,44 @@ export default async function PaginaSolicitacao({ params }: PageProps<"/e/[empre
       />
       <div className="grid gap-4 lg:grid-cols-[1fr_20rem] [&>*]:min-w-0">
         <div className="space-y-4">
+          {etapas ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Etapas do serviço</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <LinhaEtapas etapas={etapas} atual={s.etapa_atual ?? 0} status={s.status} />
+                {ctx.equipe && EM_ABERTO.includes(s.status) ? (
+                  <div className="border-t border-border pt-4">
+                    <FormEtapaEquipe empresaId={empresaId} solicitacaoId={solicitacaoId} etapas={etapas} atual={s.etapa_atual ?? 0} />
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          ) : null}
+          {s.conversa_id && EM_ABERTO.includes(s.status) ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>{ctx.equipe ? "Anexar documento" : "Enviar documento que falta"}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <AnexarNaSolicitacao
+                  empresaId={empresaId}
+                  conversaId={s.conversa_id}
+                  numero={s.numero}
+                  anexos={{
+                    categoria: ctx.equipe && ctx.pode("documentos.publicar") ? "esc_outros" : "outros",
+                    competencia: somarMeses(competenciaAtual(), -1).slice(0, 7),
+                    extensoes: catAnexo.data?.extensoes ?? ["pdf", "jpg", "jpeg", "png"],
+                    limiteMb: esc.data?.upload_tamanho_maximo_mb ?? 50,
+                  }}
+                />
+              </CardContent>
+            </Card>
+          ) : null}
           <Card>
             <CardHeader>
-              <CardTitle>Andamento</CardTitle>
+              <CardTitle>Histórico</CardTitle>
             </CardHeader>
             <CardContent>
               <ol className="space-y-3 border-l border-border pl-4">

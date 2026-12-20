@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Alerta } from "@/components/ui/feedback";
 import { alterarStatusConversa, criarConversa, enviarMensagem } from "@/lib/mensagens/acoes";
 import { SeletorAnexos, type Anexo } from "./anexos";
+import { DEPARTAMENTOS, type Departamento } from "@/lib/mensagens/departamentos";
 
 interface ConfigAnexos {
   categoria: string;
@@ -24,16 +25,20 @@ export function NovaConversa({
   competencias,
   anexos: cfg,
   base,
+  inicial,
 }: {
   empresaId: string;
   equipe: boolean;
   competencias: { valor: string; rotulo: string }[];
   anexos: ConfigAnexos;
   base: string;
+  /** Conversa já começada a partir de outra tela ("Tenho uma dúvida"): setor, assunto e o contexto do item. */
+  inicial?: { assunto?: string; departamento?: Departamento | null; contexto?: string | null; abrir?: boolean };
 }) {
   const router = useRouter();
-  const [aberto, setAberto] = useState(false);
-  const [assunto, setAssunto] = useState("");
+  const [aberto, setAberto] = useState(Boolean(inicial?.abrir));
+  const [assunto, setAssunto] = useState(inicial?.assunto ?? "");
+  const [departamento, setDepartamento] = useState<Departamento>(inicial?.departamento ?? "geral");
   const [corpo, setCorpo] = useState("");
   const [tipo, setTipo] = useState<"mensagem" | "solicitacao">("mensagem");
   const [competencia, setCompetencia] = useState("");
@@ -44,7 +49,8 @@ export function NovaConversa({
   function enviar() {
     setErro(null);
     iniciar(async () => {
-      const r = await criarConversa(empresaId, { assunto, corpo, tipo, competencia: competencia || null, anexos: anexos.map((a) => a.id) });
+      const texto = inicial?.contexto ? `${corpo}\n\n— Referência: ${inicial.contexto}` : corpo;
+      const r = await criarConversa(empresaId, { assunto, corpo: texto, tipo, competencia: competencia || null, anexos: anexos.map((a) => a.id), departamento });
       if (!r.ok || !r.dados) {
         setErro(r.mensagem ?? "Não foi possível enviar.");
         return;
@@ -76,6 +82,22 @@ export function NovaConversa({
               </Select>
             </Campo>
           ) : null}
+          {inicial?.contexto ? (
+            <div className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm">
+              <p className="text-xs font-medium text-muted-foreground">Sobre</p>
+              <p>{inicial.contexto}</p>
+              <p className="mt-1 text-xs text-muted-foreground">A referência vai junto com a sua mensagem.</p>
+            </div>
+          ) : null}
+          <Campo rotulo="Setor" htmlFor="nc-setor">
+            <Select id="nc-setor" value={departamento} onChange={(e) => setDepartamento(e.target.value as Departamento)}>
+              {DEPARTAMENTOS.map(([v, r]) => (
+                <option key={v} value={v}>
+                  {r}
+                </option>
+              ))}
+            </Select>
+          </Campo>
           <Campo rotulo="Assunto" htmlFor="nc-assunto" obrigatorio>
             <Input id="nc-assunto" value={assunto} onChange={(e) => setAssunto(e.target.value)} maxLength={200} placeholder="Ex.: dúvida sobre a guia do Simples" />
           </Campo>

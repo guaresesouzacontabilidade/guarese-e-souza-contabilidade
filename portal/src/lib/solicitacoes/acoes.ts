@@ -59,3 +59,19 @@ export async function atualizarSolicitacao(empresaId: string, solicitacaoId: str
   revalidar(empresaId);
   return sucesso("Solicitação atualizada.");
 }
+
+/** A equipe muda a etapa do serviço (o cliente é avisado e o histórico registra). */
+export async function definirEtapaSolicitacao(empresaId: string, solicitacaoId: string, _anterior: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
+  if (!UUID.test(empresaId) || !UUID.test(solicitacaoId)) return falha("Solicitação inválida.");
+  const etapa = Number(texto(fd, "etapa"));
+  if (!Number.isInteger(etapa) || etapa < 0 || etapa > 19) return falha("Escolha a etapa.");
+  const ctx = await obterContextoEmpresa(empresaId);
+  const { error } = await ctx.supabase.rpc("solicitacao_definir_etapa", {
+    p_id: solicitacaoId,
+    p_etapa: etapa,
+    p_comentario: (texto(fd, "comentario").slice(0, 500) || null) as unknown as string,
+  });
+  if (error) return falha(mensagemErro(error));
+  revalidar(empresaId);
+  return sucesso("Etapa atualizada. O cliente foi avisado.");
+}
