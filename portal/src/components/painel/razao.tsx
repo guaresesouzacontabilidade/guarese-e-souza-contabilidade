@@ -98,7 +98,7 @@ export function ListaPrioridades({ itens, vazio }: { itens: Prioridade[]; vazio:
   }
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
-      <div aria-hidden className="hidden grid-cols-[3.5rem_minmax(0,1fr)_9rem_10rem_8.5rem] gap-4 border-b border-border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground md:grid">
+      <div aria-hidden className="hidden grid-cols-[3.5rem_minmax(0,1fr)_8.5rem_11rem_10rem] gap-4 border-b border-border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground md:grid">
         <span className="text-right">Qtde.</span>
         <span>Assunto</span>
         <span>Prazo</span>
@@ -107,7 +107,7 @@ export function ListaPrioridades({ itens, vazio }: { itens: Prioridade[]; vazio:
       </div>
       <ol className="divide-y divide-border">
         {itens.map((p) => (
-          <li key={p.titulo} className="relative grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-3 py-3 sm:px-4 md:grid-cols-[3.5rem_minmax(0,1fr)_9rem_10rem_8.5rem] md:gap-x-4">
+          <li key={p.titulo} className="relative grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-3 py-3 sm:px-4 md:grid-cols-[3.5rem_minmax(0,1fr)_8.5rem_11rem_10rem] md:gap-x-4">
             <span aria-hidden className={cn("absolute inset-y-3 left-0 w-[3px] rounded-r-full", FUNDO_TOM[p.tom])} />
             <span className={cn("text-right text-xl font-semibold tracking-tight numero", TEXTO_TOM[p.tom])}>{p.quantidade}</span>
             <span className="min-w-0">
@@ -126,7 +126,7 @@ export function ListaPrioridades({ itens, vazio }: { itens: Prioridade[]; vazio:
             </span>
             <Link
               href={p.href}
-              className="col-start-2 inline-flex h-8 w-fit items-center gap-1.5 justify-self-start rounded-lg border border-input px-3 text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary md:col-start-auto md:justify-self-end"
+              className="col-start-2 inline-flex h-8 w-fit items-center gap-1.5 justify-self-start whitespace-nowrap rounded-lg border border-input px-3 text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary md:col-start-auto md:justify-self-end"
             >
               {p.acao}
               <ArrowRight className="size-3.5" aria-hidden />

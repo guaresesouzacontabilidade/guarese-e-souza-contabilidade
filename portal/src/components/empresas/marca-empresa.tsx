@@ -42,7 +42,7 @@ export function MarcaEmpresa({ nome, logo, tamanho = "sm", className }: { nome: 
     <span
       aria-hidden
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-[color-mix(in_srgb,var(--primary)_55%,#14b8a6)] font-bold text-white",
+        "inline-flex shrink-0 items-center justify-center rounded-lg bg-institucional font-semibold text-institucional-texto",
         tamanho === "md" ? "h-14 w-14" : tamanho === "lg" ? "h-20 w-20 sm:h-24 sm:w-24" : "h-9 w-9",
         t.letra,
         className,

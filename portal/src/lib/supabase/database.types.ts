@@ -9840,6 +9840,9 @@ isOneToOne: false
 "os_vincular_nfe":
 { Args: { "p_id": string,"p_nfe_id": string }; Returns: undefined
                            },
+"painel_empresa_periodo":
+{ Args: { "p_empresa_id": string,"p_fim": string,"p_inicio": string,"p_passo"?: string }; Returns: Json
+                           },
 "personalizar_dre":
 { Args: { "p_empresa_id": string }; Returns: number
                            },

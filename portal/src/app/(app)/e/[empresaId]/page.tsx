@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Activity, ArrowDownToLine, ArrowUpFromLine, BedDouble, Building2, CalendarDays, CalendarPlus, FileCheck2, FilePen, MessagesSquare, PackageCheck, PawPrint, ReceiptText, Route, Scale, ShoppingCart, Truck, Upload } from "lucide-react";
+import { ArrowRight, Building2, FileCheck2, Upload } from "lucide-react";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { Button } from "@/components/ui/button";
 import { competenciaAtual, hojeISO, somarDias, somarMeses } from "@/lib/competencia";
-import { formatarCompetencia, formatarData, formatarDataHora, formatarDocumento, nomeMes } from "@/lib/formatos";
+import { formatarCompetencia, formatarData, formatarDocumento, nomeMes } from "@/lib/formatos";
 import { formatarMoeda } from "@/lib/dinheiro";
 import { calcularPrevisao, receitaDoMes, type DadosPrevisao } from "@/lib/calculos/previsao";
 import { situacaoVencimento } from "@/lib/vencimentos/rotulos";
-import { Alerta } from "@/components/ui/feedback";
 import { MarcaEmpresa } from "@/components/empresas/marca-empresa";
 import { BarrasMeses, CabecaDia, diasDaSemana } from "@/components/painel/blocos";
 import { Andamento, Linhas, Secao } from "@/components/painel/razao";
 import { AlternarValores } from "@/components/painel/ocultar-valores";
+import { SeletorPeriodo } from "@/components/painel/periodo";
+import { GraficoFluxo, type FaixaFluxo } from "@/components/painel/grafico-fluxo";
+import { AtalhosPainel, type Atalho } from "@/components/painel/atalhos";
+import { lerPeriodo, variacao as variacaoPct } from "@/lib/painel/periodo";
 import { REGIMES } from "@/lib/rotulos";
 import { cn } from "@/lib/utils";
 import type { Ferramenta } from "@/lib/empresas/ferramentas";
@@ -26,8 +29,9 @@ function diasAte(data: string, hoje: string) {
   return Math.round((new Date(`${data}T12:00:00Z`).getTime() - new Date(`${hoje}T12:00:00Z`).getTime()) / 86_400_000);
 }
 
-export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empresaId]">) {
+export default async function VisaoGeralEmpresa({ params, searchParams }: PageProps<"/e/[empresaId]">) {
   const { empresaId } = await params;
+  const sp = await searchParams;
   const ctx = await obterContextoEmpresa(empresaId);
   const { acesso, sessao } = ctx;
   const base = `/e/${empresaId}`;
@@ -40,10 +44,10 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
   const ligada = (f: Ferramenta) => !acesso.ferramentas_desligadas.includes(f);
   const verAgenda = verDocs && ligada("agenda");
   const verVencimentos = verDocs && ligada("vencimentos");
-  const verSolicitacoes = conversar && ligada("solicitacoes");
 
   const verFinanceiro = ctx.pode("financeiro.ver") && ligada("financeiro");
-  const [resumo, itens, guiasRes, conversas, aguardando, pedidos, dadosPrevisao, vencendo, saidas, entradas, painelFin] = await Promise.all([
+  const faixa = lerPeriodo(sp, hoje);
+  const [resumo, itens, guiasRes, aguardando, dadosPrevisao, vencendo, saidas, entradas, painelFin, periodoRes, anteriorRes] = await Promise.all([
     verDocs ? ctx.supabase.rpc("resumo_checklist", { p_empresa_id: empresaId, p_competencia: comp }) : Promise.resolve({ data: null }),
     verDocs
       ? ctx.supabase.from("checklist_itens").select("id, titulo, prazo, status, competencia").eq("empresa_id", empresaId).in("status", ["pendente", "correcao"]).order("prazo").limit(30)
@@ -63,18 +67,12 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
           .limit(40)
       : Promise.resolve({ data: [] }),
     conversar
-      ? ctx.supabase.from("conversas").select("id, assunto, aguardando, ultima_mensagem_em").eq("empresa_id", empresaId).eq("status", "aberta").order("ultima_mensagem_em", { ascending: false }).limit(2)
-      : Promise.resolve({ data: [] }),
-    conversar
       ? ctx.supabase
           .from("conversas")
           .select("id", { count: "exact", head: true })
           .eq("empresa_id", empresaId)
           .eq("status", "aberta")
           .eq("aguardando", ctx.equipe ? "escritorio" : "cliente")
-      : Promise.resolve({ count: 0 }),
-    verSolicitacoes
-      ? ctx.supabase.from("solicitacoes").select("id", { count: "exact", head: true }).eq("empresa_id", empresaId).in("status", ["aberta", "em_andamento", "aguardando_cliente"])
       : Promise.resolve({ count: 0 }),
     ctx.pode("calculos.ver") ? ctx.supabase.rpc("dados_previsao_impostos", { p_empresa_id: empresaId, p_competencia: comp }) : Promise.resolve({ data: null }),
     verVencimentos
@@ -101,6 +99,13 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
           .eq("cancelada_evento", false)
       : Promise.resolve({ count: null }),
     verFinanceiro ? ctx.supabase.rpc("financeiro_painel", { p_empresa_id: empresaId }) : Promise.resolve({ data: null }),
+    // Números do período escolhido e do período anterior (mesmo tamanho), para comparar
+    verFinanceiro
+      ? ctx.supabase.rpc("painel_empresa_periodo", { p_empresa_id: empresaId, p_inicio: faixa.inicio, p_fim: faixa.fim, p_passo: faixa.passo })
+      : Promise.resolve({ data: null }),
+    verFinanceiro
+      ? ctx.supabase.rpc("painel_empresa_periodo", { p_empresa_id: empresaId, p_inicio: faixa.anteriorInicio, p_fim: faixa.anteriorFim, p_passo: faixa.passo })
+      : Promise.resolve({ data: null }),
   ]);
 
   const nomeEmpresa = acesso.nome_fantasia ?? acesso.razao_social;
@@ -123,8 +128,6 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
     : [];
   const temFaturamento = faturamento.some((m) => m.valor > 0);
   const fatMes = faturamento.at(-1)?.valor ?? 0;
-  const fatAnterior = faturamento.at(-2)?.valor ?? 0;
-  const variacao = fatAnterior > 0 ? Math.round(((fatMes - fatAnterior) / fatAnterior) * 100) : null;
   const linhasImposto = previsaoVisivel ? previsao!.linhas.filter((l) => l.grupo === "pagar" && l.valor.gt(0)) : [];
   const totalImpostos = previsaoVisivel ? previsao!.totalPagar.toNumber() : 0;
 
@@ -154,175 +157,321 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
     juntar(v.validade, { texto: `Vence: ${v.descricao}`, tom: "perigo", href: `${base}/vencimentos` });
   }
 
-  // Atalhos conforme o que a pessoa pode fazer (só o que o acesso e as ferramentas permitem)
+  // Atalhos que a pessoa pode escolher (só o que o acesso e as ferramentas permitem)
   const transporte = acesso.loja && acesso.gestao_modalidade === "notas";
   const hotel = acesso.loja && acesso.gestao_modalidade === "hotel";
   const clinica = acesso.loja && acesso.gestao_modalidade === "veterinaria";
   const fisio = acesso.loja && acesso.gestao_modalidade === "fisioterapia";
   const advocacia = acesso.loja && acesso.gestao_modalidade === "advocacia";
   const lojaComum = acesso.loja && !transporte && !hotel && !clinica && !fisio && !advocacia;
-  const atalhos = [
-    ctx.pode("documentos.enviar") ? { rotulo: "Enviar documentos", href: `${base}/enviar`, icone: Upload } : null,
-    advocacia && !ctx.equipe ? { rotulo: "Novo documento", href: `${base}/advocacia/documentos/novo`, icone: FilePen } : null,
-    fisio && ctx.pode("gestao.vender") ? { rotulo: "Agenda da clínica", href: `${base}/fisioterapia/agenda`, icone: CalendarPlus } : null,
-    hotel && ctx.pode("gestao.vender") ? { rotulo: "Nova reserva", href: `${base}/hotel/reservas/nova`, icone: CalendarPlus } : null,
-    clinica && ctx.pode("gestao.vender") ? { rotulo: "Agenda da clínica", href: `${base}/veterinaria/agenda`, icone: PawPrint } : null,
-    lojaComum && ctx.pode("gestao.vender") ? { rotulo: "Nova venda", href: `${base}/loja/vender`, icone: ShoppingCart } : null,
-    verFinanceiro ? { rotulo: "Contas a pagar", href: `${base}/financeiro/pagar`, icone: ArrowUpFromLine } : null,
-    verFinanceiro ? { rotulo: "Contas a receber", href: `${base}/financeiro/receber`, icone: ArrowDownToLine } : null,
-    transporte && ctx.pode("nfe.emitir") ? { rotulo: "Ordens de carregamento", href: `${base}/loja/carregamentos`, icone: Truck } : null,
-    ctx.pode("nfe.emitir") ? { rotulo: "Emitir nota de produto", href: `${base}/notas-produto`, icone: PackageCheck } : null,
-    ctx.pode("nfse.emitir") ? { rotulo: "Emitir nota de serviço", href: `${base}/notas-servico`, icone: ReceiptText } : null,
-    ctx.pode("cte.configurar") || (ctx.pode("cte.emitir") && acesso.cte) ? { rotulo: "Emitir CT-e", href: `${base}/cte`, icone: Route } : null,
-    verAgenda ? { rotulo: "Pagamentos e prazos", href: `${base}/agenda`, icone: CalendarDays } : null,
-    conversar ? { rotulo: "Falar com o contador", href: `${base}/mensagens`, icone: MessagesSquare } : null,
-    advocacia && !ctx.equipe ? { rotulo: "Processos", href: `${base}/advocacia/processos`, icone: Scale } : null,
-    fisio && ctx.pode("gestao.vender") ? { rotulo: "Painel da clínica", href: `${base}/fisioterapia`, icone: Activity } : null,
-    hotel && ctx.pode("gestao.vender") ? { rotulo: "Painel do hotel", href: `${base}/hotel`, icone: BedDouble } : null,
-  ]
-    .filter((a) => a !== null)
-    .slice(0, 7);
+  const editarFin = verFinanceiro && ctx.pode("financeiro.editar");
+  const opcoesAtalhos = (
+    [
+      editarFin ? { id: "receita", rotulo: "Registrar receita", href: `${base}/financeiro/receber/novo` } : null,
+      editarFin ? { id: "despesa", rotulo: "Registrar despesa", href: `${base}/financeiro/pagar/novo` } : null,
+      lojaComum && ctx.pode("gestao.vender") ? { id: "venda", rotulo: "Realizar venda", href: `${base}/loja/vender` } : null,
+      ctx.pode("nfse.emitir") ? { id: "nota-servico", rotulo: "Emitir nota de serviço", href: `${base}/notas-servico/nova` } : null,
+      ctx.pode("nfe.emitir") && !transporte ? { id: "nota-produto", rotulo: "Emitir nota de produto", href: `${base}/notas-produto/nova` } : null,
+      ctx.pode("documentos.enviar") ? { id: "enviar", rotulo: "Enviar documento", href: `${base}/enviar` } : null,
+      conversar ? { id: "contador", rotulo: "Falar com o contador", href: `${base}/mensagens` } : null,
+      verAgenda ? { id: "agenda", rotulo: "Pagamentos e prazos", href: `${base}/agenda` } : null,
+      transporte && ctx.pode("nfe.emitir") ? { id: "carregamentos", rotulo: "Ordens de carregamento", href: `${base}/loja/carregamentos` } : null,
+      ctx.pode("cte.configurar") || (ctx.pode("cte.emitir") && acesso.cte) ? { id: "cte", rotulo: "Emitir CT-e", href: `${base}/cte` } : null,
+      hotel && ctx.pode("gestao.vender") ? { id: "reserva", rotulo: "Nova reserva", href: `${base}/hotel/reservas/nova` } : null,
+      clinica && ctx.pode("gestao.vender") ? { id: "clinica", rotulo: "Agenda da clínica", href: `${base}/veterinaria/agenda` } : null,
+      fisio && ctx.pode("gestao.vender") ? { id: "agenda-clinica", rotulo: "Agenda da clínica", href: `${base}/fisioterapia/agenda` } : null,
+      advocacia && !ctx.equipe ? { id: "processos", rotulo: "Processos", href: `${base}/advocacia/processos` } : null,
+      advocacia && !ctx.equipe ? { id: "documento-adv", rotulo: "Novo documento", href: `${base}/advocacia/documentos/novo` } : null,
+    ] as (Atalho | null)[]
+  ).filter((a): a is Atalho => a !== null);
+  const atalhosPadrao = opcoesAtalhos.slice(0, 6).map((a) => a.id);
 
-  const corEvento = { sucesso: "bg-sucesso-bg text-sucesso-fg", alerta: "bg-alerta-bg text-alerta-fg", perigo: "bg-perigo-bg text-perigo-fg", escuro: "bg-foreground text-background" };
   const mesComp = nomeMes(Number(comp.slice(5, 7)));
-  const saldo = painelFin.data ? Number((painelFin.data as { saldo_disponivel?: number }).saldo_disponivel ?? 0) : null;
+  const corEvento = { sucesso: "bg-sucesso-bg text-sucesso-fg", alerta: "bg-alerta-bg text-alerta-fg", perigo: "bg-perigo-bg text-perigo-fg", escuro: "bg-foreground text-background" };
+  const fin = painelFin.data as {
+    saldo_disponivel?: number;
+    contas?: { id: string; nome: string; saldo: number; disponivel: boolean }[];
+    titulos?: Record<"receber" | "pagar", Record<"vencido" | "hoje" | "total", { total: number; qtd: number }>>;
+    pendencias?: { sugeridos?: number };
+  } | null;
+  const saldo = fin ? Number(fin.saldo_disponivel ?? 0) : null;
+  const contasDisponiveis = (fin?.contas ?? []).filter((c) => c.disponivel).length;
+  const contasLista = (fin?.contas ?? []).filter((c) => c.disponivel).slice(0, 4);
+  const titulo = (tp: "receber" | "pagar", k: "vencido" | "hoje" | "total") => fin?.titulos?.[tp]?.[k] ?? { total: 0, qtd: 0 };
   const diasProxima = proxima ? diasAte(proxima.vencimento, hoje) : null;
 
-  // Cartão da empresa: os números do mês, cada um só para quem pode ver
-  const numeros: { rotulo: string; valor: React.ReactNode; detalhe?: React.ReactNode; href?: string; sensivel?: boolean }[] = [];
-  if (temFaturamento)
-    numeros.push({
-      rotulo: `Faturamento de ${mesComp}`,
-      valor: formatarMoeda(fatMes),
-      detalhe: variacao != null ? `${variacao >= 0 ? "+" : ""}${variacao}% sobre o mês anterior` : "sem mês anterior para comparar",
-      sensivel: true,
+  // Números do período (financeiro) e a comparação com o período anterior
+  type NumerosPeriodo = { entradas: number; saidas: number; receitas: number; despesas: number; notas_saida: number; qtd_notas: number; qtd_lancamentos: number; qtd_baixas: number; serie: FaixaFluxo[] };
+  const p = periodoRes.data as NumerosPeriodo | null;
+  const pa = anteriorRes.data as NumerosPeriodo | null;
+  const num = (v: unknown) => Number(v ?? 0);
+  const resultado = p ? num(p.receitas) - num(p.despesas) : 0;
+  const resultadoAnt = pa ? num(pa.receitas) - num(pa.despesas) : 0;
+  const fluxo = p ? num(p.entradas) - num(p.saidas) : 0;
+  const nomePeriodo = faixa.periodo === "hoje" ? "hoje" : faixa.periodo === "ano" ? `em ${hoje.slice(0, 4)}` : `de ${formatarData(faixa.inicio)} a ${formatarData(faixa.fim)}`;
+  const metricas = p
+    ? [
+        verDocs
+          ? {
+              rotulo: "Faturamento",
+              valor: num(p.notas_saida),
+              anterior: pa ? num(pa.notas_saida) : 0,
+              detalhe: p.qtd_notas ? `${p.qtd_notas} nota(s) de saída emitida(s)` : "nenhuma nota de saída no período",
+              href: ligada("notas_automaticas") ? `${base}/notas-automaticas` : undefined,
+              bom: "sobe" as const,
+            }
+          : null,
+        { rotulo: "Entradas", valor: num(p.entradas), anterior: pa ? num(pa.entradas) : 0, detalhe: "recebido no período", href: `${base}/financeiro/receber?situacao=quitado`, bom: "sobe" as const },
+        { rotulo: "Despesas pagas", valor: num(p.saidas), anterior: pa ? num(pa.saidas) : 0, detalhe: "saídas do caixa no período", href: `${base}/financeiro/pagar?situacao=quitado`, bom: "desce" as const },
+        {
+          rotulo: "Resultado",
+          valor: resultado,
+          anterior: resultadoAnt,
+          detalhe: p.qtd_lancamentos ? "receitas − despesas lançadas (competência)" : "sem lançamentos no período",
+          href: `${base}/financeiro/relatorios`,
+          bom: "sobe" as const,
+          sinal: true,
+        },
+      ].filter((m): m is NonNullable<typeof m> => m !== null)
+    : [];
+
+  // Próximas ações: avisos com o que fazer agora, do mais urgente ao menos
+  type Acao = { texto: string; detalhe?: string; href: string; botao: string; tom: "perigo" | "alerta" | "info" };
+  const proximasAcoes: Acao[] = [];
+  const atrasadosDocs = pendentes.filter((i) => i.prazo < hoje).length;
+  if (titulo("pagar", "vencido").qtd)
+    proximasAcoes.push({
+      texto: `${titulo("pagar", "vencido").qtd} conta(s) a pagar vencida(s)`,
+      detalhe: `${formatarMoeda(titulo("pagar", "vencido").total)} em atraso`,
+      href: `${base}/financeiro/pagar?prazo=vencido&revisao=confirmado`,
+      botao: "Ver contas",
+      tom: "perigo",
     });
-  if (saldo != null) numeros.push({ rotulo: "Saldo disponível", valor: formatarMoeda(saldo), detalhe: "caixa e bancos no portal", href: `${base}/financeiro`, sensivel: true });
-  if (previsaoVisivel)
-    numeros.push({ rotulo: "Impostos previstos", valor: formatarMoeda(totalImpostos), detalhe: `a pagar em ${formatarCompetencia(previsao!.mesPagamento)}`, href: `${base}/calculos`, sensivel: true });
-  if (verAgenda)
-    numeros.push(
-      proxima
-        ? {
-            rotulo: "Próximo pagamento",
-            valor: proxima.valor != null ? formatarMoeda(proxima.valor) : "Valor na guia",
-            detalhe: `${proxima.titulo} · ${diasProxima! < 0 ? "vencida" : diasProxima === 0 ? "vence hoje" : `vence ${formatarData(proxima.vencimento)}`}`,
-            href: `${base}/agenda`,
-            sensivel: proxima.valor != null,
-          }
-        : { rotulo: "Guias a pagar", valor: "Em dia", detalhe: "nenhuma guia em aberto", href: `${base}/agenda` },
-    );
-  if (r && r.total > 0)
-    numeros.push({ rotulo: `Documentos de ${mesComp}`, valor: `${r.concluidos} de ${r.total}`, detalhe: r.total - r.concluidos > 0 ? `faltam ${r.total - r.concluidos}` : "completo", href: `${base}/pendencias` });
-  const cartao = numeros.slice(0, 4);
-  const colunas = { 1: "sm:grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4" }[Math.max(1, cartao.length) as 1 | 2 | 3 | 4];
+  if (titulo("pagar", "hoje").qtd)
+    proximasAcoes.push({
+      texto: `Existem ${titulo("pagar", "hoje").qtd} conta(s) vencendo hoje`,
+      detalhe: formatarMoeda(titulo("pagar", "hoje").total),
+      href: `${base}/financeiro/pagar?prazo=hoje&revisao=confirmado`,
+      botao: "Pagar",
+      tom: "alerta",
+    });
+  if (proxima)
+    proximasAcoes.push({
+      texto: "Existe uma guia disponível para pagamento",
+      detalhe: `${proxima.titulo} · ${diasProxima! < 0 ? `venceu em ${formatarData(proxima.vencimento)}` : diasProxima === 0 ? "vence hoje" : `vence em ${formatarData(proxima.vencimento)}`}${proxima.valor != null ? ` · ${formatarMoeda(proxima.valor)}` : ""}`,
+      href: `${base}/documentos/${proxima.id}`,
+      botao: "Ver guia",
+      tom: diasProxima! <= 0 ? "perigo" : "alerta",
+    });
+  if (pendentes.length && ctx.pode("documentos.enviar"))
+    proximasAcoes.push({
+      texto: `Você possui ${pendentes.length} documento(s) pendente(s)`,
+      detalhe: atrasadosDocs ? `${atrasadosDocs} com o prazo vencido` : `próximo prazo ${formatarData(pendentes[0].prazo)}`,
+      href: `${base}/pendencias`,
+      botao: "Enviar",
+      tom: atrasadosDocs ? "perigo" : "alerta",
+    });
+  if (aguardando.count && conversar)
+    proximasAcoes.push({
+      texto: ctx.equipe ? `${aguardando.count} conversa(s) esperando o escritório` : "Seu escritório enviou uma mensagem",
+      detalhe: `${aguardando.count} conversa(s) esperando sua resposta`,
+      href: `${base}/mensagens`,
+      botao: "Responder",
+      tom: "info",
+    });
+  if (fin?.pendencias?.sugeridos)
+    proximasAcoes.push({
+      texto: `Há ${fin.pendencias.sugeridos} nota(s) e lançamento(s) aguardando conferência`,
+      detalhe: "Chegaram das notas e do extrato; confira antes de entrarem nos números",
+      href: `${base}/financeiro/pagar?revisao=sugerido&situacao=em_aberto`,
+      botao: "Conferir",
+      tom: "info",
+    });
+  if (titulo("receber", "vencido").qtd)
+    proximasAcoes.push({
+      texto: `${titulo("receber", "vencido").qtd} recebimento(s) em atraso`,
+      detalhe: `${formatarMoeda(titulo("receber", "vencido").total)} a cobrar`,
+      href: `${base}/financeiro/receber?prazo=vencido&revisao=confirmado`,
+      botao: "Cobrar",
+      tom: "alerta",
+    });
+  for (const v of (vencendo.data ?? []).slice(0, 2))
+    proximasAcoes.push({
+      texto: `${v.descricao}: ${situacaoVencimento(v.validade, hoje).rotulo.toLowerCase()}`,
+      detalhe: `validade ${formatarData(v.validade)}`,
+      href: `${base}/vencimentos`,
+      botao: "Ver",
+      tom: situacaoVencimento(v.validade, hoje).tom === "perigo" ? "perigo" : "alerta",
+    });
+  const corAcao = { perigo: "bg-perigo", alerta: "bg-atencao", info: "bg-info" };
 
   return (
     <div className="space-y-6">
-      {/* Cartão da empresa: identificação e os números do mês */}
-      <section aria-label={`Resumo de ${nomeEmpresa}`} className="overflow-hidden rounded-2xl bg-primary text-primary-foreground [--cor-tarja:rgb(255_255_255/0.22)]">
-        <div className="flex flex-wrap items-start justify-between gap-4 px-5 pt-5 sm:px-6">
-          <div className="flex min-w-0 items-center gap-4">
-            <span className="hidden shrink-0 rounded-lg bg-white p-1.5 sm:block">
-              <MarcaEmpresa
-                nome={nomeEmpresa}
-                logo={acesso.logo_path ? `/api/empresas/${empresaId}/logo?v=${encodeURIComponent(acesso.logo_atualizado_em ?? "1")}` : null}
-                tamanho="md"
-              />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs text-primary-foreground/75">
-                {ctx.equipe ? "Empresa" : `Olá, ${primeiroNome}`} · {formatarDocumento(acesso.documento)}
+      {/* Cabeçalho: a marca e o nome da empresa, a competência, o período e "Ocultar valores" */}
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <MarcaEmpresa
+            nome={nomeEmpresa}
+            logo={acesso.logo_path ? `/api/empresas/${empresaId}/logo?v=${encodeURIComponent(acesso.logo_atualizado_em ?? "1")}` : null}
+            tamanho="md"
+            className="hidden sm:inline-flex"
+          />
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground">
+              {ctx.equipe ? "Empresa" : `Olá, ${primeiroNome}`} · {formatarDocumento(acesso.documento)}
+              {REGIMES[acesso.regime_tributario ?? ""] ? ` · ${REGIMES[acesso.regime_tributario ?? ""]}` : ""}
+            </p>
+            <h1 className="truncate text-[1.5rem] font-semibold tracking-tight text-titulo sm:text-[1.75rem]">{nomeEmpresa}</h1>
+            <p className="text-xs text-muted-foreground">
+              Competência de trabalho <span className="font-medium text-foreground numero">{formatarCompetencia(comp)}</span>
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {verFinanceiro ? <SeletorPeriodo base={base} faixa={faixa} /> : null}
+          {verFinanceiro || verAgenda ? <AlternarValores /> : null}
+          {ctx.equipe ? (
+            <Link
+              href={`/escritorio/empresas/${empresaId}`}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-xs font-medium transition-colors hover:bg-muted"
+            >
+              <Building2 className="size-4" aria-hidden /> Cadastro
+            </Link>
+          ) : null}
+        </div>
+      </header>
+
+      {/* Área financeira, no estilo dos aplicativos de banco: saldo, contas em aberto e os números do período */}
+      {verFinanceiro && saldo != null ? (
+        <section aria-label="Situação financeira" className="grid overflow-hidden rounded-[1.125rem] border border-border bg-card lg:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)]">
+          <div className="flex flex-col justify-between gap-5 bg-institucional p-5 text-institucional-texto [--cor-tarja:rgb(255_255_255/0.22)] sm:p-6">
+            <div>
+              <p className="text-xs font-medium text-institucional-texto/75">Saldo disponível agora</p>
+              <p className="mt-1.5 text-[2rem] font-semibold leading-none tracking-tight numero">
+                <span className="valor-sensivel">{formatarMoeda(saldo)}</span>
               </p>
-              <h1 className="truncate text-xl font-semibold tracking-tight text-primary-foreground sm:text-2xl">{nomeEmpresa}</h1>
-              <p className="text-xs text-primary-foreground/75">
-                {[REGIMES[acesso.regime_tributario ?? ""] ?? null, `competência de trabalho ${formatarCompetencia(comp)}`].filter(Boolean).join(" · ")}
+              <p className="mt-2 text-xs text-institucional-texto/70">
+                saldo bancário e caixa{contasDisponiveis ? ` em ${contasDisponiveis} conta(s)` : ""}, pelo registrado no portal
+              </p>
+              {contasLista.length ? (
+                <ul className="mt-4 divide-y divide-institucional-texto/10 border-y border-institucional-texto/10 text-sm" aria-label="Contas bancárias e caixa">
+                  {contasLista.map((c) => (
+                    <li key={c.id} className="flex items-center justify-between gap-3 py-2">
+                      <span className="min-w-0 truncate text-institucional-texto/85">{c.nome}</span>
+                      <span className="shrink-0 font-medium numero">
+                        <span className="valor-sensivel">{formatarMoeda(Number(c.saldo ?? 0))}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+            <dl className="grid grid-cols-2 gap-4 border-t border-institucional-texto/15 pt-4 text-sm">
+              <div>
+                <dt className="text-xs text-institucional-texto/70">A receber em aberto</dt>
+                <dd className="mt-0.5 font-semibold numero">
+                  <span className="valor-sensivel">{formatarMoeda(titulo("receber", "total").total)}</span>
+                </dd>
+                <dd className="text-[11px] text-institucional-texto/65">{titulo("receber", "total").qtd} título(s)</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-institucional-texto/70">A pagar em aberto</dt>
+                <dd className="mt-0.5 font-semibold numero">
+                  <span className="valor-sensivel">{formatarMoeda(titulo("pagar", "total").total)}</span>
+                </dd>
+                <dd className="text-[11px] text-institucional-texto/65">{titulo("pagar", "total").qtd} título(s)</dd>
+              </div>
+            </dl>
+            <Link href={`${base}/financeiro`} className="inline-flex items-center gap-1.5 text-sm font-medium text-institucional-texto hover:underline">
+              Abrir o financeiro <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+          <div className="min-w-0">
+            <dl className={cn("grid grid-cols-2 gap-px border-b border-border bg-border", metricas.length === 4 ? "xl:grid-cols-4" : "xl:grid-cols-3")}>
+              {metricas.map((m) => {
+                const v = variacaoPct(m.valor, m.anterior);
+                const melhor = v == null ? null : m.bom === "sobe" ? v >= 0 : v <= 0;
+                const corpo = (
+                  <>
+                    <dt className="text-xs font-medium text-muted-foreground">{m.rotulo}</dt>
+                    <dd className="mt-1 text-[1.25rem] font-semibold leading-tight tracking-tight numero text-titulo">
+                      <span className={cn("valor-sensivel", m.sinal && m.valor < 0 && "text-perigo")}>{formatarMoeda(m.valor)}</span>
+                    </dd>
+                    <dd className="mt-1 text-[11px] leading-snug text-muted-foreground">{m.detalhe}</dd>
+                    {v == null ? null : (
+                      <dd className="mt-1 text-[11px] font-medium">
+                        <span className={melhor ? "text-sucesso" : "text-perigo"}>
+                          {v > 0 ? "▲" : v < 0 ? "▼" : "="} {Math.abs(v)}% <span className="font-normal text-muted-foreground">vs. período anterior</span>
+                        </span>
+                      </dd>
+                    )}
+                  </>
+                );
+                return m.href ? (
+                  <Link key={m.rotulo} href={m.href} className="block min-w-0 bg-card px-4 py-3.5 transition-colors hover:bg-muted/50 sm:px-5">
+                    {corpo}
+                  </Link>
+                ) : (
+                  <div key={m.rotulo} className="min-w-0 bg-card px-4 py-3.5 sm:px-5">
+                    {corpo}
+                  </div>
+                );
+              })}
+            </dl>
+            <div className="p-4 sm:p-5">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-[0.95rem] font-semibold text-titulo">Desempenho financeiro</h2>
+                <p className="text-xs text-muted-foreground">
+                  Fluxo de caixa {nomePeriodo}:{" "}
+                  <span className={cn("font-semibold numero valor-sensivel", fluxo < 0 ? "text-perigo" : "text-sucesso")}>
+                    {fluxo > 0 ? "+" : ""}
+                    {formatarMoeda(fluxo)}
+                  </span>
+                </p>
+              </div>
+              {p ? <GraficoFluxo serie={(p.serie ?? []).map((f) => ({ ...f, entradas: num(f.entradas), saidas: num(f.saidas) }))} passo={faixa.passo} /> : null}
+              <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+                Saldo e fluxo de caixa seguem o que foi recebido e pago no portal; o faturamento vem das notas de saída; o resultado é gerencial (pela competência dos lançamentos). O resultado contábil oficial é o apurado pelo escritório.
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {cartao.some((c) => c.sensivel) ? <AlternarValores className="text-primary-foreground/85 hover:bg-primary-foreground/10" /> : null}
-            {ctx.equipe ? (
-              <Link
-                href={`/escritorio/empresas/${empresaId}`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary-foreground/30 px-2.5 text-xs font-medium transition-colors hover:bg-primary-foreground/10"
-              >
-                <Building2 className="size-4" aria-hidden /> Cadastro
-              </Link>
-            ) : null}
-          </div>
-        </div>
-        {cartao.length ? (
-          <dl className={cn("mt-5 grid grid-cols-2 gap-px border-t border-primary-foreground/15 bg-primary-foreground/15", colunas)}>
-            {cartao.map((c) => {
-              const corpo = (
-                <>
-                  <dt className="text-xs font-medium text-primary-foreground/75">{c.rotulo}</dt>
-                  <dd className="mt-1">
-                    <span className={cn("inline-block text-xl font-semibold leading-tight tracking-tight numero sm:text-[1.4rem]", c.sensivel && "valor-sensivel")}>{c.valor}</span>
-                    {c.detalhe ? <span className="mt-1 block truncate text-xs text-primary-foreground/70">{c.detalhe}</span> : null}
-                  </dd>
-                </>
-              );
-              return c.href ? (
-                <Link key={c.rotulo} href={c.href} className="block min-w-0 bg-primary px-5 py-4 transition-colors hover:bg-primary-hover sm:px-6">
-                  {corpo}
-                </Link>
-              ) : (
-                <div key={c.rotulo} className="min-w-0 bg-primary px-5 py-4 sm:px-6">
-                  {corpo}
-                </div>
-              );
-            })}
-            {cartao.length % 2 ? <div aria-hidden className="bg-primary sm:hidden" /> : null}
-          </dl>
-        ) : (
-          <div className="h-5" />
-        )}
-      </section>
-
-      {atalhos.length ? (
-        <nav aria-label="Atalhos" className="-mx-3 overflow-x-auto px-3 [contain:inline-size] sm:mx-0 sm:px-0 sm:[contain:none]">
-          <ul className="flex min-w-max gap-2 sm:min-w-0 sm:flex-wrap">
-            {atalhos.map((a) => (
-              <li key={a.href}>
-                <Link
-                  href={a.href}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:border-input hover:bg-muted"
-                >
-                  <a.icone className="size-4 text-primary" aria-hidden />
-                  {a.rotulo}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        </section>
       ) : null}
 
-      {vencendo.data?.length ? (
-        <Alerta
-          tom={vencendo.data.some((v) => situacaoVencimento(v.validade, hoje).tom === "perigo") ? "perigo" : "alerta"}
-          titulo="Documentos vencendo"
-          acao={
-            <Button asChild variante="contorno" tamanho="sm">
-              <Link href={`${base}/vencimentos`}>Ver vencimentos</Link>
-            </Button>
-          }
-        >
-          <ul className="space-y-0.5">
-            {vencendo.data.slice(0, 3).map((v) => (
-              <li key={v.id}>
-                <span className="font-medium">{v.descricao}</span> · {situacaoVencimento(v.validade, hoje).rotulo.toLowerCase()} ({formatarData(v.validade)})
-              </li>
-            ))}
-          </ul>
-          {(vencendo.count ?? vencendo.data.length) > 3 ? (
-            <p className="text-xs">
-              e mais {(vencendo.count ?? vencendo.data.length) - 3} {(vencendo.count ?? vencendo.data.length) - 3 === 1 ? "documento" : "documentos"}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] [&>*]:min-w-0">
+        <section aria-labelledby="proximas-acoes" className="flex flex-col rounded-2xl border border-border bg-card">
+          <header className="border-b border-border px-4 py-3 sm:px-5">
+            <h2 id="proximas-acoes" className="text-[0.95rem] font-semibold text-titulo">
+              Próximas ações
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">O que pede sua atenção agora, com o atalho para resolver</p>
+          </header>
+          {proximasAcoes.length ? (
+            <ul className="divide-y divide-border">
+              {proximasAcoes.slice(0, 6).map((a) => (
+                <li key={a.texto} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+                  <span aria-hidden className={cn("size-2 shrink-0 rounded-full", corAcao[a.tom])} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium text-titulo">{a.texto}</span>
+                    {a.detalhe ? <span className="block text-xs text-muted-foreground">{a.detalhe}</span> : null}
+                  </span>
+                  <Link href={a.href} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-input px-3 text-xs font-medium transition-colors hover:border-primary hover:text-primary">
+                    {a.botao}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="flex items-center gap-2 px-4 py-4 text-sm text-sucesso-fg sm:px-5">
+              <FileCheck2 className="size-4" /> Tudo em dia: nenhuma conta vencida, guia em aberto ou documento pendente.
             </p>
-          ) : null}
-        </Alerta>
-      ) : null}
+          )}
+        </section>
+        <section aria-label="Atalhos do painel" className="space-y-3">
+          <h2 className="text-[0.95rem] font-semibold text-titulo">Atalhos</h2>
+          <AtalhosPainel opcoes={opcoesAtalhos} padrao={atalhosPadrao} />
+        </section>
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
         {verDocs ? (
@@ -366,37 +515,6 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
           </Secao>
         ) : null}
 
-        {verAgenda ? (
-          <Secao titulo={proxima ? "Próximo pagamento" : "Pagamentos"} subtitulo="Guias publicadas pelo escritório" href={`${base}/agenda`} rotuloLink="Agenda">
-            {proxima ? (
-              <>
-                <div>
-                  <p className="truncate text-sm text-muted-foreground">{proxima.titulo}</p>
-                  <p className="text-2xl font-semibold tracking-tight numero text-titulo">
-                    <span className={cn(proxima.valor != null && "valor-sensivel")}>{proxima.valor != null ? formatarMoeda(proxima.valor) : "Valor na guia"}</span>
-                  </p>
-                  <p className={cn("text-sm", diasProxima! < 0 ? "font-medium text-perigo" : "text-muted-foreground")}>
-                    {diasProxima! < 0 ? `Venceu em ${formatarData(proxima.vencimento)}` : diasProxima === 0 ? "Vence hoje" : `Vence em ${formatarData(proxima.vencimento)}`}
-                  </p>
-                </div>
-                <div className="mt-auto flex flex-wrap gap-2">
-                  <Button asChild tamanho="sm">
-                    <Link href={`${base}/documentos/${proxima.id}`}>Ver guia</Link>
-                  </Button>
-                  <Button asChild tamanho="sm" variante="contorno">
-                    <Link href={`${base}/agenda`}>Já paguei</Link>
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="text-lg font-semibold text-titulo">Tudo em dia</p>
-                <p className="text-sm text-muted-foreground">Nenhuma guia a pagar agora. Quando o escritório publicar uma guia, ela aparece aqui.</p>
-              </>
-            )}
-          </Secao>
-        ) : null}
-
         {temFaturamento ? (
           <Secao
             titulo="Faturamento"
@@ -427,28 +545,6 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
             )}
             <p className="text-xs text-muted-foreground">Estimativa do portal; a guia oficial é a publicada pelo escritório.</p>
             {ctx.equipe && previsao!.checklist.faltantes.length ? <p className="text-xs text-alerta-fg">O cliente ainda não vê: faltam documentos do mês.</p> : null}
-          </Secao>
-        ) : null}
-
-        {conversar ? (
-          <Secao titulo="Falar com o escritório" subtitulo={aguardando.count ? `${aguardando.count} conversa(s) esperando você` : "Mensagens e solicitações"} href={`${base}/mensagens`} rotuloLink="Abrir conversas">
-            {conversas.data?.length ? (
-              <Linhas
-                itens={conversas.data.map((c) => ({
-                  rotulo: c.assunto,
-                  detalhe: c.aguardando === (ctx.equipe ? "escritorio" : "cliente") ? "Esperando sua resposta" : formatarDataHora(c.ultima_mensagem_em),
-                  valor: "",
-                  href: `${base}/mensagens/${c.id}`,
-                }))}
-              />
-            ) : (
-              <p className="text-sm text-muted-foreground">Nenhuma conversa em aberto.</p>
-            )}
-            {verSolicitacoes ? (
-              <Link href={`${base}/solicitacoes`} className="mt-auto text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                {pedidos.count ? `${pedidos.count} solicitação(ões) em andamento` : "Solicitações"}
-              </Link>
-            ) : null}
           </Secao>
         ) : null}
 

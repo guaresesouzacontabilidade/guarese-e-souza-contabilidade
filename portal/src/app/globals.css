@@ -452,6 +452,17 @@
   animation: painel-entra 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+@keyframes cresce-suave {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* Barras dos gráficos do Signature: sobem uma vez, em 300 ms */
+.cresce-suave {
+  transform-origin: bottom;
+  animation: cresce-suave 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 /* Valores em dinheiro escondidos (botão "Ocultar valores"): uma tarja no lugar do número */
 [data-ocultar-valores] .valor-sensivel {
   color: transparent !important;
