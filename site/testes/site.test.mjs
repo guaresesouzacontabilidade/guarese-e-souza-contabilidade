@@ -312,7 +312,10 @@ test("contato: abrir empresa e trocar de contador preenchem o assunto e o WhatsA
   await pagina.goto(base + "/", { waitUntil: "networkidle" });
   const flutuante = pagina.locator("#whats-flutuante");
   assert.equal(await flutuante.isVisible(), false, "no topo já existe o botão do WhatsApp");
-  await pagina.locator("#servicos").scrollIntoViewIfNeeded();
+  await pagina.locator("#especialidades").scrollIntoViewIfNeeded();
+  await pagina.waitForTimeout(400);
+  assert.equal(await flutuante.isVisible(), false, "as especialidades têm os próprios botões de WhatsApp");
+  await pagina.locator("#servicos .servico").nth(2).scrollIntoViewIfNeeded();
   await pagina.waitForTimeout(400);
   assert.equal(await flutuante.isVisible(), true);
   await pagina.locator("#contato").scrollIntoViewIfNeeded();

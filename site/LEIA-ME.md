@@ -56,8 +56,9 @@ redirecionamentos ficam em Vercel → Project → Settings → Domains.
 | `duvidas` | perguntas frequentes | — |
 | `contato` | "Quero abrir uma empresa" / "Quero trocar de contador" (preenchem o assunto do formulário e o WhatsApp do escritório), como funciona em quatro passos, canais, endereço com mapa e o formulário | `#como-funciona` |
 
-O atalho flutuante do WhatsApp só aparece quando o botão do topo e a seção de
-contato estão fora da tela, para não repetir botões.
+O atalho flutuante do WhatsApp só aparece quando não há outro WhatsApp à vista
+(botão do topo, especialidades, escritório e contato têm os seus), para não
+repetir botões.
 
 ## Telas e vídeo do portal
 

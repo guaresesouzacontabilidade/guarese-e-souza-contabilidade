@@ -237,20 +237,32 @@
     });
   });
 
-  /* Atalho flutuante do WhatsApp: só quando o botão do topo e o contato estão fora da tela */
+  /* Atalho flutuante do WhatsApp: só quando não há outro WhatsApp à vista
+     (botão do topo, especialidades, escritório e contato têm os seus) */
   var flutuante = document.getElementById("whats-flutuante");
-  var botaoTopo = document.getElementById("falar-contador");
-  var secaoContato = document.getElementById("contato");
-  if (flutuante && botaoTopo && secaoContato && "IntersectionObserver" in window) {
-    var visiveis = { topo: true, contato: false };
+  var comWhats = ["falar-contador", "especialidades", "escritorio", "contato"]
+    .map(function (id) {
+      return document.getElementById(id);
+    })
+    .filter(Boolean);
+  if (flutuante && comWhats.length && "IntersectionObserver" in window) {
+    var aVista = new Map();
+    comWhats.forEach(function (el) {
+      aVista.set(el, el.id === "falar-contador");
+    });
     var obsWhats = new IntersectionObserver(function (entradas) {
       entradas.forEach(function (en) {
-        visiveis[en.target === botaoTopo ? "topo" : "contato"] = en.isIntersecting;
+        aVista.set(en.target, en.isIntersecting);
       });
-      flutuante.hidden = visiveis.topo || visiveis.contato;
+      var algum = false;
+      aVista.forEach(function (v) {
+        if (v) algum = true;
+      });
+      flutuante.hidden = algum;
     });
-    obsWhats.observe(botaoTopo);
-    obsWhats.observe(secaoContato);
+    comWhats.forEach(function (el) {
+      obsWhats.observe(el);
+    });
   }
 
   /* Formulário de contato: envia pelo servidor do portal para o e-mail do escritório.
