@@ -235,7 +235,7 @@ export default async function VisaoGeralEscritorio() {
       <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
         <Secao titulo={`Obrigações de ${mesTarefas}`} subtitulo="Pelo prazo legal do mês" href="/escritorio/obrigacoes" className="lg:col-span-2">
           {tarefasMes.length ? (
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
               <Andamento feito={concluidas} total={tarefasMes.length} rotulo="Obrigações do mês concluídas" legenda={`${concluidas} de ${tarefasMes.length} concluídas`} />
               <Linhas
                 itens={[
@@ -263,7 +263,7 @@ export default async function VisaoGeralEscritorio() {
 
         <Secao titulo={`Entrega de documentos de ${mesComp}`} subtitulo="Checklist obrigatório de cada empresa" href="/escritorio/pendencias" rotuloLink="Abrir pendências" className="lg:col-span-2">
           {comChecklist.length ? (
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
               <Andamento feito={completas} total={comChecklist.length} rotulo="Empresas com os documentos completos" legenda={`${completas} de ${comChecklist.length} empresas completas`} />
               {maisAtrasadas.length ? (
                 <Linhas itens={maisAtrasadas.map((e) => ({ rotulo: e.nome, valor: `${e.atrasados} atrasado(s)`, tom: "perigo" as const, href: `/e/${e.id}/pendencias` }))} />

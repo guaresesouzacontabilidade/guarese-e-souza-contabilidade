@@ -282,7 +282,7 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
       </section>
 
       {atalhos.length ? (
-        <nav aria-label="Atalhos" className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+        <nav aria-label="Atalhos" className="-mx-3 overflow-x-auto px-3 [contain:inline-size] sm:mx-0 sm:px-0 sm:[contain:none]">
           <ul className="flex min-w-max gap-2 sm:min-w-0 sm:flex-wrap">
             {atalhos.map((a) => (
               <li key={a.href}>
@@ -328,7 +328,7 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
         {verDocs ? (
           <Secao titulo={`Documentos de ${mesComp}`} subtitulo="O que o escritório precisa para fechar o mês" href={`${base}/pendencias`} rotuloLink="Abrir pendências" className="lg:col-span-2">
             {r && r.total > 0 ? (
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
                 <div className="space-y-4">
                   <Andamento feito={r.concluidos} total={r.total} rotulo="Documentos do mês entregues" legenda={`${r.concluidos} de ${r.total} entregues`} />
                   {ctx.pode("documentos.enviar") ? (

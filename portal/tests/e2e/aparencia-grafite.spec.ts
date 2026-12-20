@@ -23,13 +23,14 @@ async function entrar(page: Page, email: string) {
   }
 }
 
-test("grafite: tema claro, escolha guardada e a Catarinense continua o padrão", async ({ page }) => {
+test("grafite: tema claro, escolha guardada e a Catarinense Premium continua o padrão", async ({ page }) => {
   test.setTimeout(120_000);
-  // Quem nunca escolheu entra na Catarinense
+  // Quem nunca escolheu entra na Catarinense Premium
   await page.goto("/login");
-  await expect(page.locator("html")).toHaveClass(/\bcatarinense\b/);
+  await expect(page.locator("html")).toHaveClass(/\bpremium\b/);
   await entrar(page, `contador@${DOMINIO}`);
   await page.goto("/escritorio");
+  await page.waitForLoadState("networkidle");
 
   await page.getByRole("button", { name: /Aparência do portal/ }).click();
   await page.getByRole("menuitem", { name: "Grafite" }).click();
@@ -50,7 +51,7 @@ test("grafite: tema claro, escolha guardada e a Catarinense continua o padrão",
   expect(cores).toMatchObject({ primaria: "#39312b", fundo: "#f6f5f3", esquema: "light", paisagem: "none" });
   expect(cores.textoPrimaria).toMatch(/^#fff(fff)?$/i); // o build encurta #ffffff para #fff
   // Cartões sólidos (brancos), não translúcidos
-  const cartao = page.locator("main .bg-card").first();
+  const cartao = page.locator("main .bg-card:visible").first();
   await expect(cartao).toBeVisible();
   expect(await cartao.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(255, 255, 255)");
 

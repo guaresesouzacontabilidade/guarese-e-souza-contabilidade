@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 /**
- * Aparência "Vidro líquido": opção do menu (o padrão é a Catarinense), vale
+ * Aparência "Vidro líquido": opção do menu (o padrão é a Catarinense Premium), vale
  * para o portal inteiro, põe a paisagem no fundo e deixa os painéis
  * translúcidos; a aparência escolhida no menu fica guardada no aparelho; a
  * paisagem abre sem login.
@@ -31,12 +31,13 @@ test("vidro líquido: fundo de paisagem, painéis translúcidos e escolha guarda
   expect(fundo.status()).toBe(200);
   expect(fundo.headers()["content-type"]).toContain("image/svg+xml");
 
-  // Quem nunca escolheu entra na Catarinense (inclusive na tela de entrada)
+  // Quem nunca escolheu entra na Catarinense Premium (inclusive na tela de entrada)
   await page.goto("/login");
-  await expect(page.locator("html")).toHaveClass(/\bcatarinense\b/);
+  await expect(page.locator("html")).toHaveClass(/\bpremium\b/);
   await entrar(page, `contador@${DOMINIO}`);
   await page.goto("/escritorio");
-  await expect(page.locator("html")).toHaveClass(/\bcatarinense\b/);
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("html")).toHaveClass(/\bpremium\b/);
   // Escolher outra e voltar pelo menu
   await page.getByRole("button", { name: /Aparência do portal/ }).click();
   await page.getByRole("menuitem", { name: "Bronze" }).click();
@@ -48,7 +49,7 @@ test("vidro líquido: fundo de paisagem, painéis translúcidos e escolha guarda
   // Fundo com a paisagem e painéis de vidro (translúcidos e desfocando o fundo)
   const fundoBody = await page.evaluate(() => getComputedStyle(document.body, "::before").backgroundImage);
   expect(fundoBody).toContain("fundo-vidro.svg");
-  const cartao = page.locator("main .bg-card").first();
+  const cartao = page.locator("main .bg-card:visible").first();
   await expect(cartao).toBeVisible();
   const estilo = await cartao.evaluate((el) => {
     const s = getComputedStyle(el);
@@ -62,6 +63,7 @@ test("vidro líquido: fundo de paisagem, painéis translúcidos e escolha guarda
 
   // A escolha fica guardada ao recarregar e vale nas outras telas
   await page.goto("/escritorio/mapa");
+  await page.waitForLoadState("networkidle");
   await expect(page.locator("html")).toHaveClass(/\bvidro\b/);
 
   // Quem escolhe a aparência clara fica com ela, sem a paisagem

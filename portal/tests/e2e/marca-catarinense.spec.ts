@@ -46,9 +46,11 @@ test("tela de entrada e portal com a marca, o bordão e o vidro líquido claro",
   test.setTimeout(120_000);
   await page.goto("/login");
   await expect(page).toHaveTitle(/Catarinense Tech/);
-  await expect(page.locator("html")).toHaveClass(/\bcatarinense\b/);
+  // O padrão é a Catarinense Premium; a tela de entrada diz o que o portal faz
+  await expect(page.locator("html")).toHaveClass(/\bpremium\b/);
   await expect(page.getByRole("img", { name: "Catarinense Tech" }).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Sua empresa conectada ao futuro." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Documentos, contabilidade e gestão financeira em um só lugar." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
   // O nome antigo não aparece; o rodapé traz os dados do escritório (Configurações), já com a Catarinense
   await expect(page.locator("body")).not.toContainText("Portal Guarese");
   await expect(page.locator("body")).not.toContainText("GUARESE");
@@ -56,6 +58,11 @@ test("tela de entrada e portal com a marca, o bordão e o vidro líquido claro",
 
   await entrar(page, `contador@${DOMINIO}`);
   await page.goto("/escritorio");
+  await page.waitForLoadState("networkidle");
+  // A Catarinense (vidro claro) continua no menu Aparência
+  await page.getByRole("button", { name: /Aparência do portal/ }).click();
+  await page.getByRole("menuitem", { name: "Catarinense (vidro claro)" }).click();
+  await expect(page.locator("html")).toHaveClass(/\bcatarinense\b/);
   // Logo no menu e o rodapé do menu com o nome e o bordão
   await expect(page.getByRole("link", { name: "Início" }).getByRole("img", { name: "Catarinense Tech" })).toBeVisible();
   await expect(page.getByText("Sua empresa conectada ao futuro.").first()).toBeVisible();
@@ -66,7 +73,7 @@ test("tela de entrada e portal com a marca, o bordão e o vidro líquido claro",
   expect(cores).toMatchObject({ primaria: "#07461f", nome: "#07461f", esquema: "light" });
   // Vidro líquido claro: fundo com as faixas do símbolo e painéis brancos translúcidos que desfocam o fundo
   expect(await page.evaluate(() => getComputedStyle(document.body, "::before").backgroundImage)).toContain("fundo-catarinense.svg");
-  const cartao = page.locator("main .bg-card").first();
+  const cartao = page.locator("main .bg-card:visible").first();
   await expect(cartao).toBeVisible();
   const vidro = await cartao.evaluate((el) => {
     const s = getComputedStyle(el);
