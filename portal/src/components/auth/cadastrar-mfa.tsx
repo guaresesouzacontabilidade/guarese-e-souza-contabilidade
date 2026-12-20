@@ -12,6 +12,31 @@ import { Alerta, Carregando } from "@/components/ui/feedback";
 import { manterSessaoHoje, registrarAcessoMfa } from "./acoes-mfa";
 import { LembrarHoje } from "./lembrar-hoje";
 
+type Inicio = { ja: true } | { ja: false; fator: { id: string; qr: string; segredo: string } | null };
+
+// Um cadastro por vez: se a tela montar duas vezes seguidas (modo de desenvolvimento),
+// as duas esperam o mesmo pedido em vez de criarem dois cadastros que se atropelam.
+let inicioEmAndamento: Promise<Inicio> | null = null;
+function iniciarCadastro(): Promise<Inicio> {
+  inicioEmAndamento ??= (async (): Promise<Inicio> => {
+    const supabase = criarClienteNavegador();
+    const { data: lista } = await supabase.auth.mfa.listFactors();
+    for (const f of lista?.all ?? []) {
+      if (f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
+    }
+    if (lista?.totp.some((f) => f.status === "verified")) return { ja: true };
+    const { data, error } = await supabase.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: `Autenticador ${new Date().toLocaleDateString("pt-BR")}`,
+      issuer: "Catarinense Tech",
+    });
+    return { ja: false, fator: error || !data ? null : { id: data.id, qr: data.totp.qr_code, segredo: data.totp.secret } };
+  })().finally(() => {
+    inicioEmAndamento = null;
+  });
+  return inicioEmAndamento;
+}
+
 export function CadastrarMfa({ proximo }: { proximo: string }) {
   const router = useRouter();
   const [fator, setFator] = useState<{ id: string; qr: string; segredo: string } | null>(null);
@@ -22,25 +47,12 @@ export function CadastrarMfa({ proximo }: { proximo: string }) {
 
   useEffect(() => {
     let cancelado = false;
-    (async () => {
-      const supabase = criarClienteNavegador();
-      const { data: lista } = await supabase.auth.mfa.listFactors();
-      for (const f of lista?.all ?? []) {
-        if (f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
-      }
-      if (lista?.totp.some((f) => f.status === "verified")) {
-        router.replace("/mfa");
-        return;
-      }
-      const { data, error } = await supabase.auth.mfa.enroll({
-        factorType: "totp",
-        friendlyName: `Autenticador ${new Date().toLocaleDateString("pt-BR")}`,
-        issuer: "Catarinense Tech",
-      });
+    void iniciarCadastro().then((r) => {
       if (cancelado) return;
-      if (error || !data) setErro("Não foi possível iniciar o cadastro da verificação em duas etapas.");
-      else setFator({ id: data.id, qr: data.totp.qr_code, segredo: data.totp.secret });
-    })();
+      if (r.ja) router.replace("/mfa");
+      else if (!r.fator) setErro("Não foi possível iniciar o cadastro da verificação em duas etapas.");
+      else setFator(r.fator);
+    });
     return () => {
       cancelado = true;
     };

@@ -26,15 +26,20 @@ No canto superior direito (iniciais do nome) → **Minha conta**:
 - **Seus dados**: nome e telefone (o e-mail só o escritório altera).
 - **Verificação em duas etapas**: ativar ou desativar.
 - **Avisos**: no sino do portal eles sempre aparecem, na hora. Aqui você pode **ativar os avisos no celular ou no computador** (chegam mesmo com o portal fechado), enviar um **aviso de teste** e escolher o que também chega por e-mail. Clientes podem ainda **receber avisos por WhatsApp** (novos documentos, mensagens e solicitações do escritório) no número informado em “Seus dados”, quando o escritório tiver ativado o WhatsApp. A equipe do escritório escolhe de quais empresas quer ser avisada quando um cliente enviar arquivos (veja a seção 3).
+- **Entrar com digital ou rosto**: toque em **Cadastrar este aparelho** e confirme com a digital, o rosto ou o PIN do celular/computador. Na próxima entrada, use o botão **Entrar com digital ou rosto**, sem digitar a senha. A digital nunca sai do aparelho: quem confere a chave de acesso é o provedor de login, e o portal não guarda nada dela. Para tirar um aparelho, toque em **Remover**. Se aparecer **Desligado**, o recurso ainda não foi ativado no portal; enquanto isso, entre com a senha. Quem tem a verificação em duas etapas continua digitando o código depois da digital.
 - **Trocar senha**: ao trocar, os outros aparelhos conectados precisam entrar de novo.
 - **Dispositivos conectados**: onde a conta está aberta; dá para encerrar um aparelho ou todos os outros. O aparelho mantido conectado aparece com **“mantido conectado até…”**; para o aparelho em uso há **Manter este aparelho conectado** ou **Parar de manter conectado** (clientes).
 - **Privacidade e seus dados (LGPD)**: baixar uma cópia dos seus dados e fazer pedidos ao escritório (correção, exclusão etc.).
 
-### Suporte 24h (botão Ajuda)
+### Catarinense Assist (suporte e números da empresa)
 
-No canto de baixo da tela, em todas as páginas, o botão **Ajuda** abre o suporte do portal. Escreva a dúvida do seu jeito (ex.: "onde pago o boleto?", "como emito uma nota?") ou toque numa das sugestões da tela em que você está. O suporte mostra a explicação do guia e o botão **Ir para** a tela certa — só das telas que você pode abrir. Se não resolver, **Mandar esta dúvida ao escritório** abre uma solicitação já com a pergunta escrita. Com o assistente de IA ligado pelo escritório, a resposta vem escrita pela IA, com base no guia (aparece o selo "Assistente com IA"); sem ele, aparece "Busca no guia". A conversa fica só nesta aba do navegador.
+No topo de todas as telas, o botão **Assist** (no celular, o ícone de balão no topo) abre o assistente do portal.
 
-- **Mudar o botão Ajuda de lugar**: se o botão atrapalhar (por exemplo, cobrindo um botão da tela), **segure e arraste** o botão Ajuda para onde quiser — com o mouse ou com o dedo. Ao soltar, ele encosta no lado mais perto (esquerdo ou direito), na altura escolhida, e o portal guarda esse lugar **neste aparelho** (no celular e no computador, cada um tem o seu). A janela de ajuda abre colada no botão, sem cobri-lo. Dentro da janela, embaixo, também dá para **passar para a esquerda/direita** sem arrastar, ou voltar ao **lugar padrão** (canto de baixo, à direita). O **X** no alto da janela (ou a tecla Esc) fecha a ajuda.
+**Perguntas sobre os números da empresa.** Com uma empresa aberta, o Assist responde perguntas como **"Quanto faturei este mês?"**, **"Quais impostos preciso pagar?"**, **"Quanto tenho a receber?"**, **"Minha empresa está dando lucro?"**, **"Quanto gastei com funcionários?"**, **"Quais documentos faltam?"**, **"Quanto falta para o limite do Simples?"**, **"Como estou em comparação com o mês passado?"**, além de saldo, contas a pagar e gastos do mês. Também entende "mês passado" e "este ano". A resposta traz o valor, o **período**, a **fonte** (de onde veio o número), as **limitações** (o que não entra na conta) e o botão **Ir para** a tela. Os números são calculados pelo próprio portal com os dados que **você pode ver** naquela empresa, **sem IA e sem enviar nada para fora**. Quem não tem acesso ao financeiro recebe o aviso, não os números. Na busca do topo (**Ctrl+K**), escrever uma dessas perguntas mostra **Perguntar ao Assist**.
+
+**Dúvidas sobre como usar o portal.** Escreva a dúvida do seu jeito (ex.: "onde pago o boleto?", "como emito uma nota?") ou toque numa das sugestões da tela em que você está. O suporte mostra a explicação do guia e o botão **Ir para** a tela certa — só das telas que você pode abrir. Se não resolver, **Mandar esta dúvida ao escritório** abre uma solicitação já com a pergunta escrita. Com o assistente de IA ligado pelo escritório, a resposta vem escrita pela IA, com base no guia (aparece o selo "Assistente com IA"); sem ele, aparece "Busca no guia". A conversa fica só nesta aba do navegador.
+
+- **Mudar o botão Ajuda de lugar** (só nas telas que mostram o botão flutuante **Ajuda**): se o botão atrapalhar (por exemplo, cobrindo um botão da tela), **segure e arraste** o botão Ajuda para onde quiser — com o mouse ou com o dedo. Ao soltar, ele encosta no lado mais perto (esquerdo ou direito), na altura escolhida, e o portal guarda esse lugar **neste aparelho** (no celular e no computador, cada um tem o seu). A janela de ajuda abre colada no botão, sem cobri-lo. Dentro da janela, embaixo, também dá para **passar para a esquerda/direita** sem arrastar, ou voltar ao **lugar padrão** (canto de baixo, à direita). O **X** no alto da janela (ou a tecla Esc) fecha a ajuda.
 - **Isso ajudou?**: embaixo de cada resposta, toque em **Sim** ou **Não**. No **Não**, a dúvida vai para o escritório (sem números de documentos ou telefones) para melhorar o guia, e aparece o atalho **Mandar esta dúvida ao escritório**.
 - **Para o escritório — Dúvidas do suporte** (menu **Atendimento → Dúvidas do suporte**): nos últimos 7, 30 ou 90 dias, quantas perguntas foram feitas, quanto o guia respondeu, quanto **ajudou**, as **telas com mais perguntas** e as partes do guia mais usadas. A lista **Dúvidas para completar o guia** mostra as perguntas sem resposta ou marcadas "não ajudou" (com os números mascarados); depois de completar o guia, clique em **Tratada**. O texto some em 180 dias.
 
@@ -49,9 +54,24 @@ No celular, os botões de baixar do portal (PDF e XML das notas, documentos, rel
 
 ### Aparência do portal
 
-No topo, ao lado do sino, o botão de **Aparência** troca as cores do portal (a escolha fica guardada no aparelho): **Catarinense (vidro claro)** (a aparência padrão: vidro líquido claro, com painéis brancos translúcidos sobre um fundo com o verde e o vermelho do símbolo), **Clara (Luz)**, **Escura (Aurora)**, **Bronze**, **Grafite** (clara, grafite sobre branco), **Vidro líquido** ou **Igual ao sistema** (segue o modo claro/escuro do computador ou celular). Quem já tinha escolhido outra aparência continua com a sua.
+No canto superior direito (iniciais do nome), escolha **Claro**, **Escuro** ou **Igual ao aparelho** (segue o modo claro/escuro do computador ou do celular). A escolha fica guardada no aparelho.
 
-Na **Catarinense (vidro claro)**, os painéis brancos ficam translúcidos sobre um fundo claro com as faixas verde e vermelha do símbolo; no **Vidro líquido** (escuro), sobre uma paisagem ao entardecer. Nos dois, com o menu lateral flutuando e o topo em cápsula. Os textos foram conferidos para continuarem fáceis de ler em qualquer parte do fundo. Se o aparelho estiver configurado para **reduzir a transparência** (acessibilidade), os painéis aparecem sólidos. Na impressão, o fundo não sai.
+### Instalar o portal no celular (aplicativo)
+
+O portal pode ficar na tela inicial do celular, do tablet ou do computador, abrindo como aplicativo, com o ícone e a abertura da marca:
+
+- **Android (Chrome)**: menu **⋮ → Instalar aplicativo** (ou o aviso que o próprio Chrome mostra).
+- **iPhone/iPad (Safari)**: botão **Compartilhar → Adicionar à Tela de Início**. No iPhone, os avisos no aparelho só funcionam com o portal instalado assim.
+- **Computador (Chrome ou Edge)**: ícone de instalar na barra de endereço.
+
+No aplicativo instalado:
+
+- **Atalhos**: segure o ícone (Android e computador) para ir direto a Início, Notificações ou Minha conta.
+- **Puxar para atualizar**: no topo da tela, puxe para baixo para atualizar os dados.
+- **Sem internet**: aparece o aviso **Sem conexão** e os dados na tela podem estar desatualizados. O que você estava escrevendo numa mensagem fica **guardado neste aparelho** e volta quando a tela abrir de novo. Se a internet cair no meio do envio e você tocar em **Enviar** outra vez, a mensagem **não fica repetida**. Quando a conexão volta, toque em **Atualizar os dados**.
+- **Versão nova**: quando o portal for atualizado, aparece **Há uma versão nova do portal — Atualizar agora**. Ele não recarrega sozinho, para não perder o que você está escrevendo.
+- **Sessão vencida**: o portal pede para entrar de novo e depois volta para a tela em que você estava. Os rascunhos continuam guardados.
+- Os rascunhos ficam até 7 dias e são apagados ao enviar, ao **Sair** e quando outra pessoa entra no mesmo aparelho. O portal **não guarda dados da empresa** no aparelho.
 
 ---
 
@@ -595,9 +615,17 @@ Peça um serviço ao escritório sem precisar ligar: **Solicitações → Nova s
 - Quando o escritório pedir algo, a situação muda para **Aguardando a empresa** e o pedido aparece no histórico. Envie o que foi pedido na conversa e toque em **Já enviei o que foi pedido** para devolver ao escritório.
 - Você é avisado de cada mudança (sino, e-mail e — se autorizou — WhatsApp). Enquanto a solicitação estiver aberta ou aguardando você, dá para **cancelar** informando o motivo.
 - Quem tem acesso às **Mensagens** da empresa vê e abre solicitações.
+- **Etapas do serviço**: nos serviços com etapas (alteração contratual, abertura de filial, encerramento, admissão, demissão, férias, certidões, parcelamento e Imposto de Renda), a solicitação mostra a **linha do tempo** com o que já foi feito, a **etapa atual** e o que vem depois. O escritório avança a etapa com um comentário e você é avisado. O **número do protocolo** aparece no alto.
+- **Anexar o documento que falta**: na própria solicitação, em **Enviar documento**, escolha o arquivo (ou tire a foto) e toque em **Enviar para a solicitação**. Vai para a conversa da solicitação e o escritório confere.
 
 ### Mensagens
-Converse com o escritório por assunto, com anexos. Com a conversa aberta, as respostas aparecem **na hora**, sem atualizar a página. Fora dela, chegam no sino de avisos, por e-mail (se você deixou ativado) e por WhatsApp (se você autorizou). Para não encher sua caixa, o e-mail e o WhatsApp esperam 2 minutos e não são enviados se você já leu a resposta no portal; vários avisos seguidos chegam numa única mensagem.
+Converse com o escritório por assunto, com anexos. Ao abrir uma conversa, escolha o **setor** (contábil, fiscal, departamento pessoal, societário, financeiro, suporte técnico ou atendimento geral) para ir direto a quem cuida do assunto; na lista, dá para filtrar por setor e pesquisar pelo assunto. Na **Central de impostos**, **Tenho uma dúvida** abre a conversa já no setor fiscal, com a guia como referência (você vê a referência antes de enviar). O que você está escrevendo fica guardado no aparelho até enviar. Com a conversa aberta, as respostas aparecem **na hora**, sem atualizar a página. Fora dela, chegam no sino de avisos, por e-mail (se você deixou ativado) e por WhatsApp (se você autorizou). Para não encher sua caixa, o e-mail e o WhatsApp esperam 2 minutos e não são enviados se você já leu a resposta no portal; vários avisos seguidos chegam numa única mensagem.
+
+### Meus alertas
+Em **Pagamentos e prazos → Meus alertas**, escolha o que você quer ser avisado nesta empresa: **guia de imposto vencendo** (quantos dias antes), **conta a pagar vencendo**, **cliente que não pagou** (quantos dias depois do vencimento), **saldo baixo** (abaixo de um valor) e **documento com prazo chegando**. Marque o alerta, ajuste o número e toque em **Salvar**; marque **Também por e-mail** se quiser.
+- Os avisos chegam **no sino** e **no celular** (se os avisos no aparelho estiverem ativados em Minha conta), **uma vez por dia, pela manhã**, sem repetir o mesmo aviso no mesmo dia. O de saldo baixo avisa quando o saldo cai e lembra a cada 7 dias enquanto continuar abaixo.
+- Embaixo, **O que seus alertas avisariam hoje** mostra a prévia.
+- Cada pessoa tem os seus alertas, e só aparecem os do que ela pode ver: quem não tem acesso ao financeiro vê só os de guias e documentos. Se o acesso for retirado, os avisos param.
 
 ### Configurações (da empresa)
 - **Dados da empresa**: cadastro, contador responsável e contatos do escritório. Para corrigir algo, mande uma mensagem.

@@ -42,6 +42,13 @@
   "texto": "no sino do portal eles sempre aparecem, na hora. Aqui você pode ativar os avisos no celular ou no computador (chegam mesmo com o portal fechado), enviar um aviso de teste e escolher o que também chega por e-mail. Clientes podem ainda receber avisos por WhatsApp (novos documentos, mensagens e solicitações do escritório) no número informado em “Seus dados”, quando o escritório tiver ativado o WhatsApp. A equipe do escritório escolhe de quais empresas quer ser avisada quando um cliente enviar arquivos (veja a seção 3)."
  },
  {
+  "id": "minha-conta-entrar-com-digital-ou-rosto",
+  "publico": "todos",
+  "secao": "Minha conta",
+  "titulo": "Minha conta › Entrar com digital ou rosto",
+  "texto": "toque em Cadastrar este aparelho e confirme com a digital, o rosto ou o PIN do celular/computador. Na próxima entrada, use o botão Entrar com digital ou rosto, sem digitar a senha. A digital nunca sai do aparelho: quem confere a chave de acesso é o provedor de login, e o portal não guarda nada dela. Para tirar um aparelho, toque em Remover. Se aparecer Desligado, o recurso ainda não foi ativado no portal; enquanto isso, entre com a senha. Quem tem a verificação em duas etapas continua digitando o código depois da digital."
+ },
+ {
   "id": "minha-conta-trocar-senha",
   "publico": "todos",
   "secao": "Minha conta",
@@ -70,32 +77,46 @@
   "texto": "No canto superior direito (iniciais do nome) → Minha conta:"
  },
  {
-  "id": "suporte-24h-botao-ajuda-mudar-o-botao-ajuda-de-lugar",
+  "id": "catarinense-assist-suporte-e-numeros-da-empresa-perguntas-so",
   "publico": "todos",
-  "secao": "Suporte 24h (botão Ajuda)",
-  "titulo": "Suporte 24h (botão Ajuda) › Mudar o botão Ajuda de lugar",
-  "texto": "se o botão atrapalhar (por exemplo, cobrindo um botão da tela), segure e arraste o botão Ajuda para onde quiser — com o mouse ou com o dedo. Ao soltar, ele encosta no lado mais perto (esquerdo ou direito), na altura escolhida, e o portal guarda esse lugar neste aparelho (no celular e no computador, cada um tem o seu). A janela de ajuda abre colada no botão, sem cobri-lo. Dentro da janela, embaixo, também dá para passar para a esquerda/direita sem arrastar, ou voltar ao lugar padrão (canto de baixo, à direita). O X no alto da janela (ou a tecla Esc) fecha a ajuda."
+  "secao": "Catarinense Assist (suporte e números da empresa)",
+  "titulo": "Catarinense Assist (suporte e números da empresa) › Perguntas sobre os números da empresa",
+  "texto": "Com uma empresa aberta, o Assist responde perguntas como \"Quanto faturei este mês?\", \"Quais impostos preciso pagar?\", \"Quanto tenho a receber?\", \"Minha empresa está dando lucro?\", \"Quanto gastei com funcionários?\", \"Quais documentos faltam?\", \"Quanto falta para o limite do Simples?\", \"Como estou em comparação com o mês passado?\", além de saldo, contas a pagar e gastos do mês. Também entende \"mês passado\" e \"este ano\". A resposta traz o valor, o período, a fonte (de onde veio o número), as limitações (o que não entra na conta) e o botão Ir para a tela. Os números são calculados pelo próprio portal com os dados que você pode ver naquela empresa, sem IA e sem enviar nada para fora. Quem não tem acesso ao financeiro recebe o aviso, não os números. Na busca do topo (Ctrl+K), escrever uma dessas perguntas mostra Perguntar ao Assist."
  },
  {
-  "id": "suporte-24h-botao-ajuda-isso-ajudou",
+  "id": "catarinense-assist-suporte-e-numeros-da-empresa-duvidas-sobr",
   "publico": "todos",
-  "secao": "Suporte 24h (botão Ajuda)",
-  "titulo": "Suporte 24h (botão Ajuda) › Isso ajudou?",
+  "secao": "Catarinense Assist (suporte e números da empresa)",
+  "titulo": "Catarinense Assist (suporte e números da empresa) › Dúvidas sobre como usar o portal",
+  "texto": "Escreva a dúvida do seu jeito (ex.: \"onde pago o boleto?\", \"como emito uma nota?\") ou toque numa das sugestões da tela em que você está. O suporte mostra a explicação do guia e o botão Ir para a tela certa — só das telas que você pode abrir. Se não resolver, Mandar esta dúvida ao escritório abre uma solicitação já com a pergunta escrita. Com o assistente de IA ligado pelo escritório, a resposta vem escrita pela IA, com base no guia (aparece o selo \"Assistente com IA\"); sem ele, aparece \"Busca no guia\". A conversa fica só nesta aba do navegador."
+ },
+ {
+  "id": "catarinense-assist-suporte-e-numeros-da-empresa-mudar-o-bota",
+  "publico": "todos",
+  "secao": "Catarinense Assist (suporte e números da empresa)",
+  "titulo": "Catarinense Assist (suporte e números da empresa) › Mudar o botão Ajuda de lugar",
+  "texto": "(só nas telas que mostram o botão flutuante Ajuda): se o botão atrapalhar (por exemplo, cobrindo um botão da tela), segure e arraste o botão Ajuda para onde quiser — com o mouse ou com o dedo. Ao soltar, ele encosta no lado mais perto (esquerdo ou direito), na altura escolhida, e o portal guarda esse lugar neste aparelho (no celular e no computador, cada um tem o seu). A janela de ajuda abre colada no botão, sem cobri-lo. Dentro da janela, embaixo, também dá para passar para a esquerda/direita sem arrastar, ou voltar ao lugar padrão (canto de baixo, à direita). O X no alto da janela (ou a tecla Esc) fecha a ajuda."
+ },
+ {
+  "id": "catarinense-assist-suporte-e-numeros-da-empresa-isso-ajudou",
+  "publico": "todos",
+  "secao": "Catarinense Assist (suporte e números da empresa)",
+  "titulo": "Catarinense Assist (suporte e números da empresa) › Isso ajudou?",
   "texto": "embaixo de cada resposta, toque em Sim ou Não. No Não, a dúvida vai para o escritório (sem números de documentos ou telefones) para melhorar o guia, e aparece o atalho Mandar esta dúvida ao escritório."
  },
  {
-  "id": "suporte-24h-botao-ajuda-para-o-escritorio-duvidas-do-suporte",
+  "id": "catarinense-assist-suporte-e-numeros-da-empresa-para-o-escri",
   "publico": "todos",
-  "secao": "Suporte 24h (botão Ajuda)",
-  "titulo": "Suporte 24h (botão Ajuda) › Para o escritório — Dúvidas do suporte",
+  "secao": "Catarinense Assist (suporte e números da empresa)",
+  "titulo": "Catarinense Assist (suporte e números da empresa) › Para o escritório — Dúvidas do suporte",
   "texto": "(menu Atendimento → Dúvidas do suporte): nos últimos 7, 30 ou 90 dias, quantas perguntas foram feitas, quanto o guia respondeu, quanto ajudou, as telas com mais perguntas e as partes do guia mais usadas. A lista Dúvidas para completar o guia mostra as perguntas sem resposta ou marcadas \"não ajudou\" (com os números mascarados); depois de completar o guia, clique em Tratada. O texto some em 180 dias."
  },
  {
-  "id": "suporte-24h-botao-ajuda",
+  "id": "catarinense-assist-suporte-e-numeros-da-empresa",
   "publico": "todos",
-  "secao": "Suporte 24h (botão Ajuda)",
-  "titulo": "Suporte 24h (botão Ajuda)",
-  "texto": "No canto de baixo da tela, em todas as páginas, o botão Ajuda abre o suporte do portal. Escreva a dúvida do seu jeito (ex.: \"onde pago o boleto?\", \"como emito uma nota?\") ou toque numa das sugestões da tela em que você está. O suporte mostra a explicação do guia e o botão Ir para a tela certa — só das telas que você pode abrir. Se não resolver, Mandar esta dúvida ao escritório abre uma solicitação já com a pergunta escrita. Com o assistente de IA ligado pelo escritório, a resposta vem escrita pela IA, com base no guia (aparece o selo \"Assistente com IA\"); sem ele, aparece \"Busca no guia\". A conversa fica só nesta aba do navegador."
+  "secao": "Catarinense Assist (suporte e números da empresa)",
+  "titulo": "Catarinense Assist (suporte e números da empresa)",
+  "texto": "No topo de todas as telas, o botão Assist (no celular, o ícone de balão no topo) abre o assistente do portal."
  },
  {
   "id": "buscar-no-portal-busca-geral-topo-da-tela",
@@ -130,7 +151,70 @@
   "publico": "todos",
   "secao": "Aparência do portal",
   "titulo": "Aparência do portal",
-  "texto": "No topo, ao lado do sino, o botão de Aparência troca as cores do portal (a escolha fica guardada no aparelho): Catarinense (vidro claro) (a aparência padrão: vidro líquido claro, com painéis brancos translúcidos sobre um fundo com o verde e o vermelho do símbolo), Clara (Luz), Escura (Aurora), Bronze, Grafite (clara, grafite sobre branco), Vidro líquido ou Igual ao sistema (segue o modo claro/escuro do computador ou celular). Quem já tinha escolhido outra aparência continua com a sua. Na Catarinense (vidro claro), os painéis brancos ficam translúcidos sobre um fundo claro com as faixas verde e vermelha do símbolo; no Vidro líquido (escuro), sobre uma paisagem ao entardecer. Nos dois, com o menu lateral flutuando e o topo em cápsula. Os textos foram conferidos para continuarem fáceis de ler em qualquer parte do fundo. Se o aparelho estiver configurado para reduzir a transparência (acessibilidade), os painéis aparecem sólidos. Na impressão, o fundo não sai."
+  "texto": "No canto superior direito (iniciais do nome), escolha Claro, Escuro ou Igual ao aparelho (segue o modo claro/escuro do computador ou do celular). A escolha fica guardada no aparelho."
+ },
+ {
+  "id": "instalar-o-portal-no-celular-aplicativo-android-chrome",
+  "publico": "todos",
+  "secao": "Instalar o portal no celular (aplicativo)",
+  "titulo": "Instalar o portal no celular (aplicativo) › Android (Chrome)",
+  "texto": "menu ⋮ → Instalar aplicativo (ou o aviso que o próprio Chrome mostra)."
+ },
+ {
+  "id": "instalar-o-portal-no-celular-aplicativo-iphone-ipad-safari",
+  "publico": "todos",
+  "secao": "Instalar o portal no celular (aplicativo)",
+  "titulo": "Instalar o portal no celular (aplicativo) › iPhone/iPad (Safari)",
+  "texto": "botão Compartilhar → Adicionar à Tela de Início. No iPhone, os avisos no aparelho só funcionam com o portal instalado assim."
+ },
+ {
+  "id": "instalar-o-portal-no-celular-aplicativo-computador-chrome-ou",
+  "publico": "todos",
+  "secao": "Instalar o portal no celular (aplicativo)",
+  "titulo": "Instalar o portal no celular (aplicativo) › Computador (Chrome ou Edge)",
+  "texto": "ícone de instalar na barra de endereço. No aplicativo instalado:"
+ },
+ {
+  "id": "instalar-o-portal-no-celular-aplicativo-atalhos",
+  "publico": "todos",
+  "secao": "Instalar o portal no celular (aplicativo)",
+  "titulo": "Instalar o portal no celular (aplicativo) › Atalhos",
+  "texto": "segure o ícone (Android e computador) para ir direto a Início, Notificações ou Minha conta."
+ },
+ {
+  "id": "instalar-o-portal-no-celular-aplicativo-puxar-para-atualizar",
+  "publico": "todos",
+  "secao": "Instalar o portal no celular (aplicativo)",
+  "titulo": "Instalar o portal no celular (aplicativo) › Puxar para atualizar",
+  "texto": "no topo da tela, puxe para baixo para atualizar os dados."
+ },
+ {
+  "id": "instalar-o-portal-no-celular-aplicativo-sem-internet",
+  "publico": "todos",
+  "secao": "Instalar o portal no celular (aplicativo)",
+  "titulo": "Instalar o portal no celular (aplicativo) › Sem internet",
+  "texto": "aparece o aviso Sem conexão e os dados na tela podem estar desatualizados. O que você estava escrevendo numa mensagem fica guardado neste aparelho e volta quando a tela abrir de novo. Se a internet cair no meio do envio e você tocar em Enviar outra vez, a mensagem não fica repetida. Quando a conexão volta, toque em Atualizar os dados."
+ },
+ {
+  "id": "instalar-o-portal-no-celular-aplicativo-versao-nova",
+  "publico": "todos",
+  "secao": "Instalar o portal no celular (aplicativo)",
+  "titulo": "Instalar o portal no celular (aplicativo) › Versão nova",
+  "texto": "quando o portal for atualizado, aparece Há uma versão nova do portal — Atualizar agora. Ele não recarrega sozinho, para não perder o que você está escrevendo."
+ },
+ {
+  "id": "instalar-o-portal-no-celular-aplicativo-sessao-vencida",
+  "publico": "todos",
+  "secao": "Instalar o portal no celular (aplicativo)",
+  "titulo": "Instalar o portal no celular (aplicativo) › Sessão vencida",
+  "texto": "o portal pede para entrar de novo e depois volta para a tela em que você estava. Os rascunhos continuam guardados."
+ },
+ {
+  "id": "instalar-o-portal-no-celular-aplicativo",
+  "publico": "todos",
+  "secao": "Instalar o portal no celular (aplicativo)",
+  "titulo": "Instalar o portal no celular (aplicativo)",
+  "texto": "O portal pode ficar na tela inicial do celular, do tablet ou do computador, abrindo como aplicativo, com o ícone e a abertura da marca: Os rascunhos ficam até 7 dias e são apagados ao enviar, ao Sair e quando outra pessoa entra no mesmo aparelho. O portal não guarda dados da empresa no aparelho."
  },
  {
   "id": "para-os-clientes-o-menu-e-agrupado",
@@ -1540,6 +1624,20 @@
   "texto": "Confira se cada venda foi cobrada com a taxa combinada no contrato. Vale para cartões de crédito e débito (Cielo, Rede, Getnet, Stone, PagBank, Mercado Pago e outras), frota e combustível (Ticket Log, Valecard, Goodcard...), convênios e vales-refeição/alimentação (Alelo, Pluxee, Ticket, VR...). Contratos e taxas: cadastre a maquininha de cada adquirente com as taxas combinadas — débito, crédito à vista, parcelado (por faixa de parcelas), Pix, voucher ou frota. Se alguma bandeira tem taxa diferente (Amex, Elo...), inclua uma linha só para ela. Se a antecipação dos recebimentos é automática, informe a taxa total (venda + antecipação). Todo mês, baixe o relatório de vendas no site ou no aplicativo da adquirente, em CSV ou Excel, e envie em Maquininhas → Enviar relatório (ou em Enviar documentos, no tipo \"Relatórios de maquininhas\"). - Cielo: a Lista de Vendas em CSV ou em PDF entra sozinha, sem conferir colunas. No site da Cielo, escolha Visualizar por: Forma de pagamento antes de exportar (a lista por bandeira não diz se a venda foi no débito ou no crédito, e o portal avisa para gerar de novo). Cada linha soma as vendas do dia naquela forma de pagamento; o débito pré-pago é conferido com a taxa de débito e o crédito pré-pago com a de crédito à vista. - Outros PDFs não são lidos pela conferência: aparecem em Maquininhas com a orientação para enviar o CSV ou o Excel. - Já enviou a Lista de Vendas da Cielo (PDF ou CSV) antes desta leitura existir? Abra o documento e peça à equipe do escritório para usar Ler o arquivo novamente (ou envie o PDF outra vez). Na primeira vez que um formato de relatório chega, alguém confere as colunas (data, valor da venda, valor líquido...). O escritório faz isso por você; depois, os relatórios iguais entram sozinhos. A tela do mês mostra o total vendido, as taxas cobradas, quanto foi cobrado acima do contrato e a lista das vendas com diferença (data, NSU, valor cobrado e o do contrato). Você recebe um aviso quando há cobrança acima do combinado. Use Baixar planilha para pedir a devolução à adquirente. A mesma venda em dois relatórios (semanal e mensal, por exemplo) conta uma vez só; vendas canceladas ficam fora da conta. A conexão direta com as adquirentes (sem precisar baixar o relatório) aparece como desconectada: depende de cada adquirente liberar o acesso para o CNPJ da empresa."
  },
  {
+  "id": "solicitacoes-etapas-do-servico",
+  "publico": "cliente",
+  "secao": "Solicitações",
+  "titulo": "Solicitações › Etapas do serviço",
+  "texto": "nos serviços com etapas (alteração contratual, abertura de filial, encerramento, admissão, demissão, férias, certidões, parcelamento e Imposto de Renda), a solicitação mostra a linha do tempo com o que já foi feito, a etapa atual e o que vem depois. O escritório avança a etapa com um comentário e você é avisado. O número do protocolo aparece no alto."
+ },
+ {
+  "id": "solicitacoes-anexar-o-documento-que-falta",
+  "publico": "cliente",
+  "secao": "Solicitações",
+  "titulo": "Solicitações › Anexar o documento que falta",
+  "texto": "na própria solicitação, em Enviar documento, escolha o arquivo (ou tire a foto) e toque em Enviar para a solicitação. Vai para a conversa da solicitação e o escritório confere."
+ },
+ {
   "id": "solicitacoes",
   "publico": "cliente",
   "secao": "Solicitações",
@@ -1551,7 +1649,14 @@
   "publico": "cliente",
   "secao": "Mensagens",
   "titulo": "Mensagens",
-  "texto": "Converse com o escritório por assunto, com anexos. Com a conversa aberta, as respostas aparecem na hora, sem atualizar a página. Fora dela, chegam no sino de avisos, por e-mail (se você deixou ativado) e por WhatsApp (se você autorizou). Para não encher sua caixa, o e-mail e o WhatsApp esperam 2 minutos e não são enviados se você já leu a resposta no portal; vários avisos seguidos chegam numa única mensagem."
+  "texto": "Converse com o escritório por assunto, com anexos. Ao abrir uma conversa, escolha o setor (contábil, fiscal, departamento pessoal, societário, financeiro, suporte técnico ou atendimento geral) para ir direto a quem cuida do assunto; na lista, dá para filtrar por setor e pesquisar pelo assunto. Na Central de impostos, Tenho uma dúvida abre a conversa já no setor fiscal, com a guia como referência (você vê a referência antes de enviar). O que você está escrevendo fica guardado no aparelho até enviar. Com a conversa aberta, as respostas aparecem na hora, sem atualizar a página. Fora dela, chegam no sino de avisos, por e-mail (se você deixou ativado) e por WhatsApp (se você autorizou). Para não encher sua caixa, o e-mail e o WhatsApp esperam 2 minutos e não são enviados se você já leu a resposta no portal; vários avisos seguidos chegam numa única mensagem."
+ },
+ {
+  "id": "meus-alertas",
+  "publico": "cliente",
+  "secao": "Meus alertas",
+  "titulo": "Meus alertas",
+  "texto": "Em Pagamentos e prazos → Meus alertas, escolha o que você quer ser avisado nesta empresa: guia de imposto vencendo (quantos dias antes), conta a pagar vencendo, cliente que não pagou (quantos dias depois do vencimento), saldo baixo (abaixo de um valor) e documento com prazo chegando. Marque o alerta, ajuste o número e toque em Salvar; marque Também por e-mail se quiser. Os avisos chegam no sino e no celular (se os avisos no aparelho estiverem ativados em Minha conta), uma vez por dia, pela manhã, sem repetir o mesmo aviso no mesmo dia. O de saldo baixo avisa quando o saldo cai e lembra a cada 7 dias enquanto continuar abaixo. Embaixo, O que seus alertas avisariam hoje mostra a prévia. Cada pessoa tem os seus alertas, e só aparecem os do que ela pode ver: quem não tem acesso ao financeiro vê só os de guias e documentos. Se o acesso for retirado, os avisos param."
  },
  {
   "id": "configuracoes-da-empresa-dados-da-empresa",

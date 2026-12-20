@@ -152,6 +152,8 @@ Aplicado automaticamente pelo script de publicação (confira em **Supabase → 
 
 No Supabase Pro, o script também encerra a sessão depois de 8 horas sem uso.
 
+**Entrar com digital ou rosto (chave de acesso / passkey)** — desligado até a ativação. Para ligar, em **Supabase → Authentication**, ative **Passkeys** e preencha o **WebAuthn**: nome exibido "Catarinense Tech", **RP ID** = o domínio do portal, sem `https://` (ex.: `portal-guareses-on.vercel.app`), e **origens permitidas** = o endereço completo (ex.: `https://portal-guareses-on.vercel.app`). Assim que for ligado, o botão **Entrar com digital ou rosto** aparece na tela de entrada e em **Minha conta**; até lá, a conta mostra **Desligado**. Ao trocar de domínio, as chaves cadastradas no domínio antigo deixam de valer e cada pessoa cadastra o aparelho de novo. No ambiente local, isso já vem ligado em `supabase/config.toml`.
+
 ## 9. Domínio próprio
 
 1. Registrar o domínio (ex.: no Registro.br).

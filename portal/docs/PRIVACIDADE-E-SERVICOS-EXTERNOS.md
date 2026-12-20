@@ -46,6 +46,7 @@ Controladora dos dados: **CATARINENSE CONTABILIDADE & GESTAO LTDA** (CNPJ 62.935
 - **Controle**: limite diário de pedidos por empresa, registro de cada pedido sem o conteúdo, e nada muda na escala até a pessoa conferir e clicar em “Aplicar”. A sugestão aparece marcada como gerada por IA.
 - **Gestão de RH (tarefas)**: só quando o gestor clica em “Perguntar à IA” num registro duvidoso. Vão o tipo do registro (fechamento de caixa ou conferência de estoque), a data e a hora, o nome do caixa (ex.: “Caixa 1”) e, de cada tarefa candidata, o título, o período, o prazo e a situação. **Não vão** nomes de pessoas, valores, fotos, documentos nem dados da empresa. A IA só indica; a tarefa só conclui quando uma pessoa confirma.
 - **Suporte 24h**: sem a IA ligada, as respostas vêm de uma **busca dentro do portal** nos trechos do Guia de uso (nada sai do servidor). Com a IA ligada no suporte, vai só a pergunta, os trechos do guia e os nomes das telas; a tela mostra “Assistente com IA” e de qual trecho do guia veio a resposta.
+- **Catarinense Assist com os números da empresa** ("quanto faturei este mês?", "quais impostos preciso pagar?" e outras): as respostas são **calculadas pelo próprio portal**, no servidor, com as regras de acesso de quem pergunta. **Não há IA nem envio para fora**. O registro da pergunta guarda só o assunto (ex.: "Dados: faturamento"), sem valores.
 - Sugestões de conciliação, classificação de lançamentos, leitura de XML, os resumos em texto dos relatórios, o **auditor fiscal** e a **conferência da CLT das escalas** são calculados por **regras fixas** dentro do próprio portal.
 - O OCR (Tesseract) roda **no servidor do portal**; nenhuma imagem ou PDF sai dele para ser lido.
 - O assistente de programação usado para construir o portal não faz parte do sistema publicado: nenhum dado do portal é enviado a ele. As chaves temporárias usadas na publicação devem ser apagadas logo após o uso (veja `IMPLANTACAO.md`).
@@ -113,6 +114,12 @@ A camada operacional (tarefas, regras, feriados e normas) roda inteiramente no b
 - As notificações no aparelho seguem o padrão Web Push: o conteúdo é cifrado no servidor do portal com chaves do próprio aparelho (RFC 8291), e o serviço do navegador só repassa a mensagem. Não há anúncios, perfil de uso nem uso dos dados para treinar inteligência artificial.
 - O texto mostrado tem o mínimo necessário para identificar o aviso; o conteúdo dos documentos nunca é enviado. Os avisos aparecem na tela do aparelho: quem divide o celular ou deixa a tela visível pode ocultar o conteúdo das notificações na tela bloqueada nas configurações do aparelho.
 - A ativação e a desativação ficam registradas na auditoria. Ao sair do portal num aparelho, ele deixa de receber os avisos até a pessoa entrar de novo.
+
+## 11-A. Aplicativo instalável, alertas e entrada com digital
+
+- **Entrar com digital ou rosto**: usa a **chave de acesso (passkey)** do provedor de login (Supabase Auth). A digital e o rosto **nunca saem do aparelho**: o aparelho assina um desafio e o provedor confere a assinatura com a chave pública cadastrada. O portal não guarda digital, rosto nem senha. Fica **desligado até a ativação** no provedor de login.
+- **Aparelho**: o portal não guarda dados das empresas no celular. Ficam no aparelho só a página "Sem conexão", o símbolo da marca e os **rascunhos** do que a pessoa está escrevendo. Os rascunhos ficam até 7 dias e são apagados ao enviar, ao sair e quando outra pessoa entra no mesmo aparelho.
+- **Alertas personalizados**: cada pessoa escolhe os seus. A rotina diária confere de novo o acesso da pessoa antes de avisar. O aviso usa os mesmos canais da seção 11 (sino, aparelho e, se a pessoa marcar, e-mail).
 
 ## 12. Certificado digital e notas automáticas
 
