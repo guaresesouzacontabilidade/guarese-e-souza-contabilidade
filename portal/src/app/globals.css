@@ -860,6 +860,27 @@
   transform: none;
   box-shadow: none;
 }
+/* Fileira de indicadores (só indicadores no mesmo grid): vira uma faixa única
+   com réguas finas entre os números, em vez de vários cartões soltos */
+.premium .grid:has(> [data-indicador]):not(:has(> :not([data-indicador]))) {
+  gap: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+}
+.premium .grid:has(> [data-indicador]):not(:has(> :not([data-indicador]))) > [data-indicador] {
+  border-radius: 0;
+}
+.premium .grid:has(> [data-indicador]):not(:has(> :not([data-indicador]))) > [data-indicador] > div {
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset -1px -1px 0 var(--border);
+}
+.premium .grid:has(> [data-indicador]):not(:has(> :not([data-indicador]))) > a[data-indicador]:hover > div {
+  background-color: var(--muted);
+}
+
 /* Janelas e menus por cima da tela: a única sombra do tema, para separar do fundo */
 .premium :is([role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"]) {
   box-shadow: var(--shadow-lg);

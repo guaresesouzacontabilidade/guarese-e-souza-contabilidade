@@ -132,10 +132,12 @@ export function Indicador({
     </div>
   );
   return href ? (
-    <Link href={href} className="block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-ring">
+    <Link href={href} data-indicador="" className="block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-ring">
       {conteudo}
     </Link>
   ) : (
-    conteudo
+    <div data-indicador="" className="h-full min-w-0">
+      {conteudo}
+    </div>
   );
 }
