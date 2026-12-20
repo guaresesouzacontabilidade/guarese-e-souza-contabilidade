@@ -8442,6 +8442,11 @@ isOneToOne: false
 "aplicar_checklist_padrao":
 { Args: { "p_empresa_id": string }; Returns: number
                            },
+"assistente_despesas_por_categoria":
+{ Args: { "p_empresa_id": string,"p_fim": string,"p_inicio": string,"p_prefixos": (string)[] }; Returns: {
+              "codigo": string,"nome": string,"quantidade": number,"total": number
+            }[]
+                           },
 "atribuir_tarefas":
 { Args: { "p_ids": (string)[],"p_limpar_revisor"?: boolean,"p_responsavel_id"?: string,"p_revisor_id"?: string }; Returns: number
                            },

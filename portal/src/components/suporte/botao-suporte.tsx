@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { avaliarSuporte, infoSuporte, perguntarSuporte, type RespostaSuporte } from "@/lib/suporte/acoes";
 import { sugestoesDaTela } from "@/lib/suporte/busca";
+import { PERGUNTAS_EMPRESA } from "@/lib/assistente/intencao";
+import type { RespostaDados } from "@/lib/assistente/respostas";
 
 type Mensagem =
   | { id: number; de: "pessoa"; texto: string }
@@ -76,6 +78,10 @@ export function BotaoSuporte({
   const inicioArraste = React.useRef<{ px: number; py: number; x: number; y: number; moveu: boolean } | null>(null);
   // Até quando ignorar o clique do navegador (já tratado ao soltar o dedo, ou que vem logo depois de um arraste)
   const ignorarCliqueAte = React.useRef(0);
+  // Pergunta vinda de fora (ex.: busca do topo): feita assim que o painel abre
+  const perguntaPendente = React.useRef<string | null>(null);
+  const [pedido, setPedido] = React.useState(0);
+  const [maisPerguntas, setMaisPerguntas] = React.useState(false);
 
   const baixoMinimo = React.useCallback(() => (comBarraInferior && window.innerWidth < 1024 ? 100 : MARGEM), [comBarraInferior]);
   const limitar = React.useCallback(
@@ -88,7 +94,12 @@ export function BotaoSuporte({
   );
   // Outros botões (ex.: "Ajuda" no topo do tema Premium) abrem o suporte por este evento
   React.useEffect(() => {
-    const abrir = () => setAberto(true);
+    const abrir = (e: Event) => {
+      setAberto(true);
+      const pergunta = (e as CustomEvent<{ pergunta?: string } | undefined>).detail?.pergunta;
+      if (typeof pergunta === "string" && pergunta.trim().length >= 2) perguntaPendente.current = pergunta.trim().slice(0, 500);
+      setPedido((n) => n + 1);
+    };
     window.addEventListener("suporte:abrir", abrir);
     return () => window.removeEventListener("suporte:abrir", abrir);
   }, []);
@@ -218,6 +229,17 @@ export function BotaoSuporte({
     });
   }
 
+  const perguntarRef = React.useRef(perguntar);
+  React.useEffect(() => {
+    perguntarRef.current = perguntar;
+  });
+  React.useEffect(() => {
+    const p = perguntaPendente.current;
+    if (!p || !pedido) return;
+    perguntaPendente.current = null;
+    perguntarRef.current(p);
+  }, [pedido]);
+
   function avaliar(id: number, util: boolean) {
     const m = mensagens.find((x) => x.id === id);
     if (!m || m.de !== "suporte" || !m.r.registro) return;
@@ -294,7 +316,7 @@ export function BotaoSuporte({
           <header className="flex items-start justify-between gap-2 border-b border-border px-4 py-3">
             <div>
               <p className="font-semibold">Catarinense Assist</p>
-              <p className="text-xs text-muted-foreground">Suporte 24h: dúvidas sobre como usar o portal, a qualquer hora.</p>
+              <p className="text-xs text-muted-foreground">{empresaId ? "Números da empresa e dúvidas sobre o portal, a qualquer hora." : "Suporte 24h: dúvidas sobre como usar o portal, a qualquer hora."}</p>
             </div>
             <div className="flex items-center gap-1">
               {info ? (
@@ -304,7 +326,7 @@ export function BotaoSuporte({
                   </Badge>
                 ) : (
                   <Badge>
-                    <BookOpen /> Busca no guia
+                    <BookOpen /> {empresaId ? "Dados e guia" : "Busca no guia"}
                   </Badge>
                 )
               ) : null}
@@ -318,6 +340,24 @@ export function BotaoSuporte({
             <div className="rounded-2xl rounded-tl-sm bg-muted/60 px-3 py-2">
               Olá! Me diga o que você quer fazer no portal e eu mostro como — e levo você direto para a tela certa.
             </div>
+            {!mensagens.length && empresaId ? (
+              <div className="space-y-1.5" data-testid="perguntas-empresa">
+                <p className="text-xs font-medium text-muted-foreground">Pergunte sobre os números da empresa</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {PERGUNTAS_EMPRESA.slice(0, maisPerguntas ? PERGUNTAS_EMPRESA.length : 4).map((s) => (
+                    <Button key={s} tamanho="sm" variante="contorno" className="h-auto whitespace-normal py-1.5 text-left" onClick={() => perguntar(s)}>
+                      {s}
+                    </Button>
+                  ))}
+                  {!maisPerguntas ? (
+                    <Button tamanho="sm" variante="fantasma" className="h-auto py-1.5" onClick={() => setMaisPerguntas(true)}>
+                      Mais perguntas
+                    </Button>
+                  ) : null}
+                </div>
+                <p className="pt-1 text-xs font-medium text-muted-foreground">Ou tire uma dúvida sobre o portal</p>
+              </div>
+            ) : null}
             {!mensagens.length ? (
               <div className="flex flex-wrap gap-1.5">
                 {sugestoes.map((s) => (
@@ -340,6 +380,7 @@ export function BotaoSuporte({
                 <div key={m.id} className="space-y-2 rounded-2xl rounded-tl-sm bg-muted/60 px-3 py-2" data-testid="resposta-suporte">
                   {m.r.aviso ? <p className="text-xs text-alerta">{m.r.aviso}</p> : null}
                   {m.r.modo === "ia" && m.r.resposta ? <p className="whitespace-pre-wrap">{m.r.resposta}</p> : null}
+                  {m.r.modo === "dados" && m.r.dados ? <RespostaComDados d={m.r.dados} /> : null}
                   {m.r.modo === "guia" ? (
                     m.r.trechos.length ? (
                       <div className="space-y-2">
@@ -432,7 +473,7 @@ export function BotaoSuporte({
                 }}
                 rows={2}
                 maxLength={500}
-                placeholder="Escreva sua dúvida… (ex.: como emito uma nota?)"
+                placeholder={empresaId ? "Pergunte… (ex.: quanto faturei este mês?)" : "Escreva sua dúvida… (ex.: como emito uma nota?)"}
                 aria-label="Sua dúvida"
                 className="min-h-10 flex-1 resize-none rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               />
@@ -454,7 +495,7 @@ export function BotaoSuporte({
                 </a>
               ) : null}
             </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 pt-1.5 text-[11px] text-muted-foreground">
+            <div className={cn("mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 pt-1.5 text-[11px] text-muted-foreground", semBotao && "hidden")}>
               <span>Botão de ajuda: arraste para mudar de lugar, ou</span>
               <button
                 type="button"
@@ -472,6 +513,58 @@ export function BotaoSuporte({
           </form>
         </section>
       ) : null}
+    </div>
+  );
+}
+
+const TOM_LINHA = { perigo: "text-perigo", alerta: "text-alerta", sucesso: "text-sucesso" } as const;
+
+/** Resposta com os números da empresa: valor, período, fonte, limitações. */
+function RespostaComDados({ d }: { d: RespostaDados }) {
+  return (
+    <div className="space-y-2" data-testid="resposta-dados">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{d.titulo}</p>
+      <p className={cn("font-medium", d.disponivel ? "valor-sensivel" : "")}>{d.resumo}</p>
+      {d.linhas.length ? (
+        <dl className="divide-y divide-border/70 rounded-lg border border-border bg-card">
+          {d.linhas.map((l, i) => (
+            <div key={`${l.rotulo}-${i}`} className="flex items-baseline justify-between gap-3 px-2.5 py-1.5">
+              <dt className="min-w-0">
+                <span className="block truncate" title={l.rotulo}>
+                  {l.rotulo}
+                </span>
+                {l.detalhe ? <span className="block text-[11px] text-muted-foreground">{l.detalhe}</span> : null}
+              </dt>
+              <dd className={cn("numero valor-sensivel shrink-0 font-semibold", l.tom ? TOM_LINHA[l.tom] : "")}>{l.valor}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      <dl className="space-y-0.5 text-[11px] text-muted-foreground">
+        {d.periodo ? (
+          <div>
+            <dt className="inline font-medium text-foreground/80">Período: </dt>
+            <dd className="inline">{d.periodo}</dd>
+          </div>
+        ) : null}
+        <div>
+          <dt className="inline font-medium text-foreground/80">Fonte: </dt>
+          <dd className="inline">{d.fonte}</dd>
+        </div>
+        {d.limitacoes.length ? (
+          <div>
+            <dt className="font-medium text-foreground/80">Limitações:</dt>
+            <dd>
+              <ul className="list-disc pl-4">
+                {d.limitacoes.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ) : null}
+      </dl>
+      <p className="text-[11px] text-muted-foreground">Calculado pelo portal com os dados desta empresa que você pode ver. Sem IA e sem envio para fora.</p>
     </div>
   );
 }

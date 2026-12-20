@@ -5,7 +5,8 @@ import { CabecalhoPagina } from "@/components/ui/pagina";
 import { competenciaAtual, hojeISO, somarDias, somarMeses } from "@/lib/competencia";
 import { formatarCompetencia, formatarData, formatarDataHora } from "@/lib/formatos";
 import { formatarMoeda } from "@/lib/dinheiro";
-import { receitaDoMes, type DadosPrevisao } from "@/lib/calculos/previsao";
+import type { DadosPrevisao } from "@/lib/calculos/previsao";
+import { calcularLimiteSimples } from "@/lib/calculos/limite-simples";
 import { SIMPLES } from "@/lib/calculos/tabelas";
 import { situacaoVencimento } from "@/lib/vencimentos/rotulos";
 import { REGIMES } from "@/lib/rotulos";
@@ -128,15 +129,8 @@ export default async function MinhaEmpresa({ params }: PageProps<"/e/[empresaId]
   // Limite do Simples (estimativa pelo faturamento das notas ou informado)
   const d = dados.data as unknown as DadosPrevisao | null;
   const simples = ctx.acesso.regime_tributario === "simples_nacional";
-  let limite: { acumulado: number; rbt12: number; projecao: number; meses: number } | null = null;
-  if (simples && d) {
-    const ano = comp.slice(0, 4);
-    const mesesAno = Number(comp.slice(5, 7));
-    const valor = (c: string) => receitaDoMes(d.meses.find((m) => m.competencia.slice(0, 7) === c.slice(0, 7))).total.toNumber();
-    const acumulado = Array.from({ length: mesesAno }, (_, i) => valor(`${ano}-${String(i + 1).padStart(2, "0")}-01`)).reduce((s, v) => s + v, 0);
-    const rbt12 = Array.from({ length: 12 }, (_, i) => valor(somarMeses(comp, -i))).reduce((s, v) => s + v, 0);
-    limite = { acumulado, rbt12, projecao: (acumulado / mesesAno) * 12, meses: mesesAno };
-  }
+  let limite: ReturnType<typeof calcularLimiteSimples> | null = null;
+  if (simples && d) limite = calcularLimiteSimples(d, comp);
   const teto = Number(SIMPLES.limite);
   const sub = Number(SIMPLES.sublimite);
   const venc = vencimentos.data ?? [];

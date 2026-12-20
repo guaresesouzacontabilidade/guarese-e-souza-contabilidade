@@ -58,7 +58,7 @@ test("cliente pergunta ao suporte, vai direto para a tela e manda a dúvida ao e
   await abrirAjuda(page);
   const painel = page.getByTestId("painel-suporte");
   await expect(painel).toBeVisible();
-  await expect(painel.getByText("Busca no guia")).toBeVisible();
+  await expect(painel.getByText("Dados e guia")).toBeVisible();
   // Sugestões da tela das OS
   await expect(painel.getByRole("button", { name: "Como abro uma ordem de serviço?" })).toBeVisible();
 

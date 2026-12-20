@@ -53,6 +53,7 @@ export default async function DuvidasSuporte({ searchParams }: PageProps<"/escri
   const uteis = lista.filter((r) => r.util === true).length;
   const naoUteis = lista.filter((r) => r.util === false).length;
   const ia = lista.filter((r) => r.modo === "ia").length;
+  const comDados = lista.filter((r) => r.modo === "dados").length;
   const porTela = new Map<string, { total: number; achou: number }>();
   for (const r of lista) {
     const t = telaCurta(r.tela);
@@ -84,7 +85,7 @@ export default async function DuvidasSuporte({ searchParams }: PageProps<"/escri
       />
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="suporte-indicadores">
-          <Indicador rotulo="Perguntas" valor={lista.length} detalhe={`${ia} respondida(s) pela IA`} />
+          <Indicador rotulo="Perguntas" valor={lista.length} detalhe={`${comDados} com os números da empresa · ${ia} pela IA`} />
           <Indicador rotulo="O guia respondeu" valor={pct(achou, lista.length)} detalhe={`${lista.length - achou} sem resposta`} tom={lista.length && achou / lista.length < 0.7 ? "alerta" : "sucesso"} />
           <Indicador rotulo="Ajudou" valor={pct(uteis, uteis + naoUteis)} detalhe={`${uteis} sim · ${naoUteis} não`} />
           <Indicador rotulo="Para tratar" valor={(duvidas ?? []).filter((d) => !d.tratada_em).length} detalhe="dúvidas sem resposta ou que não ajudaram" tom="alerta" />

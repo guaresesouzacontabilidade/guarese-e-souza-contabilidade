@@ -3,13 +3,14 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Dialog as D } from "radix-ui";
-import { ArrowRight, Building2, CornerDownLeft, FileText, LayoutGrid, Loader2, Search, X, Zap } from "lucide-react";
+import { ArrowRight, Building2, CornerDownLeft, FileText, LayoutGrid, Loader2, MessageCircleQuestion, Search, X, Zap } from "lucide-react";
 import { filtrarLista, palavrasDaBusca } from "@/lib/busca";
 import { buscarNoPortal, type ResultadoBusca } from "@/lib/busca-geral";
 import { formatarDocumento } from "@/lib/formatos";
 import { gruposEmpresa, gruposEscritorio, type EmpresaMenu } from "./navegacao";
 import type { AcaoContexto } from "./acoes-contexto";
 import { cn } from "@/lib/utils";
+import { entenderPergunta } from "@/lib/assistente/intencao";
 
 /** Palavras que também levam à tela (o que as pessoas costumam digitar). */
 const APELIDOS: [RegExp, string][] = [
@@ -46,6 +47,8 @@ interface Item {
   href: string;
   icone: "tela" | "empresa" | "dado" | "acao";
   Icone?: React.ComponentType<{ className?: string }>;
+  /** Pergunta a fazer ao Assist (em vez de abrir uma tela) */
+  assist?: string;
 }
 
 const MAC = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
@@ -168,6 +171,10 @@ export function BuscaGeral({
     // Sem nada digitado: as ações e consultas prontas, para ir direto
     for (const a of acoes.filter((x) => !x.camera).slice(0, 8)) itens.push({ chave: `a:${a.rotulo}`, grupo: "Ações rápidas", titulo: a.rotulo, detalhe: null, href: a.href, icone: "acao", Icone: a.icone });
   } else {
+    // Pergunta sobre os números da empresa ("quanto faturei este mês?"): o Assist responde
+    const pergunta = empresaDados && entenderPergunta(termo) ? termo : null;
+    if (pergunta)
+      itens.push({ chave: "assist", grupo: "Assist", titulo: `Perguntar ao Assist: “${pergunta}”`, detalhe: "Resposta com os números da empresa", href: "#", icone: "acao", Icone: MessageCircleQuestion, assist: pergunta });
     for (const a of filtrarLista(acoes.filter((x) => !x.camera), termo, (a) => [a.rotulo, a.apelidos ?? ""]).slice(0, 5))
       itens.push({ chave: `a:${a.rotulo}`, grupo: "Ações", titulo: a.rotulo, detalhe: null, href: a.href, icone: "acao", Icone: a.icone });
     for (const t of filtrarLista(telas, termo, (t) => [t.titulo, t.grupo, t.apelidos]).slice(0, 6))
@@ -177,12 +184,19 @@ export function BuscaGeral({
         itens.push({ chave: `e:${e.id}`, grupo: "Empresas", titulo: e.nome, detalhe: formatarDocumento(e.documento), href: `/e/${e.id}`, icone: "empresa" });
     if (dados.termo === termo)
       for (const [i, d] of dados.itens.entries()) itens.push({ chave: `d:${i}:${d.href}`, grupo: d.grupo, titulo: d.titulo, detalhe: d.detalhe, href: d.href, icone: "dado" });
+    // Frase que não achou tela nem dado: oferece perguntar ao Assist
+    if (!pergunta && termo.includes(" ") && termo.length >= 8 && !buscando)
+      itens.push({ chave: "assist", grupo: "Assist", titulo: `Perguntar ao Assist: “${termo}”`, detalhe: "Dúvidas sobre como usar o portal", href: "#", icone: "acao", Icone: MessageCircleQuestion, assist: termo });
   }
   const atual = Math.min(ativo, Math.max(itens.length - 1, 0));
 
   function ir(item: Item | undefined) {
     if (!item) return;
     abrirOuFechar(false);
+    if (item.assist) {
+      window.dispatchEvent(new CustomEvent("suporte:abrir", { detail: { pergunta: item.assist } }));
+      return;
+    }
     router.push(item.href as never);
   }
 

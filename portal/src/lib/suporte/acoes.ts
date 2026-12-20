@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { exigirAdmin, exigirSessao, obterEmpresasDoUsuario } from "@/lib/auth/sessao";
+import { exigirAdmin, exigirSessao, obterContextoEmpresa, obterEmpresasDoUsuario } from "@/lib/auth/sessao";
 import { obterEscritorioPublico } from "@/lib/auth/escritorio-publico";
 import { falha, mensagemErro, sucesso, type ResultadoAcao } from "@/lib/acoes";
 import { gruposEmpresa, gruposEscritorio } from "@/components/layout/navegacao";
@@ -10,12 +10,17 @@ import base from "./base-guia.json";
 import { atalhosParaPergunta, IndiceGuia, resumo, type Atalho } from "./busca";
 import type { EntradaGuia, Publico } from "./guia";
 import { credencialSuporte, responderComIa } from "./ia";
+import { entenderPergunta } from "@/lib/assistente/intencao";
+import { responderComDados, ROTULO_ASSUNTO, type RespostaDados } from "@/lib/assistente/respostas";
 
 let indice: IndiceGuia | null = null;
 const obterIndice = () => (indice ??= new IndiceGuia(base as EntradaGuia[]));
 
 export interface RespostaSuporte {
-  modo: "ia" | "guia";
+  /** guia: trechos do guia; ia: texto do assistente de IA; dados: números da empresa calculados pelo portal */
+  modo: "ia" | "guia" | "dados";
+  /** Números da empresa (só no modo dados) */
+  dados?: RespostaDados | null;
   /** Texto escrito pelo assistente (só no modo IA) */
   resposta: string | null;
   trechos: { titulo: string; texto: string }[];
@@ -33,7 +38,7 @@ export interface RespostaSuporte {
 /** Registra a pergunta sem o texto (o texto só quando o guia não respondeu, já mascarado no banco). */
 async function registrar(
   supabase: Awaited<ReturnType<typeof exigirSessao>>["supabase"],
-  dados: { empresaId: string | null; tela: string; modo: "guia" | "ia"; achou: boolean; trechos: string[]; atalhos: number; pergunta: string },
+  dados: { empresaId: string | null; tela: string; modo: "guia" | "ia" | "dados"; achou: boolean; trechos: string[]; atalhos: number; pergunta: string },
 ): Promise<number | null> {
   try {
     const { data } = await supabase.rpc("suporte_registrar", {
@@ -101,6 +106,28 @@ export async function perguntarSuporte(pergunta: string, caminho: string): Promi
   if (texto.length < 2) return falha("Escreva a sua dúvida.");
   const tela = String(caminho ?? "").slice(0, 300);
   const { sessao, equipe, empresa, atalhos } = await atalhosDaPessoa(tela);
+
+  // Perguntas sobre os números da empresa: o portal calcula com o acesso de quem
+  // pergunta (sem IA e sem enviar nada para fora).
+  const entendida = empresa ? entenderPergunta(texto) : null;
+  if (empresa && entendida) {
+    const ctx = await obterContextoEmpresa(empresa.id);
+    const inicio = `/e/${empresa.id}`;
+    const permitido = (href: string) => atalhos.some((a) => a.href === href || (a.href !== inicio && (href.startsWith(`${a.href}/`) || href.startsWith(`${a.href}?`))));
+    const dados = await responderComDados(ctx, empresa.id, entendida, permitido);
+    const registro = await registrar(sessao.supabase, { empresaId: empresa.id, tela, modo: "dados", achou: true, trechos: [ROTULO_ASSUNTO[entendida.intencao]], atalhos: dados.atalhos.length, pergunta: texto });
+    return sucesso(undefined, {
+      modo: "dados",
+      dados,
+      resposta: null,
+      trechos: [],
+      atalhos: dados.atalhos,
+      falarComEscritorio: !dados.disponivel,
+      aviso: null,
+      registro,
+      guardada: false,
+    });
+  }
   const publicos: Publico[] = equipe ? ["todos", "cliente", "equipe"] : ["todos", "cliente"];
   const achados = obterIndice().buscar(texto, publicos, 6);
   const trechos = achados.map((a) => a.entrada);
