@@ -1,5 +1,6 @@
 "use client";
 
+import { DetalhesDaEtapa } from "./detalhes-etapa";
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronRight, X } from "lucide-react";
@@ -304,10 +305,11 @@ export function MapaCarteira({ competencia, empresas, usuarioId }: { competencia
 
       {/* Tabela (computador) */}
       <div className="hidden overflow-hidden rounded-xl border border-border bg-card md:block">
-        <div className="overflow-x-auto">
+        {/* Rola por dentro: a linha das etapas e a coluna das empresas ficam fixas */}
+        <div className="max-h-[calc(100dvh-9rem)] overflow-auto overscroll-contain" data-testid="mapa-tabela">
           <div className="min-w-[1240px]">
-            <div className={cn("grid items-end gap-2 border-b border-border bg-muted/60 py-3 pr-4 text-xs font-semibold leading-tight text-muted-foreground", COLUNAS)}>
-              <span className="sticky left-0 z-[2] flex self-stretch items-end bg-muted pl-4">Empresa</span>
+            <div className={cn("sticky top-0 z-[3] grid items-end gap-2 border-b border-border bg-muted py-3 pr-4 text-xs font-semibold leading-tight text-muted-foreground", COLUNAS)}>
+              <span className="sticky left-0 z-[4] flex self-stretch items-end bg-muted pl-4">Empresa</span>
               {colunas.map((c, j) => (
                 <div key={c.chave} className="space-y-1.5">
                   <span className="block">{c.nome}</span>
@@ -478,6 +480,7 @@ export function MapaCarteira({ competencia, empresas, usuarioId }: { competencia
                 <MarcacaoEtapa etapa={selEtapa} empresaId={selEmpresa.id} competencia={competencia} />
               </div>
 
+              <DetalhesDaEtapa empresaId={selEmpresa.id} competencia={competencia} etapa={selEtapa.chave} />
               <div className="space-y-2.5">
                 <p className="text-xs font-bold tracking-wide text-muted-foreground">AS 6 ETAPAS DESTA EMPRESA</p>
                 <div className="grid grid-cols-3 gap-2">
