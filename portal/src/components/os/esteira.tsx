@@ -264,7 +264,7 @@ export function Esteira({
   return (
     <div ref={raiz} className={cn("space-y-4", telaCheia && "overflow-auto bg-background p-4")}>
       {/* Resumo */}
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0" data-testid="os-resumo">
+      <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0" data-testid="os-resumo">
         <Resumo rotulo="Na fila" valor={lista.filter((o) => o.etapa === "fila").length} detalhe={`${formatarMinutos(cargaFila / Math.max(executores, 1))} de trabalho`} />
         <Resumo rotulo="Em execução" valor={lista.filter((o) => o.etapa === "execucao").length} detalhe={`${lista.filter((o) => o.pausada).length} pausada(s)`} tom="info" />
         <Resumo rotulo="Prontas" valor={lista.filter((o) => o.etapa === "pronta").length} detalhe="aguardando retirada" tom="sucesso" />
@@ -324,7 +324,7 @@ export function Esteira({
         <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">Arraste as caixas de uma estação para outra ou use os botões.</span>
       </div>
       {filaSetores.some((f) => f.setor) ? (
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" data-testid="fila-setores" aria-label="Fila por setor ou máquina">
+        <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" data-testid="fila-setores" aria-label="Fila por setor ou máquina">
           {filaSetores.map((f) => (
             <button
               key={f.setor || "geral"}
@@ -346,7 +346,7 @@ export function Esteira({
         </div>
       ) : null}
 
-      <div className="-mx-4 snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:overflow-visible lg:px-0">
+      <div className="-mx-3 snap-x snap-mandatory scroll-px-3 overflow-x-auto px-3 pb-2 lg:mx-0 lg:overflow-visible lg:px-0">
         <div className="w-max lg:w-full">
           {/* Placas das estações */}
           <div className={GRADE}>

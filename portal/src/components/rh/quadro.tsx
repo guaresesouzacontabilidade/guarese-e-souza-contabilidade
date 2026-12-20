@@ -138,7 +138,7 @@ export function QuadroTarefas({
   return (
     <div className="space-y-4">
       <div
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0"
+        className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0"
         data-testid="rh-resumo"
       >
         <Resumo
