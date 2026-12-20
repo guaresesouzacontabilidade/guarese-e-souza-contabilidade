@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { ShieldCheck } from "lucide-react";
+import { Lock } from "lucide-react";
 import { Logo } from "@/components/marca/logo";
 import { obterEscritorioPublico } from "@/lib/auth/escritorio-publico";
-import { NOME_SISTEMA } from "@/lib/marca/sistema";
+import { BORDAO_SISTEMA, NOME_SISTEMA } from "@/lib/marca/sistema";
+import { LinhasCrescimento } from "@/components/marca/linhas-crescimento";
 import { FormularioLogin } from "./formulario-login";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -23,61 +24,43 @@ export default async function PaginaLogin({ searchParams }: PageProps<"/login">)
   const motivo = typeof sp.motivo === "string" ? sp.motivo : typeof sp.erro === "string" ? sp.erro : null;
   const esc = await obterEscritorioPublico();
 
-  // O que se faz no portal, em três linhas objetivas (sem ícones decorativos)
-  const funcoes = [
-    ["Documentos", "Envio pelo computador ou pelo celular, com a conferência do escritório."],
-    ["Prazos e guias", "Pendências do mês, guias de impostos e vencimentos com aviso antes."],
-    ["Gestão da empresa", "Financeiro, vendas, notas fiscais e relatórios da própria empresa."],
-  ] as const;
-
   return (
-    <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--sombra-card)] md:grid-cols-[1.05fr_1fr]">
-      {/* Lado institucional: verde profundo, a marca e o que o portal faz */}
-      <section className="flex flex-col justify-between gap-8 bg-primary px-6 py-7 text-primary-foreground sm:px-10 sm:py-10">
-        <div className="flex items-center gap-3">
+    <div className="-mx-4 -mt-8 grid w-[calc(100%+2rem)] overflow-hidden bg-card sm:mx-0 sm:mt-0 sm:w-full sm:max-w-5xl sm:rounded-[1.125rem] sm:border sm:border-border md:grid-cols-[1.25fr_1fr] md:shadow-[var(--shadow-md)]">
+      {/* Lado institucional: verde profundo, a marca e as linhas de crescimento (no celular, faixa curta no alto) */}
+      <section className="relative isolate flex min-h-[15rem] flex-col items-center justify-center overflow-hidden bg-institucional px-6 pb-12 pt-10 text-institucional-texto md:min-h-[34rem] md:items-start md:justify-start md:gap-14 md:px-10 md:py-10">
+        {/* As linhas ficam na metade de baixo, longe do texto */}
+        <LinhasCrescimento className="absolute inset-x-0 bottom-0 -z-10 h-[55%] w-full text-white opacity-60 md:h-[48%] md:opacity-100" />
+        <div className="flex flex-col items-center gap-3 md:flex-row md:items-center">
           {esc.logoUrl ? (
-            <span className="rounded-lg bg-white px-3 py-2">
+            <span className="rounded-[10px] bg-white px-3 py-2">
               <Logo logoUrl={esc.logoUrl} className="h-10" />
             </span>
           ) : (
             <>
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white">
-                <Logo versao="simbolo" className="h-8" />
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-[14px] bg-white md:size-12 md:rounded-[12px]">
+                <Logo versao="simbolo" className="h-9 md:h-8" />
               </span>
-              <span className="leading-none">
+              <span className="text-center leading-none md:text-left">
                 <span className="block font-marca text-xl font-bold tracking-[0.02em]">CATARINENSE</span>
-                <span className="mt-1 block text-[11px] font-semibold tracking-[0.45em] text-primary-foreground/75">TECH</span>
+                <span className="mt-1.5 block text-[11px] font-semibold tracking-[0.5em] text-institucional-texto/75">TECH</span>
               </span>
             </>
           )}
         </div>
-        <div className="hidden space-y-6 md:block">
-          <div className="space-y-3">
-            <h1 className="text-[1.65rem] font-semibold leading-snug tracking-tight text-primary-foreground">{esc.descricao_sistema || NOME_SISTEMA}</h1>
-            <p className="max-w-md text-sm leading-relaxed text-primary-foreground/80">{esc.mensagem_login}</p>
-          </div>
-          <ol className="divide-y divide-primary-foreground/15 border-y border-primary-foreground/15">
-            {funcoes.map(([titulo, texto], n) => (
-              <li key={titulo} className="flex gap-4 py-3">
-                <span className="w-6 shrink-0 pt-0.5 text-xs font-semibold tabular-nums text-primary-foreground/60">{String(n + 1).padStart(2, "0")}</span>
-                <span>
-                  <span className="block text-sm font-semibold">{titulo}</span>
-                  <span className="block text-sm text-primary-foreground/75">{texto}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
+        <div className="mt-5 max-w-md space-y-2 text-center md:mt-0 md:text-left">
+          <h1 className="text-lg font-semibold leading-snug tracking-tight text-institucional-texto md:text-[1.75rem] md:leading-tight">{BORDAO_SISTEMA}</h1>
+          <p className="hidden text-sm leading-relaxed text-institucional-texto/75 md:block">{esc.descricao_sistema || NOME_SISTEMA}</p>
         </div>
-        <p className="hidden items-center gap-2 text-xs text-primary-foreground/70 md:flex">
-          <ShieldCheck className="size-4" aria-hidden /> Acesso protegido e dados separados por empresa.
-        </p>
       </section>
-      {/* Formulário: no celular vira a folha branca logo abaixo da marca */}
-      <section className="-mt-4 flex flex-col justify-center rounded-t-2xl bg-card px-6 py-8 sm:px-10 md:mt-0 md:rounded-none">
+      {/* Formulário: no celular é a folha branca que sobe sobre a faixa verde, com o botão ao alcance do polegar */}
+      <section className="relative -mt-6 flex flex-col justify-center rounded-t-[1.125rem] bg-card px-6 pb-8 pt-7 sm:px-10 md:mt-0 md:rounded-none md:py-12">
         <div className="mx-auto w-full max-w-sm">
-          <h2 className="mb-1 text-2xl font-semibold tracking-tight">Entrar</h2>
-          <p className="mb-6 text-sm text-muted-foreground">Use o e-mail cadastrado pelo escritório.</p>
+          <h2 className="text-[1.375rem] font-semibold tracking-tight">Entrar</h2>
+          <p className="mb-6 mt-1 text-sm text-muted-foreground">Use o e-mail cadastrado pelo escritório.</p>
           <FormularioLogin proximo={proximo} aviso={motivo ? AVISOS[motivo] ?? null : null} />
+          <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted-foreground md:justify-start">
+            <Lock className="size-3.5" aria-hidden /> Conexão protegida. Cada empresa vê só os próprios dados.
+          </p>
         </div>
       </section>
     </div>

@@ -24,7 +24,7 @@ export function CabecalhoPagina({
             <ChevronLeft className="size-3.5" /> {voltar.rotulo}
           </Link>
         ) : null}
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl premium:font-semibold premium:sm:text-[1.75rem]">{titulo}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl sig:font-semibold sig:sm:text-[1.75rem]">{titulo}</h1>
         {descricao ? <p className="text-sm text-muted-foreground">{descricao}</p> : null}
       </div>
       {acoes ? <div className="flex flex-wrap items-center gap-2">{acoes}</div> : null}
@@ -115,19 +115,19 @@ export function Indicador({
     <div
       className={cn(
         "h-full rounded-2xl border border-border bg-card p-4 shadow-[var(--sombra-card)] transition-[transform,border-color,box-shadow] duration-200",
-        href && "hover:-translate-y-0.5 hover:border-primary/40 premium:hover:translate-y-0",
+        href && "hover:-translate-y-0.5 hover:border-primary/40 sig:hover:translate-y-0",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground premium:text-[11px] premium:tracking-[0.06em]">{rotulo}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground sig:text-[11px] sig:tracking-[0.06em]">{rotulo}</p>
         {Icone ? (
-          <span className={cn("-mt-1 flex size-8 shrink-0 items-center justify-center rounded-lg premium:hidden", chips[tom])}>
+          <span className={cn("-mt-1 flex size-8 shrink-0 items-center justify-center rounded-lg sig:hidden", chips[tom])}>
             <Icone className="size-4" />
           </span>
         ) : null}
       </div>
-      <p className={cn("mt-2 font-titulo text-2xl font-bold tracking-tight numero premium:font-semibold", cores[tom])}>{valor}</p>
+      <p className={cn("mt-2 font-titulo text-2xl font-bold tracking-tight numero sig:font-semibold", cores[tom])}>{valor}</p>
       {detalhe ? <div className="mt-1 text-xs text-muted-foreground">{detalhe}</div> : null}
     </div>
   );

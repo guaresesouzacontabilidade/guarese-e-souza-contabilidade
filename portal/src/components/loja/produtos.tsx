@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useParametroNoEndereco } from "@/lib/endereco";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowDownUp, ArrowLeftRight, ClipboardCheck, PackagePlus, Pencil, Trash2 } from "lucide-react";
@@ -340,7 +341,10 @@ function SecaoConversao({
 }
 
 export function DialogoProduto({ empresaId, produto, grupos, custos = false }: { empresaId: string; produto?: ProdutoLoja; grupos: string[]; custos?: boolean }) {
-  const [aberto, setAberto] = React.useState(false);
+  // Chegou pelo "+ Novo" (endereço com ?novo=1): o formulário de produto novo já abre
+  const pedido = useParametroNoEndereco("novo");
+  const [escolha, setAberto] = React.useState<boolean | null>(null);
+  const aberto = escolha ?? (!produto && pedido);
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>

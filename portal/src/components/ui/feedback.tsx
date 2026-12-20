@@ -52,8 +52,8 @@ export function EstadoVazio({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center rounded-xl border border-dashed border-bege-forte bg-muted/40 px-6 py-10 text-center premium:border-solid premium:border-border premium:bg-card", className)}>
-      <div className="mb-3 rounded-full bg-bege p-3 text-primary premium:mb-2 premium:bg-transparent premium:p-0 premium:text-muted-foreground">
+    <div className={cn("flex flex-col items-center justify-center rounded-xl border border-dashed border-bege-forte bg-muted/40 px-6 py-10 text-center sig:border-solid sig:border-border sig:bg-card", className)}>
+      <div className="mb-3 rounded-full bg-bege p-3 text-primary sig:mb-2 sig:bg-transparent sig:p-0 sig:text-muted-foreground">
         <Icone className="size-6" />
       </div>
       <p className="font-semibold text-titulo">{titulo}</p>

@@ -1,534 +1,170 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/space-grotesk";
 /* Letra do nome "CATARINENSE" na logomarca */
 @import "@fontsource/cinzel/700.css";
 
-/* Temas escuros controlados pela classe .dark, .bronze ou .vidro (next-themes) */
-@custom-variant dark (&:where(.dark, .dark *, .bronze, .bronze *, .vidro, .vidro *));
-/* Ajustes que valem só no tema Catarinense Premium */
-@custom-variant premium (&:where(.premium, .premium *));
+/* Versão escura do Catarinense Signature (classe .dark, next-themes) */
+@custom-variant dark (&:where(.dark, .dark *));
+/* Ajustes do Catarinense Signature (a classe .signature fica sempre no <html>) */
+@custom-variant sig (&:where(.signature, .signature *));
 
 /* =============================================================================
-   Identidade visual — Catarinense Tech
-   Seis temas: "Catarinense" (o padrão), vidro líquido claro no verde e no
-   vermelho do símbolo; "Luz" (claro) e "Aurora" (escuro), com violeta e ciano como
-   cores de destaque; "Bronze" (escuro), com dourado e cobre; "Grafite"
-   (claro), grafite sobre branco; e "Vidro líquido" (escuro), com painéis
-   translúcidos sobre uma paisagem ao entardecer. Degradê nos botões principais, no menu ativo e nos
-   gráficos, títulos em Space Grotesk e verde/âmbar/vermelho para
-   indicadores. Contraste de texto de pelo menos 4,5:1 em todos os temas.
+   Identidade visual — Catarinense Signature
+   Um tema só, em versão clara e escura. Fundo neutro, superfícies brancas,
+   réguas finas no lugar de sombras, verde institucional reservado para ação,
+   seleção e destaque; vermelho só para o que é crítico e laranja para atenção.
+   Tipografia Inter com números tabulares. Escala de espaço em múltiplos de 4px.
+   Cantos: 8px nos controles, 10px nos botões, 14px nos painéis.
+   Contraste de texto de pelo menos 4,5:1 nas duas versões.
    ============================================================================= */
 :root {
-  --background: #f5f7ff;
-  --fundo-app:
-    radial-gradient(1100px 520px at 100% -10%, rgba(91, 61, 245, 0.1), transparent 60%),
-    radial-gradient(900px 480px at 0% -5%, rgba(6, 182, 212, 0.09), transparent 55%), #f5f7ff;
-  --fundo-heroi:
-    radial-gradient(640px 420px at 25% 35%, rgba(91, 61, 245, 0.2), transparent 65%),
-    radial-gradient(560px 360px at 90% 90%, rgba(6, 182, 212, 0.18), transparent 60%), #eef1ff;
-  --foreground: #1a2238;
+  --background: #f7f8fa;
+  --fundo-app: #f7f8fa;
+  --fundo-heroi: #003d2b;
+  --foreground: #161b22;
   --card: #ffffff;
-  --card-foreground: #1a2238;
-  --muted: #eef1fa;
-  --muted-foreground: #55607a;
-  --bege: #eef0ff;
-  --bege-forte: #e0e4ff;
-  --border: #e3e8f5;
-  --input: #cfd7ea;
-  --primary: #5b3df5;
-  --primary-hover: #4a2ee0;
+  --card-foreground: #161b22;
+  --muted: #f1f3f5;
+  --muted-foreground: #667085;
+  --bege: #f4f6f7;
+  --bege-forte: #e9ecef;
+  --border: #e6e9ed;
+  --input: #d0d5dd;
+  --primary: #006b4f;
+  --primary-hover: #005a42;
   --primary-foreground: #ffffff;
-  --secondary: #eeebff;
-  --secondary-hover: #e2ddff;
-  --secondary-foreground: #3b23d6;
-  --ring: #5b3df5;
-  --titulo: #0b1020;
-
-  /* Degradê da marca (botões principais, avatar) e brilho */
-  --gradiente: linear-gradient(135deg, #5b3df5 0%, #0e7490 100%);
-  --gradiente-texto: #ffffff;
-  --gradiente-marca: linear-gradient(135deg, #5b3df5 0%, #06b6d4 100%);
-  /* Fundo do selo com o símbolo branco (tela de entrada) */
-  --gradiente-selo: linear-gradient(135deg, #5b3df5 0%, #06b6d4 100%);
-  --brilho: 0 10px 24px -12px rgba(91, 61, 245, 0.55);
-  --sombra-card: 0 1px 2px rgba(16, 24, 64, 0.04), 0 12px 32px -20px rgba(40, 50, 120, 0.22);
-
-  --sidebar: #ffffff;
-  --sidebar-foreground: #2a3350;
-  --sidebar-muted: #5b6684;
-  --sidebar-ativo: #eeebff;
-  --sidebar-ativo-fundo: linear-gradient(90deg, rgba(91, 61, 245, 0.14), rgba(6, 182, 212, 0.08));
-  --sidebar-ativo-borda: rgba(91, 61, 245, 0.3);
-  --sidebar-ativo-texto: #3b23d6;
-  --sidebar-borda: #e3e8f5;
-
-  --sucesso: #15803d;
-  --sucesso-bg: #e7f7ec;
-  --sucesso-fg: #14532d;
-  --alerta: #b45309;
-  --alerta-bg: #fef3dc;
-  --alerta-fg: #78350f;
-  --perigo: #be123c;
-  --perigo-bg: #fde8ee;
-  --perigo-fg: #881337;
-  --info: #0e7490;
-  --info-bg: #e0f6fa;
-  --info-fg: #164e63;
-
-  --grafico-1: #5b3df5;
-  --grafico-2: #06b6d4;
-  --grafico-3: #16a34a;
-  --grafico-4: #e11d48;
-  --grafico-5: #f59e0b;
-  --grafico-6: #64748b;
-
-  --radius: 0.75rem;
-  /* Nome "CATARINENSE" e "TECH" na logomarca */
-  --marca-nome: #07461f;
-  --marca-acento: #8e1018;
-  color-scheme: light;
-}
-
-/* -----------------------------------------------------------------------------
-   Catarinense (o padrão): vidro líquido claro nas cores do símbolo. Painéis
-   brancos translúcidos que desfocam um fundo claro com luzes e faixas suaves
-   de verde e vermelho (public/marca/fundo-catarinense.svg), borda de luz no
-   alto, menu lateral flutuante e topo em cápsula. Verde nos botões e no menu
-   ativo, vermelho como destaque. Texto escuro sobre branco: contraste de pelo
-   menos 4,5:1 em qualquer parte do fundo. Quem pede menos transparência no
-   aparelho vê painéis brancos sólidos.
-   ----------------------------------------------------------------------------- */
-.catarinense {
-  --background: #f4f8f5;
-  --fundo-app: #f4f8f5;
-  --fundo-heroi:
-    radial-gradient(640px 420px at 20% 25%, rgba(10, 107, 50, 0.12), transparent 65%),
-    radial-gradient(560px 360px at 90% 95%, rgba(179, 18, 28, 0.08), transparent 60%), rgba(255, 255, 255, 0.35);
-  --foreground: #16201a;
-  --card: rgba(255, 255, 255, 0.62);
-  --card-foreground: #16201a;
-  --muted: rgba(12, 36, 22, 0.05);
-  --muted-foreground: #46524a;
-  --bege: rgba(12, 36, 22, 0.05);
-  --bege-forte: rgba(12, 36, 22, 0.09);
-  --border: rgba(12, 36, 22, 0.11);
-  --input: rgba(12, 36, 22, 0.2);
-  --primary: #07461f;
-  --primary-hover: #053516;
-  --primary-foreground: #ffffff;
-  --secondary: rgba(10, 107, 50, 0.08);
-  --secondary-hover: rgba(10, 107, 50, 0.14);
-  --secondary-foreground: #07461f;
-  --ring: #0a6b32;
-  --titulo: #0c2416;
-
-  --gradiente: linear-gradient(135deg, #0d7a3a 0%, #07461f 100%);
-  --gradiente-texto: #ffffff;
-  --gradiente-marca: linear-gradient(135deg, #07461f 0%, #8e1018 100%);
-  --gradiente-selo: linear-gradient(135deg, #0d7a3a 0%, #07461f 100%);
-  --brilho: 0 10px 26px -12px rgba(7, 70, 31, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  --sombra-card:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 1px 2px rgba(12, 36, 22, 0.04),
-    0 18px 40px -24px rgba(12, 36, 22, 0.3);
-
-  --sidebar: rgba(255, 255, 255, 0.58);
-  --sidebar-foreground: #1b261f;
-  --sidebar-muted: #4f5c53;
-  --sidebar-ativo: rgba(10, 107, 50, 0.1);
-  --sidebar-ativo-fundo: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(232, 243, 236, 0.85));
-  --sidebar-ativo-borda: rgba(10, 107, 50, 0.3);
-  --sidebar-ativo-texto: #07461f;
-  --sidebar-borda: rgba(12, 36, 22, 0.09);
-
-  --sucesso: #15803d;
-  --sucesso-bg: #e9f6ee;
-  --sucesso-fg: #14532d;
-  --alerta: #b45309;
-  --alerta-bg: #fdf4df;
-  --alerta-fg: #78350f;
-  --perigo: #b3121c;
-  --perigo-bg: #fdeeee;
-  --perigo-fg: #7f1d1d;
-  --info: #0e7490;
-  --info-bg: #e6f4f7;
-  --info-fg: #164e63;
-
-  --grafico-1: #0a6b32;
-  --grafico-2: #c2860a;
-  --grafico-3: #16a34a;
-  --grafico-4: #e11d48;
-  --grafico-5: #0e7490;
-  --grafico-6: #64748b;
-
-  /* Vidro: desfoque, reflexo de luz no alto e janelas por cima da tela */
-  --vidro-desfoque: 22px;
-  --vidro-reflexo: linear-gradient(160deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.2) 34%, rgba(255, 255, 255, 0) 62%);
-  --vidro-flutuante: rgba(255, 255, 255, 0.9);
-  --radius: 1rem;
-  color-scheme: light;
-}
-
-
-/* -----------------------------------------------------------------------------
-   Catarinense Premium: o tema de trabalho do escritório. Inspirado no papel
-   de um livro contábil, não em painel de aplicativo: superfícies brancas e
-   sólidas sobre o branco gelo, linhas finas no lugar de sombras, cantos
-   discretos, números tabulares alinhados e uma única cor de ação (o verde
-   profundo do símbolo). O dourado aparece só em marcas pequenas (competência,
-   carimbo de situação); o vermelho do símbolo fica para o que é crítico.
-   Sem degradês, sem vidro, sem animações de entrada. Contraste de texto de
-   pelo menos 4,5:1.
-   ----------------------------------------------------------------------------- */
-.premium {
-  --background: #f4f7f6;
-  --fundo-app: #f4f7f6;
-  --fundo-heroi: #004b35;
-  --foreground: #1c2724;
-  --card: #ffffff;
-  --card-foreground: #1c2724;
-  --muted: #eef2f0;
-  --muted-foreground: #56645f;
-  --bege: #f1f4f2;
-  --bege-forte: #e4eae7;
-  --border: #dde4e1;
-  --input: #c3cec9;
-  --primary: #004b35;
-  --primary-hover: #00382a;
-  --primary-foreground: #ffffff;
-  --secondary: #ddf5ea;
-  --secondary-hover: #c9eedc;
-  --secondary-foreground: #004b35;
-  --ring: #087f5b;
-  --titulo: #182522;
+  --secondary: #e7f4ee;
+  --secondary-hover: #d5ece1;
+  --secondary-foreground: #003d2b;
+  --ring: #138a68;
+  --titulo: #161b22;
+  /* Verde institucional profundo (área da marca, seleção forte) */
+  --institucional: #003d2b;
+  --institucional-texto: #ffffff;
 
   --gradiente: none;
   --gradiente-texto: #ffffff;
   --gradiente-marca: none;
   --gradiente-selo: none;
   --brilho: none;
-  --sombra-card: none;
+  --sombra-card: 0 1px 2px rgb(16 24 40 / 0.04);
 
   --sidebar: #ffffff;
-  --sidebar-foreground: #24302c;
-  --sidebar-muted: #66736e;
-  --sidebar-ativo: #edf6f1;
-  --sidebar-ativo-fundo: #edf6f1;
+  --sidebar-foreground: #344054;
+  --sidebar-muted: #667085;
+  --sidebar-ativo: #e7f4ee;
+  --sidebar-ativo-fundo: #e7f4ee;
   --sidebar-ativo-borda: transparent;
-  --sidebar-ativo-texto: #004b35;
-  --sidebar-borda: #e1e7e4;
+  --sidebar-ativo-texto: #003d2b;
+  --sidebar-borda: #e6e9ed;
 
-  --sucesso: #087f5b;
-  --sucesso-bg: #e3f4ec;
+  --sucesso: #0e7a5a;
+  --sucesso-bg: #e7f4ee;
   --sucesso-fg: #00513a;
-  --alerta: #9a5b00;
-  --alerta-bg: #fbf1de;
-  --alerta-fg: #6b3f00;
-  --perigo: #b3121c;
-  --perigo-bg: #fbeceb;
-  --perigo-fg: #7f1016;
+  --alerta: #b45309;
+  --alerta-bg: #fef4e6;
+  --alerta-fg: #7a3e06;
+  /* Laranja de atenção: pontos, barras e ícones (não serve para texto miúdo) */
+  --atencao: #d97706;
+  --perigo: #c93636;
+  --perigo-bg: #fdecec;
+  --perigo-fg: #8f1f1f;
   --info: #1d5f86;
-  --info-bg: #e7f0f6;
+  --info-bg: #e8f1f8;
   --info-fg: #163f59;
 
-  --grafico-1: #004b35;
-  --grafico-2: #c6a15b;
-  --grafico-3: #087f5b;
-  --grafico-4: #b3121c;
-  --grafico-5: #1d5f86;
-  --grafico-6: #8a968f;
+  --grafico-1: #006b4f;
+  --grafico-2: #7fb8a4;
+  --grafico-3: #138a68;
+  --grafico-4: #c93636;
+  --grafico-5: #d97706;
+  --grafico-6: #98a2b3;
 
-  /* Ouro discreto: marcas pequenas (texto em ouro escuro para ter contraste) */
-  --ouro: #c6a15b;
-  --ouro-texto: #7d5f22;
+  --ouro: #138a68;
+  --ouro-texto: #006b4f;
 
-  /* Cantos: 6px nos controles, 8px nos painéis (nada de cápsulas) */
-  --radius: 0.375rem;
-  --radius-2xl: 0.5rem;
-  --radius-3xl: 0.625rem;
-  --shadow-sm: none;
-  --shadow-md: 0 8px 24px -12px rgb(16 32 26 / 0.18);
-  --shadow-lg: 0 16px 40px -16px rgb(16 32 26 / 0.22);
+  --radius: 0.625rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.125rem;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-md: 0 8px 24px -12px rgb(16 24 40 / 0.16);
+  --shadow-lg: 0 16px 40px -16px rgb(16 24 40 / 0.22);
 
-  --marca-nome: #004b35;
-  --marca-acento: #b3121c;
+  /* Nome "CATARINENSE" e "TECH" na logomarca */
+  --marca-nome: #003d2b;
+  --marca-acento: #8e1018;
+  /* Vidro da barra do celular */
+  --vidro-barra: rgb(255 255 255 / 0.72);
+  --vidro-borda: rgb(255 255 255 / 0.65);
   color-scheme: light;
 }
 
 .dark {
+  --background: #0d1210;
+  --fundo-app: #0d1210;
+  --fundo-heroi: #062a1f;
+  --foreground: #e7ecea;
+  --card: #141a18;
+  --card-foreground: #e7ecea;
+  --muted: #1b2321;
+  --muted-foreground: #98a39f;
+  --bege: #18201e;
+  --bege-forte: #222b28;
+  --border: #252e2b;
+  --input: #34403c;
+  --primary: #34b582;
+  --primary-hover: #4cc794;
+  --primary-foreground: #03140e;
+  --secondary: #16302a;
+  --secondary-hover: #1c3b33;
+  --secondary-foreground: #9be3c4;
+  --ring: #4cc794;
+  --titulo: #f3f6f5;
+  --institucional: #062a1f;
+  --institucional-texto: #e7f4ee;
+
+  --sombra-card: none;
+
+  --sidebar: #111715;
+  --sidebar-foreground: #c9d2cf;
+  --sidebar-muted: #8c9894;
+  --sidebar-ativo: #17302a;
+  --sidebar-ativo-fundo: #17302a;
+  --sidebar-ativo-texto: #9be3c4;
+  --sidebar-borda: #222b28;
+
+  --sucesso: #4cc794;
+  --sucesso-bg: #12302a;
+  --sucesso-fg: #a7ebcd;
+  --alerta: #f0a23b;
+  --alerta-bg: #33250f;
+  --alerta-fg: #f8d08f;
+  --atencao: #f0a23b;
+  --perigo: #f07070;
+  --perigo-bg: #3a1717;
+  --perigo-fg: #f9b4b4;
+  --info: #6bb3e0;
+  --info-bg: #12283a;
+  --info-fg: #b5daf2;
+
+  --grafico-1: #34b582;
+  --grafico-2: #2f6f5a;
+  --grafico-3: #7fd6b0;
+  --grafico-4: #f07070;
+  --grafico-5: #f0a23b;
+  --grafico-6: #7d8a86;
+
+  --ouro: #4cc794;
+  --ouro-texto: #9be3c4;
+
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 16px 40px -16px rgb(0 0 0 / 0.6);
+
   --marca-nome: #ffffff;
   --marca-acento: #ff9d9d;
-  --background: #070a12;
-  --fundo-app:
-    radial-gradient(1100px 560px at 100% -12%, rgba(124, 92, 255, 0.22), transparent 60%),
-    radial-gradient(900px 500px at 0% -6%, rgba(34, 211, 238, 0.12), transparent 55%), #070a12;
-  --fundo-heroi:
-    radial-gradient(640px 420px at 25% 35%, rgba(124, 92, 255, 0.34), transparent 65%),
-    radial-gradient(560px 360px at 90% 90%, rgba(34, 211, 238, 0.2), transparent 60%), #0a0e1c;
-  --foreground: #e8ecf8;
-  --card: #0d1222;
-  --card-foreground: #e8ecf8;
-  --muted: #121a2e;
-  --muted-foreground: #94a3b8;
-  --bege: #141b33;
-  --bege-forte: #1c2442;
-  --border: #1f2742;
-  --input: #2a3456;
-  --primary: #a78bfa;
-  --primary-hover: #c4b5fd;
-  --primary-foreground: #0b0820;
-  --secondary: #18203a;
-  --secondary-hover: #202a4a;
-  --secondary-foreground: #ddd6fe;
-  --ring: #a78bfa;
-  --titulo: #ffffff;
-
-  --gradiente: linear-gradient(135deg, #8b5cf6 0%, #22d3ee 100%);
-  --gradiente-texto: #070a12;
-  --gradiente-marca: linear-gradient(135deg, #8b5cf6 0%, #22d3ee 100%);
-  --gradiente-selo: linear-gradient(135deg, #8b5cf6 0%, #22d3ee 100%);
-  --brilho: 0 12px 30px -12px rgba(139, 92, 246, 0.7);
-  --sombra-card: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 20px 40px -28px rgba(0, 0, 0, 0.8);
-
-  --sidebar: #0a0e1c;
-  --sidebar-foreground: #c7cee6;
-  --sidebar-muted: #8c97b5;
-  --sidebar-ativo: #18203a;
-  --sidebar-ativo-fundo: linear-gradient(90deg, rgba(124, 92, 255, 0.3), rgba(34, 211, 238, 0.1));
-  --sidebar-ativo-borda: rgba(139, 92, 246, 0.55);
-  --sidebar-ativo-texto: #ffffff;
-  --sidebar-borda: #161d33;
-
-  --sucesso: #4ade80;
-  --sucesso-bg: #0e2a1a;
-  --sucesso-fg: #bbf7d0;
-  --alerta: #fbbf24;
-  --alerta-bg: #2b230b;
-  --alerta-fg: #fde68a;
-  --perigo: #fb7185;
-  --perigo-bg: #33121c;
-  --perigo-fg: #fecdd3;
-  --info: #67e8f9;
-  --info-bg: #0b2430;
-  --info-fg: #a5f3fc;
-
-  --grafico-1: #a78bfa;
-  --grafico-2: #22d3ee;
-  --grafico-3: #4ade80;
-  --grafico-4: #fb7185;
-  --grafico-5: #fbbf24;
-  --grafico-6: #94a3b8;
-  color-scheme: dark;
-}
-
-/* Bronze: as cores da marca (marrom, dourado e cobre) modernizadas, com verde-água */
-.bronze {
-  --marca-nome: #ffffff;
-  --marca-acento: #ff9d9d;
-  --background: #0e0b09;
-  --fundo-app:
-    radial-gradient(1100px 540px at 100% -12%, rgba(224, 169, 109, 0.2), transparent 60%),
-    radial-gradient(900px 480px at 0% -6%, rgba(45, 212, 191, 0.09), transparent 55%), #0e0b09;
-  --fundo-heroi:
-    radial-gradient(640px 420px at 25% 35%, rgba(224, 169, 109, 0.3), transparent 65%),
-    radial-gradient(560px 360px at 90% 90%, rgba(45, 212, 191, 0.14), transparent 60%), #120d0a;
-  --foreground: #f5ede4;
-  --card: #17120e;
-  --card-foreground: #f5ede4;
-  --muted: #1d1712;
-  --muted-foreground: #b3a394;
-  --bege: #241b14;
-  --bege-forte: #2e231a;
-  --border: #2c2219;
-  --input: #3d2f23;
-  --primary: #f0b979;
-  --primary-hover: #f5c994;
-  --primary-foreground: #1a110b;
-  --secondary: #241b14;
-  --secondary-hover: #2e231a;
-  --secondary-foreground: #f5d9b8;
-  --ring: #f0b979;
-  --titulo: #fff6ec;
-
-  --gradiente: linear-gradient(135deg, #f0b979 0%, #c97a3d 100%);
-  --gradiente-texto: #1a110b;
-  --gradiente-marca: linear-gradient(135deg, #f5c994 0%, #c97a3d 100%);
-  --gradiente-selo: linear-gradient(135deg, #b87333 0%, #5a3420 100%);
-  --brilho: 0 12px 30px -12px rgba(224, 150, 80, 0.6);
-  --sombra-card: inset 0 1px 0 rgba(255, 240, 220, 0.04), 0 20px 40px -28px rgba(0, 0, 0, 0.85);
-
-  --sidebar: #120d0a;
-  --sidebar-foreground: #e9dccd;
-  --sidebar-muted: #a8988a;
-  --sidebar-ativo: #241b14;
-  --sidebar-ativo-fundo: linear-gradient(90deg, rgba(224, 169, 109, 0.26), rgba(45, 212, 191, 0.08));
-  --sidebar-ativo-borda: rgba(224, 169, 109, 0.5);
-  --sidebar-ativo-texto: #fff6ec;
-  --sidebar-borda: #221a13;
-
-  --sucesso: #86efac;
-  --sucesso-bg: #10261a;
-  --sucesso-fg: #bbf7d0;
-  --alerta: #fbbf24;
-  --alerta-bg: #2b220b;
-  --alerta-fg: #fde68a;
-  --perigo: #f87171;
-  --perigo-bg: #331414;
-  --perigo-fg: #fecaca;
-  --info: #5eead4;
-  --info-bg: #0b2622;
-  --info-fg: #99f6e4;
-
-  --grafico-1: #f0b979;
-  --grafico-2: #2dd4bf;
-  --grafico-3: #86efac;
-  --grafico-4: #f87171;
-  --grafico-5: #fbbf24;
-  --grafico-6: #a8988a;
-  color-scheme: dark;
-}
-
-/* Grafite: as cores da logo oficial (grafite #39312b sobre branco), tema claro */
-.grafite {
-  --background: #f6f5f3;
-  --fundo-app:
-    radial-gradient(1100px 520px at 100% -10%, rgba(57, 49, 43, 0.07), transparent 60%),
-    radial-gradient(900px 480px at 0% -5%, rgba(57, 49, 43, 0.04), transparent 55%), #f6f5f3;
-  --fundo-heroi:
-    radial-gradient(640px 420px at 25% 35%, rgba(57, 49, 43, 0.12), transparent 65%),
-    radial-gradient(560px 360px at 90% 90%, rgba(57, 49, 43, 0.08), transparent 60%), #efedea;
-  --foreground: #2b2520;
-  --card: #ffffff;
-  --card-foreground: #2b2520;
-  --muted: #f1efec;
-  --muted-foreground: #625952;
-  --bege: #f1eeea;
-  --bege-forte: #e7e3de;
-  --border: #e6e2dd;
-  --input: #d3cdc6;
-  --primary: #39312b;
-  --primary-hover: #29231f;
-  --primary-foreground: #ffffff;
-  --secondary: #efebe7;
-  --secondary-hover: #e5e0da;
-  --secondary-foreground: #39312b;
-  --ring: #39312b;
-  --titulo: #1e1a17;
-
-  --gradiente: linear-gradient(135deg, #4a413a 0%, #29231f 100%);
-  --gradiente-texto: #ffffff;
-  --gradiente-marca: linear-gradient(135deg, #39312b 0%, #39312b 100%);
-  --gradiente-selo: linear-gradient(135deg, #4a413a 0%, #29231f 100%);
-  --brilho: 0 10px 24px -12px rgba(57, 49, 43, 0.45);
-  --sombra-card: 0 1px 2px rgba(57, 49, 43, 0.05), 0 12px 32px -20px rgba(57, 49, 43, 0.24);
-
-  --sidebar: #ffffff;
-  --sidebar-foreground: #39312b;
-  --sidebar-muted: #675e57;
-  --sidebar-ativo: #efebe7;
-  --sidebar-ativo-fundo: linear-gradient(90deg, rgba(57, 49, 43, 0.11), rgba(57, 49, 43, 0.04));
-  --sidebar-ativo-borda: rgba(57, 49, 43, 0.3);
-  --sidebar-ativo-texto: #1e1a17;
-  --sidebar-borda: #e6e2dd;
-
-  --sucesso: #136c35;
-  --sucesso-bg: #e7f5ec;
-  --sucesso-fg: #14532d;
-  --alerta: #9c4507;
-  --alerta-bg: #fdf2dd;
-  --alerta-fg: #78350f;
-  --perigo: #be123c;
-  --perigo-bg: #fbe9ed;
-  --perigo-fg: #881337;
-  --info: #0b6a83;
-  --info-bg: #e3f3f6;
-  --info-fg: #164e63;
-
-  --grafico-1: #39312b;
-  --grafico-2: #9a8f86;
-  --grafico-3: #16a34a;
-  --grafico-4: #e11d48;
-  --grafico-5: #d97706;
-  --grafico-6: #c4bcb4;
-  color-scheme: light;
-}
-
-/* -----------------------------------------------------------------------------
-   Vidro líquido: painéis translúcidos que desfocam a paisagem do fundo
-   (public/marca/fundo-vidro.svg), com borda de luz no alto, cantos mais
-   redondos, menu lateral flutuante e topo em cápsula. O vidro é escuro o
-   bastante para o texto manter contraste de 4,5:1 sobre qualquer parte do
-   fundo. Quem pede menos transparência no aparelho vê painéis sólidos.
-   ----------------------------------------------------------------------------- */
-.vidro {
-  --marca-nome: #ffffff;
-  --marca-acento: #ff9d9d;
-  --background: #0b0d18;
-  --fundo-app: #0b0d18;
-  --fundo-heroi:
-    radial-gradient(640px 420px at 25% 35%, rgba(124, 92, 255, 0.3), transparent 65%),
-    radial-gradient(560px 360px at 90% 90%, rgba(242, 178, 122, 0.22), transparent 60%), #0e0f1f;
-  --foreground: #f3f5fb;
-  --card: rgba(20, 21, 36, 0.6);
-  --card-foreground: #f3f5fb;
-  --muted: rgba(255, 255, 255, 0.07);
-  --muted-foreground: #dde1ee;
-  --bege: rgba(255, 255, 255, 0.08);
-  --bege-forte: rgba(255, 255, 255, 0.14);
-  --border: rgba(255, 255, 255, 0.13);
-  --input: rgba(255, 255, 255, 0.24);
-  --primary: #c4b5fd;
-  --primary-hover: #ddd6fe;
-  --primary-foreground: #0b0820;
-  --secondary: rgba(255, 255, 255, 0.1);
-  --secondary-hover: rgba(255, 255, 255, 0.16);
-  --secondary-foreground: #eee9ff;
-  --ring: #c9bcff;
-  --titulo: #ffffff;
-
-  --gradiente: linear-gradient(135deg, #9b7bff 0%, #38d6f0 100%);
-  --gradiente-texto: #070a12;
-  --gradiente-marca: linear-gradient(135deg, #9b7bff 0%, #38d6f0 100%);
-  --gradiente-selo: linear-gradient(135deg, #8b5cf6 0%, #22d3ee 100%);
-  --brilho: 0 10px 30px -10px rgba(139, 92, 246, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  --sombra-card:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 24px 48px -26px rgba(0, 0, 0, 0.6);
-
-  --sidebar: rgba(16, 17, 30, 0.55);
-  --sidebar-foreground: #e9ecf7;
-  --sidebar-muted: #b9bfd4;
-  --sidebar-ativo: rgba(255, 255, 255, 0.1);
-  --sidebar-ativo-fundo: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1));
-  --sidebar-ativo-borda: rgba(255, 255, 255, 0.34);
-  --sidebar-ativo-texto: #ffffff;
-  --sidebar-borda: rgba(255, 255, 255, 0.12);
-
-  --sucesso: #5ee39a;
-  --sucesso-bg: rgba(34, 197, 94, 0.18);
-  --sucesso-fg: #c8f9da;
-  --alerta: #fcc54b;
-  --alerta-bg: rgba(245, 158, 11, 0.2);
-  --alerta-fg: #fde9b0;
-  --perigo: #ffa0ae;
-  --perigo-bg: rgba(244, 63, 94, 0.2);
-  --perigo-fg: #ffd3da;
-  --info: #7deaf9;
-  --info-bg: rgba(34, 211, 238, 0.16);
-  --info-fg: #c3f6fd;
-
-  --grafico-1: #c4b5fd;
-  --grafico-2: #38d6f0;
-  --grafico-3: #5ee39a;
-  --grafico-4: #ffa0ae;
-  --grafico-5: #fcc54b;
-  --grafico-6: #b9bfd4;
-
-  /* Quanto o vidro desfoca o que está atrás (menos no celular, para ficar leve) */
-  --vidro-desfoque: 22px;
-  /* Reflexo de luz no alto de cada painel */
-  --vidro-reflexo: linear-gradient(160deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.025) 34%, rgba(255, 255, 255, 0) 60%);
-  --vidro-flutuante: rgba(22, 23, 40, 0.82);
-  --radius: 1rem;
+  --vidro-barra: rgb(20 26 24 / 0.72);
+  --vidro-borda: rgb(255 255 255 / 0.08);
   color-scheme: dark;
 }
 
@@ -570,8 +206,11 @@
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
   --color-info-fg: var(--info-fg);
+  --color-atencao: var(--atencao);
+  --color-institucional: var(--institucional);
+  --color-institucional-texto: var(--institucional-texto);
   --font-sans: "Inter Variable", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-  --font-titulo: "Space Grotesk Variable", "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-titulo: "Inter Variable", "Segoe UI", system-ui, sans-serif;
   --font-marca: "Cinzel", Georgia, "Times New Roman", serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -719,111 +358,99 @@
 }
 
 /* -----------------------------------------------------------------------------
-   Vidro líquido: superfícies
+   Marca em movimento: abertura depois da entrada, sinal de carregamento e as
+   linhas de crescimento da tela de entrada. Curto (até 1,2 s), uma vez só, e
+   parado para quem desliga as animações no aparelho.
    ----------------------------------------------------------------------------- */
-/* A paisagem fica parada atrás de tudo (sem "background-attachment: fixed", que falha no iPhone) */
-:is(.vidro, .catarinense) body {
-  background: var(--background);
-}
-:is(.vidro, .catarinense) body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  /* Véu escuro por cima da paisagem: texto solto (fora dos painéis) continua legível no pôr do sol */
-  background:
-    linear-gradient(180deg, rgba(8, 9, 20, 0.36) 0%, rgba(8, 9, 20, 0.46) 40%, rgba(8, 9, 20, 0.56) 52%, rgba(8, 9, 20, 0.6) 60%, rgba(8, 9, 20, 0.6) 85%, rgba(8, 9, 20, 0.62) 100%),
-    url("/marca/fundo-vidro.svg") center / cover no-repeat,
-    #0b0d18;
-}
-/* Catarinense: fundo claro com as luzes e as faixas suaves do símbolo (sem véu escuro) */
-.catarinense body::before {
-  background:
-    url("/marca/fundo-catarinense.svg") center / cover no-repeat,
-    #f4f8f5;
-}
-/* Painéis, cartões, menus e diálogos viram vidro: desfocam o fundo e ganham o reflexo no alto */
-:is(.vidro, .catarinense) :is(.bg-card, .bg-sidebar, .vidro-painel) {
-  -webkit-backdrop-filter: blur(var(--vidro-desfoque)) saturate(170%);
-  backdrop-filter: blur(var(--vidro-desfoque)) saturate(170%);
-  background-image: var(--vidro-reflexo);
-}
-/* Dentro de um painel de vidro não precisa desfocar de novo (fica mais leve) */
-:is(.vidro, .catarinense) :is(.bg-card, .bg-sidebar, .vidro-painel) .bg-card {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background-image: none;
-}
-/* Janelas por cima da tela (menus, diálogos, avisos): vidro mais encorpado, para ler sem esforço */
-:is(.vidro, .catarinense) :is([role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"]) {
-  background-color: var(--vidro-flutuante);
-}
-.vidro option {
-  background-color: #161827;
-  color: #f3f5fb;
-}
-/* Menu lateral flutuante e topo em cápsula */
-@media (min-width: 1024px) {
-  :is(.vidro, .catarinense) .casca-menu {
-    top: 0.75rem;
-    bottom: 0.75rem;
-    left: 0.75rem;
-    width: calc(18rem - 1.5rem);
-    overflow: hidden;
-    border: 1px solid var(--sidebar-borda);
-    border-radius: 1.75rem;
-    box-shadow: var(--sombra-card);
+@keyframes tracar {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
-:is(.vidro, .catarinense) .casca-topo {
-  top: 0.75rem;
-  margin: 0.75rem 0.75rem 0;
-  border: 1px solid var(--border);
-  border-radius: 1.25rem;
-  background-color: var(--card);
-  background-image: var(--vidro-reflexo);
-  box-shadow: var(--sombra-card);
-  -webkit-backdrop-filter: blur(var(--vidro-desfoque)) saturate(170%);
-  backdrop-filter: blur(var(--vidro-desfoque)) saturate(170%);
-}
-:is(.vidro, .catarinense) .casca-rodape {
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: calc(0.75rem + env(safe-area-inset-bottom));
-  border: 1px solid var(--border);
-  border-radius: 1.5rem;
-  background-color: var(--vidro-flutuante);
-  box-shadow: var(--sombra-card);
-}
-@media (max-width: 640px) {
-  :is(.vidro, .catarinense) {
-    --vidro-desfoque: 14px;
+@keyframes correr-contorno {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: -1;
   }
 }
-/* Menos transparência pedida no aparelho: painéis sólidos, sem desfoque */
-@media (prefers-reduced-transparency: reduce) {
-  .catarinense {
-    --card: #ffffff;
-    --sidebar: #ffffff;
-    --vidro-flutuante: #ffffff;
-    --muted: #eef2ee;
-    --secondary: #e6f0e9;
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
-  .vidro {
-    --card: #171a2b;
-    --sidebar: #131524;
-    --vidro-flutuante: #171a2b;
-    --muted: #20243a;
-    --secondary: #20243a;
+  to {
+    opacity: 1;
+    transform: none;
   }
-  :is(.vidro, .catarinense) :is(.bg-card, .bg-sidebar, .vidro-painel, .casca-topo) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+}
+.simbolo-tracado path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tracar 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.simbolo-tracado path + path {
+  animation-delay: 0.18s;
+}
+.simbolo-tracado[data-modo="carregando"] path {
+  stroke-dasharray: 0.28 0.72;
+  animation: correr-contorno 1.6s linear infinite;
+}
+.abertura-simbolo {
+  opacity: 0;
+  animation: surgir 0.35s ease-out 0.75s forwards;
+}
+.abertura-nome {
+  opacity: 0;
+  animation: surgir 0.35s ease-out 0.95s forwards;
+}
+.linha-crescimento {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tracar 1.8s cubic-bezier(0.33, 0, 0.2, 1) 0.2s forwards;
+}
+.ponto-crescimento {
+  opacity: 0;
+  animation: surgir 0.3s ease-out 1.9s forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .simbolo-tracado path,
+  .linha-crescimento {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .simbolo-tracado[data-modo="carregando"] path {
+    stroke-dasharray: none;
+  }
+  .abertura-simbolo,
+  .abertura-nome,
+  .ponto-crescimento {
+    opacity: 1;
+    animation: none;
   }
 }
 
-
+@keyframes folha-sobe {
+  from {
+    transform: translateY(100%);
+  }
+}
+.folha-sobe {
+  animation: folha-sobe 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes painel-entra {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+.painel-entra {
+  animation: painel-entra 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 
 /* Valores em dinheiro escondidos (botão "Ocultar valores"): uma tarja no lugar do número */
 [data-ocultar-valores] .valor-sensivel {
@@ -837,73 +464,73 @@
 }
 
 /* -----------------------------------------------------------------------------
-   Catarinense Premium: tipografia e comportamento
+   Catarinense Signature: tipografia e comportamento
    ----------------------------------------------------------------------------- */
-.premium body {
+.signature body {
   background: var(--background);
   font-variant-numeric: tabular-nums;
   text-rendering: optimizeLegibility;
 }
 /* Títulos na mesma família do texto (Inter), com peso e espaçamento justos */
-.premium :is(h1, h2, h3, .font-titulo) {
+.signature :is(h1, h2, h3, .font-titulo) {
   font-family: var(--font-sans);
   letter-spacing: -0.018em;
 }
-.premium h1 {
+.signature h1 {
   font-weight: 600;
 }
 /* Sem entradas em cascata, cartões que sobem, barras que crescem ou medidores que enchem */
-.premium :is(.cascata > *, .animar-entrada, .barra-cresce, .medidor-enche, .flutuar, .respirar) {
+.signature :is(.cascata > *, .animar-entrada, .barra-cresce, .medidor-enche, .flutuar, .respirar) {
   animation: none;
 }
-.premium .bloco-sobe:hover {
+.signature .bloco-sobe:hover {
   transform: none;
   box-shadow: none;
 }
 /* Fileira de indicadores (só indicadores no mesmo grid): vira uma faixa única
    com réguas finas entre os números, em vez de vários cartões soltos */
-.premium .grid:has(> [data-indicador]):not(:has(> :not([data-indicador]))) {
+.signature .grid:has(> [data-indicador]):not(:has(> :not([data-indicador]))) {
   gap: 0;
   overflow: hidden;
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
   border-radius: var(--radius-2xl);
 }
-.premium .grid:has(> [data-indicador]):not(:has(> :not([data-indicador]))) > [data-indicador] {
+.signature .grid:has(> [data-indicador]):not(:has(> :not([data-indicador]))) > [data-indicador] {
   border-radius: 0;
 }
-.premium .grid:has(> [data-indicador]):not(:has(> :not([data-indicador]))) > [data-indicador] > div {
+.signature .grid:has(> [data-indicador]):not(:has(> :not([data-indicador]))) > [data-indicador] > div {
   border: 0;
   border-radius: 0;
   box-shadow: inset -1px -1px 0 var(--border);
 }
-.premium .grid:has(> [data-indicador]):not(:has(> :not([data-indicador]))) > a[data-indicador]:hover > div {
+.signature .grid:has(> [data-indicador]):not(:has(> :not([data-indicador]))) > a[data-indicador]:hover > div {
   background-color: var(--muted);
 }
 
 /* Índice de relatórios: um quadro único com réguas, em vez de um cartão por relatório */
-.premium .indice-relatorios {
+.signature .indice-relatorios {
   gap: 0;
   overflow: hidden;
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
   border-radius: var(--radius-2xl);
 }
-.premium .indice-relatorios > li > :is(a, div) {
+.signature .indice-relatorios > li > :is(a, div) {
   border: 0;
   border-radius: 0;
   box-shadow: inset -1px -1px 0 var(--border);
 }
-.premium .indice-relatorios > li > a:hover {
+.signature .indice-relatorios > li > a:hover {
   background-color: var(--muted);
 }
 
 /* Janelas e menus por cima da tela: a única sombra do tema, para separar do fundo */
-.premium :is([role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"]) {
+.signature :is([role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"]) {
   box-shadow: var(--shadow-lg);
 }
 /* Seleção de texto no verde claro da marca */
-.premium ::selection {
+.signature ::selection {
   background: #c9eedc;
   color: #00382a;
 }
@@ -1033,53 +660,53 @@
   text-transform: uppercase;
   transform: rotate(-6deg);
 }
-/* Catarinense Premium: a esteira vira um quadro de colunas, sem borracha,
+/* Catarinense Signature: a esteira vira um quadro de colunas, sem borracha,
    roletes, papelão ou carimbos tortos (o funcionamento é o mesmo) */
-.premium .esteira-faixa {
+.signature .esteira-faixa {
   background: var(--muted);
   box-shadow: none;
   border-radius: var(--radius-2xl);
   animation: none;
 }
-.premium .esteira-divisa {
+.signature .esteira-divisa {
   border-left: 1px solid var(--border);
 }
-.premium :is(.esteira-roletes, .esteira-pes) {
+.signature :is(.esteira-roletes, .esteira-pes) {
   display: none;
 }
-.premium .placa-estacao {
+.signature .placa-estacao {
   border-top: 2px solid var(--primary);
   border-image-source: none;
   border-image-width: 1;
   box-shadow: none;
 }
-.premium .luz-estacao[data-cor] {
+.signature .luz-estacao[data-cor] {
   box-shadow: none;
   animation: none;
 }
-.premium .caixa-os {
+.signature .caixa-os {
   padding: 0;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-2xl);
   box-shadow: none;
 }
-.premium .caixa-os::before {
+.signature .caixa-os::before {
   display: none;
 }
-.premium .caixa-os:hover {
+.signature .caixa-os:hover {
   border-color: var(--input);
 }
-.premium .caixa-os[data-entregue="true"] {
+.signature .caixa-os[data-entregue="true"] {
   filter: none;
   opacity: 0.7;
 }
-.premium .etiqueta-os {
+.signature .etiqueta-os {
   background: transparent;
   color: inherit;
   box-shadow: none;
 }
-.premium .carimbo-os {
+.signature .carimbo-os {
   transform: none;
   border-width: 1px;
   font-weight: 700;
@@ -1115,8 +742,5 @@
   }
   body {
     background: #ffffff;
-  }
-  :is(.vidro, .catarinense) body::before {
-    display: none;
   }
 }

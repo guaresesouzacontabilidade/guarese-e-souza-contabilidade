@@ -51,6 +51,66 @@ export function DialogContent({
   );
 }
 
+/**
+ * Folha que sobe do pé da tela (celular): ações rápidas e detalhes curtos.
+ * Fecha tocando fora, com Esc ou arrastando a alça para baixo.
+ */
+export function Folha({
+  aberto,
+  aoMudar,
+  titulo,
+  children,
+  className,
+}: {
+  aberto: boolean;
+  aoMudar: (v: boolean) => void;
+  titulo: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const [puxada, setPuxada] = React.useState(0);
+  const inicio = React.useRef<number | null>(null);
+  return (
+    <D.Root open={aberto} onOpenChange={aoMudar}>
+      <D.Portal>
+        <D.Overlay className="fixed inset-0 z-50 bg-black/40" />
+        <D.Content
+          className={cn(
+            "folha-sobe fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-[1.25rem] border border-b-0 border-border bg-card pb-[calc(env(safe-area-inset-bottom)+0.75rem)] shadow-[var(--shadow-lg)] focus:outline-none",
+            className,
+          )}
+          style={puxada ? { transform: `translateY(${puxada}px)`, transition: "none" } : undefined}
+        >
+          <div
+            className="flex cursor-grab touch-none justify-center pb-1 pt-2.5"
+            onPointerDown={(e) => {
+              inicio.current = e.clientY;
+              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              if (inicio.current !== null) setPuxada(Math.max(0, e.clientY - inicio.current));
+            }}
+            onPointerUp={() => {
+              if (puxada > 80) aoMudar(false);
+              inicio.current = null;
+              setPuxada(0);
+            }}
+            onPointerCancel={() => {
+              inicio.current = null;
+              setPuxada(0);
+            }}
+          >
+            <span className="h-1 w-10 rounded-full bg-border" aria-hidden />
+          </div>
+          <D.Title className="px-5 pb-2 pt-1 text-[15px] font-semibold text-titulo">{titulo}</D.Title>
+          <D.Description className="sr-only">{titulo}</D.Description>
+          {children}
+        </D.Content>
+      </D.Portal>
+    </D.Root>
+  );
+}
+
 /** Painel lateral (gaveta), usado no menu móvel e em detalhes. */
 export function Gaveta({
   aberto,

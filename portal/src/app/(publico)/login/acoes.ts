@@ -7,6 +7,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { falha, falhaValidacao, type ResultadoAcao } from "@/lib/acoes";
 import { dadosRequisicao, destinoSeguro } from "@/lib/requisicao";
 import { COOKIE_PRESENCA, PRESENCA_SEGUNDOS } from "@/lib/auth/presenca";
+import { COOKIE_ABERTURA } from "@/lib/marca/abertura";
 import { chaveLimite, consumirLimite, limiteEstourado, zerarLimite } from "@/lib/seguranca/limite";
 
 const LIMITE_POR_EMAIL = 10;
@@ -48,7 +49,10 @@ export async function entrar(_anterior: ResultadoAcao, formData: FormData): Prom
   await zerarLimite(porEmail);
 
   // Sinal de "portal aberto" (renovado depois pela própria aba)
-  (await cookies()).set(COOKIE_PRESENCA, "1", { maxAge: PRESENCA_SEGUNDOS, path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+  const jar = await cookies();
+  jar.set(COOKIE_PRESENCA, "1", { maxAge: PRESENCA_SEGUNDOS, path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+  // Abertura com a marca na primeira tela depois de entrar (a própria tela apaga o aviso)
+  jar.set(COOKIE_ABERTURA, "1", { maxAge: 600, path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production" });
   const destino = destinoSeguro(dados.data.proximo);
   const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   const manter = dados.data.manter === "1";

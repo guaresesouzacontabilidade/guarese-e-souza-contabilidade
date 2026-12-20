@@ -46,7 +46,20 @@ function salvarPosicao(p: Posicao | null) {
  * de IA ligado pelo escritório, a resposta vem escrita pela IA. A conversa fica
  * só nesta aba do navegador.
  */
-export function BotaoSuporte({ equipe, empresaId, podeSolicitar, comBarraInferior }: { equipe: boolean; empresaId: string | null; podeSolicitar: boolean; comBarraInferior: boolean }) {
+export function BotaoSuporte({
+  equipe,
+  empresaId,
+  podeSolicitar,
+  comBarraInferior,
+  semBotao = false,
+}: {
+  equipe: boolean;
+  empresaId: string | null;
+  podeSolicitar: boolean;
+  comBarraInferior: boolean;
+  /** Abre só pelo topo ("Assist"): sem o botão flutuante e com a janela presa ao topo. */
+  semBotao?: boolean;
+}) {
   const caminho = usePathname();
   const [aberto, setAberto] = React.useState(false);
   const [mensagens, setMensagens] = React.useState<Mensagem[]>([]);
@@ -64,7 +77,7 @@ export function BotaoSuporte({ equipe, empresaId, podeSolicitar, comBarraInferio
   // Até quando ignorar o clique do navegador (já tratado ao soltar o dedo, ou que vem logo depois de um arraste)
   const ignorarCliqueAte = React.useRef(0);
 
-  const baixoMinimo = React.useCallback(() => (comBarraInferior && window.innerWidth < 1024 ? 88 : MARGEM), [comBarraInferior]);
+  const baixoMinimo = React.useCallback(() => (comBarraInferior && window.innerWidth < 1024 ? 100 : MARGEM), [comBarraInferior]);
   const limitar = React.useCallback(
     (p: Posicao): Posicao => {
       const altura = botao.current?.offsetHeight ?? 48;
@@ -136,7 +149,7 @@ export function BotaoSuporte({ equipe, empresaId, podeSolicitar, comBarraInferio
     setArraste(null);
     mudarPosicao({ lado: r.left + r.width / 2 < window.innerWidth / 2 ? "esquerda" : "direita", baixo: window.innerHeight - r.bottom });
   }
-  const ladoAtual = posicao?.lado ?? "direita";
+  const ladoAtual = semBotao ? "direita" : (posicao?.lado ?? "direita");
 
   // Com o botão fora do lugar padrão, a janela abre colada nele (em cima ou embaixo, onde couber) para não cobri-lo
   const [ancora, setAncora] = React.useState<React.CSSProperties | undefined>(undefined);
@@ -241,9 +254,10 @@ export function BotaoSuporte({ equipe, empresaId, podeSolicitar, comBarraInferio
         aria-label={aberto ? "Fechar o suporte" : "Abrir o suporte 24h"}
         title="Clique para abrir a ajuda. Segure e arraste para mudar o botão de lugar."
         className={cn(
-          "fixed z-40 h-12 touch-none select-none rounded-full px-4 shadow-lg premium:h-10 premium:rounded-lg premium:px-3 premium:shadow-md premium:lg:hidden",
+          "fixed z-40 h-12 touch-none select-none rounded-full px-4 shadow-lg sig:h-10 sig:rounded-lg sig:px-3 sig:shadow-md sig:lg:hidden",
+          semBotao && "hidden",
           arraste ? "cursor-grabbing transition-none" : "",
-          posicao || arraste ? "" : cn("right-4 lg:bottom-6", comBarraInferior ? "bottom-[5.5rem]" : "bottom-5"),
+          posicao || arraste ? "" : cn("right-4 lg:bottom-6", comBarraInferior ? "bottom-[calc(env(safe-area-inset-bottom)+6.25rem)]" : "bottom-5"),
         )}
         style={
           arraste
@@ -268,15 +282,19 @@ export function BotaoSuporte({ equipe, empresaId, podeSolicitar, comBarraInferio
           className={cn(
             "fixed inset-x-0 z-40 flex flex-col overflow-hidden border border-border bg-card shadow-2xl sm:inset-x-auto sm:w-[24rem] sm:rounded-2xl lg:bottom-[5.25rem]",
             ladoAtual === "esquerda" ? "sm:left-4" : "sm:right-4",
-            comBarraInferior ? "bottom-[9rem] top-16 rounded-t-2xl sm:top-auto sm:max-h-[70dvh]" : "bottom-[4.5rem] top-16 rounded-t-2xl sm:top-auto sm:max-h-[70dvh]",
+            semBotao
+              ? "bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] top-16 rounded-t-2xl sm:bottom-auto sm:top-[4.25rem] sm:max-h-[min(72dvh,40rem)] lg:bottom-auto"
+              : comBarraInferior
+                ? "bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] top-16 rounded-t-2xl sm:top-auto sm:max-h-[70dvh]"
+                : "bottom-[4.5rem] top-16 rounded-t-2xl sm:top-auto sm:max-h-[70dvh]",
           )}
-          style={ancora}
+          style={semBotao ? undefined : ancora}
           data-testid="painel-suporte"
         >
           <header className="flex items-start justify-between gap-2 border-b border-border px-4 py-3">
             <div>
-              <p className="font-semibold">Suporte 24h</p>
-              <p className="text-xs text-muted-foreground">Dúvidas sobre como usar o portal, a qualquer hora.</p>
+              <p className="font-semibold">Catarinense Assist</p>
+              <p className="text-xs text-muted-foreground">Suporte 24h: dúvidas sobre como usar o portal, a qualquer hora.</p>
             </div>
             <div className="flex items-center gap-1">
               {info ? (

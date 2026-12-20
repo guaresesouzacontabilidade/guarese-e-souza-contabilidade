@@ -110,6 +110,10 @@ export interface GrupoMenu {
   rotulo: string;
   icone: LucideIcon;
   itens: ItemMenu[];
+  /** Seção do menu lateral onde o grupo aparece (título pequeno em maiúsculas). */
+  secao?: string;
+  /** Os itens aparecem soltos sob o título da seção, sem um grupo que abre e fecha. */
+  plano?: boolean;
 }
 
 /**
@@ -123,28 +127,34 @@ export function gruposEscritorio(admin: boolean, honorarios = false): GrupoMenu[
       id: "visao",
       rotulo: "Visão geral",
       icone: LayoutDashboard,
+      secao: "Visão geral",
+      plano: true,
       itens: [
-        { rotulo: "Visão geral", href: "/escritorio", icone: LayoutDashboard, exato: true },
+        { rotulo: "Início", href: "/escritorio", icone: LayoutDashboard, exato: true },
         { rotulo: "Mapa da carteira", href: "/escritorio/mapa", icone: LayoutGrid },
       ],
     },
-    { id: "empresas", rotulo: "Empresas", icone: Building2, itens: [{ rotulo: "Empresas", href: "/escritorio/empresas", icone: Building2 }] },
+    { id: "empresas", rotulo: "Empresas", icone: Building2, secao: "Visão geral", itens: [{ rotulo: "Empresas", href: "/escritorio/empresas", icone: Building2 }] },
     {
       id: "atendimento",
       rotulo: "Atendimento",
       icone: Inbox,
+      secao: "Atendimento",
+      plano: true,
       itens: [
         { rotulo: "Documentos recebidos", href: "/escritorio/documentos", icone: FileInput },
         { rotulo: "Pendências", href: "/escritorio/pendencias", icone: ListChecks },
-        { rotulo: "Solicitações", href: "/escritorio/solicitacoes", icone: ClipboardList },
         { rotulo: "Mensagens", href: "/escritorio/mensagens", icone: MessagesSquare },
+        { rotulo: "Solicitações", href: "/escritorio/solicitacoes", icone: ClipboardList },
         { rotulo: "Dúvidas do suporte", href: "/escritorio/suporte", icone: LifeBuoy },
       ],
     },
     {
       id: "prazos",
-      rotulo: "Prazos",
+      rotulo: "Operações",
       icone: CalendarClock,
+      secao: "Operações",
+      plano: true,
       itens: [
         { rotulo: "Obrigações e prazos", href: "/escritorio/obrigacoes", icone: CalendarClock },
         { rotulo: "Vencimentos", href: "/escritorio/vencimentos", icone: CalendarX2 },
@@ -155,6 +165,7 @@ export function gruposEscritorio(admin: boolean, honorarios = false): GrupoMenu[
       id: "notas",
       rotulo: "Notas fiscais",
       icone: ReceiptText,
+      secao: "Inteligência fiscal",
       itens: [
         { rotulo: "Notas automáticas", href: "/escritorio/notas-automaticas", icone: CloudDownload },
         { rotulo: "Notas de serviço emitidas", href: "/escritorio/notas-servico", icone: ReceiptText },
@@ -164,8 +175,10 @@ export function gruposEscritorio(admin: boolean, honorarios = false): GrupoMenu[
     },
     {
       id: "fiscal",
-      rotulo: "Fiscal",
+      rotulo: "Inteligência fiscal",
       icone: Landmark,
+      secao: "Inteligência fiscal",
+      plano: true,
       itens: [
         { rotulo: "Apuração do ICMS", href: "/escritorio/icms", icone: Landmark },
         { rotulo: "Auditor fiscal", href: "/escritorio/auditor-fiscal", icone: ScanSearch },
@@ -177,8 +190,10 @@ export function gruposEscritorio(admin: boolean, honorarios = false): GrupoMenu[
       id: "financeiro",
       rotulo: "Financeiro",
       icone: Wallet,
+      secao: "Financeiro",
+      plano: true,
       itens: [
-        { rotulo: "Financeiro da carteira", href: "/escritorio/financeiro", icone: Wallet },
+        { rotulo: "Visão financeira", href: "/escritorio/financeiro", icone: Wallet },
         { rotulo: "Recibos de honorários", href: "/escritorio/recibos", icone: Receipt },
         { rotulo: "Conciliação", href: "/escritorio/conciliacao", icone: GitCompareArrows },
         { rotulo: "Relatórios", href: "/escritorio/relatorios", icone: FileBarChart },
@@ -190,6 +205,7 @@ export function gruposEscritorio(admin: boolean, honorarios = false): GrupoMenu[
             id: "honorarios",
             rotulo: "Honorários",
             icone: HandCoins,
+            secao: "Financeiro",
             itens: [
               { rotulo: "Painel dos honorários", href: "/escritorio/honorarios", icone: HandCoins, exato: true },
               { rotulo: "Cobranças", href: "/escritorio/honorarios/cobrancas", icone: Banknote },
@@ -204,8 +220,10 @@ export function gruposEscritorio(admin: boolean, honorarios = false): GrupoMenu[
       : []),
     {
       id: "escritorio",
-      rotulo: "Escritório",
+      rotulo: "Administração",
       icone: Users,
+      secao: "Administração",
+      plano: true,
       itens: [
         { rotulo: "Equipe e permissões", href: "/escritorio/equipe", icone: Users },
         ...(admin
@@ -234,6 +252,7 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
   const veterinaria: ItemMenu[] = [];
   const fisioterapia: ItemMenu[] = [];
   const loja: ItemMenu[] = [];
+  const estoque: ItemMenu[] = [];
   const servicosOs: ItemMenu[] = [];
   const notas: ItemMenu[] = [];
   const documentos: ItemMenu[] = [];
@@ -297,14 +316,14 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
     }
     if (p.has("gestao.gerenciar")) configuracoes.push({ rotulo: "Configurações do escritório", href: `${base}/advocacia/configuracoes`, icone: Scale });
   } else if (empresa.loja && p.has("gestao.vender")) {
-    loja.push({ rotulo: "Loja", href: `${base}/loja`, icone: Store, exato: true });
+    loja.push({ rotulo: "Painel de vendas", href: `${base}/loja`, icone: Store, exato: true });
     loja.push({ rotulo: "Vender", href: `${base}/loja/vender`, icone: ShoppingCart });
     loja.push({ rotulo: "Caixa do dia", href: `${base}/loja/caixa`, icone: Banknote });
-    loja.push({ rotulo: "Produtos e estoque", href: `${base}/loja/produtos`, icone: Boxes });
     loja.push({ rotulo: "Vendas e orçamentos", href: `${base}/loja/vendas`, icone: ReceiptText });
     loja.push({ rotulo: "Clientes", href: `${base}/loja/clientes`, icone: Contact });
-    if (p.has("gestao.gerenciar")) loja.push({ rotulo: "Fornecedores", href: `${base}/loja/fornecedores`, icone: Truck });
-    if (p.has("compras.gerenciar")) loja.push({ rotulo: "Pedidos de compra", href: `${base}/loja/compras`, icone: ClipboardList });
+    estoque.push({ rotulo: "Produtos e estoque", href: `${base}/loja/produtos`, icone: Boxes });
+    if (p.has("gestao.gerenciar")) estoque.push({ rotulo: "Fornecedores", href: `${base}/loja/fornecedores`, icone: Truck });
+    if (p.has("compras.gerenciar")) estoque.push({ rotulo: "Pedidos de compra", href: `${base}/loja/compras`, icone: ClipboardList });
     if (p.has("gestao.gerenciar")) loja.push({ rotulo: "Vendedores", href: `${base}/loja/vendedores`, icone: UserRound });
     loja.push({ rotulo: p.has("gestao.gerenciar") ? "Comissões" : "Minhas comissões", href: `${base}/loja/comissoes`, icone: HandCoins });
   } else if (equipe && p.has("gestao.gerenciar")) {
@@ -381,21 +400,26 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
   configuracoes.unshift({ rotulo: "Configurações", href: `${base}/configuracoes`, icone: Settings });
   if (equipe) configuracoes.push({ rotulo: "Cadastro da empresa", href: `/escritorio/empresas/${empresa.id}`, icone: Building2 });
 
+  // Seções do menu lateral: a gestão do dia a dia, a contabilidade com o escritório e as pessoas
+  const G = "Gestão";
+  const C = "Contabilidade";
+  const P = "Pessoas e atendimento";
   const grupos: GrupoMenu[] = [
     { id: "inicio", rotulo: "Início", icone: Home, itens: [{ rotulo: "Início", href: base, icone: Home, exato: true }] },
-    { id: "hotel", rotulo: "Hotel", icone: BedDouble, itens: hospedagem },
-    { id: "veterinaria", rotulo: "Clínica", icone: PawPrint, itens: veterinaria },
-    { id: "fisioterapia", rotulo: "Clínica", icone: Activity, itens: fisioterapia },
-    { id: "advocacia", rotulo: "Advocacia", icone: Scale, itens: advocacia },
-    { id: "loja", rotulo: hotel ? "Restaurante e bar" : clinica ? "Pet shop e farmácia" : "Loja", icone: hotel ? UtensilsCrossed : Store, itens: loja },
-    { id: "os", rotulo: "Ordens de serviço", icone: SquareKanban, itens: servicosOs },
-    { id: "notas", rotulo: transporte ? "Notas e transporte" : "Notas", icone: transporte ? Truck : ReceiptText, itens: notas },
-    { id: "documentos", rotulo: "Documentos", icone: FolderOpen, itens: documentos },
-    { id: "pagamentos", rotulo: "Pagamentos e prazos", icone: CalendarDays, itens: pagamentos },
-    { id: "financeiro", rotulo: "Financeiro", icone: Wallet, itens: financeiro },
-    { id: "impostos", rotulo: "Impostos e relatórios", icone: Calculator, itens: impostos },
-    { id: "equipe", rotulo: "Gestão de RH", icone: Users, itens: equipeEmpresa },
-    { id: "falar", rotulo: "Falar com o escritório", icone: MessagesSquare, itens: falar },
+    { id: "financeiro", rotulo: "Financeiro", icone: Wallet, secao: G, itens: financeiro },
+    { id: "hotel", rotulo: "Hotel", icone: BedDouble, secao: G, itens: hospedagem },
+    { id: "veterinaria", rotulo: "Clínica", icone: PawPrint, secao: G, itens: veterinaria },
+    { id: "fisioterapia", rotulo: "Clínica", icone: Activity, secao: G, itens: fisioterapia },
+    { id: "advocacia", rotulo: "Advocacia", icone: Scale, secao: G, itens: advocacia },
+    { id: "loja", rotulo: hotel ? "Restaurante e bar" : clinica ? "Pet shop e farmácia" : "Vendas", icone: hotel ? UtensilsCrossed : clinica ? Store : ShoppingCart, secao: G, itens: loja },
+    { id: "estoque", rotulo: "Estoque e compras", icone: Boxes, secao: G, itens: estoque },
+    { id: "os", rotulo: "Ordens de serviço", icone: SquareKanban, secao: G, itens: servicosOs },
+    { id: "notas", rotulo: transporte ? "Notas e transporte" : "Notas fiscais", icone: transporte ? Truck : ReceiptText, secao: G, itens: notas },
+    { id: "documentos", rotulo: "Documentos", icone: FolderOpen, secao: C, itens: documentos },
+    { id: "pagamentos", rotulo: "Pagamentos e prazos", icone: CalendarDays, secao: C, itens: pagamentos },
+    { id: "impostos", rotulo: "Impostos e relatórios", icone: Calculator, secao: C, itens: impostos },
+    { id: "equipe", rotulo: "Gestão de pessoas", icone: Users, secao: P, itens: equipeEmpresa },
+    { id: "falar", rotulo: "Atendimento", icone: MessagesSquare, secao: P, itens: falar },
     { id: "configuracoes", rotulo: "Configurações", icone: Settings, itens: configuracoes },
   ];
   // Ferramentas desligadas pelo escritório saem do menu (as permissões delas já não valem)

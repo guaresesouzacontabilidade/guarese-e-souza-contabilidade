@@ -11,7 +11,7 @@ export const CLASSE_STATUS: Record<StatusEtapa, string> = {
   andamento: "border-info/30 bg-info-bg text-info-fg",
   afazer: "border-border bg-muted text-muted-foreground",
   perto: "border-alerta/40 bg-alerta-bg text-alerta-fg",
-  atraso: "border-perigo bg-perigo text-white dark:text-[#070a12] premium:border-perigo/40 premium:bg-perigo-bg premium:font-semibold premium:text-perigo-fg",
+  atraso: "border-perigo bg-perigo text-white dark:text-[#070a12] sig:border-perigo/40 sig:bg-perigo-bg sig:font-semibold sig:text-perigo-fg",
   cliente: "border-primary/30 bg-primary/10 text-primary",
   na: "border-dashed border-border bg-card text-muted-foreground",
 };

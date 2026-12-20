@@ -38,8 +38,7 @@ export function FormularioLogin({ proximo, aviso }: { proximo?: string; aviso?: 
         <span>
           <span className="font-medium">Manter conectado neste aparelho</span>
           <span className="block text-xs text-muted-foreground">
-            O portal abre sem senha por 30 dias neste aparelho. Não marque em computador usado por outras pessoas. Vale para clientes; a equipe do
-            escritório sempre entra com a senha.
+            Por 30 dias, só para clientes. Não marque em computador usado por outras pessoas; a equipe do escritório sempre entra com a senha.
           </span>
         </span>
       </label>

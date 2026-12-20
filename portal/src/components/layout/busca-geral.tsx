@@ -3,11 +3,12 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Dialog as D } from "radix-ui";
-import { ArrowRight, Building2, CornerDownLeft, FileText, LayoutGrid, Loader2, Search, X } from "lucide-react";
+import { ArrowRight, Building2, CornerDownLeft, FileText, LayoutGrid, Loader2, Search, X, Zap } from "lucide-react";
 import { filtrarLista, palavrasDaBusca } from "@/lib/busca";
 import { buscarNoPortal, type ResultadoBusca } from "@/lib/busca-geral";
 import { formatarDocumento } from "@/lib/formatos";
 import { gruposEmpresa, gruposEscritorio, type EmpresaMenu } from "./navegacao";
+import type { AcaoContexto } from "./acoes-contexto";
 import { cn } from "@/lib/utils";
 
 /** Palavras que também levam à tela (o que as pessoas costumam digitar). */
@@ -43,7 +44,8 @@ interface Item {
   titulo: string;
   detalhe: string | null;
   href: string;
-  icone: "tela" | "empresa" | "dado";
+  icone: "tela" | "empresa" | "dado" | "acao";
+  Icone?: React.ComponentType<{ className?: string }>;
 }
 
 const MAC = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
@@ -61,7 +63,10 @@ export function BuscaGeral({
   equipe,
   admin,
   honorarios,
+  acoes = [],
 }: {
+  /** Ações e consultas prontas do ambiente (o "+ Novo" e os comandos), já filtradas pelas permissões. */
+  acoes?: AcaoContexto[];
   empresas: EmpresaMenu[];
   empresaAtual: EmpresaMenu | null;
   empresaNaUrl: boolean;
@@ -111,8 +116,14 @@ export function BuscaGeral({
         setAberto(true);
       }
     };
+    // O menu lateral também abre a busca ("Pesquisar")
+    const abrir = () => setAberto(true);
     window.addEventListener("keydown", tecla);
-    return () => window.removeEventListener("keydown", tecla);
+    window.addEventListener("busca:abrir", abrir);
+    return () => {
+      window.removeEventListener("keydown", tecla);
+      window.removeEventListener("busca:abrir", abrir);
+    };
   }, []);
 
   React.useEffect(() => () => window.clearTimeout(espera.current), []);
@@ -153,7 +164,12 @@ export function BuscaGeral({
 
   const termo = busca.trim();
   const itens: Item[] = [];
-  if (termo) {
+  if (!termo) {
+    // Sem nada digitado: as ações e consultas prontas, para ir direto
+    for (const a of acoes.slice(0, 8)) itens.push({ chave: `a:${a.href}`, grupo: "Ações rápidas", titulo: a.rotulo, detalhe: null, href: a.href, icone: "acao", Icone: a.icone });
+  } else {
+    for (const a of filtrarLista(acoes, termo, (a) => [a.rotulo, a.apelidos ?? ""]).slice(0, 5))
+      itens.push({ chave: `a:${a.href}`, grupo: "Ações", titulo: a.rotulo, detalhe: null, href: a.href, icone: "acao", Icone: a.icone });
     for (const t of filtrarLista(telas, termo, (t) => [t.titulo, t.grupo, t.apelidos]).slice(0, 6))
       itens.push({ chave: `t:${t.href}`, grupo: "Telas", titulo: t.titulo, detalhe: t.grupo, href: t.href, icone: "tela" });
     if (equipe || empresas.length > 1)
@@ -183,7 +199,7 @@ export function BuscaGeral({
     }
   }
 
-  const Icone = { tela: LayoutGrid, empresa: Building2, dado: FileText };
+  const Icone = { tela: LayoutGrid, empresa: Building2, dado: FileText, acao: Zap };
   let grupoAnterior = "";
 
   return (
@@ -191,19 +207,19 @@ export function BuscaGeral({
       <D.Trigger asChild>
         <button
           type="button"
-          className="flex h-9 items-center gap-2 rounded-md border border-border bg-card/70 px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:w-56 lg:w-64"
+          className="flex size-9 items-center justify-center gap-2 rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:w-52 md:justify-start md:border md:border-border md:bg-background md:px-2.5 md:text-sm lg:w-60"
           aria-label="Buscar no portal"
           aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
         >
           <Search className="size-4 shrink-0" />
-          <span className="hidden flex-1 text-left md:inline">Buscar…</span>
+          <span className="hidden flex-1 text-left md:inline">Pesquisar…</span>
           <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[10px] font-medium md:inline">{mac ? "⌘K" : "Ctrl K"}</kbd>
         </button>
       </D.Trigger>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <D.Content
-          className="fixed left-1/2 top-[8dvh] z-50 flex max-h-[80dvh] w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl"
+          className="fixed left-1/2 top-[8dvh] z-50 flex max-h-[80dvh] w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-[1.125rem] border border-border bg-card shadow-[var(--shadow-lg)]"
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             (e.currentTarget as HTMLElement).querySelector("input")?.focus();
@@ -219,7 +235,7 @@ export function BuscaGeral({
               value={busca}
               onChange={(e) => mudarBusca(e.target.value)}
               onKeyDown={teclado}
-              placeholder={empresaDados ? `Buscar em ${empresaDados.nome}: cliente, nota, produto, CPF/CNPJ, tela…` : "Buscar tela ou empresa (nome ou CNPJ)…"}
+              placeholder={empresaDados ? `Pesquisar em ${empresaDados.nome}: ação, cliente, nota, produto, CPF/CNPJ, tela…` : "Pesquisar ação, tela ou empresa (nome ou CNPJ)…"}
               className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
               aria-label="O que você procura?"
               role="combobox"
@@ -236,7 +252,7 @@ export function BuscaGeral({
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
-            {!termo ? (
+            {!termo && !itens.length ? (
               <div className="space-y-2 px-3 py-6 text-sm text-muted-foreground">
                 <p className="font-medium text-foreground">O que você procura?</p>
                 <p>
@@ -250,7 +266,7 @@ export function BuscaGeral({
                 {itens.map((item, i) => {
                   const cabecalho = item.grupo !== grupoAnterior ? item.grupo : null;
                   grupoAnterior = item.grupo;
-                  const Ic = Icone[item.icone];
+                  const Ic = item.Icone ?? Icone[item.icone];
                   return (
                     <React.Fragment key={item.chave}>
                       {cabecalho ? (

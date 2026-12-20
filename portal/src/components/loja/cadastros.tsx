@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useParametroNoEndereco } from "@/lib/endereco";
 import { Download, Loader2, Pencil, Plus, Search } from "lucide-react";
 import { BotaoAcao, BotaoEnviar, FormularioAcao } from "@/components/ui/acao";
 import { Alerta } from "@/components/ui/feedback";
@@ -50,7 +51,10 @@ export function DialogoCadastro({
   cadastro?: CadastroTela;
   gatilho?: "botao" | "icone" | "texto";
 }) {
-  const [aberto, setAberto] = React.useState(false);
+  // Chegou pelo "+ Novo" (endereço com ?novo=1): o cadastro novo já abre
+  const pedido = useParametroNoEndereco("novo");
+  const [escolha, setAberto] = React.useState<boolean | null>(null);
+  const aberto = escolha ?? (!cadastro && (gatilho ?? "botao") === "botao" && pedido);
   const c = cadastro;
   const quem = papel === "cliente" ? "cliente" : "fornecedor";
   const titulo = c ? `Editar ${c.nome}` : papel === "cliente" ? "Novo cliente" : "Novo fornecedor";

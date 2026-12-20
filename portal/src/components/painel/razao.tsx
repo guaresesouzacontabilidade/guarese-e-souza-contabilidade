@@ -49,31 +49,31 @@ export interface CelulaResumo {
   alerta?: boolean;
 }
 
-/** Faixa principal em verde profundo: os números do dia separados por réguas finas. */
+/** Linha compacta de indicadores: os números do dia numa faixa só, separados por réguas finas (sem um cartão por número). */
 export function FaixaResumo({ celulas, rotulo }: { celulas: CelulaResumo[]; rotulo: string }) {
   const colunas = { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-5", 6: "lg:grid-cols-6" }[celulas.length] ?? "lg:grid-cols-5";
   return (
-    <section aria-label={rotulo} className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-primary-foreground/15 sm:grid-cols-3", colunas)}>
+    <section aria-label={rotulo} className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3", colunas)}>
       {celulas.map((c) => {
         const corpo = (
           <>
-            <span className="block text-xs font-medium text-primary-foreground/75">{c.rotulo}</span>
-            <span className={cn("mt-1 block text-[1.65rem] font-semibold leading-none tracking-tight numero", c.alerta ? "text-[#ffd7d4]" : "text-primary-foreground")}>{c.valor}</span>
-            {c.detalhe ? <span className="mt-1.5 block text-xs text-primary-foreground/70">{c.detalhe}</span> : null}
+            <span className="block text-xs font-medium text-muted-foreground">{c.rotulo}</span>
+            <span className={cn("mt-1.5 block text-[1.5rem] font-semibold leading-none tracking-tight numero", c.alerta ? "text-perigo" : "text-titulo")}>{c.valor}</span>
+            {c.detalhe ? <span className="mt-1.5 block text-xs text-muted-foreground">{c.detalhe}</span> : null}
           </>
         );
         return c.href ? (
-          <Link key={c.rotulo} href={c.href} className="block bg-primary px-4 py-4 transition-colors hover:bg-primary-hover sm:px-5">
+          <Link key={c.rotulo} href={c.href} className="block bg-card px-4 py-3.5 transition-colors hover:bg-muted/60 sm:px-5">
             {corpo}
           </Link>
         ) : (
-          <div key={c.rotulo} className="bg-primary px-4 py-4 sm:px-5">
+          <div key={c.rotulo} className="bg-card px-4 py-3.5 sm:px-5">
             {corpo}
           </div>
         );
       })}
       {/* Completa a última linha no celular (número ímpar de células) */}
-      {celulas.length % 2 ? <div aria-hidden className="bg-primary sm:hidden" /> : null}
+      {celulas.length % 2 ? <div aria-hidden className="bg-card sm:hidden" /> : null}
     </section>
   );
 }
@@ -82,36 +82,59 @@ export interface Prioridade {
   quantidade: number;
   titulo: string;
   detalhe?: string;
+  /** Prazo mais urgente do grupo (ex.: "venceu há 12 dias"). */
+  prazo?: string;
+  /** Quem cuida, quando há uma pessoa só ou uma principal. */
+  responsavel?: string;
   href: string;
   acao: string;
   tom: Exclude<Tom, "neutro" | "sucesso">;
 }
 
-/** Lista "Prioridades de hoje": o número, o que é e o botão que leva à tela já filtrada. */
+/** "Precisa da sua atenção": quantidade, o que é, o prazo, quem cuida e o botão que leva à tela já filtrada. */
 export function ListaPrioridades({ itens, vazio }: { itens: Prioridade[]; vazio: string }) {
   if (!itens.length) {
     return <p className="rounded-2xl border border-border bg-card px-4 py-4 text-sm text-sucesso-fg">{vazio}</p>;
   }
   return (
-    <ol className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-      {itens.map((p) => (
-        <li key={p.titulo} className="flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4">
-          <span aria-hidden className={cn("w-1 self-stretch rounded-full", FUNDO_TOM[p.tom])} />
-          <span className={cn("w-10 shrink-0 text-right text-xl font-semibold tracking-tight numero sm:w-12", TEXTO_TOM[p.tom])}>{p.quantidade}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium text-titulo">{p.titulo}</span>
-            {p.detalhe ? <span className="block text-xs text-muted-foreground">{p.detalhe}</span> : null}
-          </span>
-          <Link
-            href={p.href}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-input px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-          >
-            {p.acao}
-            <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
-        </li>
-      ))}
-    </ol>
+    <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div aria-hidden className="hidden grid-cols-[3.5rem_minmax(0,1fr)_9rem_10rem_8.5rem] gap-4 border-b border-border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground md:grid">
+        <span className="text-right">Qtde.</span>
+        <span>Assunto</span>
+        <span>Prazo</span>
+        <span>Responsável</span>
+        <span />
+      </div>
+      <ol className="divide-y divide-border">
+        {itens.map((p) => (
+          <li key={p.titulo} className="relative grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-3 py-3 sm:px-4 md:grid-cols-[3.5rem_minmax(0,1fr)_9rem_10rem_8.5rem] md:gap-x-4">
+            <span aria-hidden className={cn("absolute inset-y-3 left-0 w-[3px] rounded-r-full", FUNDO_TOM[p.tom])} />
+            <span className={cn("text-right text-xl font-semibold tracking-tight numero", TEXTO_TOM[p.tom])}>{p.quantidade}</span>
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-titulo">{p.titulo}</span>
+              {p.detalhe ? <span className="block text-xs text-muted-foreground">{p.detalhe}</span> : null}
+            </span>
+            <span className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground md:contents">
+              <span className={cn("md:text-[13px]", p.prazo && p.tom === "perigo" && "text-perigo")}>
+                <span className="md:hidden">Prazo: </span>
+                {p.prazo ?? "—"}
+              </span>
+              <span className="truncate md:text-[13px] md:text-foreground">
+                <span className="md:hidden">Responsável: </span>
+                {p.responsavel ?? "—"}
+              </span>
+            </span>
+            <Link
+              href={p.href}
+              className="col-start-2 inline-flex h-8 w-fit items-center gap-1.5 justify-self-start rounded-lg border border-input px-3 text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary md:col-start-auto md:justify-self-end"
+            >
+              {p.acao}
+              <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
