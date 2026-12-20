@@ -19,7 +19,16 @@ import {
   ShoppingCart,
   Truck,
   Upload,
+  FolderOpen,
+  Landmark,
+  Wallet,
+  ShieldCheck,
+  Users,
+  ClipboardList,
+  LayoutGrid,
+  ChevronRight,
 } from "lucide-react";
+import { Folha } from "@/components/ui/dialog";
 import { Popover, PopoverConteudo, PopoverGatilho } from "@/components/ui/menu";
 import { usePreferencia } from "@/components/layout/preferencias";
 
@@ -40,6 +49,12 @@ const ICONES = {
   "agenda-clinica": CalendarPlus,
   processos: Scale,
   "documento-adv": FilePen,
+  documentos: FolderOpen,
+  impostos: Landmark,
+  financeiro: Wallet,
+  certificado: ShieldCheck,
+  funcionarios: Users,
+  solicitacoes: ClipboardList,
 } as const;
 
 export interface Atalho {
@@ -47,6 +62,23 @@ export interface Atalho {
   rotulo: string;
   href: string;
 }
+
+/** Nomes curtos para os blocos do celular (sem cortar o texto). */
+const CURTO: Partial<Record<keyof typeof ICONES, string>> = {
+  "nota-servico": "Nota de serviço",
+  "nota-produto": "Nota de produto",
+  receita: "Receita",
+  despesa: "Despesa",
+  venda: "Vender",
+  enviar: "Enviar",
+  contador: "Contador",
+  agenda: "Pagamentos",
+  impostos: "Impostos",
+  certificado: "Certificados",
+  "agenda-clinica": "Agenda",
+  clinica: "Agenda",
+  carregamentos: "Carregamentos",
+};
 
 const SEM_ESCOLHA: string[] | null = null;
 
@@ -120,5 +152,64 @@ export function AtalhosPainel({ opcoes, padrao }: { opcoes: Atalho[]; padrao: st
         </PopoverConteudo>
       </Popover>
     </nav>
+  );
+}
+
+/**
+ * Atalhos do celular: quatro à mão, escolhidos pela pessoa, e "Ver todos",
+ * que abre a lista completa (com a troca dos quatro escolhidos).
+ */
+export function AtalhosCelular({ opcoes, padrao }: { opcoes: Atalho[]; padrao: string[] }) {
+  const [escolha, setEscolha] = usePreferencia<string[] | null>("atalhos-celular", SEM_ESCOLHA);
+  const [todos, setTodos] = React.useState(false);
+  const ids = (escolha ?? padrao).filter((id) => opcoes.some((o) => o.id === id)).slice(0, 4);
+  const quatro = ids.map((id) => opcoes.find((o) => o.id === id)!);
+  const alternar = (id: string) =>
+    setEscolha(() => (ids.includes(id) ? ids.filter((x) => x !== id) : ids.length >= 4 ? [...ids.slice(1), id] : [...ids, id]));
+  if (!opcoes.length) return null;
+  const bloco = "flex min-h-[4.75rem] flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-card px-1 py-2.5 text-center text-[12px] leading-tight active:bg-muted";
+  return (
+    <section aria-label="Atalhos">
+      <ul className="grid grid-cols-5 gap-2">
+        {quatro.map((a) => {
+          const Icone = ICONES[a.id];
+          return (
+            <li key={a.id}>
+              <Link href={a.href} className={bloco}>
+                <Icone className="size-5 text-primary" strokeWidth={1.75} aria-hidden />
+                <span className="line-clamp-2">{CURTO[a.id] ?? a.rotulo}</span>
+              </Link>
+            </li>
+          );
+        })}
+        <li>
+          <button type="button" onClick={() => setTodos(true)} className={`${bloco} w-full`}>
+            <LayoutGrid className="size-5 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+            Ver todos
+          </button>
+        </li>
+      </ul>
+      <Folha aberto={todos} aoMudar={setTodos} titulo="Todos os atalhos">
+        <p className="px-5 pb-2 text-sm text-muted-foreground">Toque para abrir. Marque até quatro para ficarem na tela inicial.</p>
+        <ul className="px-3 pb-3">
+          {opcoes.map((o) => {
+            const Icone = ICONES[o.id];
+            const marcado = ids.includes(o.id);
+            return (
+              <li key={o.id} className="flex items-center">
+                <Link href={o.href} onClick={() => setTodos(false)} className="flex min-h-12 flex-1 items-center gap-3 rounded-lg px-2 text-[15px] active:bg-muted">
+                  <Icone className="size-5 text-primary" strokeWidth={1.75} aria-hidden />
+                  <span className="flex-1">{o.rotulo}</span>
+                  <ChevronRight className="size-4 text-muted-foreground" />
+                </Link>
+                <label className="grid size-11 shrink-0 place-items-center" title={marcado ? "Na tela inicial" : "Pôr na tela inicial"}>
+                  <input type="checkbox" checked={marcado} onChange={() => alternar(o.id)} aria-label={`Mostrar ${o.rotulo} na tela inicial`} className="size-5 accent-[var(--primary)]" />
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      </Folha>
+    </section>
   );
 }

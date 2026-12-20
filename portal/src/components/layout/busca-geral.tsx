@@ -166,10 +166,10 @@ export function BuscaGeral({
   const itens: Item[] = [];
   if (!termo) {
     // Sem nada digitado: as ações e consultas prontas, para ir direto
-    for (const a of acoes.slice(0, 8)) itens.push({ chave: `a:${a.href}`, grupo: "Ações rápidas", titulo: a.rotulo, detalhe: null, href: a.href, icone: "acao", Icone: a.icone });
+    for (const a of acoes.filter((x) => !x.camera).slice(0, 8)) itens.push({ chave: `a:${a.rotulo}`, grupo: "Ações rápidas", titulo: a.rotulo, detalhe: null, href: a.href, icone: "acao", Icone: a.icone });
   } else {
-    for (const a of filtrarLista(acoes, termo, (a) => [a.rotulo, a.apelidos ?? ""]).slice(0, 5))
-      itens.push({ chave: `a:${a.href}`, grupo: "Ações", titulo: a.rotulo, detalhe: null, href: a.href, icone: "acao", Icone: a.icone });
+    for (const a of filtrarLista(acoes.filter((x) => !x.camera), termo, (a) => [a.rotulo, a.apelidos ?? ""]).slice(0, 5))
+      itens.push({ chave: `a:${a.rotulo}`, grupo: "Ações", titulo: a.rotulo, detalhe: null, href: a.href, icone: "acao", Icone: a.icone });
     for (const t of filtrarLista(telas, termo, (t) => [t.titulo, t.grupo, t.apelidos]).slice(0, 6))
       itens.push({ chave: `t:${t.href}`, grupo: "Telas", titulo: t.titulo, detalhe: t.grupo, href: t.href, icone: "tela" });
     if (equipe || empresas.length > 1)

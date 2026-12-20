@@ -1,49 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const CHAVE = "ocultar-valores";
+import { usePreferencia } from "@/components/layout/preferencias";
 
 /**
- * Botão de esconder os valores em dinheiro da tela (para usar o portal na
- * frente de outras pessoas). Marca o documento com data-ocultar-valores e
- * guarda a escolha só neste aparelho. Os valores escondidos levam a classe
- * "valor-sensivel".
+ * Botão de esconder os valores em dinheiro da tela toda (para usar o portal na
+ * frente de outras pessoas). Todos os botões da tela andam juntos; a escolha
+ * fica só neste aparelho. O documento recebe data-ocultar-valores e os
+ * valores escondidos levam a classe "valor-sensivel".
  */
-export function AlternarValores({ className }: { className?: string }) {
-  const [oculto, setOculto] = useState(false);
+export function AlternarValores({ className, compacto = false }: { className?: string; compacto?: boolean }) {
+  const [oculto, setOculto] = usePreferencia<boolean>("ocultar-valores", false);
   useEffect(() => {
-    let salvo = false;
-    try {
-      salvo = localStorage.getItem(CHAVE) === "1";
-    } catch {
-      /* navegador sem armazenamento: começa mostrando */
-    }
-    document.documentElement.toggleAttribute("data-ocultar-valores", salvo);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setOculto(salvo);
-  }, []);
-  function alternar() {
-    const novo = !oculto;
-    setOculto(novo);
-    document.documentElement.toggleAttribute("data-ocultar-valores", novo);
-    try {
-      localStorage.setItem(CHAVE, novo ? "1" : "0");
-    } catch {
-      /* sem armazenamento: vale só nesta tela */
-    }
-  }
+    document.documentElement.toggleAttribute("data-ocultar-valores", oculto);
+  }, [oculto]);
   return (
     <button
       type="button"
-      onClick={alternar}
+      onClick={() => setOculto(!oculto)}
       aria-pressed={oculto}
-      className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors", className)}
+      aria-label={compacto ? (oculto ? "Mostrar valores" : "Ocultar valores") : undefined}
+      title={compacto ? (oculto ? "Mostrar valores" : "Ocultar valores") : undefined}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg text-xs font-medium transition-colors",
+        compacto ? "size-9 justify-center text-muted-foreground hover:bg-muted hover:text-foreground" : "h-8 px-2.5",
+        className,
+      )}
     >
-      {oculto ? <Eye className="size-4" aria-hidden /> : <EyeOff className="size-4" aria-hidden />}
-      {oculto ? "Mostrar valores" : "Ocultar valores"}
+      {oculto ? <Eye className={compacto ? "size-[18px]" : "size-4"} aria-hidden /> : <EyeOff className={compacto ? "size-[18px]" : "size-4"} aria-hidden />}
+      {compacto ? null : oculto ? "Mostrar valores" : "Ocultar valores"}
     </button>
   );
 }

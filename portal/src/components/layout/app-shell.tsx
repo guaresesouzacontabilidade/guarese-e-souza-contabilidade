@@ -26,6 +26,8 @@ import { SeletorContexto } from "./seletor-contexto";
 import { BarraInferior } from "./barra-inferior";
 import { acoesNovo, comandosConsulta, type AcaoContexto } from "./acoes-contexto";
 import { naFrente, usePreferencia, LISTA_VAZIA } from "./preferencias";
+import { ProvedorMenu } from "./contexto-menu";
+import { AlternarValores } from "@/components/painel/ocultar-valores";
 
 interface Props {
   usuario: { id: string; nome: string; email: string; tipo: "admin" | "equipe" | "cliente"; honorarios?: boolean };
@@ -129,8 +131,15 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, comp
     contadores,
   };
 
+  const valorMenu = useMemo(() => ({ grupos, empresa: empresaDoMenu, contadores }), [grupos, empresaDoMenu, contadores]);
+
   return (
-    <div className={cn("min-h-dvh transition-[padding] duration-200", recolhido ? "lg:pl-[4.25rem]" : "lg:pl-[16.5rem]")}>
+    <ProvedorMenu valor={valorMenu}>
+    <div className={cn("min-h-dvh transition-[padding] duration-200 md:pl-[4.25rem]", recolhido ? "lg:pl-[4.25rem]" : "lg:pl-[16.5rem]")}>
+      {/* Tablet: menu lateral compacto (só os ícones); o botão de abrir mostra o menu inteiro por cima */}
+      <aside className="casca-menu fixed inset-y-0 left-0 z-30 hidden w-[4.25rem] flex-col border-r border-sidebar-borda bg-sidebar text-sidebar-foreground md:flex lg:hidden nao-imprimir">
+        <MenuLateral {...propsMenu} recolhido aoRecolher={(v) => (v ? null : setMenuAberto(true))} />
+      </aside>
       {/* Menu lateral fixo (computador): recolhe para só os ícones e lembra a escolha neste aparelho */}
       <aside
         className={cn(
@@ -149,12 +158,12 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, comp
 
       <header className="casca-topo sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-card/92 px-3 backdrop-blur-md sm:px-5 nao-imprimir">
         {!temBarraInferior ? (
-          <Button variante="fantasma" tamanho="icone" className="lg:hidden" aria-label="Abrir menu" onClick={() => setMenuAberto(true)}>
+          <Button variante="fantasma" tamanho="icone" className="md:hidden" aria-label="Abrir menu" onClick={() => setMenuAberto(true)}>
             <IconeMenu className="size-5" />
           </Button>
         ) : null}
         <div className="min-w-0 flex-1 lg:hidden">
-          <SeletorContexto empresas={empresas} atual={empresaDoMenu} equipe={equipe} caminho={caminho} className="max-w-[16rem] border-transparent bg-transparent px-1 hover:border-border" />
+          <SeletorContexto empresas={empresas} atual={empresaDoMenu} equipe={equipe} caminho={caminho} soLogoNoCelular className="w-auto max-w-[16rem] border-transparent bg-transparent px-1 hover:border-border" />
         </div>
         <Caminho grupos={grupos} caminho={caminho} ambiente={empresaDoMenu ? empresaDoMenu.nome : equipe ? "Escritório" : ""} />
         <div className="ml-auto flex shrink-0 items-center gap-1">
@@ -170,6 +179,7 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, comp
             honorarios={honorarios}
             acoes={[...acoes, ...comandos]}
           />
+          {empresaDoMenu ? <AlternarValores compacto /> : null}
           <BotaoNovo acoes={acoes} />
           {/* Catarinense Assist (suporte 24h): no computador fica aqui no topo, sem cobrir a tela */}
           <Button
@@ -186,7 +196,7 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, comp
         </div>
       </header>
 
-      <main id="conteudo" className={cn("mx-auto w-full max-w-7xl px-3 pt-4 sm:px-5 sm:pt-6 lg:pb-10", temBarraInferior ? "pb-[calc(env(safe-area-inset-bottom)+6.5rem)]" : "pb-10")}>
+      <main id="conteudo" className={cn("mx-auto w-full max-w-7xl px-3 pt-4 sm:px-5 sm:pt-6 md:pb-10", temBarraInferior ? "pb-[calc(env(safe-area-inset-bottom)+5.5rem)]" : "pb-10")}>
         {grupoDaPagina && grupoDaPagina.itens.length > 1 ? <AbasGrupo grupo={grupoDaPagina} caminho={caminho} /> : null}
         {/* Ao clicar no menu, o esqueleto da página aparece na hora */}
         <ConteudoNavegacao>
@@ -194,7 +204,16 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, comp
         </ConteudoNavegacao>
       </main>
 
-      {temBarraInferior ? <BarraInferior grupos={grupos} escritorio={!empresaDoMenu} caminho={caminho} acoes={acoes} abrirMenu={() => setMenuAberto(true)} /> : null}
+      {temBarraInferior ? (
+        <BarraInferior
+          grupos={grupos}
+          empresaBase={empresaDoMenu ? `/e/${empresaDoMenu.id}` : null}
+          caminho={caminho}
+          acoes={acoes}
+          contadores={contadores}
+          abrirMenu={() => setMenuAberto(true)}
+        />
+      ) : null}
       {/* O Assist abre pelo topo: sem botão flutuante cobrindo a página */}
       <BotaoSuporte
         semBotao
@@ -204,6 +223,7 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, comp
         comBarraInferior={temBarraInferior}
       />
     </div>
+    </ProvedorMenu>
   );
 }
 
@@ -244,7 +264,9 @@ function Caminho({ grupos, caminho, ambiente }: { grupos: GrupoMenu[]; caminho: 
 }
 
 /** "+ Novo": o que se cria aqui, só com o que a pessoa pode fazer. */
-function BotaoNovo({ acoes }: { acoes: AcaoContexto[] }) {
+function BotaoNovo({ acoes: todas }: { acoes: AcaoContexto[] }) {
+  // No computador, "Fotografar" é o mesmo que enviar documento
+  const acoes = todas.filter((a) => !a.camera);
   if (!acoes.length) return null;
   return (
     <Menu>
@@ -258,7 +280,7 @@ function BotaoNovo({ acoes }: { acoes: AcaoContexto[] }) {
         {acoes.map((a) => {
           const Icone = a.icone;
           return (
-            <MenuItem key={a.href} asChild>
+            <MenuItem key={a.rotulo} asChild>
               <Link href={a.href}>
                 <Icone /> {a.rotulo}
               </Link>

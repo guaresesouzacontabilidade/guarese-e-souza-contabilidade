@@ -14,7 +14,8 @@ import { Andamento, Linhas, Secao } from "@/components/painel/razao";
 import { AlternarValores } from "@/components/painel/ocultar-valores";
 import { SeletorPeriodo } from "@/components/painel/periodo";
 import { GraficoFluxo, type FaixaFluxo } from "@/components/painel/grafico-fluxo";
-import { AtalhosPainel, type Atalho } from "@/components/painel/atalhos";
+import { AtalhosCelular, AtalhosPainel, type Atalho } from "@/components/painel/atalhos";
+import { CarrosselIndicadores, type Indicador } from "@/components/painel/carrossel-indicadores";
 import { lerPeriodo, variacao as variacaoPct } from "@/lib/painel/periodo";
 import { REGIMES } from "@/lib/rotulos";
 import { cn } from "@/lib/utils";
@@ -182,9 +183,18 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
       fisio && ctx.pode("gestao.vender") ? { id: "agenda-clinica", rotulo: "Agenda da clínica", href: `${base}/fisioterapia/agenda` } : null,
       advocacia && !ctx.equipe ? { id: "processos", rotulo: "Processos", href: `${base}/advocacia/processos` } : null,
       advocacia && !ctx.equipe ? { id: "documento-adv", rotulo: "Novo documento", href: `${base}/advocacia/documentos/novo` } : null,
+      verDocs ? { id: "documentos", rotulo: "Documentos", href: `${base}/documentos` } : null,
+      verAgenda ? { id: "impostos", rotulo: "Impostos e guias", href: `${base}/agenda` } : null,
+      verFinanceiro ? { id: "financeiro", rotulo: "Financeiro", href: `${base}/financeiro` } : null,
+      verVencimentos ? { id: "certificado", rotulo: "Certificados e licenças", href: `${base}/vencimentos` } : null,
+      ctx.pode("rh.gerenciar") || ctx.pode("escalas.gerenciar") ? { id: "funcionarios", rotulo: "Funcionários", href: `${base}/rh/funcionarios` } : null,
+      conversar && ligada("solicitacoes") ? { id: "solicitacoes", rotulo: "Solicitações", href: `${base}/solicitacoes` } : null,
     ] as (Atalho | null)[]
   ).filter((a): a is Atalho => a !== null);
   const atalhosPadrao = opcoesAtalhos.slice(0, 6).map((a) => a.id);
+  // Celular: emitir nota, documentos, impostos e financeiro (o que existir), completando com os outros
+  const sugeridosCelular = ["nota-servico", "nota-produto", "documentos", "impostos", "financeiro", "enviar", "contador", "venda"];
+  const atalhosCelular = [...new Set([...sugeridosCelular, ...opcoesAtalhos.map((a) => a.id)])].filter((id) => opcoesAtalhos.some((a) => a.id === id)).slice(0, 4);
 
   const mesComp = nomeMes(Number(comp.slice(5, 7)));
   const corEvento = { sucesso: "bg-sucesso-bg text-sucesso-fg", alerta: "bg-alerta-bg text-alerta-fg", perigo: "bg-perigo-bg text-perigo-fg", escuro: "bg-foreground text-background" };
@@ -311,6 +321,28 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
   const pesoTom = { perigo: 0, alerta: 1, info: 2 };
   proximasAcoes.sort((x, y) => pesoTom[x.tom] - pesoTom[y.tom]);
   const corAcao = { perigo: "bg-perigo", alerta: "bg-atencao", info: "bg-info" };
+  const urgente = proximasAcoes.find((a) => a.tom === "perigo") ?? null;
+
+  // Resumo do celular: um indicador por cartão, do período escolhido (o saldo e as contas em aberto são de agora)
+  const rotuloPeriodo = faixa.periodo === "hoje" ? "hoje" : faixa.periodo === "ano" ? `em ${hoje.slice(0, 4)}` : faixa.periodo === "pers" ? "período escolhido" : `últimos ${faixa.dias} dias`;
+  const comparar = (m: (typeof metricas)[number] | undefined) => {
+    if (!m) return null;
+    const v = variacaoPct(m.valor, m.anterior);
+    return v == null ? null : { pct: v, melhor: m.bom === "sobe" ? v >= 0 : v <= 0 };
+  };
+  const metrica = (r: string) => metricas.find((m) => m.rotulo === r);
+  const indicadores: Indicador[] = verFinanceiro
+    ? [
+        { id: "saldo", rotulo: "Saldo disponível", valor: saldo, periodo: "agora", detalhe: "saldo bancário e caixa registrados no portal", href: `${base}/financeiro/caixa` },
+        ...(verDocs ? [{ id: "faturamento", rotulo: "Faturamento", valor: p ? num(p.notas_saida) : null, periodo: rotuloPeriodo, detalhe: "notas de saída emitidas", variacao: comparar(metrica("Faturamento")), href: ligada("notas_automaticas") ? `${base}/notas-automaticas` : undefined }] : []),
+        { id: "resultado", rotulo: "Resultado", valor: p && p.qtd_lancamentos ? resultado : null, periodo: rotuloPeriodo, detalhe: "receitas − despesas lançadas (gerencial)", variacao: comparar(metrica("Resultado")), href: `${base}/financeiro/relatorios`, sinal: true },
+        { id: "receber", rotulo: "Contas a receber", valor: titulo("receber", "total").total, periodo: "em aberto", detalhe: `${titulo("receber", "total").qtd} título(s)${titulo("receber", "vencido").qtd ? `, ${titulo("receber", "vencido").qtd} vencido(s)` : ""}`, href: `${base}/financeiro/receber` },
+        { id: "pagar", rotulo: "Contas a pagar", valor: titulo("pagar", "total").total, periodo: "em aberto", detalhe: `${titulo("pagar", "total").qtd} título(s)${titulo("pagar", "vencido").qtd ? `, ${titulo("pagar", "vencido").qtd} vencido(s)` : ""}`, href: `${base}/financeiro/pagar` },
+        ...(previsaoVisivel ? [{ id: "impostos", rotulo: "Impostos a pagar", valor: totalImpostos, periodo: `previsão de ${mesComp}`, detalhe: "estimativa do portal; vale a guia do escritório", href: `${base}/calculos` }] : []),
+        { id: "despesas", rotulo: "Despesas pagas", valor: p ? num(p.saidas) : null, periodo: rotuloPeriodo, detalhe: "saídas do caixa no período", variacao: comparar(metrica("Despesas pagas")), href: `${base}/financeiro/pagar?situacao=quitado` },
+      ]
+    : [];
+  const indicadoresPadrao = ["saldo", "faturamento", "resultado", "receber", "pagar", "impostos", "despesas"];
 
   return (
     <div className="space-y-6">
@@ -336,7 +368,7 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
         </div>
         <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
           {verFinanceiro ? <SeletorPeriodo base={base} faixa={faixa} /> : null}
-          {verFinanceiro || verAgenda ? <AlternarValores /> : null}
+          {verFinanceiro || verAgenda ? <AlternarValores className="hidden md:inline-flex" /> : null}
           {ctx.equipe ? (
             <Link
               href={`/escritorio/empresas/${empresaId}`}
@@ -348,9 +380,29 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
         </div>
       </header>
 
+      {/* Celular: o que é urgente logo no alto, o resumo deslizante e os quatro atalhos */}
+      {urgente ? (
+        <Link href={urgente.href} className="flex items-center gap-3 rounded-2xl border border-perigo/40 bg-perigo-bg px-4 py-3 text-perigo-fg md:hidden">
+          <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-perigo" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">{urgente.texto}</span>
+            {urgente.detalhe ? <span className="block text-xs opacity-90">{urgente.detalhe}</span> : null}
+          </span>
+          <span className="shrink-0 text-sm font-semibold underline underline-offset-2">{urgente.botao}</span>
+        </Link>
+      ) : null}
+      {indicadores.length ? (
+        <div className="md:hidden">
+          <CarrosselIndicadores indicadores={indicadores} padrao={indicadoresPadrao} />
+        </div>
+      ) : null}
+      <div className="md:hidden">
+        <AtalhosCelular opcoes={opcoesAtalhos} padrao={atalhosCelular} />
+      </div>
+
       {/* Área financeira, no estilo dos aplicativos de banco: saldo, contas em aberto e os números do período */}
       {verFinanceiro && saldo != null ? (
-        <section aria-label="Situação financeira" className="grid overflow-hidden rounded-[1.125rem] border border-border bg-card lg:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)]">
+        <section aria-label="Situação financeira" className="hidden overflow-hidden md:grid rounded-[1.125rem] border border-border bg-card lg:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)]">
           <div className="flex flex-col justify-between gap-5 bg-institucional p-5 text-institucional-texto [--cor-tarja:rgb(255_255_255/0.22)] sm:p-6">
             <div>
               <p className="text-xs font-medium text-institucional-texto/75">Saldo disponível agora</p>
@@ -449,9 +501,9 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
         <section aria-labelledby="proximas-acoes" className="flex flex-col rounded-2xl border border-border bg-card">
           <header className="border-b border-border px-4 py-3 sm:px-5">
             <h2 id="proximas-acoes" className="text-[0.95rem] font-semibold text-titulo">
-              Próximas ações
+              Precisa da sua atenção
             </h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">O que pede sua atenção agora, com o atalho para resolver</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Do mais urgente ao menos urgente, com o atalho para resolver</p>
           </header>
           {proximasAcoes.length ? (
             <ul className="divide-y divide-border">
@@ -474,7 +526,7 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
             </p>
           )}
         </section>
-        <section aria-label="Atalhos do painel" className="space-y-3">
+        <section aria-label="Atalhos do painel" className="hidden space-y-3 md:block">
           <h2 className="text-[0.95rem] font-semibold text-titulo">Atalhos</h2>
           <AtalhosPainel opcoes={opcoesAtalhos} padrao={atalhosPadrao} />
         </section>

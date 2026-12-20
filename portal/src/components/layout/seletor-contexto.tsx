@@ -25,6 +25,7 @@ export function SeletorContexto({
   equipe,
   caminho,
   compacto = false,
+  soLogoNoCelular = false,
   className,
 }: {
   empresas: EmpresaMenu[];
@@ -34,6 +35,8 @@ export function SeletorContexto({
   caminho: string;
   /** Só a marca (menu recolhido). */
   compacto?: boolean;
+  /** No topo do celular: com a logo da empresa, mostra só a logo (o nome está nela e na página). */
+  soLogoNoCelular?: boolean;
   className?: string;
 }) {
   const router = useRouter();
@@ -151,7 +154,7 @@ export function SeletorContexto({
             aria-label={`Ambiente: ${titulo}. Trocar de empresa`}
           >
             {marca}
-            <span className="min-w-0 flex-1">
+            <span className={cn("min-w-0 flex-1", soLogoNoCelular && atual?.logo && "hidden sm:block")}>
               <span className="block truncate text-[13px] font-semibold text-titulo">{titulo}</span>
               <span className="block truncate text-[11px] text-muted-foreground">{detalhe}</span>
             </span>
