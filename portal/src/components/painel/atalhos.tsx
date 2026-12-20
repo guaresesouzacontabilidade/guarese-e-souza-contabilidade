@@ -27,6 +27,17 @@ import {
   ClipboardList,
   LayoutGrid,
   ChevronRight,
+  NotebookPen,
+  Contact,
+  Boxes,
+  CalendarRange,
+  ListChecks,
+  ChartColumn,
+  FileBarChart,
+  GitCompareArrows,
+  CalendarClock,
+  ListTodo,
+  LockKeyhole,
 } from "lucide-react";
 import { Folha } from "@/components/ui/dialog";
 import { Popover, PopoverConteudo, PopoverGatilho } from "@/components/ui/menu";
@@ -55,6 +66,17 @@ const ICONES = {
   certificado: ShieldCheck,
   funcionarios: Users,
   solicitacoes: ClipboardList,
+  orcamento: NotebookPen,
+  clientes: Contact,
+  produtos: Boxes,
+  escalas: CalendarRange,
+  tarefas: ListChecks,
+  resultado: ChartColumn,
+  relatorios: FileBarChart,
+  conciliacao: GitCompareArrows,
+  calendario: CalendarClock,
+  pendencias: ListTodo,
+  fechamento: LockKeyhole,
 } as const;
 
 export interface Atalho {
@@ -78,6 +100,14 @@ const CURTO: Partial<Record<keyof typeof ICONES, string>> = {
   "agenda-clinica": "Agenda",
   clinica: "Agenda",
   carregamentos: "Carregamentos",
+  orcamento: "Orçamento",
+  produtos: "Produtos",
+  escalas: "Escalas",
+  tarefas: "Tarefas",
+  resultado: "Resultado",
+  conciliacao: "Conciliação",
+  calendario: "Calendário",
+  pendencias: "Pendências",
 };
 
 const SEM_ESCOLHA: string[] | null = null;

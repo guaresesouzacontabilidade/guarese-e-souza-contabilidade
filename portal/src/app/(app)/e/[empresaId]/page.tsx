@@ -18,6 +18,7 @@ import { AtalhosCelular, AtalhosPainel, type Atalho } from "@/components/painel/
 import { CarrosselIndicadores, type Indicador } from "@/components/painel/carrossel-indicadores";
 import { lerPeriodo, variacao as variacaoPct } from "@/lib/painel/periodo";
 import { REGIMES } from "@/lib/rotulos";
+import { ordenarPorPerfil, perfilDoPainel } from "@/lib/painel/perfil";
 import { cn } from "@/lib/utils";
 import type { Ferramenta } from "@/lib/empresas/ferramentas";
 
@@ -189,12 +190,25 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
       verVencimentos ? { id: "certificado", rotulo: "Certificados e licenças", href: `${base}/vencimentos` } : null,
       ctx.pode("rh.gerenciar") || ctx.pode("escalas.gerenciar") ? { id: "funcionarios", rotulo: "Funcionários", href: `${base}/rh/funcionarios` } : null,
       conversar && ligada("solicitacoes") ? { id: "solicitacoes", rotulo: "Solicitações", href: `${base}/solicitacoes` } : null,
-    ] as (Atalho | null)[]
-  ).filter((a): a is Atalho => a !== null);
-  const atalhosPadrao = opcoesAtalhos.slice(0, 6).map((a) => a.id);
-  // Celular: emitir nota, documentos, impostos e financeiro (o que existir), completando com os outros
-  const sugeridosCelular = ["nota-servico", "nota-produto", "documentos", "impostos", "financeiro", "enviar", "contador", "venda"];
-  const atalhosCelular = [...new Set([...sugeridosCelular, ...opcoesAtalhos.map((a) => a.id)])].filter((id) => opcoesAtalhos.some((a) => a.id === id)).slice(0, 4);
+      // Atalhos de cada perfil (só aparecem para quem pode usar)
+      lojaComum && ctx.pode("gestao.vender") ? { id: "orcamento", rotulo: "Fazer orçamento", href: `${base}/loja/orcamento` } : null,
+      lojaComum && ctx.pode("gestao.vender") ? { id: "clientes", rotulo: "Clientes", href: `${base}/loja/clientes` } : null,
+      lojaComum && ctx.pode("gestao.vender") ? { id: "produtos", rotulo: "Produtos e estoque", href: `${base}/loja/produtos` } : null,
+      ligada("escalas") && (ctx.pode("escalas.gerenciar") || ctx.pode("escalas.ver")) ? { id: "escalas", rotulo: "Escalas e equipe por horário", href: `${base}/escalas` } : null,
+      ligada("escalas") && (ctx.pode("rh.gerenciar") || ctx.pode("rh.tarefas")) ? { id: "tarefas", rotulo: "Tarefas da equipe", href: `${base}/rh/tarefas` } : null,
+      verFinanceiro ? { id: "resultado", rotulo: "Resultado do mês (DRE)", href: `${base}/financeiro/relatorios/dre` } : null,
+      verFinanceiro ? { id: "relatorios", rotulo: "Relatórios", href: `${base}/relatorios` } : null,
+      editarFin ? { id: "conciliacao", rotulo: "Conciliação bancária", href: `${base}/conciliacao` } : null,
+      verDocs ? { id: "calendario", rotulo: "Calendário e compromissos", href: `${base}/calendario` } : null,
+      ctx.equipe ? { id: "pendencias", rotulo: "Pendências do mês", href: `${base}/pendencias` } : null,
+      ctx.equipe ? { id: "fechamento", rotulo: "Fechamento", href: `${base}/fechamento` } : null,
+    ] satisfies (Atalho | null)[]
+  ).filter((a) => a !== null) as Atalho[];
+  // Experiência por perfil: os atalhos do trabalho da pessoa vêm primeiro (ela pode trocar quando quiser)
+  const perfil = perfilDoPainel(acesso.papel, ctx.pode);
+  const opcoesOrdenadas = ordenarPorPerfil(opcoesAtalhos, perfil);
+  const atalhosPadrao = opcoesOrdenadas.slice(0, 6).map((a) => a.id);
+  const atalhosCelular = opcoesOrdenadas.slice(0, 4).map((a) => a.id);
 
   const mesComp = nomeMes(Number(comp.slice(5, 7)));
   const corEvento = { sucesso: "bg-sucesso-bg text-sucesso-fg", alerta: "bg-alerta-bg text-alerta-fg", perigo: "bg-perigo-bg text-perigo-fg", escuro: "bg-foreground text-background" };
@@ -397,7 +411,7 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
         </div>
       ) : null}
       <div className="md:hidden">
-        <AtalhosCelular opcoes={opcoesAtalhos} padrao={atalhosCelular} />
+        <AtalhosCelular opcoes={opcoesOrdenadas} padrao={atalhosCelular} />
       </div>
 
       {/* Área financeira, no estilo dos aplicativos de banco: saldo, contas em aberto e os números do período */}
@@ -528,7 +542,7 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
         </section>
         <section aria-label="Atalhos do painel" className="hidden space-y-3 md:block">
           <h2 className="text-[0.95rem] font-semibold text-titulo">Atalhos</h2>
-          <AtalhosPainel opcoes={opcoesAtalhos} padrao={atalhosPadrao} />
+          <AtalhosPainel opcoes={opcoesOrdenadas} padrao={atalhosPadrao} />
         </section>
       </div>
 
