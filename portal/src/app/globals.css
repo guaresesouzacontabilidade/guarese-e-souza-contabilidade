@@ -881,6 +881,23 @@
   background-color: var(--muted);
 }
 
+/* Índice de relatórios: um quadro único com réguas, em vez de um cartão por relatório */
+.premium .indice-relatorios {
+  gap: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+}
+.premium .indice-relatorios > li > :is(a, div) {
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset -1px -1px 0 var(--border);
+}
+.premium .indice-relatorios > li > a:hover {
+  background-color: var(--muted);
+}
+
 /* Janelas e menus por cima da tela: a única sombra do tema, para separar do fundo */
 .premium :is([role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"]) {
   box-shadow: var(--shadow-lg);

@@ -64,7 +64,7 @@ export default async function RelatoriosFinanceiro({ params }: PageProps<"/e/[em
           .map((g) => (
             <section key={g.titulo}>
               <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">{g.titulo}</h2>
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="indice-relatorios grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {g.itens.map((i) => {
                   const Icone = i.icone;
                   const conteudo = (
