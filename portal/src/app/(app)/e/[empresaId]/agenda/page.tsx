@@ -19,6 +19,8 @@ import { EstimativaGuia } from "@/components/guias/estimativa";
 import { BotaoPedirGuiaAtualizada } from "@/components/guias/acoes-guia";
 import { estimarAtualizacao, guiaFederal, mesesSelicNecessarios, tipoDaGuia, type Estimativa } from "@/lib/guias/atualizacao";
 import { selicDosMeses } from "@/lib/guias/selic";
+import { extrairCodigosGuia } from "@/lib/guias/codigos";
+import { BotaoCopiarCodigo } from "@/components/guias/copiar-codigo";
 
 export const metadata: Metadata = { title: "Agenda de pagamentos" };
 
@@ -52,7 +54,7 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
   const [guiasRes, itensRes, previsaoRes, conferidasRes, trocasRes] = await Promise.all([
     ctx.supabase
       .from("documentos")
-      .select("id, titulo, nome_original, competencia, vencimento, valor, pagamento:guia_pagamentos!guia_pagamentos_guia_fk(pago_em, valor_pago, comprovante_documento_id)")
+      .select("id, titulo, nome_original, competencia, vencimento, valor, texto:extracao->>texto, pagamento:guia_pagamentos!guia_pagamentos_guia_fk(pago_em, valor_pago, comprovante_documento_id)")
       .eq("empresa_id", empresaId)
       .eq("direcao", "escritorio")
       .eq("categoria_codigo", "esc_guia")
@@ -83,6 +85,8 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
   const conferidas = new Map((conferidasRes.data ?? []).map((c: { guia_id: string; conferido_em: string }) => [c.guia_id, c.conferido_em]));
   const solicitar = ctx.pode("mensagens.usar");
 
+  // Código de barras e Pix, só quando o arquivo da guia traz o código (e ele confere)
+  const codigos = new Map((guiasRes.data ?? []).map((g) => [g.id, extrairCodigosGuia((g as { texto?: string | null }).texto)]));
   const guias: Guia[] = (guiasRes.data ?? []).filter((g) => !substituidas.has(g.id)).map((g) => {
     const pg = (Array.isArray(g.pagamento) ? g.pagamento[0] : g.pagamento) as Guia["pagamento"] | undefined;
     return {
@@ -169,6 +173,8 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
         ) : null}
         {podePagar && g.pagamento && !conferidas.has(g.id) ? <DesfazerPagamento empresaId={empresaId} guiaId={g.id} /> : null}
         <BotaoCompartilhar titulo={g.titulo} caminho={`${base}/documentos/${g.id}`} />
+        {!g.pagamento && g.vencimento >= hoje && codigos.get(g.id)?.linhaDigitavel ? <BotaoCopiarCodigo codigo={codigos.get(g.id)!.linhaDigitavel!} rotulo="Copiar código de barras" /> : null}
+        {!g.pagamento && g.vencimento >= hoje && codigos.get(g.id)?.pix ? <BotaoCopiarCodigo codigo={codigos.get(g.id)!.pix!} rotulo="Copiar Pix" /> : null}
         {solicitar && !g.pagamento && g.vencimento < hoje ? <BotaoPedirGuiaAtualizada empresaId={empresaId} guiaId={g.id} /> : null}
         {solicitar ? (
           <Button asChild variante="fantasma" tamanho="sm">

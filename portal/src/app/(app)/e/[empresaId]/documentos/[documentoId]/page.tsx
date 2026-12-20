@@ -12,6 +12,8 @@ import { BotaoAcao } from "@/components/ui/acao";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { LeituraDocumento } from "@/components/documentos/leitura-documento";
 import { BotaoPaguei } from "@/components/agenda/paguei";
+import { BotaoCopiarCodigo } from "@/components/guias/copiar-codigo";
+import { extrairCodigosGuia } from "@/lib/guias/codigos";
 import {
   AcoesConferencia,
   AvaliarAposFechamento,
@@ -50,6 +52,7 @@ export default async function PaginaDocumento({ params }: PageProps<"/e/[empresa
   const revisor = ctx.pode("documentos.revisar");
   const escritorio = doc.direcao === "escritorio";
   const ehGuia = escritorio && doc.categoria_codigo === "esc_guia";
+  const hojeGuia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   const guiaPaga = ehGuia
     ? (await ctx.supabase.from("guia_pagamentos").select("pago_em, valor_pago, comprovante_documento_id").eq("guia_documento_id", doc.id).maybeSingle()).data
     : null;
@@ -457,6 +460,9 @@ export default async function PaginaDocumento({ params }: PageProps<"/e/[empresa
                     </dd>
                   </div>
                 ) : null}
+                {ehGuia && !guiaPaga && doc.publicado_em && (!doc.vencimento || doc.vencimento >= hojeGuia) ? (
+                  <CodigosDaGuia texto={(doc.extracao as { texto?: string } | null)?.texto ?? null} />
+                ) : null}
                 {ehGuia && !guiaPaga && ctx.pode("documentos.enviar") && doc.publicado_em ? (
                   <div className="pt-1">
                     <BotaoPaguei
@@ -533,5 +539,17 @@ export default async function PaginaDocumento({ params }: PageProps<"/e/[empresa
         </aside>
       </div>
     </>
+  );
+}
+
+/** Código de barras e Pix da guia, quando o arquivo traz o código e ele confere. */
+function CodigosDaGuia({ texto }: { texto: string | null }) {
+  const c = extrairCodigosGuia(texto);
+  if (!c.linhaDigitavel && !c.pix) return null;
+  return (
+    <div className="flex flex-wrap gap-2 pt-1" data-testid="codigos-guia">
+      {c.linhaDigitavel ? <BotaoCopiarCodigo codigo={c.linhaDigitavel} rotulo="Copiar código de barras" /> : null}
+      {c.pix ? <BotaoCopiarCodigo codigo={c.pix} rotulo="Copiar Pix" /> : null}
+    </div>
   );
 }
