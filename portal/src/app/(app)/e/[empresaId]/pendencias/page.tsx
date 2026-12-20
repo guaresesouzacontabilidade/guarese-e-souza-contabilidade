@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarClock, ListChecks } from "lucide-react";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
-import { CabecalhoPagina, Indicador, urlCom } from "@/components/ui/pagina";
+import { CabecalhoPagina, urlCom } from "@/components/ui/pagina";
 import { Alerta, EstadoVazio, Progresso } from "@/components/ui/feedback";
-import { Card, CardContent } from "@/components/ui/card";
 import { Select } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { ItensCompetencia, type ItemChecklist } from "@/components/checklist/itens-competencia";
@@ -135,12 +134,13 @@ export default async function PaginaPendencias({ params, searchParams }: PagePro
 
       {r && r.total > 0 ? (
         <>
-          <Card className="mb-4">
-            <CardContent className="space-y-3 pt-4 sm:pt-5">
+          {/* Andamento do mês e as contagens numa faixa só */}
+          <section aria-label="Andamento da competência" className="mb-5 grid overflow-hidden rounded-2xl border border-border bg-card lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+            <div className="space-y-3 px-4 py-4 sm:px-5">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <p className="text-sm text-muted-foreground">Competência {formatarCompetencia(comp, true)}</p>
-                  <p className="text-2xl font-bold text-titulo numero">{r.percentual == null ? "—" : `${r.percentual}%`}</p>
+                  <p className="text-2xl font-semibold text-titulo numero">{r.percentual == null ? "—" : `${r.percentual}%`}</p>
                   <p className="text-xs text-muted-foreground">dos itens obrigatórios concluídos ou dispensados</p>
                 </div>
                 {r.proximo_prazo ? (
@@ -150,16 +150,26 @@ export default async function PaginaPendencias({ params, searchParams }: PagePro
                 ) : null}
               </div>
               <Progresso valor={r.percentual} rotulo="Percentual de conclusão" />
-            </CardContent>
-          </Card>
-          <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <Indicador rotulo="Faltantes" valor={r.pendentes} tom={r.pendentes ? "alerta" : "neutro"} />
-            <Indicador rotulo="Atrasados" valor={r.atrasados} tom={r.atrasados ? "perigo" : "neutro"} />
-            <Indicador rotulo="Correção" valor={r.correcao} tom={r.correcao ? "perigo" : "neutro"} />
-            <Indicador rotulo="Enviados" valor={r.enviados} detalhe="aguardando conferência" tom="info" />
-            <Indicador rotulo="Concluídos" valor={r.concluidos} tom="sucesso" />
-            <Indicador rotulo="Não se aplica" valor={r.nao_se_aplica + r.nao_se_aplica_solicitado} detalhe={r.nao_se_aplica_solicitado ? `${r.nao_se_aplica_solicitado} em revisão` : undefined} />
-          </div>
+            </div>
+            <dl className="grid grid-cols-3 gap-px border-t border-border bg-border sm:grid-cols-6 lg:grid-cols-3 lg:border-l lg:border-t-0">
+              {(
+                [
+                  ["Faltantes", r.pendentes, r.pendentes ? "text-alerta" : "text-titulo", null],
+                  ["Atrasados", r.atrasados, r.atrasados ? "text-perigo" : "text-titulo", null],
+                  ["Correção", r.correcao, r.correcao ? "text-perigo" : "text-titulo", null],
+                  ["Enviados", r.enviados, "text-info", "aguardando conferência"],
+                  ["Concluídos", r.concluidos, "text-sucesso", null],
+                  ["Não se aplica", r.nao_se_aplica + r.nao_se_aplica_solicitado, "text-titulo", r.nao_se_aplica_solicitado ? `${r.nao_se_aplica_solicitado} em revisão` : null],
+                ] as const
+              ).map(([rotulo, valor, cor, detalhe]) => (
+                <div key={rotulo} className="bg-card px-4 py-3">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{rotulo}</dt>
+                  <dd className={`mt-0.5 text-xl font-semibold numero ${cor}`}>{valor}</dd>
+                  {detalhe ? <dd className="text-xs text-muted-foreground">{detalhe}</dd> : null}
+                </div>
+              ))}
+            </dl>
+          </section>
         </>
       ) : null}
 

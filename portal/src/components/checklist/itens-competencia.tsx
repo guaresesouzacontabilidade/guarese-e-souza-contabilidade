@@ -198,20 +198,32 @@ export function ItensCompetencia({
         </div>
       ) : null}
 
-      <ul className="space-y-3">
-        {itens.map((i) => (
-          <LinhaItem
-            key={i.id}
-            item={i}
-            empresaId={empresaId}
-            hoje={hoje}
-            podeEnviar={podeEnviar}
-            podeGerenciar={podeGerenciar}
-            executar={executar}
-            aoEditar={() => setEditando(i)}
-          />
-        ))}
-      </ul>
+      {/* Itens em três blocos, pela situação: o que falta enviar, o que está com o escritório e o que já terminou */}
+      {GRUPOS_CHECKLIST.map((g) => {
+        const doGrupo = itens.filter((i) => g.status.includes(i.status));
+        if (!doGrupo.length) return null;
+        return (
+          <section key={g.id} aria-label={g.titulo} className="space-y-2">
+            <h2 className="flex items-baseline gap-2 pt-2 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              {g.titulo} <span className="numero font-normal">{doGrupo.length}</span>
+            </h2>
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+              {doGrupo.map((i) => (
+                <LinhaItem
+                  key={i.id}
+                  item={i}
+                  empresaId={empresaId}
+                  hoje={hoje}
+                  podeEnviar={podeEnviar}
+                  podeGerenciar={podeGerenciar}
+                  executar={executar}
+                  aoEditar={() => setEditando(i)}
+                />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
 
       {editando ? (
         <Dialog open onOpenChange={(v) => !v && setEditando(null)}>
@@ -297,6 +309,13 @@ export function ItensCompetencia({
   );
 }
 
+/** Blocos da lista de pendências (todas as situações caem em um deles). */
+const GRUPOS_CHECKLIST = [
+  { id: "enviar", titulo: "A enviar", status: ["pendente", "correcao"] },
+  { id: "conferencia", titulo: "Com o escritório", status: ["enviado", "em_analise", "nao_se_aplica_solicitado"] },
+  { id: "encerrados", titulo: "Concluídos e dispensados", status: ["concluido", "nao_se_aplica"] },
+];
+
 function LinhaItem({
   item: i,
   empresaId,
@@ -321,7 +340,7 @@ function LinhaItem({
   const encerrado = i.status === "concluido" || i.status === "nao_se_aplica";
 
   return (
-    <li className={cn("rounded-xl border bg-card p-4 shadow-sm", atrasado ? "border-perigo/40" : "border-border")}>
+    <li className={cn("p-4", atrasado && "shadow-[inset_3px_0_0_var(--perigo)]")}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">

@@ -15,6 +15,18 @@ import { STATUS_DOCUMENTO } from "@/lib/rotulos";
 import { alterarStatusDocumentos, alterarStatusEmLote } from "@/lib/documentos/acoes";
 import type { ResultadoAcao } from "@/lib/acoes";
 
+/** Etiqueta do tipo do arquivo (PDF, XML, planilha...), tirada do nome. */
+function TipoArquivo({ nome }: { nome: string }) {
+  const ext = (/\.([a-z0-9]{2,4})$/i.exec(nome)?.[1] ?? "").toUpperCase();
+  if (!ext) return null;
+  const rotulo = ext === "JPEG" ? "JPG" : ext === "XLSX" || ext === "XLS" ? "XLS" : ext;
+  return (
+    <span aria-hidden className="inline-flex h-4 w-9 shrink-0 items-center justify-center rounded-[3px] border border-border text-[9.5px] font-semibold tracking-[0.04em] text-muted-foreground">
+      {rotulo}
+    </span>
+  );
+}
+
 export interface LinhaDocumento {
   id: string;
   empresa_id: string;
@@ -209,8 +221,9 @@ export function TabelaDocumentos({ linhas, podeBaixar, podeRevisar, multiempresa
                   <Checkbox aria-label={`Selecionar ${l.nome}`} checked={selecionados.has(l.id)} onChange={() => alternar(l.id)} />
                 </Td>
                 <Td className="max-w-[12.5rem] sm:max-w-[16rem] lg:max-w-[22rem]">
-                  <Link href={hrefDocumento(l)} className="block truncate font-medium text-foreground hover:underline" title={l.titulo ?? l.nome}>
-                    {l.titulo ?? l.nome}
+                  <Link href={hrefDocumento(l)} className="flex min-w-0 items-center gap-2 font-medium text-foreground hover:underline" title={l.titulo ?? l.nome}>
+                    <TipoArquivo nome={l.nome} />
+                    <span className="truncate">{l.titulo ?? l.nome}</span>
                   </Link>
                   <span className="block truncate text-xs text-muted-foreground">
                     {l.categoria}
