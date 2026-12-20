@@ -6,6 +6,8 @@
 
 /* Temas escuros controlados pela classe .dark, .bronze ou .vidro (next-themes) */
 @custom-variant dark (&:where(.dark, .dark *, .bronze, .bronze *, .vidro, .vidro *));
+/* Ajustes que valem só no tema Catarinense Premium */
+@custom-variant premium (&:where(.premium, .premium *));
 
 /* =============================================================================
    Identidade visual — Catarinense Tech
@@ -164,6 +166,92 @@
   --vidro-reflexo: linear-gradient(160deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.2) 34%, rgba(255, 255, 255, 0) 62%);
   --vidro-flutuante: rgba(255, 255, 255, 0.9);
   --radius: 1rem;
+  color-scheme: light;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Catarinense Premium: o tema de trabalho do escritório. Inspirado no papel
+   de um livro contábil, não em painel de aplicativo: superfícies brancas e
+   sólidas sobre o branco gelo, linhas finas no lugar de sombras, cantos
+   discretos, números tabulares alinhados e uma única cor de ação (o verde
+   profundo do símbolo). O dourado aparece só em marcas pequenas (competência,
+   carimbo de situação); o vermelho do símbolo fica para o que é crítico.
+   Sem degradês, sem vidro, sem animações de entrada. Contraste de texto de
+   pelo menos 4,5:1.
+   ----------------------------------------------------------------------------- */
+.premium {
+  --background: #f4f7f6;
+  --fundo-app: #f4f7f6;
+  --fundo-heroi: #004b35;
+  --foreground: #1c2724;
+  --card: #ffffff;
+  --card-foreground: #1c2724;
+  --muted: #eef2f0;
+  --muted-foreground: #56645f;
+  --bege: #f1f4f2;
+  --bege-forte: #e4eae7;
+  --border: #dde4e1;
+  --input: #c3cec9;
+  --primary: #004b35;
+  --primary-hover: #00382a;
+  --primary-foreground: #ffffff;
+  --secondary: #ddf5ea;
+  --secondary-hover: #c9eedc;
+  --secondary-foreground: #004b35;
+  --ring: #087f5b;
+  --titulo: #182522;
+
+  --gradiente: none;
+  --gradiente-texto: #ffffff;
+  --gradiente-marca: none;
+  --gradiente-selo: none;
+  --brilho: none;
+  --sombra-card: none;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #24302c;
+  --sidebar-muted: #66736e;
+  --sidebar-ativo: #edf6f1;
+  --sidebar-ativo-fundo: #edf6f1;
+  --sidebar-ativo-borda: transparent;
+  --sidebar-ativo-texto: #004b35;
+  --sidebar-borda: #e1e7e4;
+
+  --sucesso: #087f5b;
+  --sucesso-bg: #e3f4ec;
+  --sucesso-fg: #00513a;
+  --alerta: #9a5b00;
+  --alerta-bg: #fbf1de;
+  --alerta-fg: #6b3f00;
+  --perigo: #b3121c;
+  --perigo-bg: #fbeceb;
+  --perigo-fg: #7f1016;
+  --info: #1d5f86;
+  --info-bg: #e7f0f6;
+  --info-fg: #163f59;
+
+  --grafico-1: #004b35;
+  --grafico-2: #c6a15b;
+  --grafico-3: #087f5b;
+  --grafico-4: #b3121c;
+  --grafico-5: #1d5f86;
+  --grafico-6: #8a968f;
+
+  /* Ouro discreto: marcas pequenas (texto em ouro escuro para ter contraste) */
+  --ouro: #c6a15b;
+  --ouro-texto: #7d5f22;
+
+  /* Cantos: 6px nos controles, 8px nos painéis (nada de cápsulas) */
+  --radius: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.625rem;
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px -12px rgb(16 32 26 / 0.18);
+  --shadow-lg: 0 16px 40px -16px rgb(16 32 26 / 0.22);
+
+  --marca-nome: #004b35;
+  --marca-acento: #b3121c;
   color-scheme: light;
 }
 
@@ -735,6 +823,52 @@
   }
 }
 
+
+
+/* Valores em dinheiro escondidos (botão "Ocultar valores"): uma tarja no lugar do número */
+[data-ocultar-valores] .valor-sensivel {
+  color: transparent !important;
+  background-color: var(--cor-tarja, color-mix(in srgb, var(--foreground) 14%, transparent));
+  border-radius: 4px;
+  user-select: none;
+}
+[data-ocultar-valores] .valor-sensivel * {
+  visibility: hidden;
+}
+
+/* -----------------------------------------------------------------------------
+   Catarinense Premium: tipografia e comportamento
+   ----------------------------------------------------------------------------- */
+.premium body {
+  background: var(--background);
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+}
+/* Títulos na mesma família do texto (Inter), com peso e espaçamento justos */
+.premium :is(h1, h2, h3, .font-titulo) {
+  font-family: var(--font-sans);
+  letter-spacing: -0.018em;
+}
+.premium h1 {
+  font-weight: 600;
+}
+/* Sem entradas em cascata, cartões que sobem, barras que crescem ou medidores que enchem */
+.premium :is(.cascata > *, .animar-entrada, .barra-cresce, .medidor-enche, .flutuar, .respirar) {
+  animation: none;
+}
+.premium .bloco-sobe:hover {
+  transform: none;
+  box-shadow: none;
+}
+/* Janelas e menus por cima da tela: a única sombra do tema, para separar do fundo */
+.premium :is([role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"]) {
+  box-shadow: var(--shadow-lg);
+}
+/* Seleção de texto no verde claro da marca */
+.premium ::selection {
+  background: #c9eedc;
+  color: #00382a;
+}
 
 /* -----------------------------------------------------------------------------
    Esteira das ordens de serviço: borracha com sulcos que correm, trilhos de

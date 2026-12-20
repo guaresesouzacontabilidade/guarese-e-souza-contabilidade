@@ -78,7 +78,7 @@ export function Selo({ tom = "neutro", children }: { tom?: "neutro" | "sucesso" 
     info: "bg-info-bg text-info-fg",
     claro: "bg-primary-foreground/18 text-primary-foreground",
   };
-  return <span className={cn("inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", cores[tom])}>{children}</span>;
+  return <span className={cn("inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold premium:rounded-[3px] premium:px-1.5", cores[tom])}>{children}</span>;
 }
 
 /** Número grande do topo do painel, com o rótulo em cima e um selo ao lado. */

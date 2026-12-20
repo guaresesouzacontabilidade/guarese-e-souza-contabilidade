@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Activity, BedDouble, Building2, CalendarDays, CalendarPlus, FileCheck2, FilePen, MessagesSquare, PackageCheck, PawPrint, ReceiptText, Route, Scale, ShoppingCart, Truck, Upload } from "lucide-react";
+import { Activity, ArrowDownToLine, ArrowUpFromLine, BedDouble, Building2, CalendarDays, CalendarPlus, FileCheck2, FilePen, MessagesSquare, PackageCheck, PawPrint, ReceiptText, Route, Scale, ShoppingCart, Truck, Upload } from "lucide-react";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { Button } from "@/components/ui/button";
 import { competenciaAtual, hojeISO, somarDias, somarMeses } from "@/lib/competencia";
@@ -10,8 +10,10 @@ import { calcularPrevisao, receitaDoMes, type DadosPrevisao } from "@/lib/calcul
 import { situacaoVencimento } from "@/lib/vencimentos/rotulos";
 import { Alerta } from "@/components/ui/feedback";
 import { MarcaEmpresa } from "@/components/empresas/marca-empresa";
-import { BarrasMeses, Bloco, CabecaDia, diasDaSemana, Estatistica, GradeBlocos, Medidor, Selo } from "@/components/painel/blocos";
-import { NumeroAnimado } from "@/components/painel/numero-animado";
+import { BarrasMeses, CabecaDia, diasDaSemana } from "@/components/painel/blocos";
+import { Andamento, Linhas, Secao } from "@/components/painel/razao";
+import { AlternarValores } from "@/components/painel/ocultar-valores";
+import { REGIMES } from "@/lib/rotulos";
 import { cn } from "@/lib/utils";
 import type { Ferramenta } from "@/lib/empresas/ferramentas";
 
@@ -40,7 +42,8 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
   const verVencimentos = verDocs && ligada("vencimentos");
   const verSolicitacoes = conversar && ligada("solicitacoes");
 
-  const [resumo, itens, guiasRes, conversas, aguardando, pedidos, dadosPrevisao, vencendo, saidas, entradas] = await Promise.all([
+  const verFinanceiro = ctx.pode("financeiro.ver") && ligada("financeiro");
+  const [resumo, itens, guiasRes, conversas, aguardando, pedidos, dadosPrevisao, vencendo, saidas, entradas, painelFin] = await Promise.all([
     verDocs ? ctx.supabase.rpc("resumo_checklist", { p_empresa_id: empresaId, p_competencia: comp }) : Promise.resolve({ data: null }),
     verDocs
       ? ctx.supabase.from("checklist_itens").select("id, titulo, prazo, status, competencia").eq("empresa_id", empresaId).in("status", ["pendente", "correcao"]).order("prazo").limit(30)
@@ -97,6 +100,7 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
           .eq("relacionado_empresa", true)
           .eq("cancelada_evento", false)
       : Promise.resolve({ count: null }),
+    verFinanceiro ? ctx.supabase.rpc("financeiro_painel", { p_empresa_id: empresaId }) : Promise.resolve({ data: null }),
   ]);
 
   const nomeEmpresa = acesso.nome_fantasia ?? acesso.razao_social;
@@ -150,94 +154,150 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
     juntar(v.validade, { texto: `Vence: ${v.descricao}`, tom: "perigo", href: `${base}/vencimentos` });
   }
 
-  // Atalhos conforme o que a pessoa pode fazer
+  // Atalhos conforme o que a pessoa pode fazer (só o que o acesso e as ferramentas permitem)
   const transporte = acesso.loja && acesso.gestao_modalidade === "notas";
   const hotel = acesso.loja && acesso.gestao_modalidade === "hotel";
   const clinica = acesso.loja && acesso.gestao_modalidade === "veterinaria";
   const fisio = acesso.loja && acesso.gestao_modalidade === "fisioterapia";
   const advocacia = acesso.loja && acesso.gestao_modalidade === "advocacia";
+  const lojaComum = acesso.loja && !transporte && !hotel && !clinica && !fisio && !advocacia;
   const atalhos = [
-    advocacia && !ctx.equipe ? { rotulo: "Escritório de advocacia", href: `${base}/advocacia`, icone: Scale } : null,
+    ctx.pode("documentos.enviar") ? { rotulo: "Enviar documentos", href: `${base}/enviar`, icone: Upload } : null,
     advocacia && !ctx.equipe ? { rotulo: "Novo documento", href: `${base}/advocacia/documentos/novo`, icone: FilePen } : null,
-    fisio && ctx.pode("gestao.vender") ? { rotulo: "Painel da clínica", href: `${base}/fisioterapia`, icone: Activity } : null,
     fisio && ctx.pode("gestao.vender") ? { rotulo: "Agenda da clínica", href: `${base}/fisioterapia/agenda`, icone: CalendarPlus } : null,
-    hotel && ctx.pode("gestao.vender") ? { rotulo: "Painel do hotel", href: `${base}/hotel`, icone: BedDouble } : null,
     hotel && ctx.pode("gestao.vender") ? { rotulo: "Nova reserva", href: `${base}/hotel/reservas/nova`, icone: CalendarPlus } : null,
-    clinica && ctx.pode("gestao.vender") ? { rotulo: "Painel da clínica", href: `${base}/veterinaria`, icone: PawPrint } : null,
-    clinica && ctx.pode("gestao.vender") ? { rotulo: "Agenda da clínica", href: `${base}/veterinaria/agenda`, icone: CalendarPlus } : null,
-    // "Enviar documentos" já está no topo e no quadro do mês: aqui entra outro caminho útil
-    verAgenda ? { rotulo: "Pagamentos e prazos", href: `${base}/agenda`, icone: CalendarDays } : null,
+    clinica && ctx.pode("gestao.vender") ? { rotulo: "Agenda da clínica", href: `${base}/veterinaria/agenda`, icone: PawPrint } : null,
+    lojaComum && ctx.pode("gestao.vender") ? { rotulo: "Nova venda", href: `${base}/loja/vender`, icone: ShoppingCart } : null,
+    verFinanceiro ? { rotulo: "Contas a pagar", href: `${base}/financeiro/pagar`, icone: ArrowUpFromLine } : null,
+    verFinanceiro ? { rotulo: "Contas a receber", href: `${base}/financeiro/receber`, icone: ArrowDownToLine } : null,
     transporte && ctx.pode("nfe.emitir") ? { rotulo: "Ordens de carregamento", href: `${base}/loja/carregamentos`, icone: Truck } : null,
-    acesso.loja && !transporte && !hotel && !clinica && !fisio && !advocacia && ctx.pode("gestao.vender") ? { rotulo: "Vender", href: `${base}/loja/vender`, icone: ShoppingCart } : null,
     ctx.pode("nfe.emitir") ? { rotulo: "Emitir nota de produto", href: `${base}/notas-produto`, icone: PackageCheck } : null,
-    ctx.pode("cte.configurar") || (ctx.pode("cte.emitir") && acesso.cte) ? { rotulo: "Emitir CT-e (frete)", href: `${base}/cte`, icone: Route } : null,
     ctx.pode("nfse.emitir") ? { rotulo: "Emitir nota de serviço", href: `${base}/notas-servico`, icone: ReceiptText } : null,
-    conversar ? { rotulo: "Mensagens", href: `${base}/mensagens`, icone: MessagesSquare } : null,
+    ctx.pode("cte.configurar") || (ctx.pode("cte.emitir") && acesso.cte) ? { rotulo: "Emitir CT-e", href: `${base}/cte`, icone: Route } : null,
+    verAgenda ? { rotulo: "Pagamentos e prazos", href: `${base}/agenda`, icone: CalendarDays } : null,
+    conversar ? { rotulo: "Falar com o contador", href: `${base}/mensagens`, icone: MessagesSquare } : null,
+    advocacia && !ctx.equipe ? { rotulo: "Processos", href: `${base}/advocacia/processos`, icone: Scale } : null,
+    fisio && ctx.pode("gestao.vender") ? { rotulo: "Painel da clínica", href: `${base}/fisioterapia`, icone: Activity } : null,
+    hotel && ctx.pode("gestao.vender") ? { rotulo: "Painel do hotel", href: `${base}/hotel`, icone: BedDouble } : null,
   ]
     .filter((a) => a !== null)
-    .slice(0, 4);
+    .slice(0, 7);
 
   const corEvento = { sucesso: "bg-sucesso-bg text-sucesso-fg", alerta: "bg-alerta-bg text-alerta-fg", perigo: "bg-perigo-bg text-perigo-fg", escuro: "bg-foreground text-background" };
+  const mesComp = nomeMes(Number(comp.slice(5, 7)));
+  const saldo = painelFin.data ? Number((painelFin.data as { saldo_disponivel?: number }).saldo_disponivel ?? 0) : null;
+  const diasProxima = proxima ? diasAte(proxima.vencimento, hoje) : null;
+
+  // Cartão da empresa: os números do mês, cada um só para quem pode ver
+  const numeros: { rotulo: string; valor: React.ReactNode; detalhe?: React.ReactNode; href?: string; sensivel?: boolean }[] = [];
+  if (temFaturamento)
+    numeros.push({
+      rotulo: `Faturamento de ${mesComp}`,
+      valor: formatarMoeda(fatMes),
+      detalhe: variacao != null ? `${variacao >= 0 ? "+" : ""}${variacao}% sobre o mês anterior` : "sem mês anterior para comparar",
+      sensivel: true,
+    });
+  if (saldo != null) numeros.push({ rotulo: "Saldo disponível", valor: formatarMoeda(saldo), detalhe: "caixa e bancos no portal", href: `${base}/financeiro`, sensivel: true });
+  if (previsaoVisivel)
+    numeros.push({ rotulo: "Impostos previstos", valor: formatarMoeda(totalImpostos), detalhe: `a pagar em ${formatarCompetencia(previsao!.mesPagamento)}`, href: `${base}/calculos`, sensivel: true });
+  if (verAgenda)
+    numeros.push(
+      proxima
+        ? {
+            rotulo: "Próximo pagamento",
+            valor: proxima.valor != null ? formatarMoeda(proxima.valor) : "Valor na guia",
+            detalhe: `${proxima.titulo} · ${diasProxima! < 0 ? "vencida" : diasProxima === 0 ? "vence hoje" : `vence ${formatarData(proxima.vencimento)}`}`,
+            href: `${base}/agenda`,
+            sensivel: proxima.valor != null,
+          }
+        : { rotulo: "Guias a pagar", valor: "Em dia", detalhe: "nenhuma guia em aberto", href: `${base}/agenda` },
+    );
+  if (r && r.total > 0)
+    numeros.push({ rotulo: `Documentos de ${mesComp}`, valor: `${r.concluidos} de ${r.total}`, detalhe: r.total - r.concluidos > 0 ? `faltam ${r.total - r.concluidos}` : "completo", href: `${base}/pendencias` });
+  const cartao = numeros.slice(0, 4);
+  const colunas = { 1: "sm:grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4" }[Math.max(1, cartao.length) as 1 | 2 | 3 | 4];
 
   return (
-    <div className="space-y-5">
-      <section className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-        <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:items-center">
-          <MarcaEmpresa
-            nome={nomeEmpresa}
-            logo={acesso.logo_path ? `/api/empresas/${empresaId}/logo?v=${encodeURIComponent(acesso.logo_atualizado_em ?? "1")}` : null}
-            tamanho="lg"
-            /* No celular o nome da empresa já está no topo: a marca grande só empurraria o conteúdo para baixo */
-            className="hidden sm:inline-flex"
-          />
-          <div className="w-full min-w-0 sm:w-auto">
-            <p className="text-sm text-muted-foreground">
-              {ctx.equipe ? "Empresa" : `Olá, ${primeiroNome}!`} · {formatarDocumento(acesso.documento)}
-            </p>
-            <h1 className="truncate font-titulo text-2xl font-semibold tracking-tight text-titulo sm:text-3xl">{nomeEmpresa}</h1>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {ctx.pode("documentos.enviar") ? (
-                <Button asChild tamanho="sm">
-                  <Link href={`${base}/enviar`}>
-                    <Upload /> Enviar documentos
-                  </Link>
-                </Button>
-              ) : null}
-              {ctx.equipe ? (
-                <Button asChild variante="contorno" tamanho="sm">
-                  <Link href={`/escritorio/empresas/${empresaId}`}>
-                    <Building2 /> Cadastro
-                  </Link>
-                </Button>
-              ) : null}
+    <div className="space-y-6">
+      {/* Cartão da empresa: identificação e os números do mês */}
+      <section aria-label={`Resumo de ${nomeEmpresa}`} className="overflow-hidden rounded-2xl bg-primary text-primary-foreground [--cor-tarja:rgb(255_255_255/0.22)]">
+        <div className="flex flex-wrap items-start justify-between gap-4 px-5 pt-5 sm:px-6">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="hidden shrink-0 rounded-lg bg-white p-1.5 sm:block">
+              <MarcaEmpresa
+                nome={nomeEmpresa}
+                logo={acesso.logo_path ? `/api/empresas/${empresaId}/logo?v=${encodeURIComponent(acesso.logo_atualizado_em ?? "1")}` : null}
+                tamanho="md"
+              />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs text-primary-foreground/75">
+                {ctx.equipe ? "Empresa" : `Olá, ${primeiroNome}`} · {formatarDocumento(acesso.documento)}
+              </p>
+              <h1 className="truncate text-xl font-semibold tracking-tight text-primary-foreground sm:text-2xl">{nomeEmpresa}</h1>
+              <p className="text-xs text-primary-foreground/75">
+                {[REGIMES[acesso.regime_tributario ?? ""] ?? null, `competência de trabalho ${formatarCompetencia(comp)}`].filter(Boolean).join(" · ")}
+              </p>
             </div>
           </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {cartao.some((c) => c.sensivel) ? <AlternarValores className="text-primary-foreground/85 hover:bg-primary-foreground/10" /> : null}
+            {ctx.equipe ? (
+              <Link
+                href={`/escritorio/empresas/${empresaId}`}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary-foreground/30 px-2.5 text-xs font-medium transition-colors hover:bg-primary-foreground/10"
+              >
+                <Building2 className="size-4" aria-hidden /> Cadastro
+              </Link>
+            ) : null}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-x-8 gap-y-3">
-          {temFaturamento ? (
-            <Estatistica
-              rotulo={`Faturamento de ${nomeMes(Number(comp.slice(5, 7)))}`}
-              valor={<NumeroAnimado valor={fatMes} formato="moeda" />}
-              selo={variacao != null ? <Selo tom={variacao >= 0 ? "sucesso" : "perigo"}>{`${variacao >= 0 ? "+" : ""}${variacao}%`}</Selo> : null}
-            />
-          ) : null}
-          {previsaoVisivel ? (
-            <Estatistica rotulo="Impostos previstos" valor={<NumeroAnimado valor={totalImpostos} formato="moeda" />} href={`${base}/calculos`} />
-          ) : null}
-          {r && r.total > 0 ? (
-            <Estatistica
-              rotulo={`Documentos de ${nomeMes(Number(comp.slice(5, 7)))}`}
-              valor={
+        {cartao.length ? (
+          <dl className={cn("mt-5 grid grid-cols-2 gap-px border-t border-primary-foreground/15 bg-primary-foreground/15", colunas)}>
+            {cartao.map((c) => {
+              const corpo = (
                 <>
-                  <NumeroAnimado valor={r.concluidos} /> de {r.total}
+                  <dt className="text-xs font-medium text-primary-foreground/75">{c.rotulo}</dt>
+                  <dd className="mt-1">
+                    <span className={cn("inline-block text-xl font-semibold leading-tight tracking-tight numero sm:text-[1.4rem]", c.sensivel && "valor-sensivel")}>{c.valor}</span>
+                    {c.detalhe ? <span className="mt-1 block truncate text-xs text-primary-foreground/70">{c.detalhe}</span> : null}
+                  </dd>
                 </>
-              }
-              selo={r.total - r.concluidos > 0 ? <Selo tom="alerta">{`faltam ${r.total - r.concluidos}`}</Selo> : <Selo tom="sucesso">completo</Selo>}
-              href={`${base}/pendencias`}
-            />
-          ) : null}
-        </div>
+              );
+              return c.href ? (
+                <Link key={c.rotulo} href={c.href} className="block min-w-0 bg-primary px-5 py-4 transition-colors hover:bg-primary-hover sm:px-6">
+                  {corpo}
+                </Link>
+              ) : (
+                <div key={c.rotulo} className="min-w-0 bg-primary px-5 py-4 sm:px-6">
+                  {corpo}
+                </div>
+              );
+            })}
+            {cartao.length % 2 ? <div aria-hidden className="bg-primary sm:hidden" /> : null}
+          </dl>
+        ) : (
+          <div className="h-5" />
+        )}
       </section>
+
+      {atalhos.length ? (
+        <nav aria-label="Atalhos" className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+          <ul className="flex min-w-max gap-2 sm:min-w-0 sm:flex-wrap">
+            {atalhos.map((a) => (
+              <li key={a.href}>
+                <Link
+                  href={a.href}
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:border-input hover:bg-muted"
+                >
+                  <a.icone className="size-4 text-primary" aria-hidden />
+                  {a.rotulo}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
 
       {vencendo.data?.length ? (
         <Alerta
@@ -249,7 +309,6 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
             </Button>
           }
         >
-          {/* Lista curta (os 3 mais urgentes) em vez de texto corrido; o resto fica em Ver vencimentos */}
           <ul className="space-y-0.5">
             {vencendo.data.slice(0, 3).map((v) => (
               <li key={v.id}>
@@ -265,239 +324,170 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
         </Alerta>
       ) : null}
 
-      <GradeBlocos>
+      <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
         {verDocs ? (
-          <Bloco titulo={`Documentos de ${nomeMes(Number(comp.slice(5, 7)))}`} largura={r && r.total > 0 ? 2 : 1} href={`${base}/pendencias`} rotuloLink="Abrir pendências">
+          <Secao titulo={`Documentos de ${mesComp}`} subtitulo="O que o escritório precisa para fechar o mês" href={`${base}/pendencias`} rotuloLink="Abrir pendências" className="lg:col-span-2">
             {r && r.total > 0 ? (
-              <div className="flex flex-wrap items-center gap-6">
-                <Medidor percentual={r.percentual} legenda={`${r.concluidos} de ${r.total} entregues`} rotulo={`${r.percentual ?? 0}% dos documentos do mês entregues`} />
-                <div className="flex min-w-48 flex-1 flex-col gap-2 text-sm">
-                  {pendentes.length ? (
-                    <>
-                      <p className="font-semibold text-muted-foreground">O escritório ainda precisa de:</p>
-                      {pendentes.slice(0, 3).map((i) => (
-                        <Link key={i.id} href={`${base}/enviar?item=${i.id}`} className="flex items-center gap-2 hover:underline">
-                          <span aria-hidden className={cn("size-2 shrink-0 rounded-full", i.prazo < hoje ? "bg-perigo" : "bg-alerta")} />
-                          <span className="min-w-0 truncate">{i.titulo}</span>
-                          {i.prazo < hoje ? <span className="shrink-0 text-xs text-perigo">atrasado</span> : null}
-                        </Link>
-                      ))}
-                      {pendentes.length > 3 ? <span className="text-xs text-muted-foreground">e mais {pendentes.length - 3}</span> : null}
-                    </>
-                  ) : (
-                    <p className="flex items-center gap-2 text-sucesso-fg">
-                      <FileCheck2 className="size-4" /> Nenhum documento faltando no momento.
-                    </p>
-                  )}
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div className="space-y-4">
+                  <Andamento feito={r.concluidos} total={r.total} rotulo="Documentos do mês entregues" legenda={`${r.concluidos} de ${r.total} entregues`} />
                   {ctx.pode("documentos.enviar") ? (
-                    <Button asChild className="mt-1 self-start rounded-full">
+                    <Button asChild tamanho="sm">
                       <Link href={`${base}/enviar`}>
                         <Upload /> Enviar documentos
                       </Link>
                     </Button>
                   ) : null}
                 </div>
+                {pendentes.length ? (
+                  <div>
+                    <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Faltam</p>
+                    <Linhas
+                      itens={[
+                        ...pendentes.slice(0, 4).map((i) => ({
+                          rotulo: i.titulo,
+                          valor: i.prazo < hoje ? "atrasado" : formatarData(i.prazo),
+                          tom: i.prazo < hoje ? ("perigo" as const) : ("neutro" as const),
+                          href: `${base}/enviar?item=${i.id}`,
+                        })),
+                        ...(pendentes.length > 4 ? [{ rotulo: `e mais ${pendentes.length - 4}`, valor: "", href: `${base}/pendencias` }] : []),
+                      ]}
+                    />
+                  </div>
+                ) : (
+                  <p className="flex items-center gap-2 text-sm text-sucesso-fg">
+                    <FileCheck2 className="size-4" /> Nenhum documento faltando no momento.
+                  </p>
+                )}
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">Nenhuma pendência cadastrada para {formatarCompetencia(comp, true)}.</p>
             )}
-          </Bloco>
+          </Secao>
         ) : null}
 
         {verAgenda ? (
-          <Bloco
-            titulo={proxima ? "Próximo pagamento" : "Pagamentos"}
-            destaque
-            acao={
-              proxima ? (
-                <Selo tom="claro">
-                  {(() => {
-                    const d = diasAte(proxima.vencimento, hoje);
-                    return d < 0 ? "vencida" : d === 0 ? "vence hoje" : d === 1 ? "amanhã" : `em ${d} dias`;
-                  })()}
-                </Selo>
-              ) : null
-            }
-          >
+          <Secao titulo={proxima ? "Próximo pagamento" : "Pagamentos"} subtitulo="Guias publicadas pelo escritório" href={`${base}/agenda`} rotuloLink="Agenda">
             {proxima ? (
               <>
-                <p className="mt-auto truncate text-sm opacity-90">{proxima.titulo}</p>
-                <p className="font-titulo text-3xl font-semibold leading-tight">
-                  {proxima.valor != null ? <NumeroAnimado valor={proxima.valor} formato="moeda" /> : "Valor na guia"}
-                </p>
-                <p className="text-sm">Vence em {formatarData(proxima.vencimento)}</p>
-                <div className="mt-1 flex flex-wrap gap-2">
-                  <Link
-                    href={`${base}/documentos/${proxima.id}`}
-                    className="inline-flex min-h-10 items-center rounded-full bg-primary-foreground px-4 text-sm font-semibold text-primary transition-opacity hover:opacity-90"
-                  >
-                    Ver guia
-                  </Link>
-                  <Link
-                    href={`${base}/agenda`}
-                    className="inline-flex min-h-10 items-center rounded-full border border-primary-foreground/70 px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/15"
-                  >
-                    Já paguei
-                  </Link>
+                <div>
+                  <p className="truncate text-sm text-muted-foreground">{proxima.titulo}</p>
+                  <p className="text-2xl font-semibold tracking-tight numero text-titulo">
+                    <span className={cn(proxima.valor != null && "valor-sensivel")}>{proxima.valor != null ? formatarMoeda(proxima.valor) : "Valor na guia"}</span>
+                  </p>
+                  <p className={cn("text-sm", diasProxima! < 0 ? "font-medium text-perigo" : "text-muted-foreground")}>
+                    {diasProxima! < 0 ? `Venceu em ${formatarData(proxima.vencimento)}` : diasProxima === 0 ? "Vence hoje" : `Vence em ${formatarData(proxima.vencimento)}`}
+                  </p>
+                </div>
+                <div className="mt-auto flex flex-wrap gap-2">
+                  <Button asChild tamanho="sm">
+                    <Link href={`${base}/documentos/${proxima.id}`}>Ver guia</Link>
+                  </Button>
+                  <Button asChild tamanho="sm" variante="contorno">
+                    <Link href={`${base}/agenda`}>Já paguei</Link>
+                  </Button>
                 </div>
               </>
             ) : (
               <>
-                <p className="mt-auto font-titulo text-2xl font-semibold">Tudo em dia</p>
-                <p className="text-sm opacity-90">Nenhuma guia a pagar agora. Quando o escritório publicar uma guia, ela aparece aqui.</p>
-                <Link
-                  href={`${base}/agenda`}
-                  className="mt-1 inline-flex min-h-10 items-center self-start rounded-full bg-primary-foreground px-4 text-sm font-semibold text-primary transition-opacity hover:opacity-90"
-                >
-                  Agenda de pagamentos
-                </Link>
+                <p className="text-lg font-semibold text-titulo">Tudo em dia</p>
+                <p className="text-sm text-muted-foreground">Nenhuma guia a pagar agora. Quando o escritório publicar uma guia, ela aparece aqui.</p>
               </>
             )}
-          </Bloco>
-        ) : null}
-
-        {conversar ? (
-          <Bloco titulo="Falar com o escritório" href={`${base}/mensagens`} rotuloLink="Abrir mensagens">
-            {aguardando.count ? (
-              <p className="-mt-1">
-                <Selo>{aguardando.count === 1 ? "1 conversa esperando você" : `${aguardando.count} conversas esperando você`}</Selo>
-              </p>
-            ) : null}
-            {conversas.data?.length ? (
-              <ul className="space-y-2">
-                {conversas.data.map((c) => (
-                  <li key={c.id}>
-                    <Link href={`${base}/mensagens/${c.id}`} className="flex gap-2.5 rounded-2xl bg-muted/70 p-2.5 transition-colors hover:bg-muted">
-                      <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
-                        <MessagesSquare className="size-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold">{c.assunto}</span>
-                        <span className="block text-xs text-muted-foreground">
-                          {c.aguardando === (ctx.equipe ? "escritorio" : "cliente") ? "Esperando sua resposta" : formatarDataHora(c.ultima_mensagem_em)}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">Nenhuma conversa em aberto.</p>
-            )}
-            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 text-sm">
-              {verSolicitacoes ? (
-                <Link href={`${base}/solicitacoes`} className="text-muted-foreground hover:text-foreground hover:underline">
-                  {pedidos.count ? `${pedidos.count} solicitação(ões) em andamento` : "Solicitações"}
-                </Link>
-              ) : (
-                <span />
-              )}
-              <Link href={`${base}/mensagens`} className="font-semibold text-primary hover:underline">
-                Abrir conversas
-              </Link>
-            </div>
-          </Bloco>
+          </Secao>
         ) : null}
 
         {temFaturamento ? (
-          <Bloco titulo="Faturamento" largura={2} href={`${base}/calculos`} rotuloLink="Abrir cálculos e previsão">
-            <p className="-mt-2 text-sm text-muted-foreground">
-              Últimos 12 meses · média de {formatarMoeda(faturamento.reduce((s, m) => s + m.valor, 0) / 12)}
-            </p>
-            <BarrasMeses
-              meses={faturamento}
-              rotuloDestaque={formatarMoeda(fatMes)}
-              descricao={`Faturamento mensal dos últimos 12 meses; ${formatarCompetencia(comp, true)}: ${formatarMoeda(fatMes)}`}
-            />
-          </Bloco>
+          <Secao
+            titulo="Faturamento"
+            subtitulo={`Últimos 12 meses · média de ${formatarMoeda(faturamento.reduce((s2, m) => s2 + m.valor, 0) / 12)}`}
+            href={`${base}/calculos`}
+            rotuloLink="Cálculos e previsão"
+            className="lg:col-span-2"
+          >
+            <div>
+              <BarrasMeses
+                meses={faturamento}
+                rotuloDestaque={formatarMoeda(fatMes)}
+                descricao={`Faturamento mensal dos últimos 12 meses; ${formatarCompetencia(comp, true)}: ${formatarMoeda(fatMes)}`}
+              />
+            </div>
+          </Secao>
         ) : null}
 
         {previsaoVisivel ? (
-          <Bloco titulo={`Impostos de ${nomeMes(Number(comp.slice(5, 7)))}`} href={`${base}/calculos`} rotuloLink="Ver o cálculo">
-            <div>
-              <p className="text-sm text-muted-foreground">Previsão, a pagar em {formatarCompetencia(previsao!.mesPagamento, true)}</p>
-              <p className="font-titulo text-2xl font-semibold text-titulo">
-                <NumeroAnimado valor={totalImpostos} formato="moeda" />
-              </p>
-            </div>
+          <Secao titulo={`Impostos de ${mesComp}`} subtitulo={`Previsão, a pagar em ${formatarCompetencia(previsao!.mesPagamento, true)}`} href={`${base}/calculos`} rotuloLink="Ver o cálculo">
+            <p className="text-2xl font-semibold tracking-tight numero text-titulo">
+              <span className="valor-sensivel">{formatarMoeda(totalImpostos)}</span>
+            </p>
             {linhasImposto.length ? (
-              <>
-                <div aria-hidden className="flex h-3 gap-0.5 overflow-hidden rounded-full">
-                  {linhasImposto.slice(0, 4).map((l, i) => (
-                    <span key={l.chave} className={["bg-primary", "bg-primary/60", "bg-info", "bg-muted-foreground/30"][i]} style={{ flex: l.valor.toNumber() }} />
-                  ))}
-                </div>
-                <ul className="space-y-1.5 text-sm">
-                  {linhasImposto.slice(0, 4).map((l, i) => (
-                    <li key={l.chave} className="flex items-center gap-2">
-                      <span aria-hidden className={cn("size-2.5 shrink-0 rounded-sm", ["bg-primary", "bg-primary/60", "bg-info", "bg-muted-foreground/30"][i])} />
-                      <span className="min-w-0 flex-1 truncate">{l.tributo}</span>
-                      <span className="numero">{formatarMoeda(l.valor)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
+              <Linhas itens={linhasImposto.slice(0, 5).map((l) => ({ rotulo: l.tributo, valor: <span className="valor-sensivel">{formatarMoeda(l.valor)}</span> }))} />
             ) : (
               <p className="text-sm text-muted-foreground">Nada a pagar neste mês.</p>
             )}
+            <p className="text-xs text-muted-foreground">Estimativa do portal; a guia oficial é a publicada pelo escritório.</p>
             {ctx.equipe && previsao!.checklist.faltantes.length ? <p className="text-xs text-alerta-fg">O cliente ainda não vê: faltam documentos do mês.</p> : null}
-          </Bloco>
+          </Secao>
         ) : null}
 
-        {verDocs ? (
-          <Bloco titulo="Notas do mês" href={ligada("notas_automaticas") ? `${base}/notas-automaticas` : undefined} rotuloLink="Abrir notas automáticas">
-            {(saidas.count ?? 0) + (entradas.count ?? 0) === 0 ? (
-              // Sem notas: uma frase clara em vez de "0" e "0", que parece erro
-              <div className="space-y-1 text-sm">
-                <p className="font-medium text-titulo">Nenhuma nota de {nomeMes(Number(comp.slice(5, 7))).toLowerCase()} no portal ainda.</p>
-                <p className="text-muted-foreground">As notas aparecem aqui quando os arquivos XML chegam ao portal.</p>
-              </div>
+        {conversar ? (
+          <Secao titulo="Falar com o escritório" subtitulo={aguardando.count ? `${aguardando.count} conversa(s) esperando você` : "Mensagens e solicitações"} href={`${base}/mensagens`} rotuloLink="Abrir conversas">
+            {conversas.data?.length ? (
+              <Linhas
+                itens={conversas.data.map((c) => ({
+                  rotulo: c.assunto,
+                  detalhe: c.aguardando === (ctx.equipe ? "escritorio" : "cliente") ? "Esperando sua resposta" : formatarDataHora(c.ultima_mensagem_em),
+                  valor: "",
+                  href: `${base}/mensagens/${c.id}`,
+                }))}
+              />
             ) : (
-            <dl className="space-y-2 text-sm">
-              <div className="flex items-baseline justify-between border-b border-border pb-2">
-                <dt className="text-muted-foreground">Notas de saída</dt>
-                <dd className="font-titulo text-2xl font-semibold text-titulo">
-                  <NumeroAnimado valor={saidas.count ?? 0} />
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between">
-                <dt className="text-muted-foreground">Notas de entrada</dt>
-                <dd className="font-titulo text-2xl font-semibold text-titulo">
-                  <NumeroAnimado valor={entradas.count ?? 0} />
-                </dd>
-              </div>
-            </dl>
+              <p className="text-sm text-muted-foreground">Nenhuma conversa em aberto.</p>
             )}
-            {(saidas.count ?? 0) + (entradas.count ?? 0) > 0 ? <p className="text-xs text-muted-foreground">{formatarCompetencia(comp, true)}, das notas que estão no portal.</p> : null}
-          </Bloco>
+            {verSolicitacoes ? (
+              <Link href={`${base}/solicitacoes`} className="mt-auto text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                {pedidos.count ? `${pedidos.count} solicitação(ões) em andamento` : "Solicitações"}
+              </Link>
+            ) : null}
+          </Secao>
         ) : null}
 
         {verDocs ? (
-          <Bloco
+          <Secao titulo="Notas do mês" subtitulo={formatarCompetencia(comp, true)} href={ligada("notas_automaticas") ? `${base}/notas-automaticas` : undefined} rotuloLink="Notas automáticas">
+            {(saidas.count ?? 0) + (entradas.count ?? 0) === 0 ? (
+              <p className="text-sm text-muted-foreground">Nenhuma nota de {mesComp.toLowerCase()} no portal ainda. Elas aparecem quando os arquivos XML chegam.</p>
+            ) : (
+              <Linhas
+                itens={[
+                  { rotulo: "Notas de saída", valor: saidas.count ?? 0 },
+                  { rotulo: "Notas de entrada", valor: entradas.count ?? 0 },
+                ]}
+              />
+            )}
+          </Secao>
+        ) : null}
+
+        {verDocs ? (
+          <Secao
             titulo="Esta semana"
-            largura={3}
+            subtitulo="Guias, documentos a enviar e vencimentos"
             href={verAgenda ? `${base}/agenda` : `${base}/pendencias`}
-            rotuloLink={verAgenda ? "Abrir a agenda de pagamentos" : "Abrir pendências"}
+            rotuloLink={verAgenda ? "Agenda de pagamentos" : "Pendências"}
+            className="lg:col-span-3"
           >
             {/* No celular: só os dias com algo marcado, um embaixo do outro */}
-            <ul className="space-y-2 sm:hidden">
+            <ul className="divide-y divide-border sm:hidden">
               {semana
                 .filter((d) => eventos.has(d.data))
                 .flatMap((d) =>
                   (eventos.get(d.data) ?? []).map((e, i) => (
                     <li key={`${d.data}-${i}`}>
-                      <Link href={e.href} className="flex items-center gap-3 rounded-2xl border border-border p-2 transition-colors hover:bg-muted">
-                        <span
-                          className={cn(
-                            "flex size-11 shrink-0 flex-col items-center justify-center rounded-full text-xs leading-tight",
-                            d.hoje ? "bg-primary text-primary-foreground" : "bg-muted",
-                          )}
-                        >
-                          {d.dia}
-                          <strong className="text-sm">{d.numero}</strong>
+                      <Link href={e.href} className="flex items-center gap-3 py-2 text-sm">
+                        <span className={cn("w-12 shrink-0 text-xs", d.hoje ? "font-semibold text-primary" : "text-muted-foreground")}>
+                          {d.dia} {d.numero}
                         </span>
-                        <span className="min-w-0 flex-1 text-sm">{e.texto}</span>
-                        <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", { sucesso: "bg-sucesso", alerta: "bg-alerta", perigo: "bg-perigo", escuro: "bg-foreground" }[e.tom])} />
+                        <span className="min-w-0 flex-1">{e.texto}</span>
+                        <span aria-hidden className={cn("size-2 shrink-0 rounded-full", { sucesso: "bg-sucesso", alerta: "bg-alerta", perigo: "bg-perigo", escuro: "bg-foreground" }[e.tom])} />
                       </Link>
                     </li>
                   )),
@@ -511,7 +501,7 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
                     <li key={d.data} className="flex flex-col items-center gap-2">
                       <CabecaDia dia={d} />
                       {lista.slice(0, 2).map((e, i) => (
-                        <Link key={i} href={e.href} className={cn("w-full rounded-2xl px-2.5 py-2 text-xs leading-snug transition-opacity hover:opacity-85", corEvento[e.tom])}>
+                        <Link key={i} href={e.href} className={cn("w-full rounded-lg px-2 py-1.5 text-xs leading-snug transition-opacity hover:opacity-85", corEvento[e.tom])}>
                           {e.texto}
                         </Link>
                       ))}
@@ -522,26 +512,9 @@ export default async function VisaoGeralEmpresa({ params }: PageProps<"/e/[empre
               </ol>
             </div>
             {eventos.size === 0 ? <p className="text-sm text-muted-foreground">Nenhum pagamento, entrega ou vencimento nesta semana.</p> : null}
-          </Bloco>
+          </Secao>
         ) : null}
-
-        {atalhos.length ? (
-          <Bloco titulo="Atalhos">
-            <div className="grid grid-cols-2 gap-2.5">
-              {atalhos.map((a) => (
-                <Link
-                  key={a.href}
-                  href={a.href}
-                  className="flex min-h-[4.5rem] flex-col justify-between gap-2 rounded-2xl border border-border p-3 text-[13px] font-semibold leading-snug hyphens-auto transition-colors [overflow-wrap:anywhere] hover:border-primary/40 hover:bg-secondary"
-                >
-                  <a.icone className="size-5 text-primary" aria-hidden />
-                  {a.rotulo}
-                </Link>
-              ))}
-            </div>
-          </Bloco>
-        ) : null}
-      </GradeBlocos>
+      </div>
     </div>
   );
 }

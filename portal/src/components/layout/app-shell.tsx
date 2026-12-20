@@ -6,8 +6,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
   Bell,
+  Briefcase,
   Building2,
+  ClipboardList,
   Check,
   ChevronDown,
   ChevronsUpDown,
@@ -23,6 +27,10 @@ import {
   Sun,
   UserCircle,
   Monitor,
+  Plus,
+  ShoppingCart,
+  SquareKanban,
+  Upload,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/marca/logo";
@@ -98,6 +106,9 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, chil
     return null;
   }, [idNaUrl, empresaAtual, equipe, caminho, usuario.tipo, usuario.honorarios]);
 
+  // No celular: barra de atalhos no rodapé (cliente com empresa e equipe)
+  const temBarraInferior = equipe || Boolean(empresaAtual);
+
   const conteudoMenu = (
     <MenuLateral
       equipe={equipe}
@@ -121,7 +132,7 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, chil
         <div className="flex h-full flex-col">{conteudoMenu}</div>
       </Gaveta>
 
-      <header className="casca-topo sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-border bg-background/70 px-3 backdrop-blur-xl sm:px-5 nao-imprimir">
+      <header className="casca-topo sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-border bg-background/70 px-3 backdrop-blur-xl sm:px-5 premium:h-14 premium:bg-card premium:backdrop-blur-none nao-imprimir">
         <Button variante="fantasma" tamanho="icone" className="lg:hidden" aria-label="Abrir menu" onClick={() => setMenuAberto(true)}>
           <IconeMenu className="size-5" />
         </Button>
@@ -151,12 +162,21 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, chil
         </ConteudoNavegacao>
       </main>
 
-      {!equipe && empresaAtual ? <NavegacaoInferior empresa={empresaAtual} caminho={caminho} abrirMenu={() => setMenuAberto(true)} /> : null}
+      {temBarraInferior ? (
+        <NavegacaoInferior
+          empresa={empresaAtual && (!equipe || idNaUrl) ? empresaAtual : null}
+          equipe={equipe}
+          admin={usuario.tipo === "admin"}
+          honorarios={Boolean(usuario.honorarios)}
+          caminho={caminho}
+          abrirMenu={() => setMenuAberto(true)}
+        />
+      ) : null}
       <BotaoSuporte
         equipe={equipe}
         empresaId={empresaAtual?.id ?? null}
         podeSolicitar={Boolean(empresaAtual?.permissoes.includes("mensagens.usar"))}
-        comBarraInferior={!equipe && Boolean(empresaAtual)}
+        comBarraInferior={temBarraInferior}
       />
     </div>
   );
@@ -170,11 +190,11 @@ function LinkMenu({ item, caminho, subitem = false }: { item: ItemMenu; caminho:
       href={item.href}
       aria-current={ativo ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-xl border text-sm transition-[background-color,color,border-color,transform] duration-200",
+        "flex items-center gap-3 rounded-xl border text-sm transition-[background-color,color,border-color,transform] duration-200 premium:rounded-md premium:transition-colors premium:duration-150",
         subitem ? "px-3 py-1.5" : "px-3 py-2",
         ativo
-          ? "border-sidebar-ativo-borda font-semibold text-sidebar-ativo-texto [background:var(--sidebar-ativo-fundo)]"
-          : "border-transparent text-sidebar-foreground/85 hover:translate-x-0.5 hover:bg-sidebar-ativo/70 hover:text-sidebar-foreground",
+          ? "border-sidebar-ativo-borda font-semibold text-sidebar-ativo-texto [background:var(--sidebar-ativo-fundo)] premium:shadow-[inset_2px_0_0_var(--primary)]"
+          : "border-transparent text-sidebar-foreground/85 hover:translate-x-0.5 hover:bg-sidebar-ativo/70 hover:text-sidebar-foreground premium:hover:translate-x-0 premium:hover:bg-muted",
       )}
     >
       {subitem ? null : <Icone className="size-4 shrink-0" />}
@@ -210,7 +230,7 @@ function GruposMenu({ grupos, caminho, prefixo }: { grupos: GrupoMenu[]; caminho
               aria-controls={idLista}
               onClick={() => setAbertos(aberto ? abertos.filter((x) => x !== g.id) : [...abertos, g.id])}
               className={cn(
-                "flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm transition-[background-color,color,border-color] duration-200",
+                "flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm transition-[background-color,color,border-color] duration-200 premium:rounded-md premium:duration-150",
                 temAtivo && !aberto
                   ? "border-sidebar-ativo-borda font-semibold text-sidebar-ativo-texto [background:var(--sidebar-ativo-fundo)]"
                   : "border-transparent text-sidebar-foreground/85 hover:bg-sidebar-ativo/70 hover:text-sidebar-foreground",
@@ -222,7 +242,7 @@ function GruposMenu({ grupos, caminho, prefixo }: { grupos: GrupoMenu[]; caminho
               <ChevronDown className={cn("size-4 shrink-0 text-sidebar-muted transition-transform duration-200", aberto && "rotate-180")} />
             </button>
             {aberto ? (
-              <ul id={idLista} className="animar-entrada my-0.5 ml-[1.15rem] space-y-0.5 border-l border-sidebar-borda pl-2">
+              <ul id={idLista} className="animar-entrada my-0.5 ml-[1.15rem] space-y-0.5 border-l border-sidebar-borda pl-2 premium:ml-[1.4rem]">
                 {g.itens.map((i) => (
                   <li key={i.href}>
                     <LinkMenu item={i} caminho={caminho} subitem />
@@ -257,8 +277,10 @@ function AbasGrupo({ grupo, caminho }: { grupo: GrupoMenu; caminho: string }) {
                 href={i.href}
                 aria-current={ativo ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors",
-                  ativo ? "border-transparent bg-primary font-semibold text-primary-foreground shadow-sm" : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors premium:rounded-none premium:border-0 premium:border-b-2 premium:bg-transparent premium:px-2.5 premium:shadow-none",
+                  ativo
+                    ? "border-transparent bg-primary font-semibold text-primary-foreground shadow-sm premium:border-primary premium:text-primary"
+                    : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground premium:border-transparent",
                 )}
               >
                 <ItemIcone className="size-4" aria-hidden />
@@ -290,9 +312,17 @@ function MenuLateral({
   caminho: string;
   logoUrl: string | null;
 }) {
+  const temDois = equipe && Boolean(empresa) && empresaNaUrl;
+  const [contexto, setContexto] = useState<"escritorio" | "empresa">(empresaNaUrl ? "empresa" : "escritorio");
+  // Ao entrar numa empresa (ou voltar ao escritório) o ambiente acompanha a página
+  const [naUrlAnterior, setNaUrlAnterior] = useState(empresaNaUrl);
+  if (empresaNaUrl !== naUrlAnterior) {
+    setNaUrlAnterior(empresaNaUrl);
+    setContexto(empresaNaUrl ? "empresa" : "escritorio");
+  }
   return (
     <>
-      <div className="flex h-16 items-center border-b border-sidebar-borda px-4">
+      <div className="flex h-16 items-center border-b border-sidebar-borda px-4 premium:h-14">
         <Link href="/painel" className="flex items-center" aria-label="Início">
           {logoUrl ? (
             <span className="rounded-md bg-white/95 px-2 py-1">
@@ -303,17 +333,42 @@ function MenuLateral({
           )}
         </Link>
       </div>
+      {/* Equipe dentro de uma empresa: os dois ambientes em abas, para o menu não ficar comprido */}
+      {temDois ? (
+        <div role="tablist" aria-label="Ambiente do menu" className="mx-3 mt-3 grid grid-cols-2 rounded-lg border border-sidebar-borda p-0.5 text-xs font-semibold premium:rounded-md">
+          {(
+            [
+              ["escritorio", "Escritório"],
+              ["empresa", "Gestão da empresa"],
+            ] as const
+          ).map(([id, rotulo]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={contexto === id}
+              onClick={() => setContexto(id)}
+              className={cn(
+                "h-8 rounded-md px-2 transition-colors premium:rounded-[4px]",
+                contexto === id ? "bg-primary text-primary-foreground" : "text-sidebar-muted hover:text-sidebar-foreground",
+              )}
+            >
+              {rotulo}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4" aria-label="Menu principal">
-        {equipe ? (
+        {equipe && (!temDois || contexto === "escritorio") ? (
           <div className="space-y-1">
             <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted">Escritório</p>
             <GruposMenu grupos={gruposEscritorio(admin, honorarios)} caminho={caminho} prefixo="escritorio" />
           </div>
         ) : null}
-        {empresa && (!equipe || empresaNaUrl) ? (
+        {empresa && (!equipe || empresaNaUrl) && (!temDois || contexto === "empresa") ? (
           <div className="space-y-1">
             {/* A empresa em destaque, com a logo do cadastro (ou as iniciais) */}
-            <div className="mb-2 space-y-2 rounded-xl border border-sidebar-borda bg-sidebar-ativo/40 p-2.5">
+            <div className="mb-2 space-y-2 rounded-xl border border-sidebar-borda bg-sidebar-ativo/40 p-2.5 premium:rounded-none premium:border-0 premium:border-b premium:bg-transparent premium:px-1 premium:pb-3 premium:pt-0">
               <MarcaEmpresa nome={empresa.nome} logo={empresa.logo ?? null} tamanho="md" />
               <p className="truncate px-0.5 text-xs font-semibold text-sidebar-foreground" title={empresa.nome}>
                 {equipe ? `Empresa: ${empresa.nome}` : empresa.nome}
@@ -584,8 +639,10 @@ function AlternarTema() {
   return (
     <Menu>
       <MenuGatilho asChild>
-        <Button variante="fantasma" tamanho="icone" aria-label="Aparência do portal (catarinense, clara, escura, bronze, grafite ou vidro líquido)">
-          {montado && theme === "catarinense" ? (
+        <Button variante="fantasma" tamanho="icone" aria-label="Aparência do portal (Catarinense Premium, catarinense, clara, escura, bronze, grafite ou vidro líquido)">
+          {montado && theme === "premium" ? (
+            <Briefcase className="size-5" />
+          ) : montado && theme === "catarinense" ? (
             <Flag className="size-5" />
           ) : montado && theme === "dark" ? (
             <Moon className="size-5" />
@@ -604,6 +661,9 @@ function AlternarTema() {
       </MenuGatilho>
       <MenuConteudo>
         <MenuRotulo>Aparência</MenuRotulo>
+        <MenuItem onSelect={() => setTheme("premium")}>
+          <Briefcase /> Catarinense Premium
+        </MenuItem>
         <MenuItem onSelect={() => setTheme("catarinense")}>
           <Flag /> Catarinense (vidro claro)
         </MenuItem>
@@ -641,7 +701,7 @@ function MenuUsuario({ usuario }: { usuario: Props["usuario"] }) {
     <Menu>
       <MenuGatilho asChild>
         <button
-          className="ml-1 flex size-9 items-center justify-center rounded-full bg-primary [background-image:var(--gradiente)] text-sm font-semibold text-[color:var(--gradiente-texto)] shadow-[var(--brilho)] transition-transform duration-200 hover:scale-105"
+          className="ml-1 flex size-9 items-center justify-center rounded-full bg-primary [background-image:var(--gradiente)] text-sm font-semibold text-[color:var(--gradiente-texto)] shadow-[var(--brilho)] transition-transform duration-200 hover:scale-105 premium:size-8 premium:text-xs premium:hover:scale-100"
           aria-label="Menu do usuário"
         >
           {iniciais || <UserCircle className="size-5" />}
@@ -678,7 +738,16 @@ function MenuUsuario({ usuario }: { usuario: Props["usuario"] }) {
 /** Rótulos curtos das abas do rodapé no celular. */
 const ABA_CURTA: Record<string, string> = {
   inicio: "Início",
-  loja: "Loja",
+  visao: "Início",
+  empresas: "Empresas",
+  prazos: "Prazos",
+  atendimento: "Atendimento",
+  loja: "Gestão",
+  os: "Gestão",
+  hotel: "Gestão",
+  veterinaria: "Gestão",
+  fisioterapia: "Gestão",
+  advocacia: "Gestão",
   notas: "Notas",
   documentos: "Documentos",
   pagamentos: "Pagamentos",
@@ -686,37 +755,128 @@ const ABA_CURTA: Record<string, string> = {
   falar: "Escritório",
 };
 
-function NavegacaoInferior({ empresa, caminho, abrirMenu }: { empresa: EmpresaMenu; caminho: string; abrirMenu: () => void }) {
-  const grupos = gruposEmpresa(empresa, false);
-  // Os grupos mais usados no dia a dia; o resto fica em "Mais"
-  const abas = ["inicio", "loja", "notas", "documentos", "pagamentos", "financeiro", "falar"]
-    .map((id) => grupos.find((g) => g.id === id))
-    .filter((g): g is GrupoMenu => Boolean(g))
-    .slice(0, 4);
+interface AcaoRapida {
+  rotulo: string;
+  href: string;
+  icone: React.ComponentType<{ className?: string }>;
+}
+
+/** Ações rápidas da empresa: só as que o acesso (e as ferramentas ligadas) permitem. */
+function acoesRapidas(empresa: EmpresaMenu, grupos: GrupoMenu[]): AcaoRapida[] {
+  const base = `/e/${empresa.id}`;
+  const existe = (href: string) => grupos.some((g) => g.itens.some((i) => i.href === href));
+  const pode = (p: string) => empresa.permissoes.includes(p as EmpresaMenu["permissoes"][number]);
+  const lista: (AcaoRapida | false)[] = [
+    existe(`${base}/enviar`) && { rotulo: "Enviar documentos", href: `${base}/enviar`, icone: Upload },
+    existe(`${base}/loja/vender`) && { rotulo: "Nova venda", href: `${base}/loja/vender`, icone: ShoppingCart },
+    existe(`${base}/financeiro/pagar`) && pode("financeiro.editar") && { rotulo: "Registrar despesa", href: `${base}/financeiro/pagar/novo`, icone: ArrowUpFromLine },
+    existe(`${base}/financeiro/receber`) && pode("financeiro.editar") && { rotulo: "Registrar receita", href: `${base}/financeiro/receber/novo`, icone: ArrowDownToLine },
+    existe(`${base}/solicitacoes`) && { rotulo: "Nova solicitação", href: `${base}/solicitacoes/nova`, icone: ClipboardList },
+    existe(`${base}/rh/tarefas`) && pode("rh.gerenciar") && { rotulo: "Nova tarefa", href: `${base}/rh/tarefas/modelos`, icone: SquareKanban },
+  ];
+  return lista.filter((a): a is AcaoRapida => Boolean(a));
+}
+
+function AbaInferior({ grupo, rotulo, atual }: { grupo: GrupoMenu; rotulo: string; atual: boolean }) {
+  const Icone = grupo.icone;
+  return (
+    <Link
+      href={grupo.itens[0].href}
+      aria-current={atual ? "page" : undefined}
+      className={cn("relative flex flex-col items-center gap-0.5 py-2 text-[11px]", atual ? "font-semibold text-primary" : "text-muted-foreground")}
+    >
+      {/* Premium: régua no alto da aba atual, em vez de cápsula */}
+      <span aria-hidden className={cn("absolute inset-x-4 top-0 hidden h-0.5 rounded-full bg-primary premium:block", !atual && "premium:hidden")} />
+      <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors premium:rounded-none", atual && "bg-primary/12 premium:bg-transparent")}>
+        <Icone className="size-5" />
+      </span>
+      <span className="max-w-full truncate text-[10.5px] tracking-tight">{rotulo}</span>
+      <MarcadorNavegacao />
+    </Link>
+  );
+}
+
+function NavegacaoInferior({
+  empresa,
+  equipe,
+  admin,
+  honorarios,
+  caminho,
+  abrirMenu,
+}: {
+  empresa: EmpresaMenu | null;
+  equipe: boolean;
+  admin: boolean;
+  honorarios: boolean;
+  caminho: string;
+  abrirMenu: () => void;
+}) {
+  let abas: GrupoMenu[];
+  let grupos: GrupoMenu[];
+  let acoes: AcaoRapida[] = [];
+  if (empresa) {
+    grupos = gruposEmpresa(empresa, equipe);
+    const achar = (ids: string[]) => ids.map((id) => grupos.find((g) => g.id === id)).find((g): g is GrupoMenu => Boolean(g));
+    // Início, o trabalho do dia (loja, OS, clínica, hotel... ou os documentos), o dinheiro e "Mais"
+    const gestao = achar(["loja", "os", "veterinaria", "fisioterapia", "hotel", "advocacia", "notas"]);
+    const dinheiro = achar(["financeiro", "pagamentos"]);
+    const docs = achar(["documentos"]);
+    abas = [achar(["inicio"]), gestao, gestao === docs ? dinheiro : docs ?? dinheiro, gestao === docs ? undefined : dinheiro].filter(
+      (g, i, l): g is GrupoMenu => Boolean(g) && l.indexOf(g) === i,
+    ).slice(0, 4);
+    acoes = acoesRapidas(empresa, grupos);
+  } else if (equipe) {
+    grupos = gruposEscritorio(admin, honorarios);
+    abas = ["visao", "empresas", "prazos", "atendimento"].map((id) => grupos.find((g) => g.id === id)).filter((g): g is GrupoMenu => Boolean(g));
+  } else return null;
   if (abas.length < 2) return null;
   const ativo = grupoAtivo(caminho, grupos);
+  // Com ações rápidas, o botão de + fica no meio da barra
+  const meio = acoes.length ? Math.min(2, abas.length) : -1;
+  const itens: React.ReactNode[] = abas.map((g) => (
+    <li key={g.id}>
+      <AbaInferior grupo={g} rotulo={ABA_CURTA[g.id] ?? g.rotulo} atual={ativo?.id === g.id} />
+    </li>
+  ));
+  if (meio >= 0) {
+    itens.splice(
+      meio,
+      0,
+      <li key="acoes" className="flex items-start justify-center">
+        <Menu>
+          <MenuGatilho asChild>
+            <button
+              type="button"
+              aria-label="Ações rápidas"
+              className="-mt-3 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[var(--brilho)] ring-4 ring-background transition-transform active:scale-95 premium:-mt-2 premium:size-11 premium:shadow-none premium:ring-card"
+            >
+              <Plus className="size-6" />
+            </button>
+          </MenuGatilho>
+          <MenuConteudo side="top" align="center" sideOffset={10} className="w-64">
+            <MenuRotulo>Ações rápidas</MenuRotulo>
+            {acoes.map((a) => {
+              const Icone = a.icone;
+              return (
+                <MenuItem key={a.href} asChild>
+                  <Link href={a.href}>
+                    <Icone /> {a.rotulo}
+                  </Link>
+                </MenuItem>
+              );
+            })}
+          </MenuConteudo>
+        </Menu>
+      </li>,
+    );
+  }
   return (
-    <nav aria-label="Atalhos" className="casca-rodape fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/80 backdrop-blur-xl lg:hidden nao-imprimir">
-      <ul className="mx-auto grid max-w-md grid-cols-5">
-        {abas.map((g) => {
-          const atual = ativo?.id === g.id;
-          const Icone = g.icone;
-          return (
-            <li key={g.id}>
-              <Link
-                href={g.itens[0].href}
-                aria-current={atual ? "page" : undefined}
-                className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px]", atual ? "font-semibold text-primary" : "text-muted-foreground")}
-              >
-                <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors", atual && "bg-primary/12")}>
-                  <Icone className="size-5" />
-                </span>
-                <span className="truncate">{ABA_CURTA[g.id] ?? g.rotulo}</span>
-                <MarcadorNavegacao />
-              </Link>
-            </li>
-          );
-        })}
+    <nav
+      aria-label="Atalhos"
+      className="casca-rodape fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl premium:bg-card/95 lg:hidden nao-imprimir"
+    >
+      <ul className="mx-auto grid max-w-md" style={{ gridTemplateColumns: `repeat(${itens.length + 1}, minmax(0, 1fr))` }}>
+        {itens}
         <li>
           <button onClick={abrirMenu} className="flex w-full flex-col items-center gap-0.5 py-2 text-[11px] text-muted-foreground">
             <span className="flex h-7 w-12 items-center justify-center">
