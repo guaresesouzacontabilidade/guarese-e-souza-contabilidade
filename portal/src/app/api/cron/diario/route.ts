@@ -18,7 +18,8 @@ export const maxDuration = 60;
  * lembretes da régua de cobrança (só em dia útil, às 9h); na clínica de
  * fisioterapia, programa as confirmações pelo WhatsApp dos atendimentos do dia;
  * na Gestão de RH, gera a tarefa do período atual de cada rotina da equipe;
- * no escritório de advocacia, agenda a conferência dos processos no DataJud.
+ * no escritório de advocacia, agenda a conferência dos processos no DataJud;
+ * manda os alertas que cada pessoa escolheu (no máximo um por dia).
  */
 async function executar(req: Request) {
   if (!cronAutorizado(req)) return new NextResponse("Não autorizado.", { status: 401 });
@@ -49,6 +50,8 @@ async function executar(req: Request) {
   const rh = await admin.rpc("rotina_rh_tarefas");
   // Escritório de advocacia: conferência dos processos no DataJud (só com a consulta ligada)
   const datajud = await admin.rpc("rotina_adv_datajud");
+  // Alertas que cada pessoa escolheu (guias, contas, saldo baixo, documentos): um aviso por dia, no máximo
+  const alertas = await admin.rpc("rotina_alertas_pessoais");
   const resultado = {
     ...(data as Record<string, unknown>),
     obrigacoes: operacional.data,
@@ -62,6 +65,7 @@ async function executar(req: Request) {
     suporte_limpeza: suporte.error ? { erro: suporte.error.message } : suporte.data,
     rh_tarefas: rh.error ? { erro: rh.error.message } : rh.data,
     adv_datajud: datajud.error ? { erro: datajud.error.message } : datajud.data,
+    alertas_pessoais: alertas.error ? { erro: alertas.error.message } : alertas.data,
   };
   await registrarRotina(admin, "diaria", { ok: true, resultado });
   const fila = await processarFila({ limite: 50, tempoMaximoMs: 30_000 });

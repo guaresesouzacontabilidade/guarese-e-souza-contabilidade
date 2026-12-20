@@ -334,6 +334,31 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"alertas_pessoais": {
+                  Row: {
+                    "abaixo": boolean,"ativo": boolean,"created_at": string,"empresa_id": string,"id": string,"parametro": number,"por_email": boolean,"tipo": string,"ultimo_aviso_em": string | null,"updated_at": string,"user_id": string
+                  }
+                  Insert: {
+                    "abaixo"?: boolean,"ativo"?: boolean,"created_at"?: string,"empresa_id": string,"id"?: string,"parametro": number,"por_email"?: boolean,"tipo": string,"ultimo_aviso_em"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "abaixo"?: boolean,"ativo"?: boolean,"created_at"?: string,"empresa_id"?: string,"id"?: string,"parametro"?: number,"por_email"?: boolean,"tipo"?: string,"ultimo_aviso_em"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alertas_pessoais_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alertas_pessoais_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"atualizacoes_normativas": {
                   Row: {
                     "aplicada_em": string | null,"aplicada_por": string | null,"fonte_consultada_em": string,"fonte_publicada_em": string | null,"fonte_titulo": string,"fonte_url": string | null,"id": string,"motivo_rejeicao": string | null,"obrigacao_id": string,"proposta_em": string,"proposta_por": string | null,"regra_anterior_id": string | null,"regra_proposta_id": string | null,"rejeitada_em": string | null,"rejeitada_por": string | null,"resultado": Json | null,"resumo": string | null,"status": string,"tipo": string,"titulo": string,"validacao_observacao": string | null,"validada_em": string | null,"validada_por": string | null,"vigencia_inicio": string
@@ -8424,6 +8449,14 @@ isOneToOne: false
 "adv_timbre_definir":
 { Args: { "p_dados": Json,"p_empresa_id": string }; Returns: undefined
                            },
+"alerta_salvar":
+{ Args: { "p_ativo": boolean,"p_empresa_id": string,"p_parametro": number,"p_por_email"?: boolean,"p_tipo": string }; Returns: string
+                           },
+"alertas_previa":
+{ Args: { "p_empresa_id": string }; Returns: {
+              "corpo": string,"link": string,"tipo": string,"titulo": string
+            }[]
+                           },
 "alterar_status_conversa":
 { Args: { "p_conversa_id": string,"p_status": string }; Returns: undefined
                            },
@@ -10083,6 +10116,9 @@ isOneToOne: false
 { Args: { "p_vinculo_id": string }; Returns: undefined
                            },
 "rotina_adv_datajud":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"rotina_alertas_pessoais":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "rotina_auditor_fiscal":

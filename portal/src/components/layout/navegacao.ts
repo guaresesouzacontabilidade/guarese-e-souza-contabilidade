@@ -1,4 +1,5 @@
 import {
+  BellRing,
   Settings2,
   ChartLine,
   ArrowDownToLine,
@@ -348,6 +349,7 @@ export function gruposEmpresa(empresa: EmpresaMenu, equipe: boolean): GrupoMenu[
     pagamentos.push({ rotulo: "Agenda de pagamentos", href: `${base}/agenda`, icone: CalendarDays });
     pagamentos.push({ rotulo: "Vencimentos", href: `${base}/vencimentos`, icone: CalendarX2 });
   }
+  if (p.has("documentos.ver") || p.has("financeiro.ver")) pagamentos.push({ rotulo: "Meus alertas", href: `${base}/alertas`, icone: BellRing });
   // Cobranças do escritório para a empresa (o cliente que cuida do financeiro)
   if (!equipe && p.has("financeiro.ver")) pagamentos.push({ rotulo: "Honorários do escritório", href: `${base}/honorarios`, icone: HandCoins });
   // Contratos com o escritório: o sócio titular (que assina) e quem cuida do financeiro

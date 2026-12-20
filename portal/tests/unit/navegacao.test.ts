@@ -73,11 +73,11 @@ describe("ferramentas por empresa", () => {
   it("o menu da empresa esconde o que o escritório desligou", () => {
     const madeireira = empresa(["documentos.ver", "documentos.enviar", "mensagens.usar"], { desligadas: ["agenda", "solicitacoes"] });
     const grupos = gruposEmpresa(madeireira, false);
-    expect(grupos.find((g) => g.id === "pagamentos")!.itens.map((i) => i.rotulo)).toEqual(["Calendário", "Vencimentos"]);
+    expect(grupos.find((g) => g.id === "pagamentos")!.itens.map((i) => i.rotulo)).toEqual(["Calendário", "Vencimentos", "Meus alertas"]);
     expect(grupos.find((g) => g.id === "falar")!.itens.map((i) => i.rotulo)).toEqual(["Mensagens"]);
-    // Sem agenda e sem vencimentos, o grupo fica só com o calendário (que então mostra contas, documentos e solicitações)
+    // Sem agenda e sem vencimentos, o grupo fica com o calendário (que então mostra contas, documentos e solicitações) e os alertas
     const semPagamentos = gruposEmpresa(empresa(["documentos.ver"], { desligadas: ["agenda", "vencimentos"] }), false);
-    expect(semPagamentos.find((g) => g.id === "pagamentos")!.itens.map((i) => i.rotulo)).toEqual(["Calendário"]);
+    expect(semPagamentos.find((g) => g.id === "pagamentos")!.itens.map((i) => i.rotulo)).toEqual(["Calendário", "Meus alertas"]);
     // Grupo que fica vazio some
     const semFalar = gruposEmpresa(empresa(["documentos.ver", "mensagens.usar"], { desligadas: ["solicitacoes"] }), false);
     expect(semFalar.find((g) => g.id === "falar")!.itens.map((i) => i.rotulo)).toEqual(["Mensagens"]);
