@@ -30,6 +30,17 @@ describe("site: validação do formulário de contato", () => {
     expect(r).toEqual({ ok: true, dados: { nome: "Maria Souza", email: "maria@empresa.com.br", telefone: "(63) 99999-0000", empresa: "Empresa Teste", assunto: "Outro assunto", mensagem: "Gostaria de uma proposta." } });
   });
 
+  it("aceita só WhatsApp ou só e-mail; sem mensagem, vai o assunto escolhido", () => {
+    expect(validarContato({ ...valido, email: "", mensagem: "" })).toEqual({
+      ok: true,
+      dados: { nome: "Maria Souza", email: "", telefone: "(63) 99999-0000", empresa: "Empresa Teste", assunto: "Quero ser cliente", mensagem: "Quero conversar sobre: Quero ser cliente." },
+    });
+    expect(validarContato({ ...valido, telefone: "", assunto: "Trocar de contador", mensagem: "  " })).toMatchObject({
+      ok: true,
+      dados: { email: "maria@empresa.com.br", telefone: "", mensagem: "Quero conversar sobre: Trocar de contador." },
+    });
+  });
+
   it("barra robôs (campo isca ou envio rápido) sem dizer o motivo", () => {
     expect(validarContato({ ...valido, site: "http://spam" })).toEqual({ ok: false, robo: true });
     expect(validarContato({ ...valido, tempo: 500 })).toEqual({ ok: false, robo: true });
@@ -40,7 +51,8 @@ describe("site: validação do formulário de contato", () => {
     expect(validarContato({ ...valido, nome: "" })).toMatchObject({ ok: false, mensagem: "Informe o seu nome." });
     expect(validarContato({ ...valido, email: "sem-arroba" })).toMatchObject({ ok: false, mensagem: expect.stringContaining("e-mail") });
     expect(validarContato({ ...valido, telefone: "abc" })).toMatchObject({ ok: false, mensagem: expect.stringContaining("telefone") });
-    expect(validarContato({ ...valido, mensagem: "oi" })).toMatchObject({ ok: false, mensagem: "Escreva a sua mensagem." });
+    expect(validarContato({ ...valido, telefone: "12-34" })).toMatchObject({ ok: false, mensagem: expect.stringContaining("telefone") });
+    expect(validarContato({ ...valido, telefone: "", email: "" })).toMatchObject({ ok: false, mensagem: "Deixe um WhatsApp ou um e-mail para a resposta." });
     expect(validarContato({ ...valido, consentimento: false })).toMatchObject({ ok: false, mensagem: expect.stringContaining("concordar") });
   });
 
@@ -103,6 +115,19 @@ describe("site: rota do formulário no portal", () => {
 
     const invalido = await POST(pedido({ ...valido, email: "x" }, ORIGEM, "10.0.0.6"));
     expect(invalido.status).toBe(400);
+  });
+
+  it("só com WhatsApp: o e-mail ao escritório diz para responder por lá e não tem resposta automática", async () => {
+    enviarEmail.mockResolvedValue({ enviado: true, id: "1" });
+    const { POST } = await import("@/app/api/site/contato/route");
+    const r = await POST(pedido({ ...valido, email: "", mensagem: "" }, ORIGEM, "10.0.0.7"));
+    expect(r.status).toBe(200);
+    const [, , conteudo, , opcoes] = enviarEmail.mock.calls[0];
+    expect(conteudo.paragrafos).toContain("E-mail: não informado");
+    expect(conteudo.paragrafos).toContain("WhatsApp/telefone: (63) 99999-0000");
+    expect(conteudo.paragrafos).toContain("Mensagem:\nQuero conversar sobre: Quero ser cliente.");
+    expect(conteudo.aviso).toContain("responda por ele");
+    expect(opcoes).toEqual({});
   });
 
   it("muitas mensagens do mesmo endereço: pede para esperar", async () => {

@@ -5,8 +5,8 @@ import { criarLimitador, origemPermitida, validarContato } from "@/lib/site/cont
 
 /**
  * Formulário de contato do site institucional: valida, barra robôs e excesso
- * de envios e manda a mensagem para o e-mail do escritório (a resposta vai
- * para o visitante). Sem o e-mail configurado no servidor, avisa que não
+ * de envios e manda a mensagem para o e-mail do escritório (com e-mail do
+ * visitante, a resposta vai para ele; só com WhatsApp, o escritório responde por lá). Sem o e-mail configurado no servidor, avisa que não
  * enviou — o site então oferece o WhatsApp e o e-mail com a mensagem pronta.
  */
 const porEndereco = criarLimitador(5, 15 * 60_000);
@@ -64,16 +64,19 @@ export async function POST(req: NextRequest) {
       titulo: "Nova mensagem pelo site",
       paragrafos: [
         `Nome: ${d.nome}`,
-        `E-mail: ${d.email}`,
+        d.email ? `E-mail: ${d.email}` : "E-mail: não informado",
         d.telefone ? `WhatsApp/telefone: ${d.telefone}` : "WhatsApp/telefone: não informado",
         d.empresa ? `Empresa: ${d.empresa}` : "Empresa: não informada",
         `Assunto: ${d.assunto}`,
         `Mensagem:\n${d.mensagem}`,
       ],
-      aviso: "Responda direto a este e-mail: a resposta vai para quem escreveu. A pessoa concordou com o uso dos dados só para responder ao contato.",
+      aviso: d.email
+        ? "Responda direto a este e-mail: a resposta vai para quem escreveu. A pessoa concordou com o uso dos dados só para responder ao contato."
+        : "A pessoa deixou só o WhatsApp/telefone: responda por ele. Ela concordou com o uso dos dados só para responder ao contato.",
     },
     [],
-    { responderPara: d.email },
+    // Sem e-mail do visitante, a resposta não tem para onde ir por e-mail
+    d.email ? { responderPara: d.email } : {},
   );
   if (r.enviado) return resposta(origem, { ok: true });
   if (r.motivo === "nao_configurado") {

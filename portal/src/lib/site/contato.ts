@@ -61,12 +61,16 @@ export function validarContato(corpo: unknown): ResultadoValidacao {
   const assunto = (ASSUNTOS_CONTATO as readonly string[]).includes(assuntoBruto) ? assuntoBruto : "Outro assunto";
   const mensagem = limpar(c.mensagem, 3000);
 
+  // Obrigatórios: nome, assunto (sempre um da lista) e um canal para a resposta (WhatsApp/telefone ou e-mail).
+  // A mensagem é opcional: sem ela, vai o assunto escolhido.
   if (nome.length < 2) return { ok: false, mensagem: "Informe o seu nome." };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, mensagem: "Informe um e-mail válido para a resposta." };
-  if (telefone && !/^[\d\s()+.-]{8,30}$/.test(telefone)) return { ok: false, mensagem: "Confira o telefone (só números, espaços, parênteses e traço)." };
-  if (mensagem.length < 5) return { ok: false, mensagem: "Escreva a sua mensagem." };
+  if (telefone && !(/^[\d\s()+.-]{8,30}$/.test(telefone) && telefone.replace(/\D/g, "").length >= 8)) {
+    return { ok: false, mensagem: "Confira o telefone (só números, espaços, parênteses e traço, com o DDD)." };
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, mensagem: "Confira o e-mail: ele parece incompleto." };
+  if (!telefone && !email) return { ok: false, mensagem: "Deixe um WhatsApp ou um e-mail para a resposta." };
   if (c.consentimento !== true) return { ok: false, mensagem: "É preciso concordar com o uso dos dados para responder ao contato." };
-  return { ok: true, dados: { nome, email, telefone, empresa, assunto, mensagem } };
+  return { ok: true, dados: { nome, email, telefone, empresa, assunto, mensagem: mensagem || `Quero conversar sobre: ${assunto}.` } };
 }
 
 /** Limite simples por endereço (por instância do servidor): no máximo `maximo` envios na janela. */
