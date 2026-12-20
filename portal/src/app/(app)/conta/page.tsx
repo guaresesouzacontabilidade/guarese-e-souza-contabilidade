@@ -19,6 +19,8 @@ import {
 } from "@/components/conta/conta";
 import { formatarData, formatarDataHora } from "@/lib/formatos";
 import { AvisosNoAparelho } from "@/components/notificacoes/avisos";
+import { ChavesDeAcesso } from "@/components/auth/chave-acesso";
+import { chaveDeAcessoAtiva } from "@/lib/auth/chave-acesso";
 import { envServidor } from "@/lib/env-servidor";
 
 export const metadata: Metadata = { title: "Minha conta" };
@@ -56,6 +58,7 @@ export default async function MinhaConta() {
     s.supabase.rpc("sessoes_mantidas"),
     s.supabase.rpc("pode_manter_conectado"),
   ]);
+  const chaveAtiva = await chaveDeAcessoAtiva();
   // Aparelhos mantidos conectados ("Manter conectado neste aparelho"): até quando
   const conectadoAte = new Map((mantidas ?? []).map((m) => [m.sessao_id, m.conectado_ate]));
   const atualMantida = (sessoes ?? []).some((x) => x.atual && conectadoAte.has(x.id));
@@ -104,6 +107,16 @@ export default async function MinhaConta() {
                 </Button>
               </>
             )}
+          </CardContent>
+        </Card>
+
+        <Card className="xl:col-span-2 scroll-mt-20" id="digital">
+          <CardHeader>
+            <CardTitle className="text-base">Entrar com digital ou rosto</CardTitle>
+            <CardDescription>Chave de acesso deste aparelho, guardada e conferida pelo provedor de login.</CardDescription>
+          </CardHeader>
+          <CardContent className="max-w-3xl">
+            <ChavesDeAcesso ativo={chaveAtiva} />
           </CardContent>
         </Card>
 

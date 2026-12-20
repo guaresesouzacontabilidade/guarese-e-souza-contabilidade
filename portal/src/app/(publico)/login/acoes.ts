@@ -65,3 +65,27 @@ export async function entrar(_anterior: ResultadoAcao, formData: FormData): Prom
   await supabase.rpc("registrar_login", { p_ip: ip ?? undefined, p_user_agent: userAgent ?? undefined });
   redirect(destino);
 }
+
+/**
+ * Depois de entrar com a digital/rosto (a chave foi conferida pelo provedor de
+ * login no navegador): os mesmos passos da entrada com senha — sinal de portal
+ * aberto, abertura da marca, código do 2FA quando exigido, "manter conectado"
+ * e o registro da entrada.
+ */
+export async function concluirEntradaComChave(proximo: string | null, manter: boolean): Promise<ResultadoAcao> {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return falha("Não foi possível confirmar a entrada com a digital. Entre com a senha.");
+  const { ip, userAgent } = await dadosRequisicao();
+  const jar = await cookies();
+  jar.set(COOKIE_PRESENCA, "1", { maxAge: PRESENCA_SEGUNDOS, path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+  jar.set(COOKIE_ABERTURA, "1", { maxAge: 600, path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+  const destino = destinoSeguro(proximo ?? undefined);
+  const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (nivel?.nextLevel === "aal2" && nivel.currentLevel !== "aal2") {
+    redirect(`/mfa?proximo=${encodeURIComponent(destino)}${manter ? "&manter=1" : ""}`);
+  }
+  if (manter) await supabase.rpc("sessao_manter_conectado");
+  await supabase.rpc("registrar_login", { p_ip: ip ?? undefined, p_user_agent: userAgent ?? undefined });
+  redirect(destino);
+}

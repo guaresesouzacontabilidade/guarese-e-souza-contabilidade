@@ -5,6 +5,7 @@ import { obterEscritorioPublico } from "@/lib/auth/escritorio-publico";
 import { BORDAO_SISTEMA, NOME_SISTEMA } from "@/lib/marca/sistema";
 import { LinhasCrescimento } from "@/components/marca/linhas-crescimento";
 import { FormularioLogin } from "./formulario-login";
+import { chaveDeAcessoAtiva } from "@/lib/auth/chave-acesso";
 
 export const metadata: Metadata = { title: "Entrar" };
 
@@ -22,7 +23,7 @@ export default async function PaginaLogin({ searchParams }: PageProps<"/login">)
   const sp = await searchParams;
   const proximo = typeof sp.proximo === "string" ? sp.proximo : undefined;
   const motivo = typeof sp.motivo === "string" ? sp.motivo : typeof sp.erro === "string" ? sp.erro : null;
-  const esc = await obterEscritorioPublico();
+  const [esc, chave] = await Promise.all([obterEscritorioPublico(), chaveDeAcessoAtiva()]);
 
   return (
     <div className="-mx-4 -mt-8 grid w-[calc(100%+2rem)] overflow-hidden bg-card sm:mx-0 sm:mt-0 sm:w-full sm:max-w-5xl sm:rounded-[1.125rem] sm:border sm:border-border md:grid-cols-[1.25fr_1fr] md:shadow-[var(--shadow-md)]">
@@ -57,7 +58,7 @@ export default async function PaginaLogin({ searchParams }: PageProps<"/login">)
         <div className="mx-auto w-full max-w-sm">
           <h2 className="text-[1.375rem] font-semibold tracking-tight">Entrar</h2>
           <p className="mb-6 mt-1 text-sm text-muted-foreground">Use o e-mail cadastrado pelo escritório.</p>
-          <FormularioLogin proximo={proximo} aviso={motivo ? AVISOS[motivo] ?? null : null} />
+          <FormularioLogin proximo={proximo} aviso={motivo ? AVISOS[motivo] ?? null : null} chave={chave} />
           <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted-foreground md:justify-start">
             <Lock className="size-3.5" aria-hidden /> Conexão protegida. Cada empresa vê só os próprios dados.
           </p>

@@ -8,8 +8,9 @@ import { Campo, Checkbox, Input } from "@/components/ui/form";
 import { Alerta } from "@/components/ui/feedback";
 import { estadoInicial } from "@/lib/acoes";
 import { entrar } from "./acoes";
+import { EntrarComChave } from "@/components/auth/chave-acesso";
 
-export function FormularioLogin({ proximo, aviso }: { proximo?: string; aviso?: string | null }) {
+export function FormularioLogin({ proximo, aviso, chave = false }: { proximo?: string; aviso?: string | null; chave?: boolean }) {
   const [estado, acao, pendente] = useActionState(entrar, estadoInicial);
   const [verSenha, setVerSenha] = useState(false);
   return (
@@ -46,6 +47,7 @@ export function FormularioLogin({ proximo, aviso }: { proximo?: string; aviso?: 
         <LogIn />
         {pendente ? "Entrando..." : "Entrar"}
       </Button>
+      {chave ? <EntrarComChave proximo={proximo} /> : null}
       <div className="text-center text-sm">
         <Link href="/recuperar-senha" className="text-primary underline-offset-4 hover:underline">
           Esqueci minha senha
