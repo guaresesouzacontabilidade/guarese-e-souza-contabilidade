@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Campo, Input, Select } from "@/components/ui/form";
 import { Table, TBody, TFoot, THead, Td, Th, Tr } from "@/components/ui/table";
+import { GraficoBarras } from "@/components/calculos/grafico-regimes";
 import { compararRegimes, textoPercentual, TRIBUTOS_COMPARADOS, type ResultadoRegime, type TributoComparado } from "@/lib/calculos/comparativo";
 import type { DadosPrevisao } from "@/lib/calculos/previsao";
 import { competenciaDosCalculos } from "@/lib/calculos/competencias";
@@ -334,6 +335,24 @@ export default async function ComparativoRegimes({ params, searchParams }: PageP
               </Card>
             ))}
           </div>
+
+          <Card className="mb-4">
+            <CardContent className="pt-5">
+              <GraficoBarras
+                titulo="Custo estimado em 12 meses, por regime"
+                legenda="Verde: menor custo estimado. Escura: regime atual. Barra mais clara e “≥”: falta alguma premissa, o valor é o mínimo."
+                barras={c.regimes.map((r) => ({
+                  chave: r.regime,
+                  rotulo: r.rotulo,
+                  valor: r.total.toNumber(),
+                  marca: [r.regime === c.regimeAtual ? "atual" : null, r.regime === c.melhor ? "menor custo" : null].filter(Boolean).join(" · ") || undefined,
+                  tom: r.impedimento ? "bloqueado" : r.regime === c.melhor ? "melhor" : r.regime === c.regimeAtual ? "atual" : "neutro",
+                  parcial: r.faltando.length > 0,
+                  nota: r.impedimento ? "não pode optar" : undefined,
+                }))}
+              />
+            </CardContent>
+          </Card>
 
           <Card className="mb-4">
             <CardHeader>

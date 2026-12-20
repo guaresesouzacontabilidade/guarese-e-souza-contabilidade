@@ -34,6 +34,7 @@ import {
   PiggyBank,
   CreditCard,
   FileSignature,
+  Gauge,
   Landmark,
   ReceiptText,
   Receipt,
@@ -181,6 +182,7 @@ export function gruposEscritorio(admin: boolean, honorarios = false): GrupoMenu[
       secao: "Inteligência fiscal",
       plano: true,
       itens: [
+        { rotulo: "Central fiscal", href: "/escritorio/inteligencia-fiscal", icone: Gauge },
         { rotulo: "Apuração do ICMS", href: "/escritorio/icms", icone: Landmark },
         { rotulo: "Auditor fiscal", href: "/escritorio/auditor-fiscal", icone: ScanSearch },
         { rotulo: "Planejamento tributário", href: "/escritorio/oportunidades", icone: Lightbulb },
