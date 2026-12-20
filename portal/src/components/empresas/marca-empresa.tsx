@@ -43,9 +43,10 @@ export function MarcaEmpresa({ nome, logo, tamanho = "sm", className }: { nome: 
       aria-hidden
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-lg bg-institucional font-semibold text-institucional-texto",
-        tamanho === "md" ? "h-14 w-14" : tamanho === "lg" ? "h-20 w-20 sm:h-24 sm:w-24" : "h-9 w-9",
         t.letra,
         className,
+        // Sem logo, as iniciais ficam num quadrado do tamanho certo (a largura pedida para a logo não vale aqui)
+        tamanho === "md" ? "h-14 w-14 max-w-none" : tamanho === "lg" ? "h-20 w-20 max-w-none sm:h-24 sm:w-24" : "h-9 w-9 max-w-none",
       )}
     >
       {iniciais(nome)}
