@@ -995,6 +995,57 @@
   text-transform: uppercase;
   transform: rotate(-6deg);
 }
+/* Catarinense Premium: a esteira vira um quadro de colunas, sem borracha,
+   roletes, papelão ou carimbos tortos (o funcionamento é o mesmo) */
+.premium .esteira-faixa {
+  background: var(--muted);
+  box-shadow: none;
+  border-radius: var(--radius-2xl);
+  animation: none;
+}
+.premium .esteira-divisa {
+  border-left: 1px solid var(--border);
+}
+.premium :is(.esteira-roletes, .esteira-pes) {
+  display: none;
+}
+.premium .placa-estacao {
+  border-top: 2px solid var(--primary);
+  border-image-source: none;
+  border-image-width: 1;
+  box-shadow: none;
+}
+.premium .luz-estacao[data-cor] {
+  box-shadow: none;
+  animation: none;
+}
+.premium .caixa-os {
+  padding: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  box-shadow: none;
+}
+.premium .caixa-os::before {
+  display: none;
+}
+.premium .caixa-os:hover {
+  border-color: var(--input);
+}
+.premium .caixa-os[data-entregue="true"] {
+  filter: none;
+  opacity: 0.7;
+}
+.premium .etiqueta-os {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+.premium .carimbo-os {
+  transform: none;
+  border-width: 1px;
+  font-weight: 700;
+}
 /* A caixa desliza até a próxima estação */
 ::view-transition-group(*) {
   animation-duration: 0.55s;

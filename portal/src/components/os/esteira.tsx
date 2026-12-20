@@ -355,8 +355,8 @@ export function Esteira({
               const luz = etapa === "execucao" ? (rodando ? "verde" : pausadasN ? "amarela" : undefined) : etapa === "pronta" && n ? "verde" : etapa === "fila" && n ? "amarela" : undefined;
               return (
                 <div key={etapa} className="snap-start px-1.5 pb-2.5">
-                  <div className="placa-estacao flex items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2 shadow-sm">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-md bg-zinc-800 font-mono text-sm font-bold text-amber-400" aria-hidden>
+                  <div className="placa-estacao flex items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2 shadow-sm premium:rounded-t-none">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-md bg-zinc-800 font-mono text-sm font-bold text-amber-400 premium:size-7 premium:bg-secondary premium:font-sans premium:text-primary" aria-hidden>
                       {i + 1}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -454,7 +454,7 @@ export function Esteira({
               <span key={i} className="esteira-rolete" />
             ))}
           </div>
-          <div className="flex justify-between px-10" aria-hidden>
+          <div className="esteira-pes flex justify-between px-10" aria-hidden>
             {Array.from({ length: 5 }, (_, i) => (
               <span key={i} className="esteira-pe" />
             ))}
@@ -654,9 +654,9 @@ function Cartao({
       }}
       onDragEnd={aoSoltar}
       style={{ viewTransitionName: `os-${o.id}` }}
-      className={cn("caixa-os group shrink-0 cursor-grab transition-[opacity,transform] hover:-translate-y-0.5 active:cursor-grabbing", arrastando && "opacity-40")}
+      className={cn("caixa-os group shrink-0 cursor-grab transition-[opacity,transform] hover:-translate-y-0.5 active:cursor-grabbing premium:hover:translate-y-0", arrastando && "opacity-40")}
     >
-      <div className={cn("etiqueta-os", atraso && o.etapa !== "entregue" && "ring-2 ring-red-600/70")}>
+      <div className={cn("etiqueta-os", atraso && o.etapa !== "entregue" && "ring-2 ring-red-600/70 premium:rounded-[inherit] premium:ring-0 premium:shadow-[inset_3px_0_0_var(--perigo)]")}>
         <Link href={`${base}/${o.id}`} draggable={false} className="block space-y-1.5 rounded-t-[4px] p-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">
           <div className="flex items-start justify-between gap-2 border-b border-dashed border-zinc-300 pb-1.5">
             <p className="font-mono leading-none">
