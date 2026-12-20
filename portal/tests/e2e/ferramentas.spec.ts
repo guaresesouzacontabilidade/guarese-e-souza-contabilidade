@@ -1,4 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
+
+/** Abre o grupo "Notas fiscais" do menu (o menu lembra os grupos abertos: só clica se estiver fechado). */
+async function abrirGrupoNotas(page: import("@playwright/test").Page) {
+  const notas = page.getByRole("button", { name: "Notas" }).first();
+  if ((await notas.getAttribute("aria-expanded")) !== "true") await notas.click();
+}
 import { existsSync, readFileSync } from "node:fs";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
@@ -68,7 +74,8 @@ test("escritório desliga e religa o CT-e da madeireira; o cliente não vê a op
 
   // Sem CT-e no menu nem nos atalhos; a tela avisa
   await page.goto(`/e/${empresaId}`);
-  await page.getByRole("button", { name: "Notas" }).first().click();
+  await page.waitForLoadState("networkidle");
+  await abrirGrupoNotas(page);
   await expect(page.getByRole("link", { name: "Emitir nota de produto" }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Emitir CT-e/ })).toHaveCount(0);
   await page.goto(`/e/${empresaId}/cte`);
@@ -83,7 +90,8 @@ test("escritório desliga e religa o CT-e da madeireira; o cliente não vê a op
   const { data: depois } = await servico!.from("empresas").select("ferramentas_desligadas").eq("id", empresaId).single();
   expect(depois!.ferramentas_desligadas).not.toContain("cte");
   await page.goto(`/e/${empresaId}`);
-  await page.getByRole("button", { name: "Notas" }).first().click();
+  await page.waitForLoadState("networkidle");
+  await abrirGrupoNotas(page);
   await expect(page.getByRole("link", { name: "Emitir CT-e (frete)" }).first()).toBeVisible();
 
   // Desliga de novo pela tela

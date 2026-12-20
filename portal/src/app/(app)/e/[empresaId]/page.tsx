@@ -295,14 +295,21 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
       botao: "Cobrar",
       tom: "alerta",
     });
-  for (const v of (vencendo.data ?? []).slice(0, 2))
+  // Certificados, alvarás e certidões: um aviso só, com o mais urgente em destaque
+  const venc = vencendo.data ?? [];
+  if (venc.length) {
+    const qtd = vencendo.count ?? venc.length;
     proximasAcoes.push({
-      texto: `${v.descricao}: ${situacaoVencimento(v.validade, hoje).rotulo.toLowerCase()}`,
-      detalhe: `validade ${formatarData(v.validade)}`,
+      texto: `Documentos vencendo: ${qtd} ${qtd === 1 ? "certificado, alvará ou certidão" : "certificados, alvarás ou certidões"}`,
+      detalhe: `${venc[0].descricao} · ${situacaoVencimento(venc[0].validade, hoje).rotulo.toLowerCase()} (${formatarData(venc[0].validade)})`,
       href: `${base}/vencimentos`,
-      botao: "Ver",
-      tom: situacaoVencimento(v.validade, hoje).tom === "perigo" ? "perigo" : "alerta",
+      botao: "Ver vencimentos",
+      tom: venc.some((v) => situacaoVencimento(v.validade, hoje).tom === "perigo") ? "perigo" : "alerta",
     });
+  }
+  // Do mais urgente ao menos urgente (a ordem de entrada desempata)
+  const pesoTom = { perigo: 0, alerta: 1, info: 2 };
+  proximasAcoes.sort((x, y) => pesoTom[x.tom] - pesoTom[y.tom]);
   const corAcao = { perigo: "bg-perigo", alerta: "bg-atencao", info: "bg-info" };
 
   return (
@@ -314,7 +321,7 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
             nome={nomeEmpresa}
             logo={acesso.logo_path ? `/api/empresas/${empresaId}/logo?v=${encodeURIComponent(acesso.logo_atualizado_em ?? "1")}` : null}
             tamanho="md"
-            className="hidden sm:inline-flex"
+            className="hidden w-auto max-w-[9rem] sm:inline-flex"
           />
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">

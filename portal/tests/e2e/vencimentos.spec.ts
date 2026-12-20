@@ -27,7 +27,7 @@ test("cliente acompanha e cadastra vencimentos; escritório vê a carteira", asy
   const empresa = page.url().match(/\/e\/[0-9a-f-]{36}/)![0];
 
   // Alerta na visão geral
-  await expect(page.getByText("Documentos vencendo")).toBeVisible();
+  await expect(page.getByText(/Documentos vencendo: \d+/)).toBeVisible();
 
   await page.goto(`${empresa}/vencimentos`);
   await expect(page.getByText("Certificado digital A1 (e-CNPJ)")).toBeVisible();
