@@ -25,6 +25,7 @@ import { ConfigurarIa, ConfigurarSuporteIa } from "@/components/escalas/ia-confi
 import { MODELOS_IA } from "@/lib/escalas/ia";
 import { CertificadoEscritorio } from "@/components/recibos/certificado-escritorio";
 import { ConfigurarDataJud } from "@/components/advocacia/datajud-config";
+import { ConfigurarIntegraContador } from "@/components/guias/integra-contador-config";
 
 export const metadata: Metadata = { title: "Configurações" };
 
@@ -194,7 +195,7 @@ export default async function PaginaConfiguracoes({ searchParams }: PageProps<"/
     const clamav = envServidor.clamav();
     const cron = Boolean(envServidor.cronSecret());
     const seteDias = diasAtras(7);
-    const [{ data: rotinas }, { count: pendentes }, { count: falhas }, { count: comCertificado }, { data: cfgIa }, { count: usosIa }, { data: certEsc }, { data: cfgDataJud }] = await Promise.all([
+    const [{ data: rotinas }, { count: pendentes }, { count: falhas }, { count: comCertificado }, { data: cfgIa }, { count: usosIa }, { data: certEsc }, { data: cfgDataJud }, { data: cfgIntegra }, { count: usosIntegra }] = await Promise.all([
       s.supabase.from("rotinas_status").select("rotina, ultima_execucao, ok, erro"),
       s.supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "pendente"),
       s.supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "falhou").gte("created_at", seteDias),
@@ -203,6 +204,8 @@ export default async function PaginaConfiguracoes({ searchParams }: PageProps<"/
       s.supabase.from("escala_ia_usos").select("id", { count: "exact", head: true }).eq("situacao", "ok").gte("created_at", diasAtras(30)),
       s.supabase.from("escritorio_certificado").select("titular, documento, emissor, valido_ate, cadastrado_em").maybeSingle(),
       s.supabase.from("escritorio_datajud").select("ativa, chave_final, testada_em, teste_ok, teste_erro").eq("id", 1).maybeSingle(),
+      s.supabase.from("integra_contador").select("ativo, chave_final, testado_em, teste_ok, teste_erro").eq("id", 1).maybeSingle(),
+      s.supabase.from("integra_contador_usos").select("id", { count: "exact", head: true }).eq("servico", "gerar_das").eq("ok", true).gte("created_at", diasAtras(30)),
     ]);
     const certVencido = certEsc ? new Date(certEsc.valido_ate) <= new Date() : false;
     const iaLigada = Boolean(cfgIa?.ativa && cfgIa.chave_final);
@@ -403,6 +406,36 @@ export default async function PaginaConfiguracoes({ searchParams }: PageProps<"/
             ) : null}
             {cfgIa ? <ConfigurarIa cfg={{ ativa: cfgIa.ativa, chave_final: cfgIa.chave_final, modelo: cfgIa.modelo, limite_diario: cfgIa.limite_diario }} modelos={MODELOS_IA} /> : null}
             {cfgIa ? <ConfigurarSuporteIa ativo={cfgIa.suporte_ativo} limite={cfgIa.suporte_limite_usuario} temChave={Boolean(cfgIa.chave_final)} /> : null}
+          </Integracao>
+
+          <Integracao
+            icone={Landmark}
+            titulo="Guias atualizadas pela Receita (Integra Contador, do Serpro)"
+            situacao={<Situacao ok={Boolean(cfgIntegra?.ativo && cfgIntegra.chave_final)} texto={cfgIntegra?.ativo && cfgIntegra.chave_final ? "Conectado" : "Desconectado"} />}
+          >
+            <p>
+              Gera o <span className="font-medium text-foreground">DAS atualizado</span> (com multa e juros até a data do pagamento) direto no PGDAS-D, quando o cliente pede
+              a guia de uma vencida: o portal publica a guia nova e troca pela antiga. Vai ao Serpro só o CNPJ do escritório e o da empresa, a competência e a data do
+              pagamento; a conexão usa o certificado do escritório. Para DARF, FGTS, ICMS e ISS a guia continua sendo emitida pela equipe no sistema oficial.
+            </p>
+            <p>
+              Precisa: contrato do Integra Contador na loja do Serpro (com o e-CNPJ do escritório), as chaves da Área do Cliente do Serpro, o certificado do escritório
+              cadastrado acima e a procuração eletrônica de cada cliente para o escritório no e-CAC (código 00146, PGDAS-D). Cada emissão é cobrada pelo Serpro conforme o contrato.
+            </p>
+            {!cfgIntegra?.ativo || !cfgIntegra.chave_final ? <p>Desconectado até a ativação: enquanto isso, nada é enviado e a equipe publica a guia nova à mão.</p> : null}
+            {cfgIntegra?.testado_em ? (
+              <p>
+                Último teste: {formatarDataHora(cfgIntegra.testado_em)} — {cfgIntegra.teste_ok ? "funcionando" : `falhou (${cfgIntegra.teste_erro ?? "sem detalhe"})`}.
+              </p>
+            ) : null}
+            {cfgIntegra?.ativo ? <p>DAS gerados nos últimos 30 dias: {usosIntegra ?? 0}.</p> : null}
+            {chaveCertificados ? (
+              cfgIntegra ? (
+                <ConfigurarIntegraContador cfg={{ ativo: cfgIntegra.ativo, chave_final: cfgIntegra.chave_final }} />
+              ) : null
+            ) : (
+              <p>Para guardar as chaves, falta a chave de criptografia do servidor (variável CERTIFICADOS_CHAVE na hospedagem).</p>
+            )}
           </Integracao>
 
           <Integracao

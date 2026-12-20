@@ -3732,6 +3732,49 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"guia_substituicoes": {
+                  Row: {
+                    "created_at": string,"criado_por": string | null,"empresa_id": string,"guia_antiga_id": string,"guia_nova_id": string,"solicitacao_id": string | null
+                  }
+                  Insert: {
+                    "created_at"?: string,"criado_por"?: string | null,"empresa_id": string,"guia_antiga_id": string,"guia_nova_id": string,"solicitacao_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"criado_por"?: string | null,"empresa_id"?: string,"guia_antiga_id"?: string,"guia_nova_id"?: string,"solicitacao_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "guia_substituicoes_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "guia_substituicoes_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "guia_substituicoes_guia_antiga_id_fkey"
+      columns: ["guia_antiga_id"]
+isOneToOne: true
+      referencedRelation: "documentos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "guia_substituicoes_guia_nova_id_fkey"
+      columns: ["guia_nova_id"]
+isOneToOne: false
+      referencedRelation: "documentos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "guia_substituicoes_solicitacao_id_fkey"
+      columns: ["solicitacao_id"]
+isOneToOne: false
+      referencedRelation: "solicitacoes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"honorarios_acessos": {
                   Row: {
                     "concedido_em": string,"concedido_por": string | null,"user_id": string
@@ -4603,6 +4646,69 @@ isOneToOne: false
       columns: ["empresa_id"]
 isOneToOne: false
       referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"integra_contador": {
+                  Row: {
+                    "ativo": boolean,"atualizado_por": string | null,"chave_final": string | null,"id": number,"testado_em": string | null,"teste_erro": string | null,"teste_ok": boolean | null,"updated_at": string
+                  }
+                  Insert: {
+                    "ativo"?: boolean,"atualizado_por"?: string | null,"chave_final"?: string | null,"id"?: number,"testado_em"?: string | null,"teste_erro"?: string | null,"teste_ok"?: boolean | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "ativo"?: boolean,"atualizado_por"?: string | null,"chave_final"?: string | null,"id"?: number,"testado_em"?: string | null,"teste_erro"?: string | null,"teste_ok"?: boolean | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "integra_contador_atualizado_por_fkey"
+      columns: ["atualizado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"integra_contador_segredo": {
+                  Row: {
+                    "consumer_key_cifrada": string,"consumer_secret_cifrada": string,"created_at": string,"id": number
+                  }
+                  Insert: {
+                    "consumer_key_cifrada": string,"consumer_secret_cifrada": string,"created_at"?: string,"id"?: number
+                  }
+                  Update: {
+                    "consumer_key_cifrada"?: string,"consumer_secret_cifrada"?: string,"created_at"?: string,"id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "integra_contador_segredo_id_fkey"
+      columns: ["id"]
+isOneToOne: true
+      referencedRelation: "integra_contador"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"integra_contador_usos": {
+                  Row: {
+                    "created_at": string,"empresa_id": string | null,"erro": string | null,"id": number,"ok": boolean,"servico": string,"solicitado_por": string | null
+                  }
+                  Insert: {
+                    "created_at"?: string,"empresa_id"?: string | null,"erro"?: string | null,"id"?: never,"ok": boolean,"servico": string,"solicitado_por"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"empresa_id"?: string | null,"erro"?: string | null,"id"?: never,"ok"?: boolean,"servico"?: string,"solicitado_por"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "integra_contador_usos_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "integra_contador_usos_solicitado_por_fkey"
+      columns: ["solicitado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
       referencedColumns: ["id"]
     }
                   ]
@@ -7013,13 +7119,13 @@ isOneToOne: false
                   ]
                 },"solicitacoes": {
                   Row: {
-                    "concluida_em": string | null,"conversa_id": string | null,"created_at": string,"descricao": string | null,"empresa_id": string,"etapa_atual": number,"id": string,"numero": number,"prazo": string | null,"prioridade": string,"responsavel_id": string | null,"servico_codigo": string,"solicitado_por": string | null,"status": string,"titulo": string,"updated_at": string
+                    "concluida_em": string | null,"conversa_id": string | null,"created_at": string,"descricao": string | null,"empresa_id": string,"etapa_atual": number,"guia_id": string | null,"id": string,"numero": number,"prazo": string | null,"prioridade": string,"responsavel_id": string | null,"servico_codigo": string,"solicitado_por": string | null,"status": string,"titulo": string,"updated_at": string
                   }
                   Insert: {
-                    "concluida_em"?: string | null,"conversa_id"?: string | null,"created_at"?: string,"descricao"?: string | null,"empresa_id": string,"etapa_atual"?: number,"id"?: string,"numero"?: never,"prazo"?: string | null,"prioridade"?: string,"responsavel_id"?: string | null,"servico_codigo": string,"solicitado_por"?: string | null,"status"?: string,"titulo": string,"updated_at"?: string
+                    "concluida_em"?: string | null,"conversa_id"?: string | null,"created_at"?: string,"descricao"?: string | null,"empresa_id": string,"etapa_atual"?: number,"guia_id"?: string | null,"id"?: string,"numero"?: never,"prazo"?: string | null,"prioridade"?: string,"responsavel_id"?: string | null,"servico_codigo": string,"solicitado_por"?: string | null,"status"?: string,"titulo": string,"updated_at"?: string
                   }
                   Update: {
-                    "concluida_em"?: string | null,"conversa_id"?: string | null,"created_at"?: string,"descricao"?: string | null,"empresa_id"?: string,"etapa_atual"?: number,"id"?: string,"numero"?: never,"prazo"?: string | null,"prioridade"?: string,"responsavel_id"?: string | null,"servico_codigo"?: string,"solicitado_por"?: string | null,"status"?: string,"titulo"?: string,"updated_at"?: string
+                    "concluida_em"?: string | null,"conversa_id"?: string | null,"created_at"?: string,"descricao"?: string | null,"empresa_id"?: string,"etapa_atual"?: number,"guia_id"?: string | null,"id"?: string,"numero"?: never,"prazo"?: string | null,"prioridade"?: string,"responsavel_id"?: string | null,"servico_codigo"?: string,"solicitado_por"?: string | null,"status"?: string,"titulo"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -7033,6 +7139,12 @@ isOneToOne: false
       columns: ["empresa_id"]
 isOneToOne: false
       referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "solicitacoes_guia_id_fkey"
+      columns: ["guia_id"]
+isOneToOne: false
+      referencedRelation: "documentos"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "solicitacoes_responsavel_id_fkey"
@@ -9239,6 +9351,9 @@ isOneToOne: false
 "gta_sidago_salvar_acesso":
 { Args: { "p_conteudo_cifrado": string,"p_empresa_id": string,"p_login_mascarado": string }; Returns: undefined
                            },
+"guia_substituir":
+{ Args: { "p_guia_antiga": string,"p_guia_nova": string }; Returns: undefined
+                           },
 "guias_conferencia":
 { Args: { "p_empresa_id": string }; Returns: {
               "conferido_em": string,"guia_id": string
@@ -9462,6 +9577,15 @@ isOneToOne: false
                            },
 "inserir_linha_dre":
 { Args: { "p_depois_de"?: string,"p_empresa_id": string,"p_rotulo": string,"p_tipo": string }; Returns: string
+                           },
+"integra_contador_ligar":
+{ Args: { "p_ativo": boolean }; Returns: undefined
+                           },
+"integra_contador_registrar":
+{ Args: { "p_empresa_id": string,"p_erro": string,"p_ok": boolean,"p_servico": string }; Returns: undefined
+                           },
+"integra_contador_salvar_chaves":
+{ Args: { "p_chave_final": string,"p_key_cifrada": string,"p_secret_cifrada": string }; Returns: undefined
                            },
 "jobs_concluir":
 { Args: { "p_id": number,"p_resultado"?: Json }; Returns: undefined
@@ -10229,6 +10353,9 @@ isOneToOne: false
                            },
 "solicitacao_definir_etapa":
 { Args: { "p_comentario"?: string,"p_etapa": number,"p_id": string }; Returns: undefined
+                           },
+"solicitar_atualizacao_guia":
+{ Args: { "p_detalhe"?: string,"p_guia_id": string }; Returns: string
                            },
 "solicitar_correcao_item":
 { Args: { "p_item_id": string,"p_motivo": string }; Returns: undefined

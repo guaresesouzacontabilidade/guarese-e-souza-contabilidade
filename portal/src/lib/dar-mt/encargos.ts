@@ -54,10 +54,18 @@ export function mesesEntre(vencimento: string, pagamento: string): string[] {
  * acumulada de cada mês (em %, AAAA-MM → valor); falta de um mês necessário é
  * erro, para nunca gerar guia com juros a menos.
  */
-export function calcularEncargos(entrada: { principal: ValorEntrada; vencimento: string; pagamento: string; selic: Record<string, ValorEntrada> }): EncargosDar {
+export function calcularEncargos(entrada: {
+  principal: ValorEntrada;
+  vencimento: string;
+  pagamento: string;
+  selic: Record<string, ValorEntrada>;
+  /** Multa por dia de atraso, em % (0,333 no ICMS de MT; 0,33 nos tributos federais). */
+  multaDia?: ValorEntrada;
+}): EncargosDar {
   const principal = centavos(dec(entrada.principal));
   const dias = Math.max(0, Math.round((diaUtc(entrada.pagamento) - diaUtc(entrada.vencimento)) / MS_DIA));
-  const multaPercentual = dias > 60 ? LIMITE_MULTA : Decimal.min(LIMITE_MULTA, MULTA_DIA.times(dias));
+  const porDia = entrada.multaDia == null ? MULTA_DIA : dec(entrada.multaDia);
+  const multaPercentual = Decimal.min(LIMITE_MULTA, porDia.times(dias));
   const multa = centavos(principal.times(multaPercentual).div(100));
 
   let mesesSelic: string[] = [];

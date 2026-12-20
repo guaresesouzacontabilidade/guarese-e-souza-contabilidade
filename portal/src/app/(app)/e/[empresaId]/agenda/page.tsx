@@ -15,6 +15,10 @@ import { formatarCompetencia, formatarData } from "@/lib/formatos";
 import { parametro } from "@/lib/busca";
 import { BotaoCompartilhar } from "@/components/agenda/compartilhar";
 import { cn } from "@/lib/utils";
+import { EstimativaGuia } from "@/components/guias/estimativa";
+import { BotaoPedirGuiaAtualizada } from "@/components/guias/acoes-guia";
+import { estimarAtualizacao, guiaFederal, mesesSelicNecessarios, tipoDaGuia, type Estimativa } from "@/lib/guias/atualizacao";
+import { selicDosMeses } from "@/lib/guias/selic";
 
 export const metadata: Metadata = { title: "Agenda de pagamentos" };
 
@@ -45,7 +49,7 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
   const podePagar = ctx.pode("documentos.enviar");
 
   const filtro = parametro(sp, "situacao", ["a_vencer", "vencidas", "pagas"]);
-  const [guiasRes, itensRes, previsaoRes, conferidasRes] = await Promise.all([
+  const [guiasRes, itensRes, previsaoRes, conferidasRes, trocasRes] = await Promise.all([
     ctx.supabase
       .from("documentos")
       .select("id, titulo, nome_original, competencia, vencimento, valor, pagamento:guia_pagamentos!guia_pagamentos_guia_fk(pago_em, valor_pago, comprovante_documento_id)")
@@ -71,11 +75,15 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
       : Promise.resolve({ data: null }),
     // Pagamentos já conferidos pelo escritório (a tarefa de pagamento concluída)
     ctx.supabase.rpc("guias_conferencia", { p_empresa_id: empresaId }),
+    // Guias vencidas trocadas pela guia atualizada
+    ctx.supabase.from("guia_substituicoes").select("guia_antiga_id, guia_nova_id").eq("empresa_id", empresaId),
   ]);
+  const substituidas = new Set((trocasRes.data ?? []).map((t) => t.guia_antiga_id));
+  const atualizadas = new Set((trocasRes.data ?? []).map((t) => t.guia_nova_id));
   const conferidas = new Map((conferidasRes.data ?? []).map((c: { guia_id: string; conferido_em: string }) => [c.guia_id, c.conferido_em]));
   const solicitar = ctx.pode("mensagens.usar");
 
-  const guias: Guia[] = (guiasRes.data ?? []).map((g) => {
+  const guias: Guia[] = (guiasRes.data ?? []).filter((g) => !substituidas.has(g.id)).map((g) => {
     const pg = (Array.isArray(g.pagamento) ? g.pagamento[0] : g.pagamento) as Guia["pagamento"] | undefined;
     return {
       id: g.id,
@@ -86,6 +94,15 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
       pagamento: pg ? { ...pg, valor_pago: pg.valor_pago == null ? null : Number(pg.valor_pago) } : null,
     };
   });
+  // Guias vencidas sem pagamento: valor atualizado (estimativa) para pagar hoje
+  const vencidasAbertas = guias.filter((g) => !g.pagamento && g.vencimento < hoje);
+  const selic = await selicDosMeses(
+    vencidasAbertas.filter((g) => guiaFederal(tipoDaGuia(g.titulo))).flatMap((g) => mesesSelicNecessarios(g.vencimento, hoje)),
+    hoje,
+  );
+  const estimativas = new Map<string, Estimativa>(
+    vencidasAbertas.map((g) => [g.id, estimarAtualizacao({ titulo: g.titulo, principal: g.valor, vencimento: g.vencimento, pagamento: hoje, selic })]),
+  );
   const itemPorComp = new Map((itensRes.data ?? []).map((i) => [String(i.competencia).slice(0, 7), i.id]));
   const doMesTodas = guias.filter((g) => g.vencimento >= mes);
   const doMes = doMesTodas.filter((g) =>
@@ -127,7 +144,13 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
         <span className="block text-xs text-muted-foreground">
           Competência {formatarCompetencia(g.competencia)} · vence {formatarData(g.vencimento)}
           {g.pagamento?.comprovante_documento_id ? " · comprovante enviado" : g.pagamento ? " · sem comprovante" : ""}
+          {atualizadas.has(g.id) ? " · guia atualizada pelo escritório" : ""}
         </span>
+        {estimativas.has(g.id) ? (
+          <div className="mt-1.5 max-w-md">
+            <EstimativaGuia estimativa={estimativas.get(g.id)!} compacta />
+          </div>
+        ) : null}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="numero font-semibold">{g.valor != null ? formatarMoeda(g.valor) : "—"}</span>
@@ -146,15 +169,7 @@ export default async function AgendaPagamentos({ params, searchParams }: PagePro
         ) : null}
         {podePagar && g.pagamento && !conferidas.has(g.id) ? <DesfazerPagamento empresaId={empresaId} guiaId={g.id} /> : null}
         <BotaoCompartilhar titulo={g.titulo} caminho={`${base}/documentos/${g.id}`} />
-        {solicitar && !g.pagamento && g.vencimento < hoje ? (
-          <Button asChild variante="contorno" tamanho="sm">
-            <Link
-              href={`${base}/solicitacoes/nova?servico=outro&titulo=${encodeURIComponent(`Atualizar guia vencida: ${g.titulo}`)}&descricao=${encodeURIComponent(`Peço a atualização da guia ${g.titulo} (competência ${formatarCompetencia(g.competencia)}, vencida em ${formatarData(g.vencimento)}).`)}`}
-            >
-              Solicitar atualização
-            </Link>
-          </Button>
-        ) : null}
+        {solicitar && !g.pagamento && g.vencimento < hoje ? <BotaoPedirGuiaAtualizada empresaId={empresaId} guiaId={g.id} /> : null}
         {solicitar ? (
           <Button asChild variante="fantasma" tamanho="sm">
             <Link

@@ -14,6 +14,8 @@ import { competenciaAtual, hojeISO, somarMeses } from "@/lib/competencia";
 import { FormEtapaEquipe, LinhaEtapas } from "@/components/solicitacoes/etapas";
 import { AnexarNaSolicitacao } from "@/components/solicitacoes/anexar";
 import { formatarData, formatarDataHora } from "@/lib/formatos";
+import { GuiaDaSolicitacao } from "@/components/guias/guia-solicitacao";
+import { dadosGuiaDaSolicitacao } from "@/lib/guias/solicitacao";
 
 export const metadata: Metadata = { title: "Solicitação" };
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -54,6 +56,7 @@ export default async function PaginaSolicitacao({ params }: PageProps<"/e/[empre
   const etapas = servico?.etapas?.length ? servico.etapas : null;
   const nome = (v: unknown) => (v as { nome: string } | null)?.nome ?? null;
   const atrasada = s.prazo && s.prazo < hojeISO() && EM_ABERTO.includes(s.status);
+  const guiaDados = s.guia_id ? await dadosGuiaDaSolicitacao(ctx, empresaId, s.guia_id) : null;
 
   return (
     <>
@@ -80,6 +83,20 @@ export default async function PaginaSolicitacao({ params }: PageProps<"/e/[empre
       />
       <div className="grid gap-4 lg:grid-cols-[1fr_20rem] [&>*]:min-w-0">
         <div className="space-y-4">
+          {guiaDados ? (
+            <GuiaDaSolicitacao
+              base={`/e/${empresaId}`}
+              empresaId={empresaId}
+              guia={guiaDados.guia}
+              nova={guiaDados.nova}
+              estimativa={guiaDados.estimativa}
+              equipe={ctx.equipe}
+              emAberto={EM_ABERTO.includes(s.status)}
+              hoje={guiaDados.hoje}
+              serpro={guiaDados.serpro}
+              opcoes={guiaDados.opcoes}
+            />
+          ) : null}
           {etapas ? (
             <Card>
               <CardHeader>
