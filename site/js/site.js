@@ -1,33 +1,23 @@
-/* Site Catarinense Contabilidade & Gestão: menu, tema, entrada dos blocos ao rolar,
-   números, depoimentos e formulário de contato. Sem bibliotecas. */
+/* Site Catarinense Contabilidade & Gestão: menu, especialidades, tarefas do portal
+   (ligadas aos trechos do vídeo), intenções do contato e formulário. Sem bibliotecas.
+   Nada fica escondido esperando animação: sem JavaScript, tudo aparece aberto. */
 (function () {
   "use strict";
   var raiz = document.documentElement;
   raiz.classList.add("js");
   var poucoMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var computador = window.matchMedia("(min-width: 900px)");
+
+  /* Um tema só: a escolha de tema guardada pelo site antigo não vale mais */
+  try {
+    localStorage.removeItem("tema");
+  } catch (e) {
+    /* sem armazenamento */
+  }
 
   /* Ano no rodapé */
   var ano = document.getElementById("ano");
   if (ano) ano.textContent = String(new Date().getFullYear());
-
-  /* Topo: vira vidro ao rolar */
-  var topo = document.getElementById("topo");
-  var agendado = false;
-  function aoRolar() {
-    agendado = false;
-    if (topo) topo.classList.toggle("rolado", (window.scrollY || 0) > 24);
-  }
-  window.addEventListener(
-    "scroll",
-    function () {
-      if (!agendado) {
-        agendado = true;
-        window.requestAnimationFrame(aoRolar);
-      }
-    },
-    { passive: true },
-  );
-  aoRolar();
 
   /* Menu no celular */
   var menu = document.getElementById("menu");
@@ -48,7 +38,10 @@
       if (e.target && e.target.closest && e.target.closest("a")) fecharMenu();
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") fecharMenu();
+      if (e.key === "Escape" && menu.classList.contains("aberto")) {
+        fecharMenu();
+        abrir.focus();
+      }
     });
   }
 
@@ -66,8 +59,10 @@
           if (a && en.isIntersecting) {
             links.forEach(function (l) {
               l.classList.remove("ativo");
+              l.removeAttribute("aria-current");
             });
             a.classList.add("ativo");
+            a.setAttribute("aria-current", "true");
           }
         });
       },
@@ -79,192 +74,102 @@
     });
   }
 
-  /* Tema: claro (padrão, como a logo) ou escuro, guardado no aparelho */
-  var botaoTema = document.getElementById("alternar-tema");
-  function rotuloTema() {
-    if (!botaoTema) return;
-    var escuro = raiz.classList.contains("escuro");
-    botaoTema.setAttribute("aria-label", escuro ? "Trocar para o modo claro" : "Trocar para o modo escuro");
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", escuro ? "#171412" : "#ffffff");
+  /* Especialidades: no computador, uma escolha de cada vez; no celular, cada seção abre e fecha */
+  var botoesEscolha = Array.prototype.slice.call(document.querySelectorAll(".escolha-botao"));
+  function mostrarEscolha(botao, aberto) {
+    var painel = document.getElementById(botao.getAttribute("aria-controls"));
+    botao.setAttribute("aria-expanded", aberto ? "true" : "false");
+    if (painel) painel.hidden = !aberto;
   }
-  if (botaoTema) {
-    rotuloTema();
-    botaoTema.addEventListener("click", function () {
-      var escuro = raiz.classList.toggle("escuro");
-      try {
-        localStorage.setItem("tema", escuro ? "escuro" : "claro");
-      } catch (e) {
-        /* sem armazenamento: vale só nesta visita */
-      }
-      rotuloTema();
+  function ajustarEscolhas() {
+    if (!computador.matches) return;
+    // No computador fica sempre exatamente uma aberta
+    var abertas = botoesEscolha.filter(function (b) {
+      return b.getAttribute("aria-expanded") === "true";
+    });
+    var manter = abertas[abertas.length - 1] || botoesEscolha[0];
+    botoesEscolha.forEach(function (b) {
+      mostrarEscolha(b, b === manter);
     });
   }
-
-  /* Topo: as ondas do fundo (verde e vermelho claros, como as faixas do símbolo)
-     ondulam devagar (canvas leve, 30 quadros por segundo). As cores vêm do CSS
-     (variáveis --onda1-alto... em .heroi) e mudam com o modo escuro. Só com
-     movimento liberado no aparelho; para quando o topo sai da tela. */
-  var heroi = document.querySelector(".heroi");
-  var tela = document.getElementById("heroi-ondas");
-  var ctx = tela && tela.getContext ? tela.getContext("2d") : null;
-  if (heroi && ctx && !poucoMovimento) {
-    // Cada camada: distância da base até o pé, amplitude, cores (lidas do CSS: alto e pé) e ondas [repetições no período, peso, fase, velocidade]
-    var camadas = [
-      { base: 324, amp: 52, n: 1, ondas: [[2, 0.55, 0.3, 0.07], [5, 0.3, 1.7, -0.11], [11, 0.15, 0.4, 0.16]] },
-      { base: 270, amp: 60, n: 2, ondas: [[1, 0.5, 1.9, -0.09], [4, 0.35, 0.6, 0.14], [9, 0.15, 2.5, -0.2]] },
-      { base: 210, amp: 64, n: 3, ondas: [[2, 0.55, 3.1, 0.12], [3, 0.3, 0.9, -0.17], [7, 0.15, 1.3, 0.24]] },
-      { base: 140, amp: 58, n: 4, ondas: [[1, 0.5, 4.4, -0.15], [3, 0.35, 2.2, 0.21], [6, 0.15, 0.2, -0.3]] },
-    ];
-    var corLago = { claro: "rgba(255, 255, 255, 0.6)", sombra: "rgba(10, 107, 50, 0.06)" };
-    var lerCor = function (estilo, nome, padrao) {
-      var v = estilo.getPropertyValue(nome).trim();
-      return v || padrao;
-    };
-    var larg = 0;
-    var alt = 0;
-    var periodo = 1600;
-    var tempo = 0;
-    var anterior = 0;
-    var ultimoQuadro = 0;
-    var quadro = 0;
-    var rodando = false;
-    var DOIS_PI = Math.PI * 2;
-    var medirTela = function () {
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      larg = tela.clientWidth;
-      alt = tela.clientHeight;
-      tela.width = Math.round(larg * dpr);
-      tela.height = Math.round(alt * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      periodo = Math.max(1100, Math.min(1760, larg * 1.1));
-      var estilo = getComputedStyle(heroi);
-      corLago.claro = lerCor(estilo, "--lago-claro", corLago.claro);
-      corLago.sombra = lerCor(estilo, "--lago-sombra", corLago.sombra);
-      camadas.forEach(function (c) {
-        c.grad = ctx.createLinearGradient(0, alt - c.base - c.amp, 0, alt);
-        c.grad.addColorStop(0, lerCor(estilo, "--onda" + c.n + "-alto", "#e4efe7"));
-        c.grad.addColorStop(1, lerCor(estilo, "--onda" + c.n + "-pe", "#ffffff"));
-      });
-    };
-    var desenhar = function () {
-      ctx.clearRect(0, 0, larg, alt);
-      var passoX = 8;
-      camadas.forEach(function (c) {
-        var pe = alt - c.base;
-        ctx.beginPath();
-        ctx.moveTo(0, alt);
-        for (var x = 0; x <= larg + passoX; x += passoX) {
-          var s = 0;
-          for (var i = 0; i < c.ondas.length; i++) {
-            var o = c.ondas[i];
-            s += o[1] * Math.sin((DOIS_PI * o[0] * x) / periodo + o[2] + o[3] * tempo);
-          }
-          ctx.lineTo(x, pe - c.amp * s);
+  if (botoesEscolha.length) {
+    botoesEscolha.forEach(function (b, i) {
+      mostrarEscolha(b, i === 0);
+      b.addEventListener("click", function () {
+        if (computador.matches) {
+          botoesEscolha.forEach(function (outro) {
+            mostrarEscolha(outro, outro === b);
+          });
+        } else {
+          mostrarEscolha(b, b.getAttribute("aria-expanded") !== "true");
         }
-        ctx.lineTo(larg, alt);
-        ctx.closePath();
-        ctx.fillStyle = c.grad;
-        ctx.fill();
       });
-      // Lago no pé, com um reflexo claro que brilha devagar
-      var lagoAlt = 146;
-      var lago = ctx.createLinearGradient(0, alt - lagoAlt, 0, alt);
-      lago.addColorStop(0, "rgba(255, 255, 255, 0)");
-      lago.addColorStop(0.12, corLago.claro);
-      lago.addColorStop(0.45, corLago.sombra);
-      lago.addColorStop(1, "rgba(255, 255, 255, 0)");
-      ctx.fillStyle = lago;
-      ctx.fillRect(0, alt - lagoAlt, larg, lagoAlt);
-      ctx.save();
-      ctx.translate(larg * 0.68, alt - 85);
-      ctx.scale(1, 0.05);
-      var reflexo = ctx.createRadialGradient(0, 0, 0, 0, 0, 230);
-      reflexo.addColorStop(0, "rgba(255, 255, 255, " + (0.3 + 0.08 * Math.sin(tempo * 0.6)) + ")");
-      reflexo.addColorStop(1, "rgba(255, 255, 255, 0)");
-      ctx.fillStyle = reflexo;
-      ctx.fillRect(-230, -230, 460, 460);
-      ctx.restore();
-    };
-    var passo = function (agora) {
-      if (!rodando) return;
-      // Tempo contado só com o topo na tela (sem saltos ao voltar)
-      tempo += Math.min((agora - anterior) / 1000, 0.1);
-      anterior = agora;
-      if (agora - ultimoQuadro >= 33) {
-        ultimoQuadro = agora;
-        desenhar();
-      }
-      quadro = window.requestAnimationFrame(passo);
-    };
-    var iniciar = function () {
-      if (rodando) return;
-      rodando = true;
-      anterior = performance.now();
-      quadro = window.requestAnimationFrame(passo);
-    };
-    var parar = function () {
-      rodando = false;
-      window.cancelAnimationFrame(quadro);
-    };
-    medirTela();
-    desenhar();
-    // As ondas aparecem aos poucos; depois a paisagem parada sai e fica só o céu
-    var trocarFundo = function () {
-      heroi.classList.add("ondas-ativas");
-    };
-    tela.addEventListener("transitionend", trocarFundo, { once: true });
-    window.setTimeout(trocarFundo, 1500);
-    window.requestAnimationFrame(function () {
-      tela.classList.add("visivel");
     });
-    var agendadoTela = false;
-    window.addEventListener("resize", function () {
-      if (agendadoTela) return;
-      agendadoTela = true;
-      window.requestAnimationFrame(function () {
-        agendadoTela = false;
-        medirTela();
-        desenhar();
-      });
-    }, { passive: true });
-    // Trocou o modo claro/escuro: as ondas pegam as cores novas
-    if ("MutationObserver" in window) {
-      new MutationObserver(function () {
-        medirTela();
-        desenhar();
-      }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    }
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entradas) {
-        if (entradas[0].isIntersecting) iniciar();
-        else parar();
-      }).observe(heroi);
-    } else {
-      iniciar();
-    }
+    if (computador.addEventListener) computador.addEventListener("change", ajustarEscolhas);
   }
 
-  /* Portal: vídeo de demonstração no notebook. Só baixa e toca quando aparece na tela e
-     pausa quando sai; com pouco movimento ou economia de dados no aparelho fica a imagem
-     parada, e o botão deixa tocar. */
+  /* Catarinense Tech: o vídeo de demonstração (computador) e as telas do celular.
+     O vídeo só baixa e toca quando aparece na tela e pausa quando sai; com pouco
+     movimento ou economia de dados fica a imagem de capa e o botão deixa tocar.
+     Cada tarefa leva ao trecho dela no vídeo e troca a tela do celular. */
   var video = document.getElementById("portal-video");
   var controle = document.getElementById("video-controle");
+  var tarefas = Array.prototype.slice.call(document.querySelectorAll(".tarefa"));
+  var telas = Array.prototype.slice.call(document.querySelectorAll(".demonstracao-celular img"));
+  var economia = !!(navigator.connection && navigator.connection.saveData);
+  var pausadoPelaPessoa = poucoMovimento || economia;
+
+  function marcarTarefa(nome) {
+    tarefas.forEach(function (t) {
+      t.setAttribute("aria-pressed", t.getAttribute("data-tarefa") === nome ? "true" : "false");
+    });
+    telas.forEach(function (img) {
+      img.hidden = img.getAttribute("data-tela") !== nome;
+    });
+  }
+  function tocar() {
+    if (!video) return;
+    var p = video.play();
+    if (p && p.catch) p.catch(atualizarControle);
+  }
+  function atualizarControle() {
+    if (!video || !controle) return;
+    var parado = video.paused;
+    controle.classList.toggle("pausado", parado);
+    controle.setAttribute("aria-label", parado ? "Tocar a demonstração do portal" : "Pausar a demonstração do portal");
+  }
   if (video && controle && typeof video.play === "function") {
-    var economia = !!(navigator.connection && navigator.connection.saveData);
-    var pausadoPelaPessoa = poucoMovimento || economia;
-    var atualizarControle = function () {
-      var parado = video.paused;
-      controle.classList.toggle("pausado", parado);
-      controle.setAttribute("aria-label", parado ? "Tocar a demonstração do portal" : "Pausar a demonstração do portal");
-    };
-    var tocar = function () {
-      var p = video.play();
-      if (p && p.catch) p.catch(atualizarControle);
-    };
     controle.hidden = false;
+    // Sem o script ficam os controles do navegador; com ele, o botão próprio
+    video.removeAttribute("controls");
+    // A capa só baixa onde o vídeo aparece (computador e tablet); no celular fica a tela do celular
+    var capa = video.getAttribute("data-capa");
+    if (capa && window.matchMedia) {
+      var largo = window.matchMedia("(min-width: 720px)");
+      var porCapa = function () {
+        if (largo.matches && !video.getAttribute("poster")) video.setAttribute("poster", capa);
+      };
+      porCapa();
+      if (largo.addEventListener) largo.addEventListener("change", porCapa);
+      else if (largo.addListener) largo.addListener(porCapa);
+    }
     video.addEventListener("play", atualizarControle);
     video.addEventListener("pause", atualizarControle);
+    // Fim do vídeo: volta ao começo (sem repetir sozinho se a pessoa pausou)
+    video.addEventListener("ended", function () {
+      video.currentTime = 0;
+      if (!pausadoPelaPessoa) tocar();
+    });
+    // Enquanto toca, a tarefa do trecho atual fica marcada
+    video.addEventListener("timeupdate", function () {
+      if (video.paused) return;
+      var t = video.currentTime;
+      tarefas.forEach(function (b) {
+        var ini = Number(b.getAttribute("data-inicio"));
+        var fim = Number(b.getAttribute("data-fim"));
+        if (t >= ini && t < fim && b.getAttribute("aria-pressed") !== "true") marcarTarefa(b.getAttribute("data-tarefa"));
+      });
+    });
     controle.addEventListener("click", function () {
       if (video.paused) {
         pausadoPelaPessoa = false;
@@ -290,133 +195,67 @@
       tocar();
     }
   }
-
-  /* Blocos aparecem ao rolar (em cascata dentro de cada grupo) */
-  var revelar = Array.prototype.slice.call(document.querySelectorAll("[data-revelar]"));
-  revelar.forEach(function (el) {
-    var irmaos = el.parentElement ? Array.prototype.filter.call(el.parentElement.children, function (c) {
-      return c.hasAttribute("data-revelar");
-    }) : [];
-    var i = irmaos.indexOf(el);
-    if (i > 0) el.style.setProperty("--atraso", Math.min(i * 0.08, 0.5) + "s");
+  tarefas.forEach(function (b) {
+    b.addEventListener("click", function () {
+      marcarTarefa(b.getAttribute("data-tarefa"));
+      // No computador (vídeo à mostra), leva ao trecho da tarefa e toca: foi a pessoa que pediu
+      if (video && video.offsetParent !== null) {
+        video.currentTime = Number(b.getAttribute("data-inicio"));
+        pausadoPelaPessoa = false;
+        tocar();
+      }
+    });
   });
-  if ("IntersectionObserver" in window && !poucoMovimento) {
-    var obs = new IntersectionObserver(
-      function (entradas) {
-        entradas.forEach(function (en) {
-          if (en.isIntersecting) {
-            en.target.classList.add("visivel");
-            obs.unobserve(en.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-    );
-    revelar.forEach(function (el) {
-      obs.observe(el);
-    });
-  } else {
-    revelar.forEach(function (el) {
-      el.classList.add("visivel");
-    });
-  }
 
-  /* Números: a faixa só aparece com todos os valores preenchidos (reais) */
-  var numeros = document.getElementById("numeros");
-  if (numeros) {
-    var alvos = Array.prototype.slice.call(numeros.querySelectorAll("[data-alvo]"));
-    var completos = alvos.length && alvos.every(function (n) {
-      return /^\d+$/.test(n.getAttribute("data-alvo") || "");
+  /* Contato: "Quero abrir uma empresa" e "Quero trocar de contador" preenchem o assunto
+     do formulário e deixam o WhatsApp do escritório com a mesma intenção */
+  var form = document.getElementById("formulario-contato");
+  var intencoes = Array.prototype.slice.call(document.querySelectorAll(".intencao"));
+  var whatsEscritorio = document.getElementById("whats-escritorio");
+  var whatsPadrao = whatsEscritorio ? whatsEscritorio.getAttribute("href") : "";
+  var tituloForm = document.getElementById("titulo-formulario");
+  function limparIntencoes() {
+    intencoes.forEach(function (i) {
+      i.setAttribute("aria-pressed", "false");
     });
-    if (completos) {
-      numeros.hidden = false;
-      var contar = function (n) {
-        var fim = Number(n.getAttribute("data-alvo"));
-        var sufixo = n.getAttribute("data-sufixo") || "";
-        if (poucoMovimento) {
-          n.textContent = fim.toLocaleString("pt-BR") + sufixo;
-          return;
-        }
-        var inicio = null;
-        var passo = function (t) {
-          if (inicio === null) inicio = t;
-          var p = Math.min(1, (t - inicio) / 1600);
-          var v = Math.round(fim * (1 - Math.pow(1 - p, 3)));
-          n.textContent = v.toLocaleString("pt-BR") + (p === 1 ? sufixo : "");
-          if (p < 1) window.requestAnimationFrame(passo);
-        };
-        window.requestAnimationFrame(passo);
-      };
-      if ("IntersectionObserver" in window) {
-        var obsNum = new IntersectionObserver(
-          function (entradas) {
-            entradas.forEach(function (en) {
-              if (en.isIntersecting) {
-                contar(en.target);
-                obsNum.unobserve(en.target);
-              }
-            });
-          },
-          { threshold: 0.5 },
-        );
-        alvos.forEach(function (n) {
-          obsNum.observe(n);
-        });
-      } else {
-        alvos.forEach(contar);
-      }
-    }
+    if (whatsEscritorio) whatsEscritorio.setAttribute("href", whatsPadrao);
+    if (tituloForm) tituloForm.textContent = "Pedir uma proposta";
   }
-
-  /* Depoimentos: a seção só aparece com depoimentos reais cadastrados no HTML */
-  var trilho = document.getElementById("depoimentos-trilho");
-  var secaoDep = document.getElementById("depoimentos");
-  if (trilho && secaoDep) {
-    var itens = trilho.querySelectorAll(".depoimento");
-    if (itens.length) {
-      secaoDep.hidden = false;
-      var pontos = document.getElementById("depoimentos-pontos");
-      var atual = 0;
-      var mostrar = function (i) {
-        atual = (i + itens.length) % itens.length;
-        trilho.style.transform = "translateX(" + -atual * 100 + "%)";
-        Array.prototype.forEach.call(pontos.children, function (b, j) {
-          b.setAttribute("aria-current", j === atual ? "true" : "false");
-        });
-        Array.prototype.forEach.call(itens, function (it, j) {
-          it.setAttribute("aria-hidden", j === atual ? "false" : "true");
-        });
-      };
-      Array.prototype.forEach.call(itens, function (_, j) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.setAttribute("aria-label", "Depoimento " + (j + 1));
-        b.addEventListener("click", function () {
-          mostrar(j);
-        });
-        pontos.appendChild(b);
+  intencoes.forEach(function (botao) {
+    botao.addEventListener("click", function () {
+      var assunto = botao.getAttribute("data-assunto");
+      intencoes.forEach(function (i) {
+        i.setAttribute("aria-pressed", i === botao ? "true" : "false");
       });
-      document.getElementById("depoimento-anterior").addEventListener("click", function () {
-        mostrar(atual - 1);
-      });
-      document.getElementById("depoimento-proximo").addEventListener("click", function () {
-        mostrar(atual + 1);
-      });
-      mostrar(0);
-      if (!poucoMovimento && itens.length > 1) {
-        var intervalo = window.setInterval(function () {
-          mostrar(atual + 1);
-        }, 7000);
-        secaoDep.addEventListener("pointerenter", function () {
-          window.clearInterval(intervalo);
-        });
+      if (form && form.elements.assunto) form.elements.assunto.value = assunto;
+      if (tituloForm) tituloForm.textContent = botao.querySelector("strong").textContent;
+      if (whatsEscritorio) whatsEscritorio.setAttribute("href", "https://wa.me/5563992969763?text=" + encodeURIComponent(botao.getAttribute("data-mensagem")));
+      if (form && form.elements.nome) {
+        form.elements.nome.focus({ preventScroll: true });
+        form.scrollIntoView({ block: "start", behavior: poucoMovimento ? "auto" : "smooth" });
       }
-    }
+    });
+  });
+
+  /* Atalho flutuante do WhatsApp: só quando o botão do topo e o contato estão fora da tela */
+  var flutuante = document.getElementById("whats-flutuante");
+  var botaoTopo = document.getElementById("falar-contador");
+  var secaoContato = document.getElementById("contato");
+  if (flutuante && botaoTopo && secaoContato && "IntersectionObserver" in window) {
+    var visiveis = { topo: true, contato: false };
+    var obsWhats = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        visiveis[en.target === botaoTopo ? "topo" : "contato"] = en.isIntersecting;
+      });
+      flutuante.hidden = visiveis.topo || visiveis.contato;
+    });
+    obsWhats.observe(botaoTopo);
+    obsWhats.observe(secaoContato);
   }
 
   /* Formulário de contato: envia pelo servidor do portal para o e-mail do escritório.
+     Obrigatórios: nome, assunto e um canal de resposta (WhatsApp ou e-mail).
      Se o envio não der certo, oferece o WhatsApp e o e-mail com a mensagem já escrita. */
-  var form = document.getElementById("formulario-contato");
   if (form) {
     var inicioForm = Date.now();
     var status = document.getElementById("formulario-status");
@@ -426,34 +265,72 @@
       var c = form.elements[nome];
       return c ? String(c.value || "").trim() : "";
     };
+    var emailValido = function (v) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    };
+    var telefoneValido = function (v) {
+      return /^[\d\s()+.-]{8,30}$/.test(v) && v.replace(/\D/g, "").length >= 8;
+    };
     var avisar = function (texto, tipo) {
       status.textContent = texto;
       status.className = "formulario-status" + (tipo ? " " + tipo : "");
+    };
+    var marcar = function (nome, ok) {
+      form.elements[nome].setAttribute("aria-invalid", ok ? "false" : "true");
+    };
+    var mensagemFinal = function () {
+      return valor("mensagem") || "Quero conversar sobre: " + valor("assunto") + ".";
     };
     var montarAlternativas = function () {
       var texto =
         "Olá! Vim pelo site da Catarinense Contabilidade.\n" +
         "Nome: " + valor("nome") + "\n" +
         (valor("empresa") ? "Empresa: " + valor("empresa") + "\n" : "") +
-        "Assunto: " + valor("assunto") + "\n\n" + valor("mensagem");
+        "Assunto: " + valor("assunto") + "\n\n" + mensagemFinal();
       document.getElementById("alternativa-whats").href = "https://wa.me/5563992969763?text=" + encodeURIComponent(texto);
       document.getElementById("alternativa-email").href =
         "mailto:onguaresescontato@gmail.com?subject=" + encodeURIComponent("Contato pelo site — " + valor("assunto")) + "&body=" + encodeURIComponent(texto);
       alternativa.hidden = false;
     };
+    // O aviso de campo errado some assim que a pessoa corrige
+    form.addEventListener("input", function (e) {
+      if (e.target && e.target.getAttribute && e.target.getAttribute("aria-invalid") === "true") {
+        e.target.setAttribute("aria-invalid", "false");
+        if (e.target.name === "telefone" || e.target.name === "email") {
+          marcar("telefone", true);
+          marcar("email", true);
+        }
+      }
+    });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var obrigatorios = ["nome", "email", "mensagem"];
-      var primeiro = null;
-      obrigatorios.forEach(function (n) {
-        var c = form.elements[n];
-        var ok = valor(n).length > 0 && (n !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor(n)));
-        c.setAttribute("aria-invalid", ok ? "false" : "true");
-        if (!ok && !primeiro) primeiro = c;
-      });
-      if (primeiro) {
-        avisar("Preencha nome, um e-mail válido e a mensagem.", "erro");
-        primeiro.focus();
+      var nomeOk = valor("nome").length >= 2;
+      var tel = valor("telefone");
+      var email = valor("email");
+      var telOk = !tel || telefoneValido(tel);
+      var emailOk = !email || emailValido(email);
+      var temCanal = (tel && telOk) || (email && emailOk);
+      marcar("nome", nomeOk);
+      marcar("telefone", telOk && (temCanal || !!email));
+      marcar("email", emailOk && (temCanal || !!tel));
+      if (!nomeOk) {
+        avisar("Falta o seu nome.", "erro");
+        form.elements.nome.focus();
+        return;
+      }
+      if (!telOk) {
+        avisar("Confira o WhatsApp ou telefone: use só números, espaços, parênteses e traço, com o DDD.", "erro");
+        form.elements.telefone.focus();
+        return;
+      }
+      if (!emailOk) {
+        avisar("Confira o e-mail: ele parece incompleto.", "erro");
+        form.elements.email.focus();
+        return;
+      }
+      if (!temCanal) {
+        avisar("Deixe um WhatsApp ou um e-mail para a resposta.", "erro");
+        form.elements.telefone.focus();
         return;
       }
       if (!form.elements.consentimento.checked) {
@@ -462,15 +339,15 @@
         return;
       }
       botao.disabled = true;
-      avisar("Enviando...", "");
+      avisar("Enviando…", "enviando");
       alternativa.hidden = true;
       var dados = {
         nome: valor("nome"),
-        email: valor("email"),
-        telefone: valor("telefone"),
+        email: email,
+        telefone: tel,
         empresa: valor("empresa"),
         assunto: valor("assunto"),
-        mensagem: valor("mensagem"),
+        mensagem: mensagemFinal(),
         consentimento: true,
         site: valor("site"),
         tempo: Date.now() - inicioForm,
@@ -492,8 +369,9 @@
         })
         .then(function (res) {
           if (res.ok && res.j && res.j.ok) {
-            avisar("Mensagem enviada! Vamos responder em breve pelo e-mail ou pelo WhatsApp informado.", "ok");
+            avisar("Mensagem enviada. Vamos responder pelo " + (tel ? "WhatsApp" : "e-mail") + " informado.", "ok");
             form.reset();
+            limparIntencoes();
             inicioForm = Date.now();
           } else {
             avisar((res.j && res.j.mensagem) || "Não foi possível enviar por aqui agora. Use um dos botões abaixo: a mensagem já vai escrita.", "erro");

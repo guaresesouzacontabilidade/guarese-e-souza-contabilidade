@@ -6,7 +6,9 @@
   <title>Catarinense Contabilidade & Gestão | Contabilidade em Porto Nacional (TO)</title>
   <meta name="description" content="Escritório de contabilidade em Porto Nacional (TO) para médicos e clínicas, produtores rurais e empresas de qualquer setor. Contabilidade, impostos, folha e abertura de empresas, com portal do cliente.">
   <link rel="canonical" href="https://catarinensegestao.com.br/">
-  <meta name="theme-color" content="#ffffff">
+  <!-- Um tema só (verde), igual com o aparelho no modo claro ou escuro -->
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#073F30">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Catarinense Contabilidade & Gestão">
@@ -21,9 +23,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/fontes/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fontes/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fontes/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/site.css">
-  <script>try{if(localStorage.getItem("tema")==="escuro")document.documentElement.classList.add("escuro")}catch(e){}</script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -53,25 +54,19 @@
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="topo" id="topo">
-    <div class="topo-barra">
-      <a href="#inicio" class="marca" aria-label="Catarinense Contabilidade & Gestão — início">
-        <span class="logo" role="img" aria-label="Catarinense Contabilidade & Gestão"></span>
+    <div class="topo-barra largura">
+      <a href="#inicio" class="marca">
+        <img class="logo" src="/img/logo-horizontal.png" width="766" height="160" alt="Catarinense Contabilidade & Gestão — início">
       </a>
       <nav class="menu" id="menu" aria-label="Seções do site">
-        <a href="#para-quem">Para quem</a>
+        <a href="#especialidades">Especialidades</a>
         <a href="#servicos">Serviços</a>
-        <a href="#portal">Portal</a>
-        <a href="#quem-somos">Quem somos</a>
-        <a href="#duvidas">Dúvidas</a>
+        <a href="#portal">Catarinense Tech</a>
+        <a href="#escritorio">Escritório</a>
         <a href="#contato">Contato</a>
-        <a class="botao botao-principal menu-portal" href="https://portal.catarinensegestao.com.br">Acessar o portal</a>
       </nav>
       <div class="topo-acoes">
-        <button class="icone-botao" type="button" id="alternar-tema" aria-label="Trocar para o modo claro">
-          <svg class="icone-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          <svg class="icone-lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        </button>
-        <a class="botao botao-contorno topo-portal" href="https://portal.catarinensegestao.com.br">Acessar o portal</a>
+        <a class="botao botao-principal area-cliente" href="https://portal.catarinensegestao.com.br/">Área do cliente</a>
         <button class="icone-botao abrir-menu" type="button" id="abrir-menu" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -80,247 +75,257 @@
   </header>
 
   <main id="conteudo">
-    <!-- Topo: o que, para quem, o benefício e o próximo passo -->
+    <!-- Primeira tela: conversar com os contadores e acompanhar a empresa pelo portal -->
     <section class="heroi" id="inicio">
-      <!-- Serras do fundo em movimento (desenhadas pelo js/site.js; sem JavaScript ou com pouco movimento no aparelho, fica a paisagem parada) -->
-      <canvas class="heroi-ondas" id="heroi-ondas" aria-hidden="true"></canvas>
       <div class="largura heroi-grade">
         <div class="heroi-texto">
-          <p class="rotulo" data-revelar>Escritório de contabilidade · Porto Nacional (TO)</p>
-          <h1 data-revelar>Tudo o que a sua empresa precisa, em&nbsp;um só lugar.</h1>
-          <p class="heroi-sub" data-revelar>Abertura, contabilidade, impostos, folha de pagamento e consultoria para empresas, médicos e produtores rurais. Você acompanha tudo pelo portal e fala direto com os contadores.</p>
-          <div class="heroi-botoes" data-revelar>
-            <a class="botao botao-principal botao-grande" href="#contato">Pedir uma proposta</a>
-            <a class="botao botao-contorno botao-grande" href="https://portal.catarinensegestao.com.br">Já sou cliente: acessar o portal
-              <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          <p class="sobretitulo">Porto Nacional · TO</p>
+          <h1>Sua empresa no celular.<br>Seu contador por&nbsp;perto.</h1>
+          <p class="heroi-sub">Acompanhe guias, envie documentos e confira o resultado do mês no Catarinense Tech. Quando precisar de orientação, fale direto com <strong>João Pedro</strong> ou <strong>Renan</strong>.</p>
+          <div class="heroi-acoes">
+            <a class="botao botao-principal botao-grande" id="falar-contador" href="https://wa.me/5563992969763?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Catarinense%20e%20quero%20falar%20com%20um%20contador%20sobre%20a%20minha%20empresa." rel="noopener">
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.1A8.5 8.5 0 1 1 21 11.5z"/></svg>
+              Falar com um contador
+            </a>
+            <a class="link-seta" href="#portal">Ver o portal em ação
+              <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
           </div>
+          <p class="heroi-nota">O WhatsApp abre com a mensagem pronta; você edita antes de enviar.</p>
         </div>
-        <aside class="ficha vidro" aria-label="O escritório em resumo" data-revelar>
-          <dl>
-            <div><dt>Atendimento</dt><dd><a href="https://wa.me/5563992969763?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Catarinense%20Contabilidade." rel="noopener">(63) 99296-9763</a> · WhatsApp</dd></div>
-            <div><dt>Onde estamos</dt><dd>Praça do Centenário, 713 · Centro<br>Porto Nacional (TO)</dd></div>
-            <div><dt>Regimes</dt><dd>MEI, Simples Nacional, Lucro Presumido, Lucro Real e produtor rural</dd></div>
-            <div><dt>Contadores</dt><dd>João Pedro Guarese e Renan Bruno</dd></div>
-          </dl>
-        </aside>
-      </div>
-    </section>
-
-    <!-- 01 Para quem -->
-    <section class="secao" id="para-quem">
-      <div class="largura">
-        <header class="cabeca">
-          <p class="rotulo-secao" data-revelar><span>01</span>Para quem</p>
-          <h2 data-revelar>Atendemos empresas de qualquer setor, com rotinas próprias para dois públicos.</h2>
-        </header>
-        <div class="publicos">
-          <article class="publico" data-revelar>
-            <h3>Médicos e clínicas</h3>
-            <p>Tributos, folha de pagamento, emissão de RPA e controle financeiro do consultório ou da clínica.</p>
-          </article>
-          <article class="publico" data-revelar>
-            <h3>Produtores rurais</h3>
-            <p>Livro-caixa, notas fiscais, impostos e planejamento da atividade rural.</p>
-          </article>
-          <article class="publico" data-revelar>
-            <h3>Empresas em geral</h3>
-            <p>Micro, pequenas e médias empresas de comércio, serviço e indústria: contabilidade, fiscal, pessoal e consultoria.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02 Serviços -->
-    <section class="secao" id="servicos">
-      <div class="largura">
-        <header class="cabeca">
-          <p class="rotulo-secao" data-revelar><span>02</span>Serviços</p>
-          <h2 data-revelar>Do registro da empresa ao fechamento de cada mês.</h2>
-        </header>
-        <ol class="servicos">
-          <li class="servico" data-revelar>
-            <span class="servico-num" aria-hidden="true">01</span>
-            <h3>Abertura e alteração de empresas</h3>
-            <p>Abertura, alterações contratuais, encerramento e transformação de MEI em ME. Antes de abrir, ajudamos a escolher o regime de impostos.</p>
-          </li>
-          <li class="servico" data-revelar>
-            <span class="servico-num" aria-hidden="true">02</span>
-            <h3>Contabilidade mensal</h3>
-            <p>Escrituração, conciliação bancária, balancete e demonstrações, com o fechamento de cada mês acompanhado pelo portal.</p>
-          </li>
-          <li class="servico" data-revelar>
-            <span class="servico-num" aria-hidden="true">03</span>
-            <h3>Fiscal e tributário</h3>
-            <p>Apuração dos impostos no Simples Nacional, no Lucro Presumido e no Lucro Real, guias, declarações e conferência das notas fiscais.</p>
-          </li>
-          <li class="servico" data-revelar>
-            <span class="servico-num" aria-hidden="true">04</span>
-            <h3>Departamento pessoal</h3>
-            <p>Admissões, folha e pró-labore, férias, rescisões, eSocial e FGTS.</p>
-          </li>
-          <li class="servico" data-revelar>
-            <span class="servico-num" aria-hidden="true">05</span>
-            <h3>Consultoria e planejamento tributário</h3>
-            <p>Estudos para pagar só o imposto devido, como a comparação entre regimes, o Fator R e o acompanhamento do limite do Simples, revisados pelos contadores.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- 03 Portal -->
-    <section class="secao secao-alt" id="portal">
-      <div class="largura portal-grade">
-        <div class="portal-texto">
-          <p class="rotulo-secao" data-revelar><span>03</span>Portal do cliente</p>
-          <h2 data-revelar>Acompanhe a sua empresa de onde estiver.</h2>
-          <p class="intro" data-revelar>Nossos clientes usam o Catarinense Tech, o nosso portal, no computador ou no celular. É lá que ficam os documentos, os impostos do mês e as conversas com o escritório.</p>
-          <ul class="recursos" data-revelar>
-            <li>Envio de documentos, com o que falta e o prazo de cada um</li>
-            <li>Notas fiscais da empresa buscadas automaticamente, com o certificado digital</li>
-            <li>Impostos e guias numa agenda, com aviso antes do vencimento</li>
-            <li>Emissão de nota fiscal, onde a prefeitura ou o estado permite</li>
-            <li>Conversas e solicitações com o escritório, com histórico</li>
-            <li>Relatórios e o resultado da empresa, mês a mês</li>
-            <li>Acesso com verificação em duas etapas; cada empresa vê só os próprios dados</li>
-          </ul>
-          <a class="link-seta" href="https://portal.catarinensegestao.com.br" data-revelar>Acessar o portal
-            <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-          </a>
-        </div>
-        <figure class="portal-visual" data-revelar>
-          <div class="notebook">
-            <div class="notebook-tela">
-              <!-- Vídeo de demonstração (portal da demonstração, dados fictícios). Só baixa e toca quando aparece na tela (js/site.js). -->
-              <video class="portal-video" id="portal-video" width="1280" height="800" muted loop playsinline preload="none" poster="/img/portal-computador.webp" aria-label="Demonstração do portal: tela inicial, envio de documentos, meus documentos, agenda de pagamentos, saúde financeira e mensagens com o escritório.">
-                <source src="/video/portal-demonstracao.webm" type="video/webm">
-                <source src="/video/portal-demonstracao.mp4" type="video/mp4">
-              </video>
-              <button class="video-controle pausado" id="video-controle" type="button" aria-label="Tocar a demonstração do portal" hidden>
-                <svg class="icone-pausar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5v14M15.5 5v14"/></svg>
-                <svg class="icone-tocar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
-              </button>
-            </div>
-            <div class="notebook-base"></div>
+        <!-- Telas reais da demonstração do Catarinense Tech (empresa fictícia). Imagem parada: o vídeo fica na seção do portal.
+             No celular esta composição não aparece (a mesma tela está na seção do portal), e o <picture> evita baixar o que não é mostrado. -->
+        <figure class="vitrine">
+          <div class="vitrine-tela">
+            <picture>
+              <source media="(min-width: 960px)" srcset="/img/tech-inicio-computador.webp" width="1440" height="900">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="1440" height="900" fetchpriority="high" decoding="async" alt="Início do Catarinense Tech no computador: saldo disponível, faturamento, entradas, despesas e o resultado do período de uma empresa de demonstração.">
+            </picture>
           </div>
-          <div class="celular">
-            <img src="/img/portal-celular.webp" width="585" height="1266" loading="lazy" decoding="async" alt="Tela inicial do portal no celular: faturamento do mês, documentos e avisos.">
+          <div class="vitrine-celular">
+            <picture>
+              <source media="(min-width: 720px)" srcset="/img/tech-guias-celular.webp" width="680" height="1472">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="680" height="1472" decoding="async" alt="Agenda de guias no celular: guias de dezembro, FGTS vencido com os botões Guia e Paguei e o DAS a vencer.">
+            </picture>
           </div>
-          <figcaption>Telas do portal com dados fictícios, para ilustrar.</figcaption>
+          <figcaption>Telas da demonstração do Catarinense Tech, com uma empresa e valores fictícios.</figcaption>
         </figure>
       </div>
     </section>
 
-    <!-- 04 Quem somos -->
-    <section class="secao" id="quem-somos">
-      <div class="largura quem-grade">
-        <div>
-          <p class="rotulo-secao" data-revelar><span>04</span>Quem somos</p>
-          <h2 data-revelar>Um escritório de Porto Nacional, com contadores que você conhece pelo nome.</h2>
-          <p class="intro" data-revelar>A Catarinense atende a partir de Porto Nacional, no Tocantins. Você fala direto com os contadores responsáveis pela sua empresa, inclusive pelo WhatsApp, sem central de atendimento.</p>
-          <!-- Números: preencha data-alvo com os valores reais para a faixa aparecer (sem os três, ela fica escondida). -->
-          <div class="numeros" id="numeros" hidden>
-            <div class="numero"><strong data-alvo="" data-sufixo="+">0</strong><span>clientes atendidos</span></div>
-            <div class="numero"><strong data-alvo="" data-sufixo="">0</strong><span>anos de experiência</span></div>
-            <div class="numero"><strong data-alvo="" data-sufixo="+">0</strong><span>empresas abertas</span></div>
+    <!-- Especialidades: três situações, cada uma com a conversa já no assunto certo -->
+    <section class="secao" id="especialidades">
+      <span class="ancora-antiga" id="para-quem" aria-hidden="true"></span>
+      <div class="largura">
+        <header class="cabeca">
+          <p class="rotulo-secao">Especialidades</p>
+          <h2>O que você precisa resolver hoje?</h2>
+          <p class="intro">Atendemos empresas de qualquer setor, com rotinas próprias para a área da saúde e para o campo. Escolha a sua situação.</p>
+        </header>
+        <div class="escolhas" id="escolhas">
+          <h3 class="escolha-titulo">
+            <button type="button" class="escolha-botao" id="escolha-medicos" aria-expanded="true" aria-controls="painel-medicos">Médicos e clínicas</button>
+          </h3>
+          <div class="escolha-painel" id="painel-medicos" role="region" aria-labelledby="escolha-medicos">
+            <p class="escolha-texto">Vai começar a atender como pessoa jurídica? Converse com a equipe sobre abertura da empresa, emissão de notas e organização da folha.</p>
+            <ul class="exemplos">
+              <li>Abertura da empresa e escolha do regime</li>
+              <li>Notas fiscais e impostos do consultório ou da clínica</li>
+              <li>Folha de pagamento, RPA e controle financeiro</li>
+            </ul>
+            <a class="botao botao-principal" href="https://wa.me/5563992969763?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Catarinense.%20Sou%20da%20%C3%A1rea%20da%20sa%C3%BAde%20e%20quero%20conversar%20sobre%20a%20minha%20rotina%20como%20pessoa%20jur%C3%ADdica%3A%20abertura%20da%20empresa%2C%20emiss%C3%A3o%20de%20notas%20e%20folha." rel="noopener">Conversar sobre minha rotina médica</a>
+          </div>
+          <h3 class="escolha-titulo">
+            <button type="button" class="escolha-botao" id="escolha-rural" aria-expanded="true" aria-controls="painel-rural">Produtores rurais</button>
+          </h3>
+          <div class="escolha-painel" id="painel-rural" role="region" aria-labelledby="escolha-rural">
+            <p class="escolha-texto">Organize as notas de compra e venda e acompanhe o livro-caixa da atividade rural com o escritório.</p>
+            <ul class="exemplos">
+              <li>Notas fiscais de compra e venda da produção</li>
+              <li>Livro-caixa da atividade rural</li>
+              <li>Impostos e planejamento da atividade</li>
+            </ul>
+            <a class="botao botao-principal" href="https://wa.me/5563992969763?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Catarinense.%20Sou%20produtor%20rural%20e%20quero%20conversar%20sobre%20as%20notas%20de%20compra%20e%20venda%20e%20o%20livro-caixa%20da%20atividade%20rural." rel="noopener">Conversar sobre minha atividade rural</a>
+          </div>
+          <h3 class="escolha-titulo">
+            <button type="button" class="escolha-botao" id="escolha-empresas" aria-expanded="true" aria-controls="painel-empresas">Comércio, serviços e indústria</button>
+          </h3>
+          <div class="escolha-painel" id="painel-empresas" role="region" aria-labelledby="escolha-empresas">
+            <p class="escolha-texto">Da contratação de funcionários ao fechamento do mês, acompanhe impostos, folha e resultado da empresa.</p>
+            <ul class="exemplos">
+              <li>Micro, pequenas e médias empresas</li>
+              <li>Impostos, guias e notas fiscais</li>
+              <li>Funcionários, folha e o resultado de cada mês</li>
+            </ul>
+            <a class="botao botao-principal" href="https://wa.me/5563992969763?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Catarinense%20e%20quero%20conversar%20sobre%20a%20contabilidade%20da%20minha%20empresa%3A%20impostos%2C%20folha%20e%20o%20fechamento%20do%20m%C3%AAs." rel="noopener">Conversar sobre minha empresa</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Serviços: o que o cliente recebe; os detalhes técnicos e os regimes ficam na expansão -->
+    <section class="secao secao-suave" id="servicos">
+      <div class="largura servicos-grade">
+        <header class="cabeca">
+          <p class="rotulo-secao">Serviços</p>
+          <h2>Do registro da empresa ao fechamento de cada mês.</h2>
+          <p class="intro">Toque em cada serviço para ver os detalhes.</p>
+        </header>
+        <div class="lista-expansivel" id="lista-servicos">
+          <details class="servico">
+            <summary><span class="servico-titulo">Abertura e alteração de empresas</span><span class="servico-resumo">Sua empresa aberta, alterada ou encerrada, sem você precisar ir aos órgãos.</span></summary>
+            <div class="servico-detalhe">
+              <p>Abertura, alterações contratuais, encerramento e transformação de MEI em ME. Antes de abrir, ajudamos a escolher o regime de impostos.</p>
+            </div>
+          </details>
+          <details class="servico">
+            <summary><span class="servico-titulo">Contabilidade mensal</span><span class="servico-resumo">O mês fechado e explicado, com o resultado no portal.</span></summary>
+            <div class="servico-detalhe">
+              <p>Escrituração, conciliação bancária, balancete e demonstrações, com o fechamento de cada mês acompanhado pelo portal.</p>
+            </div>
+          </details>
+          <details class="servico">
+            <summary><span class="servico-titulo">Fiscal e tributário</span><span class="servico-resumo">As guias de cada mês no portal, com o vencimento e o valor.</span></summary>
+            <div class="servico-detalhe">
+              <p>Apuração dos impostos no Simples Nacional, no Lucro Presumido e no Lucro Real, guias, declarações e conferência das notas fiscais.</p>
+              <p><strong>Regimes atendidos:</strong> MEI, Simples Nacional, Lucro Presumido, Lucro Real e produtor rural.</p>
+            </div>
+          </details>
+          <details class="servico">
+            <summary><span class="servico-titulo">Departamento pessoal</span><span class="servico-resumo">Contratar, pagar e desligar funcionários dentro das regras.</span></summary>
+            <div class="servico-detalhe">
+              <p>Admissões, folha e pró-labore, férias, rescisões, eSocial e FGTS.</p>
+            </div>
+          </details>
+          <details class="servico">
+            <summary><span class="servico-titulo">Consultoria e planejamento tributário</span><span class="servico-resumo">Estudos para pagar só o imposto devido, revisados pelos contadores.</span></summary>
+            <div class="servico-detalhe">
+              <p>Comparação entre regimes, Fator R e acompanhamento do limite do Simples, sempre revisados pelos contadores antes de chegar a você.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catarinense Tech: a demonstração em destaque, com três tarefas -->
+    <section class="secao secao-verde" id="portal">
+      <div class="largura portal-grade">
+        <div class="portal-texto">
+          <p class="rotulo-secao">Catarinense Tech</p>
+          <h2>O que vence, o que falta e como foi o mês.</h2>
+          <p class="intro">O portal dos clientes da Catarinense, no computador e no celular. Escolha uma tarefa para ver como ela aparece.</p>
+          <div class="tarefas" role="group" aria-label="Tarefas no portal">
+            <button type="button" class="tarefa" data-tarefa="guias" data-inicio="20" data-fim="28" aria-pressed="true">
+              <span class="tarefa-num" aria-hidden="true">1</span>
+              <span><strong>Consultar guias e vencimentos</strong><span class="tarefa-desc">As guias do mês, o valor e o que vence primeiro.</span></span>
+            </button>
+            <button type="button" class="tarefa" data-tarefa="documentos" data-inicio="8" data-fim="20" aria-pressed="false">
+              <span class="tarefa-num" aria-hidden="true">2</span>
+              <span><strong>Enviar documentos e conferir pendências</strong><span class="tarefa-desc">Foto ou arquivo, e a lista do que ainda falta.</span></span>
+            </button>
+            <button type="button" class="tarefa" data-tarefa="resultado" data-inicio="28" data-fim="48" aria-pressed="false">
+              <span class="tarefa-num" aria-hidden="true">3</span>
+              <span><strong>Acompanhar o resultado do mês e tirar dúvidas com o escritório</strong><span class="tarefa-desc">Como a empresa está e uma conversa direta com quem cuida dela.</span></span>
+            </button>
+          </div>
+          <details class="recursos-todos">
+            <summary>Ver todos os recursos</summary>
+            <ul class="recursos">
+              <li>Envio de documentos, com o que falta e o prazo de cada um</li>
+              <li>Notas fiscais da empresa buscadas automaticamente, com o certificado digital</li>
+              <li>Impostos e guias numa agenda, com aviso antes do vencimento</li>
+              <li>Emissão de nota fiscal, onde a prefeitura ou o estado permite</li>
+              <li>Conversas e solicitações com o escritório, com histórico</li>
+              <li>Relatórios e o resultado da empresa, mês a mês</li>
+              <li>Acesso com verificação em duas etapas; cada empresa vê só os próprios dados</li>
+            </ul>
+          </details>
+          <a class="link-seta link-claro" href="https://portal.catarinensegestao.com.br/">Acessar o Catarinense Tech
+            <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+        <figure class="demonstracao">
+          <!-- Computador: o vídeo da demonstração (dados fictícios). Só baixa quando chega perto da tela; cada tarefa leva ao trecho dela. -->
+          <div class="demonstracao-video">
+            <video class="portal-video" id="portal-video" width="1280" height="800" muted playsinline controls preload="none" data-capa="/img/portal-computador.webp" aria-label="Demonstração do portal: tela inicial, envio de documentos, meus documentos, agenda de pagamentos, saúde financeira e mensagens com o escritório.">
+              <source src="/video/portal-demonstracao.webm" type="video/webm">
+              <source src="/video/portal-demonstracao.mp4" type="video/mp4">
+            </video>
+            <button class="video-controle pausado" id="video-controle" type="button" aria-label="Tocar a demonstração do portal" hidden>
+              <svg class="icone-pausar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5v14M15.5 5v14"/></svg>
+              <svg class="icone-tocar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            </button>
+          </div>
+          <!-- Celular: a tela da tarefa escolhida, com texto legível -->
+          <div class="demonstracao-celular">
+            <img data-tela="guias" src="/img/tech-guias-celular.webp" width="680" height="1472" loading="lazy" decoding="async" alt="Agenda de guias no celular: total do mês, FGTS vencido com os botões Guia e Paguei e o DAS a vencer.">
+            <img data-tela="documentos" src="/img/tech-pendencias-celular.webp" width="680" height="1472" loading="lazy" decoding="async" alt="Pendências do mês no celular: 44% dos documentos entregues, faltantes, atrasados e o que falta enviar." hidden>
+            <img data-tela="resultado" src="/img/tech-minha-empresa-celular.webp" width="680" height="1472" loading="lazy" decoding="async" alt="Minha empresa no celular: saúde financeira e situação fiscal, cada uma com o atalho Tenho uma dúvida para falar com o escritório." hidden>
+          </div>
+          <figcaption>Demonstração com uma empresa e valores fictícios.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Escritório: quem atende -->
+    <section class="secao" id="escritorio">
+      <span class="ancora-antiga" id="quem-somos" aria-hidden="true"></span>
+      <div class="largura escritorio-grade">
+        <div>
+          <p class="rotulo-secao">Escritório</p>
+          <h2>Quem atende você na Catarinense.</h2>
+          <p class="intro">Um escritório de Porto Nacional, no Tocantins. Você fala direto com os contadores responsáveis pela sua empresa, inclusive pelo WhatsApp, sem central de atendimento.</p>
+        </div>
+        <!-- Retratos: quando houver fotos autorizadas, entram aqui (mesmo enquadramento e luz). Por enquanto, os nomes. -->
         <ul class="pessoas">
-          <li class="pessoa" data-revelar>
-            <span class="monograma" aria-hidden="true">JP</span>
-            <div>
-              <h3>João Pedro Guarese</h3>
-              <p>Contador</p>
-              <a href="https://wa.me/5563992435636" rel="noopener">WhatsApp (63) 99243-5636</a>
-            </div>
+          <li class="pessoa">
+            <p class="pessoa-nome">João Pedro Guarese</p>
+            <p class="pessoa-funcao">Contador</p>
+            <a class="pessoa-contato" href="https://wa.me/5563992435636" rel="noopener">WhatsApp (63) 99243-5636</a>
           </li>
-          <li class="pessoa" data-revelar>
-            <span class="monograma" aria-hidden="true">RB</span>
-            <div>
-              <h3>Renan Bruno</h3>
-              <p>Contador</p>
-              <a href="https://wa.me/5563992208136" rel="noopener">WhatsApp (63) 99220-8136</a>
-            </div>
+          <li class="pessoa">
+            <p class="pessoa-nome">Renan Bruno</p>
+            <p class="pessoa-funcao">Contador</p>
+            <a class="pessoa-contato" href="https://wa.me/5563992208136" rel="noopener">WhatsApp (63) 99220-8136</a>
           </li>
         </ul>
       </div>
     </section>
 
-    <!-- 05 Como começar -->
-    <section class="secao secao-alt" id="como-funciona">
-      <div class="largura">
-        <header class="cabeca">
-          <p class="rotulo-secao" data-revelar><span>05</span>Como começar</p>
-          <h2 data-revelar>Trocar de contador ou abrir a empresa, sem burocracia.</h2>
-        </header>
-        <ol class="etapas">
-          <li class="etapa" data-revelar><span class="etapa-num">1</span><h3>Conversa</h3><p>Você fala com a gente pelo WhatsApp ou pelo formulário e conta como está a sua empresa.</p></li>
-          <li class="etapa" data-revelar><span class="etapa-num">2</span><h3>Proposta</h3><p>Enviamos uma proposta de acordo com o porte, o regime e os serviços de que você precisa.</p></li>
-          <li class="etapa" data-revelar><span class="etapa-num">3</span><h3>Transição</h3><p>Cuidamos da troca com o contador anterior, ou da abertura da empresa, e organizamos os documentos.</p></li>
-          <li class="etapa" data-revelar><span class="etapa-num">4</span><h3>Portal</h3><p>Você recebe o acesso ao portal e acompanha tudo, mês a mês, com os contadores por perto.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Depoimentos: só com depoimentos reais e autorizados (sem nenhum, a seção fica escondida). -->
-    <section class="secao" id="depoimentos" hidden>
-      <div class="largura">
-        <header class="cabeca">
-          <p class="rotulo-secao">Depoimentos</p>
-          <h2>Quem é cliente, recomenda.</h2>
-        </header>
-        <div class="carrossel" aria-roledescription="carrossel" aria-label="Depoimentos de clientes">
-          <div class="carrossel-trilho" id="depoimentos-trilho">
-            <!-- Modelo:
-            <figure class="depoimento">
-              <blockquote>Texto do depoimento, autorizado pelo cliente.</blockquote>
-              <figcaption><strong>Nome do cliente</strong><span>Empresa · cidade</span></figcaption>
-            </figure>
-            -->
-          </div>
-          <div class="carrossel-controles">
-            <button type="button" class="icone-botao" id="depoimento-anterior" aria-label="Depoimento anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-            <div class="carrossel-pontos" id="depoimentos-pontos"></div>
-            <button type="button" class="icone-botao" id="depoimento-proximo" aria-label="Próximo depoimento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 06 Dúvidas -->
-    <section class="secao" id="duvidas">
+    <!-- Dúvidas -->
+    <section class="secao secao-suave" id="duvidas">
       <div class="largura duvidas-grade">
         <header class="cabeca">
-          <p class="rotulo-secao" data-revelar><span>06</span>Dúvidas</p>
-          <h2 data-revelar>Perguntas frequentes.</h2>
-          <p class="intro" data-revelar>Não achou a sua? <a href="#contato">Pergunte direto para a gente.</a></p>
+          <p class="rotulo-secao">Dúvidas</p>
+          <h2>Perguntas frequentes.</h2>
+          <p class="intro">Não achou a sua? <a href="#contato">Pergunte direto para a gente.</a></p>
         </header>
         <div class="acordeao">
-          <details data-revelar>
+          <details>
             <summary>Como faço para trocar de contador?</summary>
             <p>Você fala com a gente, recebe a proposta e, com o contrato assinado, nós cuidamos da transição com o contador anterior e organizamos os documentos da empresa.</p>
           </details>
-          <details data-revelar>
+          <details>
             <summary>Vocês atendem médicos e clínicas?</summary>
             <p>Sim. Cuidamos dos tributos, da folha de pagamento, da emissão de RPA e do controle financeiro do consultório ou da clínica.</p>
           </details>
-          <details data-revelar>
+          <details>
             <summary>E produtores rurais?</summary>
             <p>Também. Fazemos o livro-caixa, as notas fiscais, os impostos e o planejamento da atividade rural.</p>
           </details>
-          <details data-revelar>
+          <details>
             <summary>Como envio os meus documentos?</summary>
             <p>Pelo portal, do computador ou do celular: é só anexar o arquivo ou tirar uma foto. O portal mostra o que ainda falta e o prazo de cada documento.</p>
           </details>
-          <details data-revelar>
+          <details>
             <summary>Consigo emitir nota fiscal pelo portal?</summary>
             <p>Sim, quando a sua prefeitura (nota de serviço) ou o seu estado (nota de produto) permite a emissão por sistema. Nós deixamos tudo configurado.</p>
           </details>
-          <details data-revelar>
+          <details>
             <summary>Os meus dados ficam seguros?</summary>
             <p>Cada cliente vê apenas os dados da própria empresa, o acesso pode ter verificação em duas etapas e tratamos as informações conforme a LGPD.</p>
           </details>
-          <details data-revelar>
+          <details>
             <summary>Quanto custa?</summary>
             <p>Depende do porte, do regime e dos serviços de que a empresa precisa. Fale com a gente para receber uma proposta sem compromisso.</p>
           </details>
@@ -328,49 +333,76 @@
       </div>
     </section>
 
-    <!-- 07 Contato -->
-    <section class="secao secao-alt" id="contato">
-      <div class="largura contato-grade">
-        <div>
-          <p class="rotulo-secao" data-revelar><span>07</span>Contato</p>
-          <h2 data-revelar>Fale com o escritório.</h2>
-          <p class="intro" data-revelar>Responda pelo canal que preferir. Pelo formulário, retornamos no e-mail ou no WhatsApp que você informar.</p>
-          <dl class="canais" data-revelar>
-            <div><dt>Escritório</dt><dd><a href="https://wa.me/5563992969763?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Catarinense%20Contabilidade." rel="noopener">(63) 99296-9763 · WhatsApp</a></dd></div>
-            <div><dt>João Pedro Guarese</dt><dd><a href="https://wa.me/5563992435636" rel="noopener">(63) 99243-5636</a></dd></div>
-            <div><dt>Renan Bruno</dt><dd><a href="https://wa.me/5563992208136" rel="noopener">(63) 99220-8136</a></dd></div>
-            <div><dt>E-mail</dt><dd><a href="mailto:onguaresescontato@gmail.com">onguaresescontato@gmail.com</a></dd></div>
-            <div><dt>Endereço</dt><dd><a href="https://www.google.com/maps/search/?api=1&amp;query=Pra%C3%A7a%20do%20Centen%C3%A1rio%2C%20713%2C%20Centro%2C%20Porto%20Nacional%20-%20TO" rel="noopener">Praça do Centenário, 713 · Centro · Porto Nacional (TO)</a></dd></div>
-          </dl>
+    <!-- Contato: as duas intenções mais comuns, os passos e o formulário -->
+    <section class="secao" id="contato">
+      <div class="largura">
+        <header class="cabeca">
+          <p class="rotulo-secao">Contato</p>
+          <h2>Fale com o escritório.</h2>
+        </header>
+        <div class="intencoes" role="group" aria-label="O que você quer fazer">
+          <button type="button" class="intencao" data-assunto="Abrir uma empresa" data-mensagem="Olá! Vim pelo site da Catarinense e quero abrir uma empresa." aria-pressed="false">
+            <strong>Quero abrir uma empresa</strong>
+            <span>Ajudamos a escolher o regime e cuidamos do registro.</span>
+          </button>
+          <button type="button" class="intencao" data-assunto="Trocar de contador" data-mensagem="Olá! Vim pelo site da Catarinense e quero trocar de contador." aria-pressed="false">
+            <strong>Quero trocar de contador</strong>
+            <span>Cuidamos da transição com o contador anterior.</span>
+          </button>
         </div>
-        <form class="formulario vidro" id="formulario-contato" data-api="https://portal.catarinensegestao.com.br/api/site/contato" novalidate data-revelar>
-          <h3>Pedir uma proposta ou tirar uma dúvida</h3>
-          <div class="campos-duplos">
-            <label class="campo"><span>Nome *</span><input name="nome" autocomplete="name" required maxlength="120"></label>
-            <label class="campo"><span>E-mail *</span><input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+
+        <div class="contato-grade">
+          <div class="contato-info">
+            <span class="ancora-antiga" id="como-funciona" aria-hidden="true"></span>
+            <h3>Como funciona</h3>
+            <ol class="etapas">
+              <li><strong>Conversa.</strong> Você fala com a gente pelo WhatsApp ou pelo formulário e conta como está a sua empresa.</li>
+              <li><strong>Proposta.</strong> Enviamos uma proposta de acordo com o porte, o regime e os serviços de que você precisa.</li>
+              <li><strong>Transição.</strong> Cuidamos da troca com o contador anterior, ou da abertura da empresa, e organizamos os documentos.</li>
+              <li><strong>Portal.</strong> Você recebe o acesso ao Catarinense Tech e acompanha tudo, mês a mês, com os contadores por perto.</li>
+            </ol>
+            <dl class="canais">
+              <div><dt>Escritório</dt><dd><a id="whats-escritorio" href="https://wa.me/5563992969763?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Catarinense%20e%20quero%20falar%20com%20um%20contador%20sobre%20a%20minha%20empresa." rel="noopener">(63) 99296-9763 · WhatsApp</a></dd></div>
+              <div><dt>João Pedro Guarese</dt><dd><a href="https://wa.me/5563992435636" rel="noopener">(63) 99243-5636</a></dd></div>
+              <div><dt>Renan Bruno</dt><dd><a href="https://wa.me/5563992208136" rel="noopener">(63) 99220-8136</a></dd></div>
+              <div><dt>E-mail</dt><dd><a href="mailto:onguaresescontato@gmail.com">onguaresescontato@gmail.com</a></dd></div>
+              <div><dt>Endereço</dt><dd>Praça do Centenário, 713 · Centro<br>Porto Nacional (TO) · <span class="sem-quebra">CEP 77500-000</span><br><a href="https://www.google.com/maps/search/?api=1&amp;query=Pra%C3%A7a%20do%20Centen%C3%A1rio%2C%20713%2C%20Centro%2C%20Porto%20Nacional%20-%20TO" rel="noopener">Ver no mapa</a></dd></div>
+            </dl>
           </div>
-          <div class="campos-duplos">
-            <label class="campo"><span>WhatsApp ou telefone</span><input name="telefone" type="tel" autocomplete="tel" maxlength="30" inputmode="tel"></label>
-            <label class="campo"><span>Empresa</span><input name="empresa" autocomplete="organization" maxlength="160"></label>
-          </div>
-          <label class="campo"><span>Assunto</span>
-            <select name="assunto">
-              <option>Quero ser cliente</option>
-              <option>Abrir uma empresa</option>
-              <option>Trocar de contador</option>
-              <option>Outro assunto</option>
-            </select>
-          </label>
-          <label class="campo"><span>Mensagem *</span><textarea name="mensagem" rows="4" required maxlength="3000"></textarea></label>
-          <label class="campo-isca" aria-hidden="true">Site <input name="site" tabindex="-1" autocomplete="off"></label>
-          <label class="consentimento"><input type="checkbox" name="consentimento" required> <span>Concordo que o escritório use estes dados só para responder ao meu contato, conforme a <a href="/privacidade">política de privacidade</a>. *</span></label>
-          <button class="botao botao-principal botao-grande" type="submit">Enviar mensagem</button>
-          <p class="formulario-status" id="formulario-status" role="status" aria-live="polite"></p>
-          <div class="formulario-alternativa" id="formulario-alternativa" hidden>
-            <a class="botao botao-contorno" id="alternativa-whats" href="https://wa.me/5563992969763" rel="noopener">Enviar pelo WhatsApp</a>
-            <a class="botao botao-contorno" id="alternativa-email" href="mailto:onguaresescontato@gmail.com">Enviar por e-mail</a>
-          </div>
-        </form>
+
+          <form class="formulario" id="formulario-contato" data-api="https://portal.catarinensegestao.com.br/api/site/contato" novalidate>
+            <h3 id="titulo-formulario">Pedir uma proposta</h3>
+            <p class="formulario-ajuda">Os campos com * são obrigatórios. Deixe um e-mail ou um WhatsApp para a resposta.</p>
+            <div class="campos-duplos">
+              <label class="campo"><span>Nome *</span><input name="nome" autocomplete="name" required maxlength="120"></label>
+              <label class="campo"><span>Assunto *</span>
+                <select name="assunto" required>
+                  <option>Quero ser cliente</option>
+                  <option>Abrir uma empresa</option>
+                  <option>Trocar de contador</option>
+                  <option>Outro assunto</option>
+                </select>
+              </label>
+            </div>
+            <fieldset class="retorno">
+              <legend>Como respondemos? *</legend>
+              <div class="campos-duplos">
+                <label class="campo"><span>WhatsApp ou telefone</span><input name="telefone" type="tel" autocomplete="tel" maxlength="30" inputmode="tel"></label>
+                <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="email" maxlength="200"></label>
+              </div>
+            </fieldset>
+            <label class="campo"><span>Empresa (opcional)</span><input name="empresa" autocomplete="organization" maxlength="160"></label>
+            <label class="campo"><span>Mensagem (opcional)</span><textarea name="mensagem" rows="3" maxlength="3000"></textarea></label>
+            <label class="campo-isca" aria-hidden="true">Site <input name="site" tabindex="-1" autocomplete="off"></label>
+            <label class="consentimento"><input type="checkbox" name="consentimento" required> <span>Concordo que o escritório use estes dados só para responder ao meu contato, conforme a <a href="/privacidade">política de privacidade</a>. *</span></label>
+            <button class="botao botao-principal botao-grande" type="submit">Enviar mensagem</button>
+            <p class="formulario-status" id="formulario-status" role="status" aria-live="polite"></p>
+            <div class="formulario-alternativa" id="formulario-alternativa" hidden>
+              <a class="botao botao-contorno" id="alternativa-whats" href="https://wa.me/5563992969763" rel="noopener">Enviar pelo WhatsApp</a>
+              <a class="botao botao-contorno" id="alternativa-email" href="mailto:onguaresescontato@gmail.com">Enviar por e-mail</a>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   </main>
@@ -378,7 +410,7 @@
   <footer class="rodape">
     <div class="largura rodape-grade">
       <div>
-        <span class="logo logo-rodape" role="img" aria-label="Catarinense Contabilidade & Gestão"></span>
+        <span class="rodape-logo"><img src="/img/logo-horizontal.png" width="766" height="160" alt="Catarinense Contabilidade & Gestão" loading="lazy" decoding="async"></span>
         <p>Contabilidade para médicos, produtores rurais e empresas, em Porto Nacional (TO).</p>
       </div>
       <div>
@@ -386,13 +418,13 @@
         <ul>
           <li><a href="https://wa.me/5563992969763" rel="noopener">(63) 99296-9763</a></li>
           <li><a href="mailto:onguaresescontato@gmail.com">onguaresescontato@gmail.com</a></li>
-          <li>Praça do Centenário, 713 · Centro<br>Porto Nacional (TO) · CEP 77500-000</li>
+          <li>Praça do Centenário, 713 · Centro<br>Porto Nacional (TO) · <span class="sem-quebra">CEP 77500-000</span></li>
         </ul>
       </div>
       <div>
         <h4>Links</h4>
         <ul>
-          <li><a href="https://portal.catarinensegestao.com.br">Portal do cliente</a></li>
+          <li><a href="https://portal.catarinensegestao.com.br/">Área do cliente</a></li>
           <li><a href="#servicos">Serviços</a></li>
           <li><a href="#duvidas">Perguntas frequentes</a></li>
           <li><a href="/privacidade">Política de privacidade</a></li>
@@ -404,7 +436,8 @@
     </div>
   </footer>
 
-  <a class="whats-flutuante" href="https://wa.me/5563992969763?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Catarinense%20Contabilidade." rel="noopener" aria-label="Falar pelo WhatsApp com o escritório">
+  <!-- Atalho do WhatsApp: aparece só quando o botão do topo e o contato não estão na tela -->
+  <a class="whats-flutuante" id="whats-flutuante" href="https://wa.me/5563992969763?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Catarinense%20e%20quero%20falar%20com%20um%20contador%20sobre%20a%20minha%20empresa." rel="noopener" aria-label="Falar com um contador pelo WhatsApp" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.3 17.2L2 22l4.9-1.3A11 11 0 0 0 20.5 3.5zM12 20a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.1 0-.3 0-.4l-.7-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.3 11.3 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>
   </a>
 </body>
