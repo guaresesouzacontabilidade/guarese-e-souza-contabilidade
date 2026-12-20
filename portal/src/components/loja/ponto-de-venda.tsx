@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Banknote, CreditCard, FileCheck2, FileText, Loader2, MapPin, Plus, QrCode, Receipt, Scale, Search, ShoppingCart, Trash2, UserPlus, UserRound, Wallet, X } from "lucide-react";
+import { ArrowDown, Banknote, CreditCard, FileCheck2, FileText, Loader2, MapPin, Minus, Plus, QrCode, Receipt, Scale, Search, ShoppingCart, Trash2, UserPlus, UserRound, Wallet, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Campo, Checkbox, Input, Select } from "@/components/ui/form";
@@ -40,6 +40,7 @@ import { useListaDoServidor } from "@/lib/use-lista-servidor";
 import { QuadroOsVenda, estadoInicialOsVenda, IconeOsVenda } from "@/components/os/quadro-os-venda";
 import { problemaOsDaVenda, type OsVendaConfig } from "@/lib/os/venda-regras";
 import { filtrarLista } from "@/lib/busca";
+import { useMedia } from "@/lib/use-media";
 
 export interface ProdutoPdv {
   id: string;
@@ -290,6 +291,8 @@ export function PontoDeVenda({
   const [enderecoNfe, setEnderecoNfe] = React.useState(false);
   const [novoCliente, setNovoCliente] = React.useState(false);
   const buscaRef = React.useRef<HTMLInputElement>(null);
+  const clienteRef = React.useRef<HTMLInputElement>(null);
+  const pagamentoRef = React.useRef<HTMLDivElement>(null);
   const balanca = useBalanca();
   const temProdutoPorQuilo = React.useMemo(() => produtos.some(porQuilo), [produtos]);
   const [focarPeso, setFocarPeso] = React.useState<string | null>(null);
@@ -385,6 +388,11 @@ export function PontoDeVenda({
   }
 
   function aoTeclarBusca(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Escape" && busca) {
+      e.preventDefault();
+      setBusca("");
+      return;
+    }
     if (e.key !== "Enter") return;
     e.preventDefault();
     if (/^2[0-9]{12}$/.test(termo) && adicionarPelaEtiqueta(termo)) return;
@@ -395,6 +403,17 @@ export function PontoDeVenda({
 
   function atualizarLinha(chave: string, campo: Exclude<keyof Linha, "desconto">, valor: string) {
     setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, [campo]: valor } : l)));
+  }
+
+  /** Botões − e + da quantidade (de 1 em 1; para tirar o item, use a lixeira) */
+  function passoQuantidade(chave: string, delta: number) {
+    setLinhas((ls) =>
+      ls.map((l) => {
+        if (l.chave !== chave) return l;
+        const novo = Decimal.max(ler(l.quantidade).plus(delta), 1);
+        return { ...l, quantidade: novo.isInteger() ? novo.toFixed(0) : BR(novo) };
+      }),
+    );
   }
 
   function mudarDescontoLinha(chave: string, d: Desconto) {
@@ -587,12 +606,49 @@ export function PontoDeVenda({
     setTimeout(() => buscaRef.current?.focus(), 50);
   }
 
+  // Atalhos do teclado (computador): F2 produto, F4 cliente, F8 pagamento, F9 concluir
+  const acaoF9 = React.useRef<(() => void) | null>(null);
+  React.useEffect(() => {
+    acaoF9.current = enviando !== null || !linhas.length ? null : alterando ? salvarAlteracao : soOrcamento ? guardarOrcamento : concluir;
+  });
+  React.useEffect(() => {
+    function aoTeclar(e: KeyboardEvent) {
+      if (!["F2", "F4", "F8", "F9"].includes(e.key) || e.ctrlKey || e.altKey || e.metaKey) return;
+      // Com uma janela aberta (cadastro do cliente, pesquisa...), os atalhos ficam com ela
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      e.preventDefault();
+      if (e.key === "F2") buscaRef.current?.focus();
+      else if (e.key === "F4") (clienteRef.current ?? document.querySelector<HTMLElement>('[aria-label="Trocar cliente"]'))?.focus();
+      else if (e.key === "F8") {
+        pagamentoRef.current?.scrollIntoView({ block: "nearest" });
+        pagamentoRef.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+      } else acaoF9.current?.();
+    }
+    window.addEventListener("keydown", aoTeclar);
+    return () => window.removeEventListener("keydown", aoTeclar);
+  }, []);
+  const qtdItens = linhas.length;
+  // No computador (xl) a coluna do pagamento fica fixa ao lado; o resumo só existe em telas menores
+  const telaLarga = useMedia("(min-width: 80rem)");
+
   // Nome, CPF/CNPJ ou telefone, sem acento e com as palavras em qualquer ordem
   const clientesFiltrados = buscaCliente.trim() ? filtrarLista(clientes, buscaCliente, (c) => [c.nome, c.documento, c.telefone]).slice(0, 6) : [];
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
       <div className="min-w-0 space-y-4">
+        {qtdItens && !telaLarga ? (
+          // Carrinho sempre à vista no celular e no tablet (no computador, a coluna do pagamento fica fixa)
+          <div className="sticky top-16 z-10 flex items-center gap-3 rounded-xl border border-border bg-card/95 px-3 py-2 shadow-sm backdrop-blur xl:hidden" data-testid="resumo-carrinho">
+            <ShoppingCart className="size-4 shrink-0 text-primary" aria-hidden />
+            <p className="min-w-0 flex-1 text-sm">
+              {qtdItens} {qtdItens === 1 ? "item" : "itens"} · <span className="font-semibold numero">{formatarMoeda(total)}</span>
+            </p>
+            <Button tamanho="sm" variante="contorno" onClick={() => document.querySelector("[data-pagamento]")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+              <ArrowDown /> {soOrcamento ? "Valores" : "Pagamento"}
+            </Button>
+          </div>
+        ) : null}
         {alterando ? (
           <Alerta tom="alerta" titulo={`Alterando a venda nº ${alteracao!.numero}`}>
             Corrija os preços, as quantidades, os descontos e o pagamento e explique o motivo. O estoque e o financeiro se ajustam sozinhos e
@@ -623,6 +679,19 @@ export function PontoDeVenda({
                 onKeyDown={aoTeclarBusca}
               />
             </div>
+            <p className="hidden flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground lg:flex" aria-label="Atalhos do teclado">
+              {[
+                ["F2", "produto"],
+                ["F4", "cliente"],
+                ...(soOrcamento ? [] : [["F8", "pagamento"]]),
+                ["F9", alterando ? "salvar" : soOrcamento ? "salvar orçamento" : "concluir"],
+                ["Esc", "limpar a busca"],
+              ].map(([k, r]) => (
+                <span key={k}>
+                  <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[10px] font-medium text-foreground">{k}</kbd> {r}
+                </span>
+              ))}
+            </p>
             {encontrados.length ? (
               <ul className="max-h-[26rem] divide-y divide-border overflow-y-auto rounded-xl border border-border" aria-label="Produtos encontrados">
                 {encontrados.map((p) => (
@@ -721,8 +790,16 @@ export function PontoDeVenda({
                             </div>
                           </Campo>
                         ) : modo === "direto" ? (
-                          <Campo rotulo={`Quantidade (${un(l.produto.unidade)})`} htmlFor={`q-${l.chave}`}>
-                            <Input id={`q-${l.chave}`} inputMode="decimal" value={l.quantidade} onChange={(e) => atualizarLinha(l.chave, "quantidade", e.target.value)} />
+                          <Campo rotulo={`Quantidade (${un(l.produto.unidade)})`} htmlFor={`q-${l.chave}`} className="col-span-2 sm:col-span-1">
+                            <div className="flex">
+                              <Button variante="contorno" tamanho="icone" className="shrink-0 rounded-r-none" aria-label={`Menos 1 de ${l.produto.descricao}`} onClick={() => passoQuantidade(l.chave, -1)} disabled={ler(l.quantidade).lte(1)}>
+                                <Minus />
+                              </Button>
+                              <Input id={`q-${l.chave}`} inputMode="decimal" className="min-w-0 rounded-none border-x-0 text-center" value={l.quantidade} onChange={(e) => atualizarLinha(l.chave, "quantidade", e.target.value)} />
+                              <Button variante="contorno" tamanho="icone" className="shrink-0 rounded-l-none" aria-label={`Mais 1 de ${l.produto.descricao}`} onClick={() => passoQuantidade(l.chave, 1)}>
+                                <Plus />
+                              </Button>
+                            </div>
                           </Campo>
                         ) : (
                           <>
@@ -783,7 +860,7 @@ export function PontoDeVenda({
         ) : null}
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-4 xl:sticky xl:top-[4.5rem] xl:max-h-[calc(100dvh-5.5rem)] xl:self-start xl:overflow-y-auto xl:overscroll-contain xl:p-0.5">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -808,7 +885,7 @@ export function PontoDeVenda({
               </div>
             ) : (
               <>
-                <Input aria-label="Buscar cliente" placeholder="Buscar cliente (nome ou CPF/CNPJ)" value={buscaCliente} onChange={(e) => setBuscaCliente(e.target.value)} />
+                <Input ref={clienteRef} aria-label="Buscar cliente" placeholder="Buscar cliente (nome ou CPF/CNPJ)" value={buscaCliente} onChange={(e) => setBuscaCliente(e.target.value)} />
                 {clientesFiltrados.length ? (
                   <ul className="divide-y divide-border rounded-lg border border-border">
                     {clientesFiltrados.map((c) => (
@@ -861,7 +938,7 @@ export function PontoDeVenda({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card data-pagamento className="scroll-mt-32">
           <CardHeader>
             <CardTitle className="text-base">{soOrcamento ? "Valores do orçamento" : "Pagamento"}</CardTitle>
           </CardHeader>
@@ -883,7 +960,7 @@ export function PontoDeVenda({
             </dl>
 
             {soOrcamento ? null : (
-            <div className="grid grid-cols-3 gap-2" role="group" aria-label="Formas de pagamento">
+            <div ref={pagamentoRef} className="grid grid-cols-3 gap-2" role="group" aria-label="Formas de pagamento">
               {botoesPagamento.map((b) => {
                 const Icone = ICONES[b.forma];
                 return (

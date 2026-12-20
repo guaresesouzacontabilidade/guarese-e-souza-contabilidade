@@ -166,7 +166,7 @@ test("ficha, cobrança do mês com Pix, cliente vê, pagamento entra na DRE com 
   await page.goto("/escritorio/honorarios/lancamentos");
   await page.getByRole("button", { name: "Nova despesa" }).click();
   await page.getByLabel("Descrição").fill("Teste e2e — aluguel da sala");
-  await page.getByLabel("Valor").fill("1.200,00");
+  await page.getByRole("textbox", { name: "Valor", exact: true }).fill("1.200,00");
   await page.getByRole("dialog").getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText(/1 lançamento\(s\) a classificar/).first()).toBeVisible({ timeout: 30_000 });
 

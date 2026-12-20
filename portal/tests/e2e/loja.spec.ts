@@ -203,7 +203,7 @@ test("balconista: abre o próprio caixa, vende no PIX, faz sangria e fecha; não
 
   await page.goto(`/e/${empresaId}/loja/caixa`);
   await page.getByRole("button", { name: /Sangria/ }).click();
-  await page.getByLabel("Valor").fill("50,00");
+  await page.getByRole("textbox", { name: "Valor", exact: true }).fill("50,00");
   await page.getByLabel("Motivo").fill("Troco levado ao cofre (E2E)");
   await page.getByRole("button", { name: "Registrar sangria" }).click();
   await expect(page.getByText("Troco levado ao cofre (E2E)")).toBeVisible();

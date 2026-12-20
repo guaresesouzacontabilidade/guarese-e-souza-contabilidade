@@ -15,7 +15,9 @@ import { AbasEstoque } from "@/components/loja/abas-estoque";
 import { BotaoConferencia } from "@/components/rh/tarefa";
 import { hojeLocal, obterContextoLoja } from "@/lib/gestao/contexto";
 import { carregarMargens, carregarProdutosLoja, estoqueBaixo } from "@/lib/gestao/dados";
-import { formatarQuantidade, secaoPeca, un } from "@/lib/gestao/rotulos";
+import { TIPOS_MOVIMENTO, formatarQuantidade, secaoPeca, un } from "@/lib/gestao/rotulos";
+import { formatarDataHora } from "@/lib/formatos";
+import { cn } from "@/lib/utils";
 import { dec, formatarMoeda } from "@/lib/dinheiro";
 import { custoUnitario } from "@/lib/gestao/analise-estoque";
 import { custoReferencia, margemAlvo, margemReal } from "@/lib/gestao/precos";
@@ -31,7 +33,7 @@ export default async function PaginaProdutos({ params, searchParams }: PageProps
   const ctx = await obterContextoLoja(empresaId);
   if (!ctx.vende) return <LojaIndisponivel empresaId={empresaId} equipe={ctx.equipe} ativa={ctx.lojaAtiva} notas={ctx.notas} />;
 
-  const [todos, margens, conferencia] = await Promise.all([
+  const [todos, margens, conferencia, { data: recentes }] = await Promise.all([
     carregarProdutosLoja(ctx.supabase, empresaId, { custos: ctx.custos }),
     ctx.custos ? carregarMargens(ctx.supabase, empresaId) : null,
     // Gestão de RH: conferência do estoque aberta para esta pessoa (o banco só mostra as dela, ou todas ao gestor)
@@ -45,6 +47,13 @@ export default async function PaginaProdutos({ params, searchParams }: PageProps
           .lte("periodo_inicio", hojeLocal())
           .limit(1)
       : Promise.resolve({ data: [] }),
+    // Movimentações recentes do estoque (todas as causas: venda, entrada, ajuste, inventário...)
+    ctx.supabase
+      .from("estoque_movimentos")
+      .select("id, produto_id, tipo, quantidade, saldo_apos, created_at")
+      .eq("empresa_id", empresaId)
+      .order("created_at", { ascending: false })
+      .limit(8),
   ]);
   const temConferencia = (conferencia.data ?? []).length > 0;
   // Margem real (sobre o custo da última compra) e meta: só para quem vê custos e margens
@@ -64,7 +73,15 @@ export default async function PaginaProdutos({ params, searchParams }: PageProps
     (p) =>
       casaBusca(q, p.descricao, p.codigo, p.gtin, p.grupo) &&
       (!grupo || p.grupo === grupo) &&
-      (filtro === "baixo" ? estoqueBaixo(p) : filtro === "inativos" ? !p.ativo : filtro === "margem" ? p.ativo && Boolean(margemDe(p)?.abaixo) : p.ativo),
+      (filtro === "baixo"
+        ? estoqueBaixo(p)
+        : filtro === "zerado"
+          ? p.ativo && p.controla_estoque && dec(p.estoque_atual).lte(0)
+          : filtro === "inativos"
+            ? !p.ativo
+            : filtro === "margem"
+              ? p.ativo && Boolean(margemDe(p)?.abaixo)
+              : p.ativo),
   );
 
   const ativos = todos.filter((p) => p.ativo);
@@ -74,6 +91,15 @@ export default async function PaginaProdutos({ params, searchParams }: PageProps
   const baixos = ativos.filter(estoqueBaixo).length;
   const zerados = ativos.filter((p) => p.controla_estoque && dec(p.estoque_atual).lte(0)).length;
   const base = `/e/${empresaId}/loja/produtos`;
+  const nomeProduto = new Map(todos.map((p) => [p.id, p]));
+  // Filtros rápidos (mantêm a busca e o grupo)
+  const filtros = [
+    { valor: "", rotulo: "Ativos", n: ativos.length },
+    { valor: "baixo", rotulo: "Estoque baixo", n: baixos },
+    { valor: "zerado", rotulo: "Sem estoque", n: zerados },
+    ...(ctx.custos ? [{ valor: "margem", rotulo: "Margem abaixo da meta", n: ativos.filter((p) => margemDe(p)?.abaixo).length }] : []),
+    { valor: "inativos", rotulo: "Inativos", n: todos.length - ativos.length },
+  ];
 
   return (
     <>
@@ -137,7 +163,7 @@ export default async function PaginaProdutos({ params, searchParams }: PageProps
           <Indicador rotulo="Grupos" valor={grupos.length} icone={Warehouse} tom="info" />
         )}
         <Indicador rotulo="Abaixo do mínimo" valor={baixos} icone={AlertTriangle} tom={baixos ? "alerta" : "neutro"} href={urlCom(base, {}, { filtro: "baixo" })} />
-        <Indicador rotulo="Sem estoque" valor={zerados} icone={PackageX} tom={zerados ? "perigo" : "neutro"} href={urlCom(base, {}, { filtro: "baixo" })} />
+        <Indicador rotulo="Sem estoque" valor={zerados} icone={PackageX} tom={zerados ? "perigo" : "neutro"} href={urlCom(base, {}, { filtro: "zerado" })} />
       </div>
       <Card>
         <CardContent className="space-y-4 pt-5">
@@ -151,16 +177,29 @@ export default async function PaginaProdutos({ params, searchParams }: PageProps
                 </option>
               ))}
             </Select>
-            <Select name="filtro" defaultValue={filtro} className="w-full sm:w-52" aria-label="Situação">
-              <option value="">Ativos</option>
-              <option value="baixo">Estoque baixo ou zerado</option>
-              {ctx.custos ? <option value="margem">Margem abaixo da meta</option> : null}
-              <option value="inativos">Inativos</option>
-            </Select>
+            {filtro ? <input type="hidden" name="filtro" value={filtro} /> : null}
             <Button type="submit" variante="secundario">
               Filtrar
             </Button>
           </form>
+          <nav aria-label="Filtros rápidos" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
+            {filtros.map((f) => {
+              const ativo = filtro === f.valor;
+              return (
+                <Link
+                  key={f.valor || "ativos"}
+                  href={urlCom(base, sp, { filtro: f.valor || null })}
+                  aria-current={ativo ? "page" : undefined}
+                  className={cn(
+                    "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors",
+                    ativo ? "border-primary bg-primary/10 font-medium text-primary" : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground",
+                  )}
+                >
+                  {f.rotulo} <span className="numero text-xs opacity-80">{f.n}</span>
+                </Link>
+              );
+            })}
+          </nav>
           {lista.length ? (
             <Table>
               <THead>
@@ -245,6 +284,42 @@ export default async function PaginaProdutos({ params, searchParams }: PageProps
           )}
         </CardContent>
       </Card>
+
+      {(recentes ?? []).length ? (
+        <Card className="mt-4">
+          <CardContent className="pt-5">
+            <h2 className="mb-2 text-[0.95rem] font-semibold text-titulo">Movimentações recentes</h2>
+            <ul className="divide-y divide-border" aria-label="Movimentações recentes">
+              {(recentes ?? []).map((m) => {
+                const prod = nomeProduto.get(m.produto_id);
+                const qtd = dec(m.quantidade);
+                return (
+                  <li key={m.id} className="flex items-center gap-3 py-2 text-sm">
+                    <Badge variante={qtd.gt(0) ? "sucesso" : "neutro"} className="shrink-0">
+                      {TIPOS_MOVIMENTO[m.tipo] ?? m.tipo}
+                    </Badge>
+                    <span className="min-w-0 flex-1 truncate">
+                      {prod ? (
+                        <Link href={`${base}/${prod.id}`} className="hover:underline">
+                          {prod.descricao}
+                        </Link>
+                      ) : (
+                        "Produto removido"
+                      )}
+                      <span className="block text-xs text-muted-foreground">{formatarDataHora(m.created_at)}</span>
+                    </span>
+                    <span className={cn("shrink-0 text-right numero", qtd.gt(0) ? "text-sucesso" : undefined)}>
+                      {qtd.gt(0) ? "+" : ""}
+                      {formatarQuantidade(m.quantidade)} {prod ? un(prod.unidade) : ""}
+                      {m.saldo_apos != null ? <span className="block text-xs text-muted-foreground">fica {formatarQuantidade(m.saldo_apos)}</span> : null}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </CardContent>
+        </Card>
+      ) : null}
     </>
   );
 }
