@@ -155,7 +155,10 @@ with x as (insert into public.lancamentos (empresa_id, tipo, descricao, categori
 select set_config('t.o2', id::text, true) from x;
 select public.financeiro_baixar(pg_temp.a(), pg_temp.v('o2'), '2026-11-20', pg_temp.v('caixa'), 50);
 select set_config('t.reneg', public.financeiro_renegociar(pg_temp.a(), array[pg_temp.v('o1'), pg_temp.v('o2')],
-  '[{"vencimento": "2026-12-15", "valor": 140}, {"vencimento": "2027-01-15", "valor": 140}]', 'Cliente pediu mais prazo')::text, true);
+  -- Parcelas do acordo vencem a partir de hoje (o portal não aceita parcela no passado)
+  format('[{"vencimento": "%s", "valor": 140}, {"vencimento": "%s", "valor": 140}]',
+         (now() at time zone 'America/Sao_Paulo')::date + 5, (now() at time zone 'America/Sao_Paulo')::date + 36)::jsonb,
+  'Cliente pediu mais prazo')::text, true);
 select is((select count(*)::int from public.lancamentos where id in (pg_temp.v('o1'), pg_temp.v('o2')) and situacao = 'renegociado'), 2,
   'os títulos originais ficam renegociados (no histórico)');
 select is((select (count(*), sum(valor_previsto), bool_and(fora_do_resultado), min(contraparte_id::text))::text from public.lancamentos where renegociacao_id = pg_temp.v('reneg')),
@@ -228,7 +231,12 @@ select is((public.financeiro_painel(pg_temp.a()) ->> 'saldo_disponivel')::numeri
   public.saldo_conta(pg_temp.v('banco'), '2026-11-27') + public.saldo_conta(pg_temp.v('caixa'), '2026-11-27'),
   'painel: saldo disponível é a soma das contas');
 select is(jsonb_array_length(public.financeiro_painel(pg_temp.a()) -> 'serie'), 61, 'painel: gráfico de 30 dias para trás e 30 para frente');
-select is((public.financeiro_painel(pg_temp.a()) -> 'titulos' -> 'receber' -> 'vencido' ->> 'total')::numeric, 250.00::numeric,
+-- O que está vencido depende do dia em que o teste roda: o esperado é o saldo em aberto das contas a
+-- receber com vencimento antes de hoje (as vendas A e B, de novembro, sempre entram)
+select is((public.financeiro_painel(pg_temp.a()) -> 'titulos' -> 'receber' -> 'vencido' ->> 'total')::numeric,
+  (select sum(valor_previsto - valor_baixado) from public.lancamentos
+    where empresa_id = pg_temp.a() and tipo = 'receber' and status_revisao = 'confirmado' and situacao in ('aberto', 'parcial')
+      and data_vencimento < (now() at time zone 'America/Sao_Paulo')::date),
   'painel: recebimentos vencidos (saldo em aberto)');
 select is((public.financeiro_historico_contraparte(pg_temp.a(), pg_temp.v('cliente')) -> 'receber' ->> 'em_aberto')::numeric, 550.00::numeric,
   'histórico do cliente: valor em aberto');
