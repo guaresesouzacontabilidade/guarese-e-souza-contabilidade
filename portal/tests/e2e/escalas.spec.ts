@@ -1,4 +1,6 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
+import { existsSync, readFileSync } from "node:fs";
+import { createClient } from "@supabase/supabase-js";
 
 /**
  * Escalas de trabalho: o empresário vê a escala publicada da padaria, cadastra
@@ -10,7 +12,19 @@ import { test, expect, type Browser, type Page } from "@playwright/test";
 const SENHA = process.env.DEMO_SENHA ?? "Demo-Teste-2026!";
 const DOMINIO = "demo.guareses.test";
 const BASE = process.env.PORTAL_URL ?? "http://localhost:3000";
-const PADARIA = "54753822-598d-466a-9081-1e62c86b49cc";
+// A Padaria da demonstração (o código muda quando o banco local é recriado)
+let PADARIA = "";
+test.beforeAll(async () => {
+  if (existsSync(".env.local")) {
+    for (const linha of readFileSync(".env.local", "utf8").split("\n")) {
+      const m = /^([A-Z0-9_]+)=(.*)$/.exec(linha.trim());
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+    }
+  }
+  const servico = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", process.env.SUPABASE_SECRET_KEY ?? "", { auth: { persistSession: false } });
+  const { data } = await servico.from("empresas").select("id").eq("razao_social", "PADARIA PAO DOURADO LTDA (DEMONSTRAÇÃO)").single();
+  PADARIA = data!.id;
+});
 
 async function entrar(browser: Browser, quem: string): Promise<Page> {
   const ctx = await browser.newContext({ baseURL: BASE, locale: "pt-BR" });

@@ -13,13 +13,18 @@ import { formatarDataHora, nomeMes } from "@/lib/formatos";
 import { configSchema, gradeSchema } from "@/lib/escalas/tipos";
 import { conferirEscala } from "@/lib/escalas/conferencia";
 import { NavegacaoEscalas } from "./navegacao";
+import { EquipePorHorario } from "@/components/escalas/equipe-por-horario";
+import { equipeDoDia } from "@/lib/escalas/equipe-do-dia";
+import { hojeISO, somarDias } from "@/lib/competencia";
+import { FUSO } from "@/lib/formatos";
 
 export const metadata: Metadata = { title: "Escalas de trabalho" };
 
 const mesTexto = (competencia: string) => `${nomeMes(Number(competencia.slice(5, 7)))} de ${competencia.slice(0, 4)}`;
 
-export default async function PaginaEscalas({ params }: PageProps<"/e/[empresaId]/escalas">) {
+export default async function PaginaEscalas({ params, searchParams }: PageProps<"/e/[empresaId]/escalas">) {
   const { empresaId } = await params;
+  const sp = await searchParams;
   const ctx = await obterContextoEmpresa(empresaId);
   const gerenciar = ctx.pode("escalas.gerenciar");
   if (!gerenciar && !ctx.pode("escalas.ver")) notFound();
@@ -41,6 +46,14 @@ export default async function PaginaEscalas({ params }: PageProps<"/e/[empresaId
     return { ...e, pessoas: c.success ? c.data.pessoas.length : 0, erros: conf?.erros ?? 0, alertas: conf?.alertas ?? 0 };
   });
 
+  // Equipe por horário: o dia escolhido (hoje, se não vier na URL)
+  const hojeSp = hojeISO();
+  const diaPedido = typeof sp.dia === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.dia) && !Number.isNaN(Date.parse(sp.dia)) ? sp.dia : hojeSp;
+  const [hh, mm] = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).split(":").map(Number);
+  // Quem só vê as escalas enxerga as publicadas; quem gerencia vê também o rascunho
+  const doMes = (escalas ?? []).filter((e) => e.competencia.slice(0, 7) === diaPedido.slice(0, 7) && (gerenciar || e.status === "publicada"));
+  const equipe = equipeDoDia(doMes, diaPedido);
+
   return (
     <>
       <CabecalhoPagina
@@ -60,6 +73,19 @@ export default async function PaginaEscalas({ params }: PageProps<"/e/[empresaId
               <Link href={`/e/${empresaId}/escalas/funcionarios`}>Cadastrar funcionários</Link>
             </Button>
           }
+        />
+      ) : null}
+
+      {linhas.length ? (
+        <EquipePorHorario
+          equipe={equipe}
+          dia={diaPedido}
+          hoje={hojeSp}
+          agoraMin={(hh % 24) * 60 + mm}
+          base={`/e/${empresaId}/escalas`}
+          anterior={somarDias(diaPedido, -1)}
+          seguinte={somarDias(diaPedido, 1)}
+          semEscala={!doMes.length}
         />
       ) : null}
 

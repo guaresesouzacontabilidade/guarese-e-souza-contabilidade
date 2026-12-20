@@ -285,11 +285,13 @@ test("6: a tarefa semanal gera a próxima semana sem mexer na conclusão da ante
     timeout: 60_000,
   });
   expect(a).toBeTruthy();
-  await expect(page.locator('[data-coluna="concluida"]').getByTestId("cartao-tarefa").filter({ hasText: "Organização do pátio" })).toHaveCount(1);
+  const [, ms, ds] = semana.split("-");
+  await expect(page.locator('[data-coluna="concluida"]').getByTestId("cartao-tarefa").filter({ hasText: "Organização do pátio" }).filter({ hasText: `Semana de ${ds}/${ms}` })).toHaveCount(1);
   // Filtro por periodicidade e por funcionário
   await page.getByLabel("Filtrar por periodicidade").selectOption("diaria");
   await expect(page.getByTestId("cartao-tarefa").filter({ hasText: "Organização do pátio" })).toHaveCount(0);
   await page.getByLabel("Filtrar por periodicidade").selectOption("semanal");
   await page.getByLabel("Filtrar por funcionário").selectOption(idPedro);
-  await expect(page.locator('[data-coluna="a_fazer"]').getByTestId("cartao-tarefa").filter({ hasText: "Organização do pátio" })).toHaveCount(1);
+  // (semanas antigas que ficaram por fazer não contam: só a próxima)
+  await expect(page.locator('[data-coluna="a_fazer"]').getByTestId("cartao-tarefa").filter({ hasText: "Organização do pátio" }).filter({ hasText: `Semana de ${d}/${m}` })).toHaveCount(1);
 });
