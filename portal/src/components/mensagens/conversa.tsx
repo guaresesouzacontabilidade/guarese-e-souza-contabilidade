@@ -11,6 +11,9 @@ import { Alerta } from "@/components/ui/feedback";
 import { alterarStatusConversa, criarConversa, enviarMensagem } from "@/lib/mensagens/acoes";
 import { SeletorAnexos, type Anexo } from "./anexos";
 import { DEPARTAMENTOS, type Departamento } from "@/lib/mensagens/departamentos";
+import { useChaveEnvio, useRascunho } from "@/lib/rascunho";
+
+const SEM_CONEXAO = "Sem conexão com o portal agora. Seu texto ficou guardado neste aparelho: tente de novo quando a internet voltar.";
 
 interface ConfigAnexos {
   categoria: string;
@@ -39,7 +42,8 @@ export function NovaConversa({
   const [aberto, setAberto] = useState(Boolean(inicial?.abrir));
   const [assunto, setAssunto] = useState(inicial?.assunto ?? "");
   const [departamento, setDepartamento] = useState<Departamento>(inicial?.departamento ?? "geral");
-  const [corpo, setCorpo] = useState("");
+  const [corpo, setCorpo, limparCorpo, recuperadoNova] = useRascunho(`nova-conversa:${empresaId}`);
+  const [chaveEnvio, renovarChave] = useChaveEnvio();
   const [tipo, setTipo] = useState<"mensagem" | "solicitacao">("mensagem");
   const [competencia, setCompetencia] = useState("");
   const [anexos, setAnexos] = useState<Anexo[]>([]);
@@ -50,15 +54,22 @@ export function NovaConversa({
     setErro(null);
     iniciar(async () => {
       const texto = inicial?.contexto ? `${corpo}\n\n— Referência: ${inicial.contexto}` : corpo;
-      const r = await criarConversa(empresaId, { assunto, corpo: texto, tipo, competencia: competencia || null, anexos: anexos.map((a) => a.id), departamento });
+      let r: Awaited<ReturnType<typeof criarConversa>>;
+      try {
+        r = await criarConversa(empresaId, { assunto, corpo: texto, tipo, competencia: competencia || null, anexos: anexos.map((a) => a.id), departamento, chave: chaveEnvio() });
+      } catch {
+        setErro(SEM_CONEXAO);
+        return;
+      }
       if (!r.ok || !r.dados) {
         setErro(r.mensagem ?? "Não foi possível enviar.");
         return;
       }
       toast.success("Mensagem enviada.");
+      renovarChave();
       setAberto(false);
       setAssunto("");
-      setCorpo("");
+      limparCorpo();
       setAnexos([]);
       router.push(`${base}/${r.dados.id}`);
     });
@@ -101,7 +112,7 @@ export function NovaConversa({
           <Campo rotulo="Assunto" htmlFor="nc-assunto" obrigatorio>
             <Input id="nc-assunto" value={assunto} onChange={(e) => setAssunto(e.target.value)} maxLength={200} placeholder="Ex.: dúvida sobre a guia do Simples" />
           </Campo>
-          <Campo rotulo="Mensagem" htmlFor="nc-corpo" obrigatorio>
+          <Campo rotulo="Mensagem" htmlFor="nc-corpo" obrigatorio ajuda={recuperadoNova ? "Recuperamos o texto que você tinha começado neste aparelho." : undefined}>
             <Textarea id="nc-corpo" value={corpo} onChange={(e) => setCorpo(e.target.value)} rows={6} maxLength={10000} />
           </Campo>
           <Campo rotulo="Competência relacionada (opcional)" htmlFor="nc-comp">
@@ -140,17 +151,25 @@ export function ResponderConversa({
   anexos: ConfigAnexos;
 }) {
   const router = useRouter();
-  const [corpo, setCorpo] = useState("");
+  const [corpo, setCorpo, limparCorpo, recuperado] = useRascunho(`conversa:${conversaId}`);
+  const [chaveEnvio, renovarChave] = useChaveEnvio();
   const [interna, setInterna] = useState(false);
   const [anexos, setAnexos] = useState<Anexo[]>([]);
   const [pendente, iniciar] = useTransition();
 
   function enviar() {
     iniciar(async () => {
-      const r = await enviarMensagem(empresaId, conversaId, corpo, interna, anexos.map((a) => a.id));
+      let r: Awaited<ReturnType<typeof enviarMensagem>>;
+      try {
+        r = await enviarMensagem(empresaId, conversaId, corpo, interna, anexos.map((a) => a.id), chaveEnvio());
+      } catch {
+        toast.error(SEM_CONEXAO);
+        return;
+      }
       if (r.ok) {
         toast.success(r.mensagem ?? "Enviado.");
-        setCorpo("");
+        renovarChave();
+        limparCorpo();
         setAnexos([]);
         setInterna(false);
         router.refresh();
@@ -179,6 +198,7 @@ export function ResponderConversa({
         placeholder={interna ? "Nota interna (visível somente para a equipe do escritório)" : "Escreva sua resposta"}
         className={interna ? "border-alerta bg-alerta-bg/40" : undefined}
       />
+      {recuperado && corpo ? <p className="text-xs text-muted-foreground">Recuperamos o texto que você tinha começado neste aparelho.</p> : null}
       {interna ? (
         <p className="text-xs text-muted-foreground">Notas internas não aceitam anexos (o arquivo ficaria visível para a empresa).</p>
       ) : (

@@ -11,7 +11,12 @@ try {
   supabaseHost = null;
 }
 
+// Versão desta publicação: o aparelho compara com a do servidor e oferece "Atualizar"
+// quando sai uma versão nova (sem recarregar sozinho e perder o que está sendo digitado).
+const versaoApp = process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? "local";
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_VERSAO_APP: versaoApp },
   poweredByHeader: false,
   reactStrictMode: true,
   devIndicators: false,

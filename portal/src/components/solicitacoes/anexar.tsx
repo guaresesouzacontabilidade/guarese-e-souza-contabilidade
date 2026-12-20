@@ -7,6 +7,7 @@ import { Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SeletorAnexos, type Anexo } from "@/components/mensagens/anexos";
 import { enviarMensagem } from "@/lib/mensagens/acoes";
+import { useChaveEnvio } from "@/lib/rascunho";
 
 /**
  * Anexar o documento que falta direto na solicitação: o arquivo vai para a
@@ -27,14 +28,22 @@ export function AnexarNaSolicitacao({
   const router = useRouter();
   const [anexos, setAnexos] = React.useState<Anexo[]>([]);
   const [pendente, iniciar] = React.useTransition();
+  const [chaveEnvio, renovarChave] = useChaveEnvio();
   function enviar() {
     iniciar(async () => {
-      const r = await enviarMensagem(empresaId, conversaId, `Documento enviado para a solicitação nº ${numero}.`, false, anexos.map((a) => a.id));
+      let r: Awaited<ReturnType<typeof enviarMensagem>>;
+      try {
+        r = await enviarMensagem(empresaId, conversaId, `Documento enviado para a solicitação nº ${numero}.`, false, anexos.map((a) => a.id), chaveEnvio());
+      } catch {
+        toast.error("Sem conexão com o portal agora. Tente de novo quando a internet voltar (o documento não será enviado duas vezes).");
+        return;
+      }
       if (!r.ok) {
         toast.error(r.mensagem ?? "Não foi possível enviar.");
         return;
       }
       toast.success("Documento enviado. O escritório confere e avisa.");
+      renovarChave();
       setAnexos([]);
       router.refresh();
     });

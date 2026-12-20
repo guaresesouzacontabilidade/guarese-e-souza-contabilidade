@@ -5252,13 +5252,13 @@ isOneToOne: false
                   ]
                 },"mensagens": {
                   Row: {
-                    "autor_id": string | null,"conversa_id": string,"corpo": string,"created_at": string,"documento_ids": (string)[],"empresa_id": string,"id": string,"interna": boolean
+                    "autor_id": string | null,"chave_envio": string | null,"conversa_id": string,"corpo": string,"created_at": string,"documento_ids": (string)[],"empresa_id": string,"id": string,"interna": boolean
                   }
                   Insert: {
-                    "autor_id"?: string | null,"conversa_id": string,"corpo": string,"created_at"?: string,"documento_ids"?: (string)[],"empresa_id": string,"id"?: string,"interna"?: boolean
+                    "autor_id"?: string | null,"chave_envio"?: string | null,"conversa_id": string,"corpo": string,"created_at"?: string,"documento_ids"?: (string)[],"empresa_id": string,"id"?: string,"interna"?: boolean
                   }
                   Update: {
-                    "autor_id"?: string | null,"conversa_id"?: string,"corpo"?: string,"created_at"?: string,"documento_ids"?: (string)[],"empresa_id"?: string,"id"?: string,"interna"?: boolean
+                    "autor_id"?: string | null,"chave_envio"?: string | null,"conversa_id"?: string,"corpo"?: string,"created_at"?: string,"documento_ids"?: (string)[],"empresa_id"?: string,"id"?: string,"interna"?: boolean
                   }
                   Relationships: [
                     {
@@ -8658,6 +8658,9 @@ isOneToOne: false
 "criar_conversa":
 { Args: { "p_assunto": string,"p_checklist_item_id"?: string,"p_competencia"?: string,"p_corpo": string,"p_documento_id"?: string,"p_documento_ids"?: (string)[],"p_empresa_id": string,"p_tipo"?: string }; Returns: string
                            },
+"criar_conversa_unica":
+{ Args: { "p_assunto": string,"p_chave": string,"p_competencia": string,"p_corpo": string,"p_documento_ids": (string)[],"p_empresa_id": string,"p_tipo": string }; Returns: string
+                           },
 "criar_documento":
 { Args: { "p_categoria": string,"p_checklist_item_id"?: string,"p_competencia": string,"p_empresa_id": string,"p_forcar_duplicado"?: boolean,"p_mime": string,"p_nome_arquivo": string,"p_observacao"?: string,"p_origem"?: string,"p_sha256": string,"p_tamanho": number,"p_titulo"?: string,"p_valor"?: number,"p_vencimento"?: string }; Returns: Json
                            },
@@ -8832,6 +8835,9 @@ isOneToOne: false
                            },
 "enviar_mensagem":
 { Args: { "p_conversa_id": string,"p_corpo": string,"p_documento_ids"?: (string)[],"p_interna"?: boolean }; Returns: string
+                           },
+"enviar_mensagem_unica":
+{ Args: { "p_chave": string,"p_conversa_id": string,"p_corpo": string,"p_documento_ids": (string)[],"p_interna": boolean }; Returns: string
                            },
 "escala_ia_concluir":
 { Args: { "p_erro": string,"p_ok": boolean,"p_tokens_entrada": number,"p_tokens_saida": number,"p_uso_id": number }; Returns: undefined

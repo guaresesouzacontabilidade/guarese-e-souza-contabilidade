@@ -1,11 +1,43 @@
 /*
- * Catarinense Tech — avisos no aparelho (Web Push).
- * Este service worker só exibe as notificações enviadas pelo servidor do
- * portal e abre a página correspondente ao toque. Não guarda páginas nem
- * dados em cache.
+ * Catarinense Tech — service worker do aplicativo instalável.
+ * 1) Avisos no aparelho (Web Push): mostra as notificações enviadas pelo
+ *    servidor do portal e abre a página correspondente ao toque.
+ * 2) Sem conexão: quando uma página não abre por falta de internet, mostra a
+ *    página "Sem conexão" guardada no aparelho. Não guarda páginas nem dados
+ *    da empresa em cache — só a página de aviso e o símbolo da marca.
  */
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (evento) => evento.waitUntil(self.clients.claim()));
+const CACHE = "catarinense-offline-v1";
+const OFFLINE = "/offline.html";
+
+self.addEventListener("install", (evento) => {
+  evento.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll([OFFLINE, "/marca/simbolo.png"]))
+      .catch(() => undefined)
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener("activate", (evento) =>
+  evento.waitUntil(
+    (async () => {
+      for (const nome of await caches.keys()) if (nome.startsWith("catarinense-offline-") && nome !== CACHE) await caches.delete(nome);
+      await self.clients.claim();
+    })(),
+  ),
+);
+
+self.addEventListener("fetch", (evento) => {
+  const req = evento.request;
+  if (req.mode !== "navigate" || req.method !== "GET") return;
+  evento.respondWith(
+    fetch(req).catch(async () => {
+      const salva = await caches.match(OFFLINE);
+      return salva ?? new Response("Sem conexão com a internet.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    }),
+  );
+});
 
 function caminhoSeguro(url) {
   return typeof url === "string" && url.startsWith("/") && !url.startsWith("//") ? url : "/notificacoes";

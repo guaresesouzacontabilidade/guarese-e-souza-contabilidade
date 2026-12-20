@@ -1,5 +1,7 @@
 "use client";
 
+import { limparRascunhos } from "@/lib/rascunho";
+import { RecursosApp } from "./recursos-app";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -215,6 +217,7 @@ export function AppShell({ usuario, empresas, logoUrl, naoLidas, chavePush, comp
         />
       ) : null}
       {/* O Assist abre pelo topo: sem botão flutuante cobrindo a página */}
+      <RecursosApp usuarioId={usuario.id} />
       <BotaoSuporte
         semBotao
         equipe={equipe}
@@ -514,7 +517,7 @@ function MenuUsuario({ usuario }: { usuario: Props["usuario"] }) {
           </MenuItem>
         ))}
         <MenuSeparador />
-        <form action="/auth/sair" method="post">
+        <form action="/auth/sair" method="post" onSubmit={() => limparRascunhos()}>
           <button type="submit" className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-perigo hover:bg-muted [&_svg]:size-4">
             <LogOut /> Sair
           </button>

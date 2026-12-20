@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { COOKIE_ABERTURA } from "@/lib/marca/abertura";
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_PRESENCA, PRESENCA_SEGUNDOS } from "@/lib/auth/presenca";
 import { COOKIE_LEMBRADO_CONFERIDO, LEMBRADO_CONFERIDO_SEGUNDOS, emissaoDoToken, sessaoParada } from "@/lib/auth/ociosidade";
@@ -198,6 +199,11 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // Aplicativo instalado aberto pelo ícone: mostra a abertura da marca uma vez
+  if (logado && caminho === "/painel" && request.nextUrl.searchParams.get("origem") === "app") {
+    resposta.cookies.set(COOKIE_ABERTURA, "1", { maxAge: 60, path: "/", sameSite: "lax", secure: seguro });
+  }
+
   return aplicarCabecalhos(resposta, ehApi ? null : csp);
 }
 
@@ -216,7 +222,7 @@ function aplicarCabecalhos(resposta: NextResponse, csp: string | null) {
 export const config = {
   matcher: [
     {
-      source: "/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|apple-touch-icon|marca/|manifest.webmanifest|sw.js|robots.txt).*)",
+      source: "/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|apple-touch-icon|marca/|manifest.webmanifest|sw.js|offline.html|robots.txt).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#003d2b">
+<title>Sem conexão — Catarinense Tech</title>
+<style>
+  :root { --bg: #f7f8fa; --card: #ffffff; --fg: #161b22; --muted: #667085; --border: #e6e9ed; --primary: #006b4f; --primary-fg: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1210; --card: #141a18; --fg: #e8ece9; --muted: #9aa6a0; --border: #26302c; --primary: #34b582; --primary-fg: #03140e; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--fg); font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
+  section { width: 100%; max-width: 26rem; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px 24px; }
+  img { width: 56px; height: 56px; display: block; margin-bottom: 16px; }
+  h1 { font-size: 1.25rem; line-height: 1.3; margin: 0 0 8px; }
+  p { margin: 0 0 12px; color: var(--muted); }
+  ul { margin: 0 0 20px; padding-left: 1.1rem; color: var(--muted); font-size: .9375rem; }
+  button { appearance: none; border: 0; border-radius: 10px; background: var(--primary); color: var(--primary-fg); font: inherit; font-weight: 600; padding: 12px 18px; min-height: 44px; width: 100%; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <section role="alert" aria-live="assertive">
+    <img src="/marca/simbolo.png" alt="Catarinense Tech">
+    <h1>Sem conexão com a internet</h1>
+    <p>Esta tela precisa da internet para mostrar os dados da sua empresa.</p>
+    <ul>
+      <li>O que você estava escrevendo continua guardado neste aparelho.</li>
+      <li>Se você reenviar uma mensagem, ela não fica repetida: o portal confere.</li>
+    </ul>
+    <button type="button" onclick="location.reload()">Tentar de novo</button>
+  </section>
+</main>
+<script>window.addEventListener("online", function () { location.reload(); });</script>
+</body>
+</html>
