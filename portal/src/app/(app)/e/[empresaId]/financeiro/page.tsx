@@ -15,6 +15,10 @@ import { TIPOS_CONTA } from "@/lib/rotulos";
 import { parametro } from "@/lib/busca";
 import { AlternarValores } from "@/components/painel/ocultar-valores";
 import { cn } from "@/lib/utils";
+import { ExtratoFinanceiro, type LinhaExtrato } from "@/components/financeiro/extrato";
+import { FILTROS_EXTRATO } from "@/lib/financeiro/extrato";
+import { hojeISO, ultimoDiaDoMes } from "@/lib/competencia";
+import { diasDaSemana } from "@/components/painel/blocos";
 
 export const metadata: Metadata = { title: "Financeiro" };
 
@@ -64,10 +68,38 @@ export default async function VisaoFinanceira({ params, searchParams }: PageProp
   const receber = `${base}/receber`;
   const filtroCentro = centro ? `&centro=${centro}` : "";
 
-  const [painelR, { data: contasLista }, { data: centros }] = await Promise.all([
+  // Extrato: filtro rápido pelo endereço (?extrato=semana), "Este mês" quando não escolhido
+  const extrato = FILTROS_EXTRATO.some(([v]) => v === parametro(sp, "extrato")) ? parametro(sp, "extrato") : "mes";
+  const hojeLocal = hojeISO();
+  const iniSemana = diasDaSemana(hojeLocal)[0].data;
+  const fimSemana = diasDaSemana(hojeLocal)[6].data;
+  const iniMes = `${hojeLocal.slice(0, 7)}-01`;
+  const fimMes = ultimoDiaDoMes(iniMes);
+  let consultaExtrato = ctx.supabase
+    .from("lancamentos")
+    .select(
+      "id, tipo, descricao, data_competencia, data_vencimento, data_ultimo_pagamento, valor_previsto, valor_baixado, situacao, numero_documento, observacoes, parcela_numero, parcela_total, origem, categoria:categorias_financeiras(nome), contraparte:contrapartes(nome), conta:contas_financeiras(nome)",
+    )
+    .eq("empresa_id", empresaId)
+    .eq("status_revisao", "confirmado")
+    .neq("situacao", "cancelado");
+  if (conta) consultaExtrato = consultaExtrato.eq("conta_financeira_id", conta);
+  if (centro) consultaExtrato = consultaExtrato.eq("centro_custo_id", centro);
+  const entre = (a: string, b: string) => `and(data_vencimento.gte.${a},data_vencimento.lte.${b}),and(data_ultimo_pagamento.gte.${a},data_ultimo_pagamento.lte.${b})`;
+  if (extrato === "hoje") consultaExtrato = consultaExtrato.or(entre(hojeLocal, hojeLocal));
+  else if (extrato === "semana") consultaExtrato = consultaExtrato.or(entre(iniSemana, fimSemana));
+  else if (extrato === "mes") consultaExtrato = consultaExtrato.or(entre(iniMes, fimMes));
+  else if (extrato === "vencidas") consultaExtrato = consultaExtrato.in("situacao", ["aberto", "parcial"]).lt("data_vencimento", hojeLocal);
+  else if (extrato === "pagas") consultaExtrato = consultaExtrato.eq("situacao", "quitado");
+  else consultaExtrato = consultaExtrato.eq("tipo", extrato).in("situacao", ["aberto", "parcial"]);
+  consultaExtrato =
+    extrato === "pagas" ? consultaExtrato.order("data_ultimo_pagamento", { ascending: false }) : extrato === "mes" || extrato === "semana" || extrato === "hoje" ? consultaExtrato.order("data_vencimento", { ascending: false }) : consultaExtrato.order("data_vencimento");
+
+  const [painelR, { data: contasLista }, { data: centros }, extratoR] = await Promise.all([
     ctx.supabase.rpc("financeiro_painel", { p_empresa_id: empresaId, p_conta_id: conta || undefined, p_centro_custo_id: centro || undefined }),
     ctx.supabase.from("contas_financeiras").select("id, nome, saldo_inicial_data").eq("empresa_id", empresaId).eq("ativa", true).order("nome"),
     ctx.supabase.from("centros_custo").select("id, nome").eq("empresa_id", empresaId).eq("ativo", true).order("nome"),
+    consultaExtrato.limit(12),
   ]);
   if (painelR.error || !painelR.data) return <Alerta tom="perigo">Não foi possível carregar o painel agora. Tente de novo em instantes.</Alerta>;
   const p = painelR.data as unknown as Painel;
@@ -81,6 +113,34 @@ export default async function VisaoFinanceira({ params, searchParams }: PageProp
   // "Clientes em atraso" só com clientes do cadastro; o vencido sem cliente (balcão) vem à parte
   const clientesAtraso = p.clientes_atraso.filter((c) => c.contraparte_id);
   const semCliente = p.clientes_atraso.find((c) => !c.contraparte_id) ?? null;
+  const nome = (x: unknown) => ((Array.isArray(x) ? x[0] : x) as { nome?: string } | null)?.nome ?? null;
+  const linhasExtrato: LinhaExtrato[] = (extratoR.data ?? []).map((l) => ({
+    id: l.id,
+    tipo: l.tipo as "pagar" | "receber",
+    descricao: l.descricao,
+    contraparte: nome(l.contraparte),
+    categoria: nome(l.categoria),
+    conta: nome(l.conta),
+    competencia: l.data_competencia,
+    vencimento: l.data_vencimento,
+    pagamento: l.data_ultimo_pagamento,
+    previsto: Number(l.valor_previsto),
+    baixado: Number(l.valor_baixado),
+    situacao: l.situacao,
+    parcela: l.parcela_total && l.parcela_total > 1 ? `${l.parcela_numero} de ${l.parcela_total}` : null,
+    documento: l.numero_documento,
+    observacoes: l.observacoes,
+    origem: l.origem,
+  }));
+  const manter = new URLSearchParams(Object.entries(sp).filter(([k, v]) => k !== "extrato" && typeof v === "string" && v) as [string, string][]);
+  const hrefFiltro = Object.fromEntries(
+    FILTROS_EXTRATO.map(([v]) => {
+      const q = new URLSearchParams(manter);
+      if (v !== "mes") q.set("extrato", v);
+      const s = q.toString();
+      return [v, s ? `${base}?${s}#extrato` : `${base}#extrato`];
+    }),
+  );
 
   return (
     <>
@@ -150,20 +210,20 @@ export default async function VisaoFinanceira({ params, searchParams }: PageProp
       </form>
 
       {/* Cartão de saldos: o dinheiro de agora, por conta, e para onde ele vai nos próximos 30 dias */}
-      <section aria-label="Saldos" className="mb-5 grid overflow-hidden rounded-2xl bg-primary text-primary-foreground [--cor-tarja:rgb(255_255_255/0.22)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <section aria-label="Saldos" className="mb-5 grid overflow-hidden rounded-2xl bg-institucional text-institucional-texto [--cor-tarja:rgb(255_255_255/0.22)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="px-5 py-5 sm:px-6">
-          <p className="text-xs font-medium text-primary-foreground/75">{conta ? "Saldo da conta agora" : "Dinheiro disponível agora"}</p>
+          <p className="text-xs font-medium text-institucional-texto/75">{conta ? "Saldo da conta agora" : "Dinheiro disponível agora"}</p>
           <p className={cn("mt-1 text-[2rem] font-semibold leading-none tracking-tight numero", p.saldo_selecionado < 0 && "text-[#ffd7d4]")}>
             <span className="valor-sensivel" data-testid="saldo-disponivel">
               {formatarMoeda(p.saldo_selecionado)}
             </span>
           </p>
-          <ul className="mt-4 divide-y divide-primary-foreground/15 border-t border-primary-foreground/15 text-sm" aria-label="Saldo por conta">
+          <ul className="mt-4 divide-y divide-institucional-texto/15 border-t border-institucional-texto/15 text-sm" aria-label="Saldo por conta">
             {contasDisponiveis.slice(0, 6).map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-3 py-2">
                 <span className="min-w-0">
                   <span className="block truncate">{c.nome}</span>
-                  <span className="text-xs text-primary-foreground/70">
+                  <span className="text-xs text-institucional-texto/70">
                     {TIPOS_CONTA[c.tipo]}
                     {c.pendentes ? ` · ${c.pendentes} a conciliar` : ""}
                     {c.extrato_data ? ` · extrato até ${formatarData(c.extrato_data)}` : ""}
@@ -173,19 +233,19 @@ export default async function VisaoFinanceira({ params, searchParams }: PageProp
               </li>
             ))}
           </ul>
-          <Link href={`${base}/caixa`} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary-foreground underline-offset-4 hover:underline">
+          <Link href={`${base}/caixa`} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-institucional-texto underline-offset-4 hover:underline">
             Caixa e bancos <ArrowRight className="size-4" />
           </Link>
         </div>
-        <div className="border-t border-primary-foreground/15 px-5 py-5 sm:px-6 lg:border-l lg:border-t-0">
-          <p className="text-xs font-medium text-primary-foreground/75">Saldo projetado em 30 dias</p>
+        <div className="border-t border-institucional-texto/15 px-5 py-5 sm:px-6 lg:border-l lg:border-t-0">
+          <p className="text-xs font-medium text-institucional-texto/75">Saldo projetado em 30 dias</p>
           <p className={cn("mt-1 text-[2rem] font-semibold leading-none tracking-tight numero", (p.projecao.d30 ?? 0) < 0 && "text-[#ffd7d4]")}>
             <span className="valor-sensivel" data-testid="saldo-projetado">
               {formatarMoeda(p.projecao.d30 ?? p.projecao.hoje)}
             </span>
           </p>
-          <p className="mt-1 text-xs text-primary-foreground/70">pelo que vence (sem os vencidos)</p>
-          <dl className="mt-4 divide-y divide-primary-foreground/15 border-t border-primary-foreground/15 text-sm">
+          <p className="mt-1 text-xs text-institucional-texto/70">pelo que vence (sem os vencidos)</p>
+          <dl className="mt-4 divide-y divide-institucional-texto/15 border-t border-institucional-texto/15 text-sm">
             {(
               [
                 ["Fim de hoje (com o que vence hoje)", p.projecao.hoje],
@@ -194,12 +254,12 @@ export default async function VisaoFinanceira({ params, searchParams }: PageProp
               ] as const
             ).map(([rotulo, valor]) => (
               <div key={rotulo} className="flex justify-between gap-3 py-2">
-                <dt className="text-primary-foreground/80">{rotulo}</dt>
+                <dt className="text-institucional-texto/80">{rotulo}</dt>
                 <dd className={cn("numero valor-sensivel shrink-0 whitespace-nowrap font-medium", valor < 0 && "text-[#ffd7d4]")}>{formatarMoeda(valor)}</dd>
               </div>
             ))}
           </dl>
-          <p className={cn("mt-3 text-xs", negativo ? "font-semibold text-[#ffd7d4]" : "text-primary-foreground/75")}>
+          <p className={cn("mt-3 text-xs", negativo ? "font-semibold text-[#ffd7d4]" : "text-institucional-texto/75")}>
             {negativo
               ? `O saldo fica negativo em ${formatarData(negativo)}: antecipe recebimentos, renegocie pagamentos ou transfira de outra conta antes dessa data.`
               : "O saldo projetado cobre os compromissos dos próximos 30 dias."}
@@ -298,6 +358,8 @@ export default async function VisaoFinanceira({ params, searchParams }: PageProp
       <div className="mb-5">
         <GraficoEntradasSaidas pontos={p.serie} hoje={p.hoje} />
       </div>
+
+      <ExtratoFinanceiro linhas={linhasExtrato} filtro={extrato} hrefFiltro={hrefFiltro} base={base} hoje={p.hoje} />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card>

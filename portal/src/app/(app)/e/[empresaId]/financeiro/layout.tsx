@@ -1,7 +1,6 @@
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { Alerta } from "@/components/ui/feedback";
 import { GuardaFerramenta } from "@/components/empresas/guarda-ferramenta";
-import { BotaoLancarCelular } from "@/components/financeiro/botao-lancar-celular";
 
 /**
  * Financeiro: as abas (Visão geral, Contas a pagar, Contas a receber, Caixa e
@@ -17,7 +16,7 @@ export default async function LayoutFinanceiro({ children, params }: LayoutProps
   return (
     <>
       {children}
-      {ctx.pode("financeiro.editar") ? <BotaoLancarCelular base={`/e/${empresaId}/financeiro`} /> : null}
+      {/* No celular, "Nova despesa" e "Nova receita" ficam no botão + da barra de baixo (sem outro botão flutuante sobre a tela) */}
     </>
   );
 }

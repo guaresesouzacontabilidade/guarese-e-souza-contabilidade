@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FolderOpen, Upload } from "lucide-react";
+import { FolderOpen, LayoutGrid, List, Upload } from "lucide-react";
 import { obterContextoEmpresa } from "@/lib/auth/sessao";
 import { CabecalhoPagina, Paginacao, urlCom } from "@/components/ui/pagina";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,10 @@ import { CampoBusca } from "@/components/ui/campo-busca";
 import { Alerta, EstadoVazio } from "@/components/ui/feedback";
 import { AbasLink } from "@/components/ui/abas";
 import { TabelaDocumentos, type LinhaDocumento } from "@/components/documentos/tabela-documentos";
-import { listaCompetencias, lerCompetencia } from "@/lib/competencia";
+import { hojeISO, listaCompetencias, lerCompetencia } from "@/lib/competencia";
+import { AreaEnvio } from "@/components/documentos/area-envio";
+import { GradeDocumentos } from "@/components/documentos/grade-documentos";
+import { cn } from "@/lib/utils";
 import { STATUS_DOCUMENTO } from "@/lib/rotulos";
 import { aplicarBusca, parametro, termoBusca } from "@/lib/busca";
 
@@ -41,6 +44,8 @@ export default async function PaginaDocumentos({ params, searchParams }: PagePro
   const comZip = parametro(sp, "zip") === "1";
   const excluidos = revisor && parametro(sp, "excluidos") === "1";
   const pagina = Math.max(1, Number(parametro(sp, "pagina")) || 1);
+  const vista = parametro(sp, "vista", ["grade"]) || "lista";
+  const hoje = hojeISO();
 
   let q = ctx.supabase
     .from("documentos")
@@ -64,9 +69,26 @@ export default async function PaginaDocumentos({ params, searchParams }: PagePro
   if (conferir) q = q.eq("requer_conferencia", true);
   if (!comZip) q = q.is("zip_origem_id", null);
 
-  const [{ data, count, error }, { data: categorias }] = await Promise.all([
+  // Contagem por situação (o que o escritório já conferiu) e o que ainda falta enviar
+  const contarStatus = (s: string) =>
+    ctx.supabase
+      .from("documentos")
+      .select("id", { count: "exact", head: true })
+      .eq("empresa_id", empresaId)
+      .eq("upload_status", "concluido")
+      .eq("direcao", "cliente")
+      .eq("status", s)
+      .is("excluido_em", null)
+      .is("zip_origem_id", null);
+  const [{ data, count, error }, { data: categorias }, nRecebido, nAnalise, nCorrecao, nAprovado, nPendentes, nAtrasados] = await Promise.all([
     q,
     ctx.supabase.from("categorias_documento").select("codigo, nome, escritorio").order("ordem"),
+    contarStatus("recebido"),
+    contarStatus("em_analise"),
+    contarStatus("correcao"),
+    contarStatus("aprovado"),
+    ctx.supabase.from("checklist_itens").select("id", { count: "exact", head: true }).eq("empresa_id", empresaId).in("status", ["pendente", "correcao"]),
+    ctx.supabase.from("checklist_itens").select("id", { count: "exact", head: true }).eq("empresa_id", empresaId).in("status", ["pendente", "correcao"]).lt("prazo", hoje),
   ]);
   const nomes = new Map((categorias ?? []).map((c) => [c.codigo, c.nome]));
   const linhas: LinhaDocumento[] = (data ?? []).map((d) => ({
@@ -123,6 +145,7 @@ export default async function PaginaDocumentos({ params, searchParams }: PagePro
           </>
         }
       />
+      {origem === "cliente" && ctx.pode("documentos.enviar") ? <AreaEnvio hrefEnviar={`/e/${empresaId}/enviar`} /> : null}
       <AbasLink
         ativa={origem}
         abas={[
@@ -201,16 +224,66 @@ export default async function PaginaDocumentos({ params, searchParams }: PagePro
         </div>
       </form>
 
+      {/* Situação dos documentos: o que falta enviar e o que o escritório já conferiu; e a troca entre lista e grade */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        {origem === "cliente" ? (
+          <nav aria-label="Situação dos documentos" className="-mx-3 overflow-x-auto px-3 [contain:inline-size] sm:mx-0 sm:px-0 sm:[contain:none]">
+            <ul className="flex min-w-max gap-1.5">
+              {(
+                [
+                  ["Pendentes", nPendentes.count ?? 0, `/e/${empresaId}/pendencias`, false, ""],
+                  ["Atrasados", nAtrasados.count ?? 0, `/e/${empresaId}/pendencias`, false, "perigo"],
+                  ["Recebidos", nRecebido.count ?? 0, urlCom(base, sp, { status: "recebido", pagina: null }), status === "recebido", ""],
+                  ["Em análise", nAnalise.count ?? 0, urlCom(base, sp, { status: "em_analise", pagina: null }), status === "em_analise", ""],
+                  ["Em correção", nCorrecao.count ?? 0, urlCom(base, sp, { status: "correcao", pagina: null }), status === "correcao", "perigo"],
+                  ["Conferidos", nAprovado.count ?? 0, urlCom(base, sp, { status: "aprovado", pagina: null }), status === "aprovado", ""],
+                ] as const
+              ).map(([rotulo, n, href, ativo, tom]) => (
+                <li key={rotulo}>
+                  <Link
+                    href={href}
+                    aria-current={ativo ? "true" : undefined}
+                    className={cn(
+                      "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors",
+                      ativo ? "border-primary bg-secondary font-medium text-secondary-foreground" : "border-border text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {rotulo}
+                    <span className={cn("numero text-xs font-semibold", tom === "perigo" && n ? "text-perigo" : "text-foreground")}>{n}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : (
+          <span />
+        )}
+        <div className="inline-flex rounded-[10px] border border-border bg-card p-0.5" role="group" aria-label="Forma de ver">
+          <Link
+            href={urlCom(base, sp, { vista: null })}
+            aria-current={vista === "lista" ? "true" : undefined}
+            className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px]", vista === "lista" ? "bg-muted font-medium text-foreground" : "text-muted-foreground")}
+          >
+            <List className="size-4" /> Lista
+          </Link>
+          <Link
+            href={urlCom(base, sp, { vista: "grade" })}
+            aria-current={vista === "grade" ? "true" : undefined}
+            className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px]", vista === "grade" ? "bg-muted font-medium text-foreground" : "text-muted-foreground")}
+          >
+            <LayoutGrid className="size-4" /> Grade
+          </Link>
+        </div>
+      </div>
+
       {error ? <Alerta tom="perigo">Não foi possível carregar os documentos.</Alerta> : null}
       {linhas.length ? (
         <>
-          <TabelaDocumentos
-            linhas={linhas}
-            podeBaixar={ctx.pode("documentos.baixar")}
-            podeRevisar={revisor}
-            empresaId={empresaId}
-            base={base}
-          />
+          {vista === "grade" ? (
+            <GradeDocumentos linhas={linhas} base={base} />
+          ) : (
+            <TabelaDocumentos linhas={linhas} podeBaixar={ctx.pode("documentos.baixar")} podeRevisar={revisor} empresaId={empresaId} base={base} />
+          )}
           <Paginacao pagina={pagina} totalPaginas={totalPaginas} total={count ?? 0} montarHref={(p) => urlCom(base, sp, { pagina: p })} />
         </>
       ) : (

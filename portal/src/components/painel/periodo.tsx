@@ -9,8 +9,8 @@ import { PERIODOS, type FaixaPeriodo } from "@/lib/painel/periodo";
  */
 export function SeletorPeriodo({ base, faixa }: { base: string; faixa: FaixaPeriodo }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <nav aria-label="Período" className="-mx-3 overflow-x-auto px-3 [contain:inline-size] sm:mx-0 sm:px-0 sm:[contain:none]">
+    <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+      <nav aria-label="Período" className="-mx-3 w-[calc(100%+1.5rem)] overflow-x-auto px-3 sm:mx-0 sm:w-auto sm:px-0">
         <ul className="flex min-w-max rounded-[10px] border border-border bg-card p-0.5">
           {PERIODOS.map(([valor, rotulo]) => {
             const ativo = faixa.periodo === valor;

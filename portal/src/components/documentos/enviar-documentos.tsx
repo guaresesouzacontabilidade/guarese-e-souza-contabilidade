@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { retirarArquivosParaEnvio } from "@/lib/documentos/entrega-arquivos";
 import { toast } from "sonner";
 import {
   AlertTriangle,
@@ -206,6 +207,16 @@ export function EnviarDocumentos({
     }
     if (novos.length) setLista((l) => [...l, ...novos]);
   }
+  // Arquivos soltos na área de envio da central de documentos: entram na lista ao abrir esta tela
+  const adicionarRef = useRef(adicionar);
+  useEffect(() => {
+    adicionarRef.current = adicionar;
+  });
+  useEffect(() => {
+    const trazidos = retirarArquivosParaEnvio();
+    if (trazidos) void adicionarRef.current(trazidos.arquivos, trazidos.origem);
+  }, []);
+
 
   function problema(i: ItemArquivo): string | null {
     if (i.arquivo.size === 0) return "Arquivo vazio.";

@@ -327,7 +327,7 @@ export default async function VisaoGeralEmpresa({ params, searchParams }: PagePr
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
           {verFinanceiro ? <SeletorPeriodo base={base} faixa={faixa} /> : null}
           {verFinanceiro || verAgenda ? <AlternarValores /> : null}
           {ctx.equipe ? (

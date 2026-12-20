@@ -191,8 +191,14 @@ test("DRE personalizado: linha, conta levada, subtotal, esconder e ajuste no res
   await expect(page.getByText("O DRE está no modelo padrão")).toBeVisible();
 });
 
-test("celular: botão fixo para lançar despesa ou receita", async ({ page }) => {
+test("celular: o botão + da barra de baixo lança despesa ou receita", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  const empresa = await entrar(page);
+  await page.goto(`${empresa}/financeiro/contas`);
+  await page.getByRole("button", { name: "Ações rápidas" }).click();
+  await page.getByRole("dialog", { name: "Ações rápidas" }).getByRole("link", { name: "Nova receita" }).click();
+  await expect(page.getByRole("heading", { name: "Nova receita" })).toBeVisible();
+});
   const empresa = await entrar(page);
   await page.goto(`${empresa}/financeiro/contas`);
   await page.getByRole("button", { name: "Lançar despesa ou receita" }).click();
