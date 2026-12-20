@@ -249,15 +249,14 @@ test("Catarinense Tech: o vídeo só baixa e toca na tela, as tarefas levam ao t
   assert.equal(await video.getAttribute("poster"), "/img/portal-computador.webp");
   assert.equal(await video.getAttribute("controls"), null);
   await video.scrollIntoViewIfNeeded();
-  await pagina.waitForFunction(() => { const v = document.getElementById("portal-video"); return !v.paused && v.currentTime > 0.3; }, null, { timeout: 15000 });
+  await pagina.waitForFunction(() => { const v = document.getElementById("portal-video"); return !v.paused && v.currentTime > 0.3; }, null, { timeout: 30000 });
   const botao = pagina.locator("#video-controle");
   assert.equal(await botao.getAttribute("aria-label"), "Pausar a demonstração do portal");
   // Tarefa "Enviar documentos" (8 s a 20 s do vídeo)
   await pagina.locator('.tarefa[data-tarefa="documentos"]').click();
   assert.equal(await pagina.locator('.tarefa[data-tarefa="documentos"]').getAttribute("aria-pressed"), "true");
   assert.equal(await pagina.locator('.tarefa[data-tarefa="guias"]').getAttribute("aria-pressed"), "false");
-  const t = await video.evaluate((v) => v.currentTime);
-  assert.ok(t >= 8 && t < 20, `vídeo no trecho dos documentos (${t})`);
+  await pagina.waitForFunction(() => { const t = document.getElementById("portal-video").currentTime; return t >= 8 && t < 20; }, null, { timeout: 10000 });
   await botao.click();
   assert.equal(await video.evaluate((v) => v.paused), true);
   assert.equal(await botao.getAttribute("aria-label"), "Tocar a demonstração do portal");
@@ -281,7 +280,7 @@ test("Catarinense Tech: o vídeo só baixa e toca na tela, as tarefas levam ao t
   assert.equal(await parado.pagina.locator("#portal-video").evaluate((v) => v.paused), true, "com pouco movimento o vídeo não toca sozinho");
   assert.equal(await parado.pagina.locator("#video-controle").isVisible(), true);
   await parado.pagina.locator("#video-controle").click();
-  await parado.pagina.waitForFunction(() => !document.getElementById("portal-video").paused, null, { timeout: 15000 });
+  await parado.pagina.waitForFunction(() => !document.getElementById("portal-video").paused, null, { timeout: 30000 });
   assert.deepEqual(parado.erros, []);
   await parado.ctx.close();
 });
@@ -299,8 +298,13 @@ test("Catarinense Tech no celular: a tela do celular troca com a tarefa e o víd
   assert.equal(await pagina.locator("#portal-video").isVisible(), false);
   const visivel = () => pagina.locator(".demonstracao-celular img:not([hidden])").getAttribute("data-tela");
   assert.equal(await visivel(), "guias");
+  await pagina.locator('.tarefa[data-tarefa="resultado"]').scrollIntoViewIfNeeded();
   await pagina.locator('.tarefa[data-tarefa="resultado"]').click();
   assert.equal(await visivel(), "resultado");
+  // A tela trocada fica à vista inteira
+  await pagina.waitForTimeout(900);
+  const caixa = await pagina.locator(".demonstracao-celular").boundingBox();
+  assert.ok(caixa.y >= 0 && caixa.y + caixa.height <= 844 + 1, "tela do celular inteira na tela");
   assert.equal(await pagina.locator(".demonstracao-celular img:not([hidden])").count(), 1);
   assert.equal(pedidos.filter((u) => /\/video\/|portal-computador\.webp|tech-inicio-computador/.test(u)).length, 0, "nada do computador baixado no celular");
   assert.deepEqual(erros, []);

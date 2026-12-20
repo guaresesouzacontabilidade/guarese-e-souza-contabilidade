@@ -115,6 +115,7 @@
   var video = document.getElementById("portal-video");
   var controle = document.getElementById("video-controle");
   var tarefas = Array.prototype.slice.call(document.querySelectorAll(".tarefa"));
+  var celular = document.querySelector(".demonstracao-celular");
   var telas = Array.prototype.slice.call(document.querySelectorAll(".demonstracao-celular img"));
   var economia = !!(navigator.connection && navigator.connection.saveData);
   var pausadoPelaPessoa = poucoMovimento || economia;
@@ -203,6 +204,9 @@
         video.currentTime = Number(b.getAttribute("data-inicio"));
         pausadoPelaPessoa = false;
         tocar();
+      } else if (celular) {
+        // No celular a tela fica abaixo das tarefas: rola só o necessário para ela aparecer inteira
+        celular.scrollIntoView({ block: "nearest", behavior: poucoMovimento ? "auto" : "smooth" });
       }
     });
   });
