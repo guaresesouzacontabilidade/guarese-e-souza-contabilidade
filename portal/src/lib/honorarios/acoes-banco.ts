@@ -101,6 +101,7 @@ export async function testarBanco(): Promise<ResultadoAcao> {
     return falha(`O banco recusou: ${erro}`);
   }
   let aviso = "";
+  let motivo = "";
   let webhook = false;
   const { data: cfg } = await admin.from("honorarios_config").select("pix_chave, banco_webhook_segredo").eq("id", 1).single();
   const site = envPublico.siteUrl();
@@ -109,12 +110,15 @@ export async function testarBanco(): Promise<ResultadoAcao> {
       await registrarWebhook(ligacao.conexao, cfg.pix_chave, `${site}/api/pix/${ligacao.conexao.banco}/${cfg.banco_webhook_segredo}`);
       webhook = true;
     } catch (e) {
-      aviso = ` O aviso automático não foi cadastrado (${e instanceof Error ? e.message : e}); o portal confere os pagamentos a cada 15 minutos.`;
+      motivo = `o banco recusou: ${e instanceof Error ? e.message : e}`;
+      aviso = ` O aviso automático não foi cadastrado (${motivo}); o portal confere os pagamentos a cada 15 minutos.`;
     }
   } else {
-    aviso = " O aviso automático fica para depois (falta a chave Pix ou o endereço público do portal); o portal confere os pagamentos a cada 15 minutos.";
+    motivo = "falta a chave Pix ou o endereço público do portal";
+    aviso = ` O aviso automático fica para depois (${motivo}); o portal confere os pagamentos a cada 15 minutos.`;
   }
-  await admin.rpc("honorarios_banco_resultado_teste", { p_ok: true, p_erro: null as unknown as string, p_webhook: webhook });
+  // Conexão boa: o "erro" guardado é só o motivo do aviso automático não ter sido cadastrado (aparece na tela)
+  await admin.rpc("honorarios_banco_resultado_teste", { p_ok: true, p_erro: (webhook ? null : `Aviso automático: ${motivo}`.slice(0, 500)) as string, p_webhook: webhook });
   revalidatePath(BASE, "layout");
   return sucesso(`Conexão com o ${nome} funcionando.${webhook ? " Aviso automático de pagamento cadastrado." : ""}${aviso}`);
 }

@@ -75,7 +75,12 @@ export default async function ConfiguracoesHonorarios() {
               <li>
                 Último teste: {cfg.banco_testado_em ? `${formatarDataHora(cfg.banco_testado_em)} — ${cfg.banco_teste_ok ? "funcionando" : `falhou (${cfg.banco_teste_erro})`}` : "ainda não testado"}
               </li>
-              <li>Aviso automático de pagamento: {cfg.banco_webhook_em ? `cadastrado em ${formatarDataHora(cfg.banco_webhook_em)}` : "não cadastrado (o portal confere a cada 15 minutos)"}</li>
+              <li>
+                Aviso automático de pagamento:{" "}
+                {cfg.banco_webhook_em
+                  ? `cadastrado em ${formatarDataHora(cfg.banco_webhook_em)}`
+                  : `não cadastrado (o portal confere a cada 15 minutos)${cfg.banco_teste_ok && cfg.banco_teste_erro ? ` — ${cfg.banco_teste_erro.replace(/^Aviso automático: /, "motivo: ")}` : ""}`}
+              </li>
             </ul>
           ) : null}
           {admin ? (
