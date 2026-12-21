@@ -3,12 +3,13 @@ import { generateKeyPairSync } from "node:crypto";
 import { createServer, type Server } from "node:https";
 import type { AddressInfo } from "node:net";
 import forge from "node-forge";
-import { consultarCobv, corpoCobv, criarCobv, ErroSicredi, listarPix, registrarWebhook, removerCobv, testarConexao, txidCobv, type ConexaoSicredi } from "@/lib/honorarios/sicredi-api";
+import { BANCOS_PIX, consultarCobv, corpoCobv, criarCobv, ErroBanco, listarPix, registrarWebhook, removerCobv, testarConexao, txidCobv, type ConexaoPix } from "@/lib/honorarios/api-pix";
 
 /**
- * Servidor falso no papel da API Pix do Sicredi: exige certificado de cliente
- * assinado pela "autoridade" do teste (mTLS), confere o Basic do token e o
- * Bearer das chamadas, e responde no padrão do Banco Central.
+ * Servidor falso no papel da API Pix do Sicredi e do Inter: exige certificado
+ * de cliente assinado pela "autoridade" do teste (mTLS), confere o token
+ * (Sicredi: Basic; Inter: Client ID e Secret no corpo) e o Bearer das
+ * chamadas, e responde no padrão do Banco Central.
  */
 function chaves() {
   const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -31,10 +32,12 @@ function certificado(cn: string, pubPem: string, emissor: { cn: string; priv: st
 }
 
 let servidor: Server;
-let conexao: ConexaoSicredi;
-let intruso: ConexaoSicredi;
+let conexao: ConexaoPix;
+let intruso: ConexaoPix;
+let inter: ConexaoPix;
 const cobrancas = new Map<string, Record<string, unknown>>();
 let ultimoCorpo: Record<string, unknown> | null = null;
+let ultimaConta: string | undefined;
 
 beforeAll(async () => {
   const ca = chaves();
@@ -55,6 +58,13 @@ beforeAll(async () => {
         res.end(o === undefined ? "" : JSON.stringify(o));
       };
       const url = new URL(req.url ?? "/", "https://x");
+      if (url.pathname === "/oauth/v2/token") {
+        // Inter: credenciais no corpo, nunca no cabeçalho
+        const f = new URLSearchParams(corpo);
+        if (req.headers.authorization || f.get("client_id") !== "id-inter" || f.get("client_secret") !== "segredo-inter") return json(401, { error: "invalid_client" });
+        if (f.get("grant_type") !== "client_credentials" || !f.get("scope")?.includes("cobv.write")) return json(403, { title: "Acesso Negado", detail: "escopo não cadastrado" });
+        return json(200, { access_token: "tk-1", token_type: "Bearer", expires_in: 3600, scope: f.get("scope") });
+      }
       if (url.pathname === "/oauth/token") {
         const ok = req.headers.authorization === `Basic ${Buffer.from("id-teste:segredo-teste").toString("base64")}`;
         if (!ok) return json(401, { error: "invalid_client" });
@@ -62,7 +72,8 @@ beforeAll(async () => {
         return json(200, { access_token: "tk-1", token_type: "Bearer", expires_in: 300 });
       }
       if (req.headers.authorization !== "Bearer tk-1") return json(401, { title: "Não autorizado" });
-      const m = /^\/api\/v2\/cobv\/([A-Za-z0-9]+)$/.exec(url.pathname);
+      ultimaConta = req.headers["x-conta-corrente"] as string | undefined;
+      const m = /^\/(?:api|pix)\/v2\/cobv\/([A-Za-z0-9]+)$/.exec(url.pathname);
       if (m && req.method === "PUT") {
         ultimoCorpo = JSON.parse(corpo);
         const c = { ...ultimoCorpo, txid: m[1], status: "ATIVA", pixCopiaECola: `00020101021226dinamico${m[1]}`, loc: { location: `pix.sicredi.com.br/qr/v2/cobv/${m[1]}` } };
@@ -76,18 +87,19 @@ beforeAll(async () => {
         c.status = JSON.parse(corpo).status;
         return json(200, c);
       }
-      if (url.pathname === "/api/v2/pix" && req.method === "GET") {
+      if (/^\/(?:api|pix)\/v2\/pix$/.test(url.pathname) && req.method === "GET") {
         if (!url.searchParams.get("inicio") || !url.searchParams.get("fim")) return json(400, { title: "Parâmetros obrigatórios" });
         return json(200, { parametros: { paginacao: { paginaAtual: 0, quantidadeDePaginas: 1 } }, pix: [{ endToEndId: "E1", txid: "T".repeat(26), valor: "850.00", horario: "2026-11-23T13:00:00Z" }] });
       }
-      if (url.pathname.startsWith("/api/v2/webhook/") && req.method === "PUT") return json(204, undefined);
+      if (/^\/(?:api|pix)\/v2\/webhook\//.test(url.pathname) && req.method === "PUT") return json(204, undefined);
       return json(404, { title: "Rota inexistente" });
     });
   });
   await new Promise<void>((r) => servidor.listen(0, "127.0.0.1", r));
   const porta = (servidor.address() as AddressInfo).port;
-  conexao = { urlToken: `https://127.0.0.1:${porta}/oauth/token`, urlApi: `https://127.0.0.1:${porta}/api/v2`, clientId: "id-teste", clientSecret: "segredo-teste", certificado: cliCert, chave: cli.priv, ca: caCert };
+  conexao = { banco: "sicredi", urlToken: `https://127.0.0.1:${porta}/oauth/token`, urlApi: `https://127.0.0.1:${porta}/api/v2`, clientId: "id-teste", clientSecret: "segredo-teste", certificado: cliCert, chave: cli.priv, ca: caCert };
   intruso = { ...conexao, clientId: "id-intruso", certificado: outroCert, chave: outro.priv };
+  inter = { banco: "inter", urlToken: `https://127.0.0.1:${porta}/oauth/v2/token`, urlApi: `https://127.0.0.1:${porta}/pix/v2`, clientId: "id-inter", clientSecret: "segredo-inter", certificado: cliCert, chave: cli.priv, ca: caCert };
 }, 60_000);
 
 afterAll(() => {
@@ -100,7 +112,7 @@ describe("API Pix do Sicredi (servidor de teste com mTLS)", () => {
   });
 
   it("certificado que não é do banco é recusado", async () => {
-    await expect(testarConexao(intruso)).rejects.toBeInstanceOf(ErroSicredi);
+    await expect(testarConexao(intruso)).rejects.toBeInstanceOf(ErroBanco);
   });
 
   it("Client Secret errado é recusado com mensagem clara", async () => {
@@ -141,5 +153,46 @@ describe("API Pix do Sicredi (servidor de teste com mTLS)", () => {
     const c = corpoCobv({ txid: "X".repeat(26), vencimento: "2026-12-10", valor: "100", devedor: { documento: "529.982.247-25", nome: "Fulano" }, chave: "a@b.com", descricao: "IR", multaPercentual: 2, jurosMesPercentual: 1, cobrarEncargos: false });
     expect(c.devedor).toEqual({ cpf: "52998224725", nome: "Fulano" });
     expect(c.valor).toEqual({ original: "100.00" });
+  });
+});
+
+describe("API Pix do Inter (servidor de teste com mTLS)", () => {
+  it("endereços oficiais do Inter (produção e sandbox)", () => {
+    expect(BANCOS_PIX.inter.producao).toEqual({ urlToken: "https://cdpj.partners.bancointer.com.br/oauth/v2/token", urlApi: "https://cdpj.partners.bancointer.com.br/pix/v2" });
+    expect(BANCOS_PIX.inter.homologacao?.urlApi).toBe("https://cdpj-sandbox.partners.uatinter.co/pix/v2");
+  });
+
+  it("token com Client ID e Secret no corpo e o certificado da integração", async () => {
+    await expect(testarConexao(inter)).resolves.toBeUndefined();
+  });
+
+  it("certificado de fora é recusado e Secret errado tem mensagem clara", async () => {
+    await expect(testarConexao({ ...inter, clientId: "id-inter-2", certificado: intruso.certificado, chave: intruso.chave })).rejects.toBeInstanceOf(ErroBanco);
+    await expect(testarConexao({ ...inter, clientId: "id-inter-3", clientSecret: "errado" })).rejects.toThrow("Client ID ou Client Secret recusados");
+  });
+
+  it("cria, consulta, remove e lista no caminho /pix/v2; conta corrente só quando informada", async () => {
+    const txid = txidCobv(2026, 9, "fedcba9876543");
+    const dados = {
+      txid,
+      vencimento: "2026-12-10",
+      valor: "430.5",
+      devedor: { documento: "529.982.247-25", nome: "Fulano de Tal" },
+      chave: "62935399000150",
+      descricao: "Honorários contábeis — novembro/2026",
+      multaPercentual: 2,
+      jurosMesPercentual: 1,
+      cobrarEncargos: true,
+    };
+    const criada = await criarCobv(inter, dados);
+    expect(criada.status).toBe("ATIVA");
+    expect(ultimaConta).toBeUndefined();
+    expect(ultimoCorpo).toMatchObject({ devedor: { cpf: "52998224725" }, valor: { original: "430.50" } });
+    expect((await consultarCobv({ ...inter, contaCorrente: "123456789" }, txid)).status).toBe("ATIVA");
+    expect(ultimaConta).toBe("123456789");
+    await removerCobv(inter, txid);
+    expect((await consultarCobv(inter, txid)).status).toBe("REMOVIDA_PELO_USUARIO_RECEBEDOR");
+    expect((await listarPix(inter, new Date(Date.now() - 3_600_000), new Date()))[0]).toMatchObject({ endToEndId: "E1" });
+    await expect(registrarWebhook(inter, "62935399000150", "https://portal.exemplo/api/pix/inter/x")).resolves.toBeUndefined();
   });
 });

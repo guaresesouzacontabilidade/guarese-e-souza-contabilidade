@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AcessoPessoa, FormGeracao, FormMensagens, FormPix, FormRobo } from "@/components/honorarios/configuracoes";
 import { NovaCategoria } from "@/components/honorarios/lancamentos";
-import { AcoesSicredi, FormSicredi } from "@/components/honorarios/banco";
+import { AcoesBanco, FormBanco } from "@/components/honorarios/banco";
 import { formatarData, formatarDataHora } from "@/lib/formatos";
 import { exigirHonorarios } from "@/lib/honorarios/acesso";
 import { TIPOS_CATEGORIA_ESCRITORIO, type TipoCategoriaEscritorio } from "@/lib/honorarios/comum";
@@ -34,6 +34,8 @@ export default async function ConfiguracoesHonorarios() {
   const config = { ...cfg, multa_percentual: Number(cfg.multa_percentual), juros_mes_percentual: Number(cfg.juros_mes_percentual) };
   const whatsappPronto = Boolean(envServidor.whatsapp() && esc?.whatsapp_phone_number_id && cfg.whatsapp_template);
   const comAcesso = new Set((acessos ?? []).map((a) => a.user_id));
+  const banco = cfg.banco_pix === "inter" || cfg.banco_pix === "sicredi" ? cfg.banco_pix : null;
+  const nomeBanco = banco === "inter" ? "Banco Inter" : "Sicredi";
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
@@ -54,19 +56,21 @@ export default async function ConfiguracoesHonorarios() {
       <Card>
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-2">
-            Pix Sicredi — confirmação automática{" "}
+            Pix pelo banco — confirmação automática{" "}
             <Badge variante={cfg.banco_ativo ? "sucesso" : cfg.banco_teste_ok ? "info" : "neutro"}>
               {cfg.banco_ativo ? "Ligada" : cfg.banco_teste_ok ? "Testada, desligada" : cfg.banco_pix ? "Cadastrada, falta testar" : "Desconectada"}
             </Badge>
           </CardTitle>
           <CardDescription>
-            Com a API Pix do Sicredi, cada cobrança enviada é criada no banco (com multa e juros calculados pelo banco) e o pagamento dá baixa sozinho, com o recibo. Até a ativação, vale o Pix comum.
+            Com a API Pix do banco do escritório (Banco Inter ou Sicredi), cada cobrança enviada é criada no banco (com multa e juros calculados pelo banco) e o pagamento dá baixa sozinho, com o recibo. Até a ativação, vale o Pix comum.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {cfg.banco_pix ? (
+          {banco ? (
             <ul className="space-y-1 text-sm">
-              <li>Ambiente: {cfg.banco_ambiente === "producao" ? "produção" : "homologação"} · cadastrado em {formatarDataHora(cfg.banco_cadastrado_em)}</li>
+              <li>
+                Banco: {nomeBanco} · ambiente: {cfg.banco_ambiente === "producao" ? "produção" : banco === "inter" ? "sandbox (teste)" : "homologação"} · cadastrado em {formatarDataHora(cfg.banco_cadastrado_em)}
+              </li>
               <li>Certificado válido até {formatarData(cfg.banco_certificado_validade?.slice(0, 10))}</li>
               <li>
                 Último teste: {cfg.banco_testado_em ? `${formatarDataHora(cfg.banco_testado_em)} — ${cfg.banco_teste_ok ? "funcionando" : `falhou (${cfg.banco_teste_erro})`}` : "ainda não testado"}
@@ -76,11 +80,11 @@ export default async function ConfiguracoesHonorarios() {
           ) : null}
           {admin ? (
             <>
-              <AcoesSicredi cadastrado={Boolean(cfg.banco_pix)} testeOk={Boolean(cfg.banco_teste_ok)} ativo={cfg.banco_ativo} />
-              <details className="rounded-lg border border-border p-3" open={!cfg.banco_pix}>
-                <summary className="cursor-pointer text-sm font-medium">{cfg.banco_pix ? "Trocar as credenciais" : "Cadastrar as credenciais do Sicredi"}</summary>
+              <AcoesBanco banco={banco} testeOk={Boolean(cfg.banco_teste_ok)} ativo={cfg.banco_ativo} />
+              <details className="rounded-lg border border-border p-3" open={!banco}>
+                <summary className="cursor-pointer text-sm font-medium">{banco ? "Trocar as credenciais ou o banco" : "Cadastrar as credenciais do banco"}</summary>
                 <div className="pt-4">
-                  <FormSicredi cadastrado={Boolean(cfg.banco_pix)} />
+                  <FormBanco cadastrado={Boolean(banco)} bancoAtual={banco} />
                 </div>
               </details>
             </>

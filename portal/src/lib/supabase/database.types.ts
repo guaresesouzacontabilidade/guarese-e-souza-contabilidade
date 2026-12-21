@@ -9394,7 +9394,7 @@ isOneToOne: false
 { Args: { "p_dados": Json }; Returns: undefined
                            },
 "honorarios_banco_guardar":
-{ Args: { "p_ambiente": string,"p_conteudo": string,"p_url_api": string,"p_url_token": string,"p_validade": string }; Returns: undefined
+{ Args: { "p_ambiente": string,"p_banco": string,"p_conteudo": string,"p_url_api": string,"p_url_token": string,"p_validade": string }; Returns: undefined
                            },
 "honorarios_banco_registrar_cobranca":
 { Args: { "p_erro": string,"p_id": string,"p_pix": string,"p_situacao": string,"p_txid": string }; Returns: undefined

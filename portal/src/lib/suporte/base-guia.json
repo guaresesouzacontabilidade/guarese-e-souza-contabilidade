@@ -1855,6 +1855,20 @@
   "texto": "todas as empresas em ordem de razão social; dá para ordenar por nome fantasia ou por urgência de prazo."
  },
  {
+  "id": "obrigacoes-e-prazos-camada-interna-da-equipe-guia-enviada-pe",
+  "publico": "equipe",
+  "secao": "Obrigações e prazos (camada interna da equipe)",
+  "titulo": "Obrigações e prazos (camada interna da equipe) › Guia enviada pela apuração ou pela entrega",
+  "texto": "nessas etapas o tipo Guia de pagamento manda a guia para a etapa de pagamento da mesma obrigação. O DAS com o nome que o PGDAS-D dá ao arquivo (PGDASD-DAS-...) vai como guia mesmo se o tipo escolhido for recibo."
+ },
+ {
+  "id": "obrigacoes-e-prazos-camada-interna-da-equipe-das-e-darf-reco",
+  "publico": "equipe",
+  "secao": "Obrigações e prazos (camada interna da equipe)",
+  "titulo": "Obrigações e prazos (camada interna da equipe) › DAS e DARF reconhecidos pelo conteúdo",
+  "texto": "quando o escritório publica um PDF de DAS ou DARF como recibo/protocolo ou outros documentos, o portal lê a guia, passa o documento para Guias de impostos e preenche o vencimento e o valor que ficaram em branco (o que a equipe digitou não é trocado). A guia entra na agenda do cliente e, se foi anexada na apuração ou na entrega, também na etapa de pagamento. Fica no histórico do documento."
+ },
+ {
   "id": "obrigacoes-e-prazos-camada-interna-da-equipe-quando-uma-norm",
   "publico": "equipe",
   "secao": "Obrigações e prazos (camada interna da equipe)",
@@ -2338,11 +2352,11 @@
   "texto": "o QR code usa a chave do escritório com o valor certo e o número da cobrança; o pagamento é registrado pela equipe."
  },
  {
-  "id": "honorarios-do-escritorio-cobranca-com-pix-robo-e-dre-pix-sic",
+  "id": "honorarios-do-escritorio-cobranca-com-pix-robo-e-dre-pix-pel",
   "publico": "equipe",
   "secao": "Honorários do escritório (cobrança com Pix, robô e DRE)",
-  "titulo": "Honorários do escritório (cobrança com Pix, robô e DRE) › Pix Sicredi (confirmação automática)",
-  "texto": "depois que o administrador cadastra as credenciais da API Pix do Sicredi em Configurações da cobrança → Pix Sicredi, testa e liga, cada cobrança enviada é criada no banco e o Pix passa a ser o do Sicredi (o banco calcula multa e juros na hora). Quando o cliente paga, a baixa, a DRE, o recibo e o agradecimento saem sozinhos. Na cobrança, Conferir pagamento no banco consulta na hora. O passo a passo para conseguir as credenciais está na configuração (seção 22)."
+  "titulo": "Honorários do escritório (cobrança com Pix, robô e DRE) › Pix pelo banco (confirmação automática)",
+  "texto": "depois que o administrador escolhe o banco (Banco Inter ou Sicredi), cadastra as credenciais da API Pix em Configurações da cobrança → Pix pelo banco, testa e liga, cada cobrança enviada é criada no banco e o Pix passa a ser o do banco (o banco calcula multa e juros na hora). Quando o cliente paga, a baixa, a DRE, o recibo e o agradecimento saem sozinhos. Na cobrança, Conferir pagamento no banco consulta na hora. O passo a passo para conseguir as credenciais (no Inter: Internet Banking PJ → Nova integração) está na configuração (seção 22)."
  },
  {
   "id": "honorarios-do-escritorio-cobranca-com-pix-robo-e-dre-dre-do-",

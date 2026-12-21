@@ -4,10 +4,10 @@ import type { ClienteAdmin } from "@/lib/supabase/admin";
 import { decifrar } from "@/lib/notas-automaticas/cripto";
 import { montarPixDinamico } from "./pix";
 import { reciboDaCobranca } from "./recibo";
-import { consultarCobv, criarCobv, listarPix, removerCobv, SICREDI_PRODUCAO, txidCobv, type CobvBanco, type ConexaoSicredi } from "./sicredi-api";
+import { BANCOS_PIX, consultarCobv, criarCobv, ehBancoPix, listarPix, removerCobv, txidCobv, type CobvBanco, type ConexaoPix } from "./api-pix";
 
 /**
- * Ligação das cobranças com o banco (API Pix do Sicredi): criar a cobrança
+ * Ligação das cobranças com o banco (API Pix do Sicredi ou do Inter): criar a cobrança
  * com vencimento, tirar do banco quando cancelada ou paga por fora, e dar
  * baixa sozinho quando o banco confirma o pagamento (consulta ao banco —
  * o aviso do banco só dispara a consulta).
@@ -18,24 +18,30 @@ export interface CredenciaisBanco {
   clientSecret: string;
   certificado: string;
   chave: string;
+  /** Inter: conta corrente, quando a integração tem mais de uma conta. */
+  contaCorrente?: string;
 }
 
-export async function conexaoDoBanco(admin: ClienteAdmin): Promise<{ conexao: ConexaoSicredi; ativo: boolean; cfg: { pix_nome: string | null; pix_cidade: string | null; pix_chave: string | null } } | null> {
+export async function conexaoDoBanco(admin: ClienteAdmin): Promise<{ conexao: ConexaoPix; ativo: boolean; cfg: { pix_nome: string | null; pix_cidade: string | null; pix_chave: string | null } } | null> {
   const [{ data: cfg }, { data: segredo }] = await Promise.all([
     admin.from("honorarios_config").select("banco_pix, banco_ativo, banco_ambiente, banco_url_token, banco_url_api, pix_nome, pix_cidade, pix_chave").eq("id", 1).single(),
     admin.from("honorarios_banco_segredo").select("conteudo_cifrado").eq("id", 1).maybeSingle(),
   ]);
-  if (!cfg?.banco_pix || !segredo) return null;
+  if (!ehBancoPix(cfg?.banco_pix) || !segredo) return null;
+  const banco = cfg.banco_pix;
   const cred = JSON.parse(decifrar(segredo.conteudo_cifrado)) as CredenciaisBanco & { ca?: string };
   const producao = cfg.banco_ambiente === "producao";
+  const homologacao = BANCOS_PIX[banco].homologacao;
   return {
     conexao: {
-      urlToken: producao ? SICREDI_PRODUCAO.urlToken : (cfg.banco_url_token ?? ""),
-      urlApi: producao ? SICREDI_PRODUCAO.urlApi : (cfg.banco_url_api ?? ""),
+      banco,
+      urlToken: producao ? BANCOS_PIX[banco].producao.urlToken : (cfg.banco_url_token ?? homologacao?.urlToken ?? ""),
+      urlApi: producao ? BANCOS_PIX[banco].producao.urlApi : (cfg.banco_url_api ?? homologacao?.urlApi ?? ""),
       clientId: cred.clientId,
       clientSecret: cred.clientSecret,
       certificado: cred.certificado,
       chave: cred.chave,
+      contaCorrente: cred.contaCorrente,
       ca: cred.ca,
     },
     ativo: cfg.banco_ativo,

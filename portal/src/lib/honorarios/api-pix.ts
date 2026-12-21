@@ -2,33 +2,63 @@ import "server-only";
 import { request } from "node:https";
 
 /**
- * API Pix do Sicredi (padrão da API Pix do Banco Central, v2), com o
+ * API Pix dos bancos (padrão da API Pix do Banco Central, v2), com o
  * certificado do escritório na conexão (mTLS) e token OAuth2
- * (client_credentials). Produção:
- *   token  https://api-pix.sicredi.com.br/oauth/token
- *   API    https://api-pix.sicredi.com.br/api/v2
- * A homologação usa os endereços informados pelo Sicredi na liberação.
+ * (client_credentials). O que muda de um banco para outro é o endereço e o
+ * jeito de mandar o Client ID e o Client Secret no pedido do token:
+ *   Sicredi  token https://api-pix.sicredi.com.br/oauth/token (Basic)
+ *            API   https://api-pix.sicredi.com.br/api/v2
+ *            homologação: endereços informados pelo Sicredi na liberação
+ *   Inter    token https://cdpj.partners.bancointer.com.br/oauth/v2/token (no corpo)
+ *            API   https://cdpj.partners.bancointer.com.br/pix/v2
+ *            sandbox: cdpj-sandbox.partners.uatinter.co (mesmos caminhos)
+ *            cabeçalho x-conta-corrente só quando a integração tem mais de uma conta
  */
 
-export const SICREDI_PRODUCAO = {
-  urlToken: "https://api-pix.sicredi.com.br/oauth/token",
-  urlApi: "https://api-pix.sicredi.com.br/api/v2",
+export type BancoPix = "sicredi" | "inter";
+
+interface Enderecos {
+  urlToken: string;
+  urlApi: string;
+}
+
+export const BANCOS_PIX: Record<BancoPix, { nome: string; producao: Enderecos; homologacao: Enderecos | null; credenciaisNoCorpo: boolean }> = {
+  sicredi: {
+    nome: "Sicredi",
+    producao: { urlToken: "https://api-pix.sicredi.com.br/oauth/token", urlApi: "https://api-pix.sicredi.com.br/api/v2" },
+    homologacao: null,
+    credenciaisNoCorpo: false,
+  },
+  inter: {
+    nome: "Inter",
+    producao: { urlToken: "https://cdpj.partners.bancointer.com.br/oauth/v2/token", urlApi: "https://cdpj.partners.bancointer.com.br/pix/v2" },
+    homologacao: { urlToken: "https://cdpj-sandbox.partners.uatinter.co/oauth/v2/token", urlApi: "https://cdpj-sandbox.partners.uatinter.co/pix/v2" },
+    credenciaisNoCorpo: true,
+  },
 };
+
+export const ehBancoPix = (b: unknown): b is BancoPix => b === "sicredi" || b === "inter";
+export const nomeDoBanco = (b: string | null | undefined) => (ehBancoPix(b) ? BANCOS_PIX[b].nome : "banco");
+
+/** Cobrança com vencimento (criar, consultar, remover), Pix recebidos e aviso automático. */
 export const ESCOPOS = "cobv.write cobv.read pix.read webhook.read webhook.write";
 
-export interface ConexaoSicredi {
+export interface ConexaoPix {
+  banco: BancoPix;
   urlToken: string;
   urlApi: string;
   clientId: string;
   clientSecret: string;
-  /** Certificado assinado pelo Sicredi e a chave privada, em PEM. */
+  /** Certificado do banco para estas credenciais e a chave privada, em PEM. */
   certificado: string;
   chave: string;
+  /** Inter: conta corrente (só números), quando a integração tem mais de uma conta. */
+  contaCorrente?: string;
   /** Cadeia de certificação extra (só nos testes com servidor próprio). */
   ca?: string;
 }
 
-export class ErroSicredi extends Error {
+export class ErroBanco extends Error {
   constructor(
     mensagem: string,
     public status: number | null = null,
@@ -42,7 +72,7 @@ interface Resposta {
   corpo: unknown;
 }
 
-function chamar(c: ConexaoSicredi, metodo: string, url: string, cabecalhos: Record<string, string>, corpo?: string): Promise<Resposta> {
+function chamar(c: ConexaoPix, metodo: string, url: string, cabecalhos: Record<string, string>, corpo?: string): Promise<Resposta> {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
     const req = request(
@@ -72,17 +102,17 @@ function chamar(c: ConexaoSicredi, metodo: string, url: string, cabecalhos: Reco
         });
       },
     );
-    req.on("timeout", () => req.destroy(new ErroSicredi("O banco não respondeu a tempo.")));
-    req.on("error", (e) => reject(e instanceof ErroSicredi ? e : new ErroSicredi(mensagemConexao(e))));
+    req.on("timeout", () => req.destroy(new ErroBanco("O banco não respondeu a tempo.")));
+    req.on("error", (e) => reject(e instanceof ErroBanco ? e : new ErroBanco(mensagemConexao(c, e))));
     if (corpo) req.write(corpo);
     req.end();
   });
 }
 
-function mensagemConexao(e: Error & { code?: string }) {
+function mensagemConexao(c: ConexaoPix, e: Error & { code?: string }) {
   if (e.code === "ERR_OSSL_X509_KEY_VALUES_MISMATCH" || /key values mismatch/i.test(e.message)) return "O certificado e a chave privada não combinam.";
   if (e.code === "ENOTFOUND") return "Endereço do banco não encontrado.";
-  if (e.code === "ECONNRESET" || /handshake|alert/i.test(e.message)) return "O banco recusou o certificado (confira se é o certificado assinado pelo Sicredi para estas credenciais).";
+  if (e.code === "ECONNRESET" || /handshake|alert/i.test(e.message)) return `O banco recusou o certificado (confira se é o certificado ${c.banco === "inter" ? "baixado no Inter junto com" : "assinado pelo Sicredi para"} estas credenciais).`;
   return `Falha na conexão com o banco: ${e.message}`;
 }
 
@@ -96,26 +126,39 @@ function detalhe(r: Resposta) {
 const tokens = new Map<string, { token: string; expira: number }>();
 
 /** Token OAuth2 (guardado enquanto vale, para não pedir a cada chamada). */
-export async function obterToken(c: ConexaoSicredi): Promise<string> {
+export async function obterToken(c: ConexaoPix): Promise<string> {
   const chave = `${c.urlToken}|${c.clientId}`;
   const guardado = tokens.get(chave);
   if (guardado && guardado.expira > Date.now() + 30_000) return guardado.token;
-  const corpo = new URLSearchParams({ grant_type: "client_credentials", scope: ESCOPOS }).toString();
+  const noCorpo = BANCOS_PIX[c.banco].credenciaisNoCorpo;
+  const corpo = new URLSearchParams({
+    ...(noCorpo ? { client_id: c.clientId, client_secret: c.clientSecret } : {}),
+    grant_type: "client_credentials",
+    scope: ESCOPOS,
+  }).toString();
   const r = await chamar(c, "POST", c.urlToken, {
-    Authorization: `Basic ${Buffer.from(`${c.clientId}:${c.clientSecret}`).toString("base64")}`,
+    ...(noCorpo ? {} : { Authorization: `Basic ${Buffer.from(`${c.clientId}:${c.clientSecret}`).toString("base64")}` }),
     "Content-Type": "application/x-www-form-urlencoded",
   }, corpo);
   const j = r.corpo as { access_token?: string; expires_in?: number } | null;
   if (r.status !== 200 || !j?.access_token) {
-    throw new ErroSicredi(r.status === 401 ? "Client ID ou Client Secret recusados pelo banco." : `O banco recusou o acesso: ${detalhe(r)}`, r.status);
+    if (r.status === 401) throw new ErroBanco("Client ID ou Client Secret recusados pelo banco.", r.status);
+    if (c.banco === "inter" && (r.status === 400 || r.status === 403)) {
+      throw new ErroBanco(
+        `O Inter recusou o acesso (${detalhe(r)}). Confira se a integração tem as permissões de cobrança com vencimento (leitura e escrita), consulta de Pix e webhook (leitura e escrita).`,
+        r.status,
+      );
+    }
+    throw new ErroBanco(`O banco recusou o acesso: ${detalhe(r)}`, r.status);
   }
   tokens.set(chave, { token: j.access_token, expira: Date.now() + (j.expires_in ?? 300) * 1000 });
   return j.access_token;
 }
 
-async function api(c: ConexaoSicredi, metodo: string, caminho: string, corpo?: unknown): Promise<Resposta> {
+async function api(c: ConexaoPix, metodo: string, caminho: string, corpo?: unknown): Promise<Resposta> {
   const token = await obterToken(c);
-  return chamar(c, metodo, `${c.urlApi.replace(/\/$/, "")}${caminho}`, { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, corpo === undefined ? undefined : JSON.stringify(corpo));
+  const conta: Record<string, string> = c.banco === "inter" && c.contaCorrente ? { "x-conta-corrente": c.contaCorrente } : {};
+  return chamar(c, metodo, `${c.urlApi.replace(/\/$/, "")}${caminho}`, { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...conta }, corpo === undefined ? undefined : JSON.stringify(corpo));
 }
 
 export interface CobrancaBanco {
@@ -166,30 +209,30 @@ export function corpoCobv(d: CobrancaBanco) {
   };
 }
 
-export async function criarCobv(c: ConexaoSicredi, d: CobrancaBanco): Promise<CobvBanco> {
+export async function criarCobv(c: ConexaoPix, d: CobrancaBanco): Promise<CobvBanco> {
   const r = await api(c, "PUT", `/cobv/${encodeURIComponent(d.txid)}`, corpoCobv(d));
-  if (r.status !== 200 && r.status !== 201) throw new ErroSicredi(`O banco não criou a cobrança: ${detalhe(r)}`, r.status);
+  if (r.status !== 200 && r.status !== 201) throw new ErroBanco(`O banco não criou a cobrança: ${detalhe(r)}`, r.status);
   return lerCobv(r.corpo);
 }
 
-export async function consultarCobv(c: ConexaoSicredi, txid: string): Promise<CobvBanco> {
+export async function consultarCobv(c: ConexaoPix, txid: string): Promise<CobvBanco> {
   const r = await api(c, "GET", `/cobv/${encodeURIComponent(txid)}`);
-  if (r.status !== 200) throw new ErroSicredi(`Consulta da cobrança no banco: ${detalhe(r)}`, r.status);
+  if (r.status !== 200) throw new ErroBanco(`Consulta da cobrança no banco: ${detalhe(r)}`, r.status);
   return lerCobv(r.corpo);
 }
 
-export async function removerCobv(c: ConexaoSicredi, txid: string): Promise<void> {
+export async function removerCobv(c: ConexaoPix, txid: string): Promise<void> {
   const r = await api(c, "PATCH", `/cobv/${encodeURIComponent(txid)}`, { status: "REMOVIDA_PELO_USUARIO_RECEBEDOR" });
-  if (r.status !== 200) throw new ErroSicredi(`O banco não removeu a cobrança: ${detalhe(r)}`, r.status);
+  if (r.status !== 200) throw new ErroBanco(`O banco não removeu a cobrança: ${detalhe(r)}`, r.status);
 }
 
 /** Pix recebidos num intervalo (UTC, RFC 3339), com txid. */
-export async function listarPix(c: ConexaoSicredi, inicio: Date, fim: Date): Promise<{ txid?: string; endToEndId: string; valor: string; horario: string }[]> {
+export async function listarPix(c: ConexaoPix, inicio: Date, fim: Date): Promise<{ txid?: string; endToEndId: string; valor: string; horario: string }[]> {
   const lista: { txid?: string; endToEndId: string; valor: string; horario: string }[] = [];
   for (let pagina = 0; pagina < 20; pagina++) {
     const q = new URLSearchParams({ inicio: inicio.toISOString(), fim: fim.toISOString(), txIdPresente: "true", "paginacao.paginaAtual": String(pagina), "paginacao.itensPorPagina": "100" });
     const r = await api(c, "GET", `/pix?${q}`);
-    if (r.status !== 200) throw new ErroSicredi(`Consulta dos Pix recebidos: ${detalhe(r)}`, r.status);
+    if (r.status !== 200) throw new ErroBanco(`Consulta dos Pix recebidos: ${detalhe(r)}`, r.status);
     const j = r.corpo as { pix?: { txid?: string; endToEndId: string; valor: string; horario: string }[]; parametros?: { paginacao?: { quantidadeDePaginas?: number } } };
     lista.push(...(j.pix ?? []));
     if (pagina + 1 >= (j.parametros?.paginacao?.quantidadeDePaginas ?? 1)) break;
@@ -198,13 +241,13 @@ export async function listarPix(c: ConexaoSicredi, inicio: Date, fim: Date): Pro
 }
 
 /** Cadastra o endereço que o banco chama quando um Pix da chave é pago. */
-export async function registrarWebhook(c: ConexaoSicredi, chavePix: string, url: string): Promise<void> {
+export async function registrarWebhook(c: ConexaoPix, chavePix: string, url: string): Promise<void> {
   const r = await api(c, "PUT", `/webhook/${encodeURIComponent(chavePix)}`, { webhookUrl: url });
-  if (r.status !== 200 && r.status !== 201 && r.status !== 204) throw new ErroSicredi(`O banco não cadastrou o aviso automático: ${detalhe(r)}`, r.status);
+  if (r.status !== 200 && r.status !== 201 && r.status !== 204) throw new ErroBanco(`O banco não cadastrou o aviso automático: ${detalhe(r)}`, r.status);
 }
 
 /** Teste: pede o token (confere certificado, chave e credenciais). */
-export async function testarConexao(c: ConexaoSicredi): Promise<void> {
+export async function testarConexao(c: ConexaoPix): Promise<void> {
   tokens.delete(`${c.urlToken}|${c.clientId}`);
   await obterToken(c);
 }

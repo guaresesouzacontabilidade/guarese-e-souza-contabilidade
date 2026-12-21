@@ -56,8 +56,9 @@ export default async function Cobranca({ params, searchParams }: PageProps<"/esc
     c.recibo_id ? s.supabase.from("recibos_honorarios").select("id, ano, numero, situacao").eq("id", c.recibo_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
 
-  const { data: cfgBanco } = await s.supabase.from("honorarios_config").select("banco_ativo").single();
+  const { data: cfgBanco } = await s.supabase.from("honorarios_config").select("banco_ativo, banco_pix").single();
   const bancoAtivo = Boolean(cfgBanco?.banco_ativo) && c.situacao === "aberta";
+  const nomeBanco = cfgBanco?.banco_pix === "inter" ? "Inter" : cfgBanco?.banco_pix === "sicredi" ? "Sicredi" : "banco";
   const hoje = hojeISO();
   const sit = situacaoExibida(c, hoje);
   const pagar = valorParaPagar(c, hoje);
@@ -258,7 +259,7 @@ export default async function Cobranca({ params, searchParams }: PageProps<"/esc
                   ) : null}
                 </div>
                 {c.banco_pix ? (
-                  <p className="text-xs text-muted-foreground">Pix do Sicredi: o banco calcula multa e juros na hora e o pagamento dá baixa sozinho.</p>
+                  <p className="text-xs text-muted-foreground">Pix do {nomeBanco}: o banco calcula multa e juros na hora e o pagamento dá baixa sozinho.</p>
                 ) : (
                   <p className="text-xs text-muted-foreground">Pix comum com a chave do escritório: ao cair o dinheiro, registre o pagamento aqui.</p>
                 )}
