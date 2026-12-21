@@ -370,6 +370,13 @@ A camada operacional (tarefas, regras, feriados e normas) roda inteiramente no b
 - **Limites:** o DataJud traz apenas metadados públicos, geralmente com alguns dias de atraso; não traz as partes, as peças nem os processos em segredo de justiça, e não substitui a conferência dos prazos no diário oficial e no sistema do tribunal.
 - **Demonstração:** os processos da demonstração são fictícios; se a chave for ativada lá, a consulta responde “o DataJud não tem este processo”. Nenhum resultado é simulado.
 
+## 32-A. Cobrança pelo WhatsApp do escritório (com um clique)
+
+- **O que faz:** o botão abre o WhatsApp de quem clica (aplicativo ou WhatsApp Web do escritório) na conversa do cliente, com a mensagem da cobrança pronta. **O portal não envia nada ao WhatsApp nem à Meta**: a mensagem só sai quando a pessoa aperta Enviar no próprio WhatsApp, como numa conversa normal do escritório.
+- **O que vai na mensagem:** nome do contato, descrição e valor da cobrança, vencimento (e o valor com multa e juros, se vencida), o Pix copia e cola e o link de pagamento da cobrança. O número e a mensagem passam pelo endereço `wa.me` do próprio WhatsApp, que abre a conversa.
+- **O que fica guardado no portal:** quem abriu o envio, quando, o número, a etapa (cobrança nova, lembrete ou de novo) e o valor do dia. Só quem tem acesso aos honorários vê e registra; o cliente não vê esse registro.
+- **Sem inteligência artificial** e sem serviço externo novo.
+
 ## 32. Guias atualizadas e compromissos
 
 - **Estimativa da guia vencida:** calculada dentro do portal (multa de 0,33% ao dia até 20% e juros Selic, Lei 9.430/1996, art. 61). Do lado de fora, só a consulta pública da Selic no Banco Central, sem nenhum dado de cliente. É mostrada como estimativa; a guia que vale é a gerada no sistema oficial.

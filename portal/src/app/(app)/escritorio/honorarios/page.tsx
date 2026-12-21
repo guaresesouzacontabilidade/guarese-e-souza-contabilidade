@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, BookOpenCheck, CalendarClock, CheckCircle2, ClipboardCheck, FileQuestion, HandCoins, Plus, Repeat, Settings } from "lucide-react";
+import { AlertTriangle, BookOpenCheck, CalendarClock, CheckCircle2, ClipboardCheck, FileQuestion, HandCoins, MessageCircle, Plus, Repeat, Settings } from "lucide-react";
 import { CabecalhoPagina, Indicador } from "@/components/ui/pagina";
 import { Alerta, EstadoVazio } from "@/components/ui/feedback";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,7 @@ import { dec, formatarMoeda, somar } from "@/lib/dinheiro";
 import { formatarCompetencia, formatarData } from "@/lib/formatos";
 import { emailConfigurado } from "@/lib/email/enviar";
 import { envServidor } from "@/lib/env-servidor";
+import { filaWhatsapp } from "@/lib/honorarios/whatsapp-fila";
 
 export const metadata: Metadata = { title: "Honorários" };
 
@@ -47,6 +48,7 @@ export default async function PainelHonorarios() {
   const resultado = receitas.minus(despesas);
 
   const whatsappPronto = Boolean(envServidor.whatsapp() && esc?.whatsapp_phone_number_id && cfg?.whatsapp_template);
+  const paraWhatsapp = (await filaWhatsapp(s.supabase, hoje)).itens.filter((i) => i.numero).length;
   const mesesGerar = listaCompetencias(6, 1);
   const padraoGerar = cfg?.competencia_referencia === "mes_atual" ? mes : somarMeses(mes, -1);
 
@@ -60,6 +62,11 @@ export default async function PainelHonorarios() {
             <Button asChild variante="contorno">
               <Link href="/escritorio/honorarios/configuracoes">
                 <Settings /> Configurações
+              </Link>
+            </Button>
+            <Button asChild variante="contorno">
+              <Link href="/escritorio/honorarios/whatsapp">
+                <MessageCircle /> Mandar pelo WhatsApp{paraWhatsapp ? ` (${paraWhatsapp})` : ""}
               </Link>
             </Button>
             <Button asChild>

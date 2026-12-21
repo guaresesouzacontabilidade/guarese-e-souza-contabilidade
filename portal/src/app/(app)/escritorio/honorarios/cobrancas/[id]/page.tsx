@@ -11,10 +11,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { AcaoComMotivo, BaixarCobranca, CopiarPix } from "@/components/honorarios/cobrancas";
 import { ConferirNoBanco } from "@/components/honorarios/banco";
+import { BotaoWhatsappCobranca } from "@/components/honorarios/whatsapp";
 import { exigirHonorarios } from "@/lib/honorarios/acesso";
 import { alternarRoboCobranca, aprovarCobrancas, reenviarCobranca } from "@/lib/honorarios/acoes";
 import { numeroCobranca, situacaoExibida } from "@/lib/honorarios/comum";
-import { pixDaCobranca, valorParaPagar } from "@/lib/honorarios/montar";
+import { dadosEscritorio, pixDaCobranca, valorParaPagar } from "@/lib/honorarios/montar";
+import { montarWhatsappCobranca } from "@/lib/honorarios/whatsapp-envio";
+import { etapaDoDia } from "@/lib/honorarios/whatsapp-manual";
 import { qrSvg } from "@/lib/honorarios/qr";
 import { numeroRecibo } from "@/lib/recibos/comum";
 import { hojeISO } from "@/lib/competencia";
@@ -56,7 +59,7 @@ export default async function Cobranca({ params, searchParams }: PageProps<"/esc
     c.recibo_id ? s.supabase.from("recibos_honorarios").select("id, ano, numero, situacao").eq("id", c.recibo_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
 
-  const { data: cfgBanco } = await s.supabase.from("honorarios_config").select("banco_ativo, banco_pix").single();
+  const { data: cfgBanco } = await s.supabase.from("honorarios_config").select("banco_ativo, banco_pix, regua, mensagens").single();
   const bancoAtivo = Boolean(cfgBanco?.banco_ativo) && c.situacao === "aberta";
   const nomeBanco = cfgBanco?.banco_pix === "inter" ? "Inter" : cfgBanco?.banco_pix === "sicredi" ? "Sicredi" : "banco";
   const hoje = hojeISO();
@@ -66,6 +69,20 @@ export default async function Cobranca({ params, searchParams }: PageProps<"/esc
   const qr = pix ? await qrSvg(pix) : null;
   const link = c.token_publico ? `${envPublico.siteUrl()}/pagar/${c.token_publico}` : null;
   const rotulo = `nº ${numeroCobranca(c)}`;
+
+  // WhatsApp do escritório: abre a conversa do cliente com a mensagem pronta (etapa do dia ou "mandar de novo")
+  const [{ data: ficha }, { data: whatsEnvios }] = await Promise.all([
+    c.ficha_id ? s.supabase.from("honorarios_fichas").select("contato_nome, contato_whatsapp").eq("id", c.ficha_id).maybeSingle() : Promise.resolve({ data: null }),
+    s.supabase.from("honorarios_whatsapp_envios").select("id, etapa, dias, numero, valor, enviado_em, autor:perfis(nome)").eq("cobranca_id", id).order("enviado_em", { ascending: false }),
+  ]);
+  const dataBrasil = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
+  const etapaHoje =
+    c.situacao === "aberta"
+      ? (etapaDoDia(c.vencimento, cfgBanco?.regua ?? [], hoje, (whatsEnvios ?? []).map((e) => ({ etapa: e.etapa, dias: e.dias, data: dataBrasil(e.enviado_em) }))) ?? { etapa: "avulso" as const })
+      : null;
+  const whats = etapaHoje
+    ? montarWhatsappCobranca(c, ficha ?? null, etapaHoje.etapa, { hoje, site: envPublico.siteUrl(), escritorio: (await dadosEscritorio()).nome, mensagensEditadas: cfgBanco?.mensagens ?? null })
+    : null;
 
   return (
     <div className="space-y-5">
@@ -98,6 +115,18 @@ export default async function Cobranca({ params, searchParams }: PageProps<"/esc
           <BotaoAcao variante="contorno" acao={reenviarCobranca.bind(null, c.id)}>
             <Send /> Reenviar ao cliente
           </BotaoAcao>
+        ) : null}
+        {whats && etapaHoje ? (
+          <BotaoWhatsappCobranca
+            href={whats.url}
+            cobrancaId={c.id}
+            etapa={etapaHoje.etapa}
+            dias={etapaHoje.etapa === "lembrete" ? etapaHoje.dias : null}
+            variante="contorno"
+            tamanho="md"
+          >
+            Mandar pelo WhatsApp
+          </BotaoWhatsappCobranca>
         ) : null}
         {c.situacao === "aberta" ? (
           <BotaoAcao variante="fantasma" acao={alternarRoboCobranca.bind(null, c.id, !c.robo_ativo)}>
@@ -318,8 +347,27 @@ export default async function Cobranca({ params, searchParams }: PageProps<"/esc
               </Table>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">Nada enviado ainda.</p>
+            <p className="text-sm text-muted-foreground">{whatsEnvios?.length ? "Nada enviado pelo robô." : "Nada enviado ainda."}</p>
           )}
+          {whatsEnvios?.length ? (
+            <div className="mt-4 space-y-2">
+              <p className="text-sm font-medium">Pelo WhatsApp do escritório</p>
+              <ul className="divide-y divide-border text-sm">
+                {whatsEnvios.map((e) => {
+                  const autor = (e.autor as unknown as { nome: string | null } | null)?.nome;
+                  return (
+                    <li key={e.id} className="flex flex-wrap justify-between gap-2 py-1.5">
+                      <span>
+                        {formatarDataHora(e.enviado_em)} · {e.etapa === "emissao" ? "Cobrança nova" : e.etapa === "lembrete" ? etapa("lembrete", e.dias) : "Mandada de novo"} ·{" "}
+                        {formatarMoeda(e.valor)} · {formatarTelefone(e.numero.replace(/^55/, ""))}
+                      </span>
+                      <span className="text-muted-foreground">{autor ? `aberto por ${autor}` : null}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
     </div>

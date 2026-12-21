@@ -2352,6 +2352,13 @@
   "texto": "o QR code usa a chave do escritório com o valor certo e o número da cobrança; o pagamento é registrado pela equipe."
  },
  {
+  "id": "honorarios-do-escritorio-cobranca-com-pix-robo-e-dre-mandar-",
+  "publico": "equipe",
+  "secao": "Honorários do escritório (cobrança com Pix, robô e DRE)",
+  "titulo": "Honorários do escritório (cobrança com Pix, robô e DRE) › Mandar pelo WhatsApp (com um clique)",
+  "texto": "em Honorários → Mandar pelo WhatsApp aparece a lista do dia — as cobranças novas e os lembretes que caem hoje, pelos dias da régua. Em cada linha, o botão WhatsApp abre o WhatsApp do escritório (no WhatsApp Web ou no aplicativo) já na conversa do cliente, com a mensagem pronta: valor de hoje (com multa e juros, se estiver vencida), Pix copia e cola e o link para pagar. Confira e aperte Enviar no WhatsApp. O portal anota quem mandou e quando, e a cobrança sai da lista (ninguém manda duas vezes). Dentro de cada cobrança também há Mandar pelo WhatsApp, para mandar de novo quando quiser. O número vem do WhatsApp da ficha do cliente; sem número, a cobrança aparece em \"Sem WhatsApp cadastrado\" com o atalho para a ficha. O texto é o mesmo das mensagens editáveis em Configurações da cobrança."
+ },
+ {
   "id": "honorarios-do-escritorio-cobranca-com-pix-robo-e-dre-pix-pel",
   "publico": "equipe",
   "secao": "Honorários do escritório (cobrança com Pix, robô e DRE)",

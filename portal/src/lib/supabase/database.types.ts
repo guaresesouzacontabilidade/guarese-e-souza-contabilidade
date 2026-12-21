@@ -4080,6 +4080,31 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"honorarios_whatsapp_envios": {
+                  Row: {
+                    "cobranca_id": string,"dias": number | null,"enviado_em": string,"enviado_por": string | null,"etapa": string,"id": string,"numero": string,"valor": number
+                  }
+                  Insert: {
+                    "cobranca_id": string,"dias"?: number | null,"enviado_em"?: string,"enviado_por"?: string | null,"etapa": string,"id"?: string,"numero": string,"valor": number
+                  }
+                  Update: {
+                    "cobranca_id"?: string,"dias"?: number | null,"enviado_em"?: string,"enviado_por"?: string | null,"etapa"?: string,"id"?: string,"numero"?: string,"valor"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "honorarios_whatsapp_envios_cobranca_id_fkey"
+      columns: ["cobranca_id"]
+isOneToOne: false
+      referencedRelation: "honorarios_cobrancas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "honorarios_whatsapp_envios_enviado_por_fkey"
+      columns: ["enviado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"hotel_categorias": {
                   Row: {
                     "adicional_pessoa": number,"ativa": boolean,"capacidade": number,"created_at": string,"descricao": string | null,"diaria": number,"empresa_id": string,"id": string,"nome": string,"ordem": number,"pessoas_incluidas": number,"updated_at": string
@@ -9425,6 +9450,9 @@ isOneToOne: false
                            },
 "honorarios_cobranca_vincular_recibo":
 { Args: { "p_id": string,"p_recibo_id": string }; Returns: undefined
+                           },
+"honorarios_whatsapp_registrar":
+{ Args: { "p_cobranca_id": string,"p_dias": number,"p_etapa": string,"p_numero": string,"p_valor": number }; Returns: string
                            },
 "honorarios_cobrancas_aprovar":
 { Args: { "p_ids": (string)[] }; Returns: number
