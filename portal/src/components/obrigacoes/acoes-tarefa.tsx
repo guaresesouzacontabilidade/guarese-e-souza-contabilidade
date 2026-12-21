@@ -10,7 +10,8 @@ import { Alerta, Progresso } from "@/components/ui/feedback";
 import { formatarCompetencia, formatarData } from "@/lib/formatos";
 import { calcularSha256, enviarParaArmazenamento } from "@/lib/documentos/envio-navegador";
 import { concluirEnvio, iniciarEnvio } from "@/lib/documentos/acoes";
-import { atribuirTarefas, atualizarTarefa, type DadosTarefa } from "@/lib/obrigacoes/acoes";
+import { atribuirTarefas, atualizarTarefa, ligarGuiaAoPagamento, type DadosTarefa } from "@/lib/obrigacoes/acoes";
+import { pareceDasPeloNome } from "@/lib/guias/leitura-pdf";
 import type { ResultadoAcao } from "@/lib/acoes";
 
 export interface DocumentoOpcao {
@@ -102,11 +103,14 @@ export function AcoesTarefa({ tarefa, empresaId, competencia, documentos, nomesC
 
   // Envio do arquivo direto ao armazenamento privado (mesmo fluxo do portal)
   const enviarArquivo = async (arquivo: File) => {
+    // DAS gerado no PGDAS-D (PGDASD-DAS-...): vai como guia, mesmo se o tipo escolhido era recibo
+    const categoria = tipoArquivo === "esc_protocolo" && pareceDasPeloNome(arquivo.name) ? "esc_guia" : tipoArquivo;
+    if (categoria !== tipoArquivo) toast.info("Este arquivo é um DAS: vai publicado como guia de imposto, na etapa de pagamento.");
     setEnvio({ progresso: 0, nome: arquivo.name });
     try {
       const sha256 = await calcularSha256(arquivo, (f) => setEnvio({ progresso: Math.round(f * 30), nome: arquivo.name }));
       const inicio = await iniciarEnvio(empresaId, {
-        categoria: tipoArquivo,
+        categoria,
         competencia: competencia.slice(0, 7),
         nome: arquivo.name,
         mime: arquivo.type || "application/octet-stream",
@@ -125,12 +129,17 @@ export function AcoesTarefa({ tarefa, empresaId, competencia, documentos, nomesC
         if (!fim.ok || !fim.dados) throw new Error(fim.mensagem ?? "Não foi possível confirmar o envio.");
         documentoId = fim.dados.documentoId;
       }
-      const ehGuia = tipoArquivo === "esc_guia";
-      const r = await atualizarTarefa(tarefa.id, ehGuia ? { guiaId: documentoId } : { comprovanteId: documentoId });
+      const ehGuia = categoria === "esc_guia";
+      // Guia na etapa de pagamento: fica nesta tarefa; na apuração ou na entrega, vai para a etapa de pagamento da obrigação
+      const r = !ehGuia
+        ? await atualizarTarefa(tarefa.id, { comprovanteId: documentoId })
+        : tarefa.etapa === "pagamento"
+          ? await atualizarTarefa(tarefa.id, { guiaId: documentoId })
+          : await ligarGuiaAoPagamento(tarefa.id, documentoId);
       if (!r.ok) throw new Error(r.mensagem ?? "O arquivo foi enviado, mas não foi possível ligá-lo à tarefa.");
-      setLista((l) => [{ id: documentoId, nome: arquivo.name, categoria: tipoArquivo, competencia, enviado_em: new Date().toISOString(), direcao: "escritorio" }, ...l]);
+      setLista((l) => [{ id: documentoId, nome: arquivo.name, categoria, competencia, enviado_em: new Date().toISOString(), direcao: "escritorio" }, ...l]);
       if (!ehGuia) setComprovante(documentoId);
-      toast.success(ehGuia ? "Guia publicada no portal e ligada à tarefa." : "Arquivo enviado e ligado à tarefa.");
+      toast.success(ehGuia ? (r.mensagem ?? "Guia publicada no portal e ligada à tarefa.") : "Arquivo enviado e ligado à tarefa.");
       router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Falha no envio do arquivo.");
@@ -146,7 +155,10 @@ export function AcoesTarefa({ tarefa, empresaId, competencia, documentos, nomesC
           { valor: "comprovante", rotulo: "Comprovante de pagamento" },
           { valor: "esc_guia", rotulo: "Guia de pagamento (publicada à empresa)" },
         ]
-      : [{ valor: "esc_protocolo", rotulo: "Recibo ou protocolo (publicado à empresa)" }];
+      : [
+          { valor: "esc_protocolo", rotulo: "Recibo ou protocolo (publicado à empresa)" },
+          { valor: "esc_guia", rotulo: "Guia de pagamento (vai para a etapa de pagamento)" },
+        ];
 
   if (!aberta) {
     return (

@@ -283,6 +283,33 @@ export async function atualizarTarefa(tarefaId: string, dados: DadosTarefa): Pro
   return sucesso(dados.status ? mensagens[dados.status] ?? "Tarefa atualizada." : "Tarefa atualizada.");
 }
 
+/** Guia anexada na apuração ou na entrega: vai para a etapa de pagamento da mesma obrigação e mês. */
+export async function ligarGuiaAoPagamento(tarefaId: string, guiaId: string): Promise<ResultadoAcao> {
+  const s = await exigirEquipe();
+  if (!UUID.test(tarefaId) || !UUID.test(guiaId)) return falha("Dados inválidos.");
+  const { data: t } = await s.supabase.from("tarefas").select("empresa_id, obrigacao_id, competencia").eq("id", tarefaId).maybeSingle();
+  if (!t) return falha("Tarefa não encontrada.");
+  const { data: pagamento } = await s.supabase
+    .from("tarefas")
+    .select("id")
+    .eq("empresa_id", t.empresa_id)
+    .eq("obrigacao_id", t.obrigacao_id)
+    .eq("competencia", t.competencia)
+    .eq("etapa", "pagamento")
+    .maybeSingle();
+  if (!pagamento) return sucesso("Guia publicada no portal. Esta obrigação não tem etapa de pagamento para ligar a guia.");
+  // O valor lido da guia (quando a leitura do PDF já terminou) vai junto para a etapa de pagamento
+  const { data: guia } = await s.supabase.from("documentos").select("valor").eq("id", guiaId).maybeSingle();
+  const { error } = await s.supabase.rpc("atualizar_tarefa", {
+    p_tarefa_id: pagamento.id,
+    p_guia_documento_id: guiaId,
+    p_valor: guia?.valor != null ? Number(guia.valor) : undefined,
+  });
+  if (error) return falha(mensagemErro(error));
+  revalidar();
+  return sucesso("Guia publicada no portal e ligada à etapa de pagamento.");
+}
+
 export async function atribuirTarefas(ids: string[], responsavelId: string, revisorId: string, semRevisor: boolean): Promise<ResultadoAcao> {
   const s = await exigirEquipe();
   const validos = ids.filter((i) => UUID.test(i));

@@ -464,9 +464,12 @@ async function processarRelatorioMaquininha(admin: ClienteAdmin, doc: Documento,
 }
 
 async function processarImagemOuPdf(admin: ClienteAdmin, doc: Documento, bytes: Uint8Array, ext: string) {
+  const { reconhecerGuia } = await import("@/lib/guias/reconhecer");
   if (!envServidor.ocrAtivo()) {
+    // Guia publicada pelo escritório: mesmo sem a leitura de imagens, o texto do PDF basta para reconhecer DAS e DARF
+    const guia = ext === "pdf" && doc.direcao === "escritorio" ? await reconhecerGuia(admin, doc, await textoDoPdf(bytes)) : null;
     await admin.from("documentos").update({ processamento_status: "nao_aplicavel", processamento_detalhes: { ocr: "desativado" } }).eq("id", doc.id);
-    return { ocr: "desativado" };
+    return guia ? { ocr: "desativado", guia } : { ocr: "desativado" };
   }
   const { extrairTextoDocumento } = await import("@/lib/ocr/ocr");
   const { extrairCampos } = await import("@/lib/ocr/campos");
@@ -492,7 +495,22 @@ async function processarImagemOuPdf(admin: ClienteAdmin, doc: Documento, bytes: 
           : null,
     })
     .eq("id", doc.id);
-  return { ocr: leitura.metodo, campos: campos?.campos.length ?? 0 };
+  // DAS ou DARF enviado pelo escritório: vira guia, com vencimento e valor, e entra na agenda do cliente
+  const guia = await reconhecerGuia(admin, doc, leitura.texto);
+  return { ocr: leitura.metodo, campos: campos?.campos.length ?? 0, ...(guia ? { guia } : {}) };
+}
+
+/** Só o texto que o PDF já traz (sem ler imagens). */
+async function textoDoPdf(bytes: Uint8Array): Promise<string | null> {
+  try {
+    const { extractText, getDocumentProxy } = await import("unpdf");
+    const pdf = await getDocumentProxy(new Uint8Array(bytes));
+    const { text } = await extractText(pdf, { mergePages: true });
+    const texto = (Array.isArray(text) ? text.join("\n") : text).trim();
+    return texto || null;
+  } catch {
+    return null;
+  }
 }
 
 /** Remove arquivos do armazenamento (envios abandonados e expurgos de retenção). */

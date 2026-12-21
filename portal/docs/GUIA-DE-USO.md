@@ -704,6 +704,8 @@ O menu **Obrigações e prazos** é só do escritório: o cliente não vê nada 
 - **Agenda**: o mês em calendário, pelo prazo interno ou pelo legal, com os feriados.
 - **Tabela operacional (Empresas)**: todas as empresas em ordem de razão social; dá para ordenar por nome fantasia ou por urgência de prazo.
 - Guias publicadas pelo escritório em **Guias de impostos** entram sozinhas na tarefa de pagamento quando só há uma tarefa possível; nas demais, publique a guia pela própria tarefa.
+- **Guia enviada pela apuração ou pela entrega**: nessas etapas o tipo **Guia de pagamento** manda a guia para a etapa de pagamento da mesma obrigação. O DAS com o nome que o PGDAS-D dá ao arquivo (**PGDASD-DAS-...**) vai como guia mesmo se o tipo escolhido for recibo.
+- **DAS e DARF reconhecidos pelo conteúdo**: quando o escritório publica um PDF de DAS ou DARF como **recibo/protocolo** ou **outros documentos**, o portal lê a guia, passa o documento para **Guias de impostos** e preenche o **vencimento** e o **valor** que ficaram em branco (o que a equipe digitou não é trocado). A guia entra na agenda do cliente e, se foi anexada na apuração ou na entrega, também na etapa de pagamento. Fica no histórico do documento.
 
 **Quando uma norma muda**
 Abra a obrigação no **Catálogo** e use **Propor alteração** (ou **Propor encerramento**) com a fonte e a data da consulta. Depois que o administrador valida e aplica, a regra antiga é encerrada no mês anterior, as tarefas abertas são recalculadas e as competências anteriores ficam como estavam. Tudo fica na auditoria.
