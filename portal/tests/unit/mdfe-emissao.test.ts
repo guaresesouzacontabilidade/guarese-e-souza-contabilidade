@@ -216,6 +216,48 @@ describe("MDF-e: XML no esquema oficial", () => {
     expect(prazo.xml).toContain("<indPag>1</indPag><infPrazo><nParcela>001</nParcela><dVenc>2027-01-15</dVenc><vParcela>6200.00</vParcela></infPrazo><infBanc><codBanco>001</codBanco><codAgencia>1234</codAgencia></infBanc>");
   });
 
+  it.skipIf(!temXmllint)("CIOT (NT 2026.001) e vale-pedágio obrigatório no infANTT, na ordem do leiaute", async () => {
+    const m = mdfeAssinado(
+      {
+        ...lotacao,
+        ciot: [
+          { codigo: "123456789012", tipo: "cnpj", documento: "11444777000161" },
+          { codigo: "210987654321", tipo: "cpf", documento: "52998224725" },
+        ],
+        valePedagio: {
+          categoria: "07",
+          dispositivos: [
+            { fornecedorCnpj: "11222333000181", pagador: { tipo: "cnpj", documento: "12345678000195" }, idvpo: "98765432100012345678", valor: "312.4", tipo: "01" },
+            { fornecedorCnpj: "11222333000181", pagador: null, idvpo: null, valor: "45", tipo: null },
+          ],
+        },
+      },
+      chaves,
+    );
+    expect(validar(m.xml, "mdfe_v3.00.xsd")).toBe("ok");
+    expect(validar(trecho(m.xml, "rodo"), "mdfeModalRodoviario_v3.00.xsd")).toBe("ok");
+    expect(m.xml).toContain(
+      "<infANTT><RNTRC>01234567</RNTRC>" +
+        "<infCIOT><CIOT>123456789012</CIOT><CNPJ>11444777000161</CNPJ></infCIOT>" +
+        "<infCIOT><CIOT>210987654321</CIOT><CPF>52998224725</CPF></infCIOT>" +
+        "<valePed>" +
+        "<disp><CNPJForn>11222333000181</CNPJForn><CNPJPg>12345678000195</CNPJPg><nCompra>98765432100012345678</nCompra><vValePed>312.40</vValePed><tpValePed>01</tpValePed></disp>" +
+        "<disp><CNPJForn>11222333000181</CNPJForn><vValePed>45.00</vValePed></disp>" +
+        "<categCombVeic>07</categCombVeic></valePed>" +
+        "<infContratante>",
+    );
+    // O DAMDFE mostra o CIOT e o vale-pedágio
+    const { gerarDamdfe } = await import("@/lib/mdfe-emissao/damdfe");
+    const { extractText, getDocumentProxy } = await import("unpdf");
+    const pdf = await gerarDamdfe(m.xml);
+    const { text } = await extractText(await getDocumentProxy(new Uint8Array(pdf)), { mergePages: true });
+    expect(text).toContain("123456789012");
+    expect(text).toContain("VALE-PEDÁGIO");
+    expect(text).toContain("98765432100012345678");
+    expect(() => montarMdfe({ ...lotacao, ciot: [{ codigo: "12345", tipo: "cnpj", documento: "11444777000161" }] })).toThrow(/CIOT/);
+    expect(() => montarMdfe({ ...lotacao, valePedagio: { categoria: "", dispositivos: [{ fornecedorCnpj: "11222333000181", pagador: null, idvpo: null, valor: "10", tipo: "01" }] } })).toThrow(/categoria/);
+  });
+
   it("recusa o que a SEFAZ recusaria: percurso fora das divisas, lotação incompleta, sem averbação", () => {
     expect(() => montarMdfe({ ...fracionada, percurso: [] })).toThrow(/Percurso/);
     expect(() => montarMdfe({ ...lotacao, produto: { ...lotacao.produto, ncm: null } })).toThrow(/lotação/);

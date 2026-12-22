@@ -23,6 +23,9 @@ export { NS_MDFE, VERSAO_MDFE };
  *    o NCM (301), os CEPs de carregamento e descarga (726) e o pagamento do
  *    frete (302);
  *  - tipo de transportador e proprietário não vão (frota própria: 745);
+ *  - CIOT no infANTT, obrigatório para a transportadora desde 23/11/2026
+ *    (NT 2026.001, rejeição 684); vale-pedágio obrigatório (IDVPO no nCompra,
+ *    TAG ou leitura de placa) com a categoria de eixos (731);
  *  - percurso na ordem da viagem, pelas divisas (663).
  */
 
@@ -182,6 +185,37 @@ export function montarMdfe(e: EntradaMdfe): MdfeMontado {
       `<infBanc>${banco}</infBanc>` +
       "</infPag>";
   }
+  // CIOT (NT 2026.001) e vale-pedágio obrigatório: logo depois do RNTRC, na ordem do leiaute
+  const ciot = (e.ciot ?? [])
+    .map((c) => {
+      if (!/^\d{12}$/.test(c.codigo)) throw new Error(`CIOT ${c.codigo} inválido: são 12 números.`);
+      return `<infCIOT><CIOT>${c.codigo}</CIOT>${pessoa({ tipo: c.tipo, documento: c.documento, nome: "" })}</infCIOT>`;
+    })
+    .join("");
+  let valePed = "";
+  if (e.valePedagio?.dispositivos.length) {
+    const vp = e.valePedagio;
+    if (!/^(02|04|06|07|08|10|11|12|13|14)$/.test(vp.categoria)) throw new Error("Escolha a categoria do veículo (eixos) do vale-pedágio.");
+    valePed =
+      "<valePed>" +
+      vp.dispositivos
+        .map((d) => {
+          if (d.idvpo && !/^\d{1,20}$/.test(d.idvpo)) throw new Error("Identificador do vale-pedágio (IDVPO) inválido: até 20 números.");
+          const pg = d.pagador ? (d.pagador.tipo === "cpf" ? `<CPFPg>${doc(d.pagador.documento)}</CPFPg>` : `<CNPJPg>${doc(d.pagador.documento)}</CNPJPg>`) : "";
+          return (
+            "<disp>" +
+            `<CNPJForn>${doc(d.fornecedorCnpj)}</CNPJForn>` +
+            pg +
+            (d.idvpo ? `<nCompra>${d.idvpo}</nCompra>` : "") +
+            `<vValePed>${v2(d.valor)}</vValePed>` +
+            (d.tipo ? `<tpValePed>${d.tipo}</tpValePed>` : "") +
+            "</disp>"
+          );
+        })
+        .join("") +
+      `<categCombVeic>${vp.categoria}</categCombVeic>` +
+      "</valePed>";
+  }
   const condutores = e.condutores
     .map((c) => {
       if (!/^\d{11}$/.test(c.cpf)) throw new Error(`CPF do motorista ${c.nome} inválido.`);
@@ -190,7 +224,7 @@ export function montarMdfe(e: EntradaMdfe): MdfeMontado {
     .join("");
   const rodo =
     "<rodo>" +
-    `<infANTT><RNTRC>${e.rntrc}</RNTRC>${contratantes}${pagamento}</infANTT>` +
+    `<infANTT><RNTRC>${e.rntrc}</RNTRC>${ciot}${valePed}${contratantes}${pagamento}</infANTT>` +
     veiculoXml("veicTracao", e.veiculo, { condutores, tipoRodado: e.veiculo.tipoRodado }) +
     e.reboques.map((r) => veiculoXml("veicReboque", r, {})).join("") +
     "</rodo>";

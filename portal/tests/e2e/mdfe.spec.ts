@@ -194,12 +194,26 @@ test("dono: cadastros e MDF-e em modo de conferência, com prévia do DAMDFE e s
   await page.getByRole("button", { name: "Conferir o MDF-e" }).click();
   await expect(page.getByText(/NCM/).filter({ hasText: "lotação" }).first()).toBeVisible({ timeout: 30_000 });
   await page.getByLabel("NCM do produto").fill("1201.90.00");
+  // Sem CIOT a SEFAZ recusa (NT 2026.001): o portal pede antes
+  await page.getByRole("button", { name: "Conferir o MDF-e" }).click();
+  await expect(page.getByText(/Informe o CIOT da viagem/).first()).toBeVisible({ timeout: 30_000 });
+  await page.locator("#ciot-1").fill("1234 5678 9012");
+  // Vale-pedágio obrigatório: pede a categoria de eixos
+  await page.getByRole("checkbox", { name: /Viagem com vale-pedágio obrigatório/ }).check();
+  await page.locator("#vale-forn-1").fill("11.222.333/0001-81");
+  await page.locator("#vale-id-1").fill("98765432100012345678");
+  await page.locator("#vale-valor-1").fill("312,40");
+  await page.getByRole("button", { name: "Conferir o MDF-e" }).click();
+  await expect(page.getByText(/categoria do veículo/).first()).toBeVisible({ timeout: 30_000 });
+  await page.getByLabel("Categoria do veículo (eixos)").selectOption("07");
   await page.getByRole("button", { name: "Conferir o MDF-e" }).click();
   const dialogo = page.getByRole("dialog", { name: "Confira o MDF-e antes de emitir" });
   await expect(dialogo).toBeVisible({ timeout: 30_000 });
   await expect(dialogo.getByText("TO → GO → MG")).toBeVisible();
   await expect(dialogo.getByText(/SEGURADORA EXEMPLO · apólice AP-DEMO-2026/)).toBeVisible();
   await expect(dialogo.getByText(/à vista · PIX financeiro@riodasararas.exemplo/)).toBeVisible();
+  await expect(dialogo.getByText(/^123456789012 \(/)).toBeVisible();
+  await expect(dialogo.getByText(/Veículo comercial 5 eixos · R\$\s?312,40 \(IDVPO 98765432100012345678\)/)).toBeVisible();
   await expect(dialogo.getByText("Emissão desligada: só a conferência. Nada foi enviado à SEFAZ.")).toBeVisible();
   await expect(dialogo.getByRole("button", { name: /Emitir MDF-e/ })).toHaveCount(0);
 
@@ -219,6 +233,7 @@ test("dono: cadastros e MDF-e em modo de conferência, com prévia do DAMDFE e s
       carga: { tipo: "01", ncm: "12019000" },
       averbacoes: ["0001234567890"],
       pagamento: { forma: "vista" },
+      ciot: [{ codigo: "123456789012", documento: "11444777000161" }],
     },
   });
   expect(r.status()).toBe(200);

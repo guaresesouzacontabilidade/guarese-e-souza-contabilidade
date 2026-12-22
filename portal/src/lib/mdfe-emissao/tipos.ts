@@ -54,6 +54,14 @@ export interface DadosMdfe {
     vencimento: string | null;
     banco: { tipo: "pix"; pix: string } | { tipo: "banco"; banco: string; agencia: string } | { tipo: "ipef"; cnpj: string };
   } | null;
+  /**
+   * CIOT da viagem (Código Identificador da Operação de Transporte), com o CPF
+   * ou CNPJ de quem o gerou. Obrigatório para a transportadora desde
+   * 23/11/2026 (NT MDF-e 2026.001, rejeição 684). Ausente nos MDF-e antigos.
+   */
+  ciot?: CiotMdfe[];
+  /** Vale-pedágio obrigatório (comprado pelo contratante do frete), quando houver. */
+  valePedagio?: ValePedagioMdfe | null;
   veiculo: VeiculoMdfe & { tipoRodado: string };
   reboques: VeiculoMdfe[];
   condutores: { nome: string; cpf: string }[];
@@ -64,6 +72,49 @@ export interface DadosMdfe {
   responsavelTecnico: { cnpj: string; contato: string; email: string; telefone: string } | null;
   autorizadosXml: string[];
 }
+
+export interface CiotMdfe {
+  codigo: string;
+  tipo: "cpf" | "cnpj";
+  documento: string;
+}
+
+export interface DispositivoValePedagio {
+  /** CNPJ da fornecedora do vale-pedágio (ex.: empresa da TAG) */
+  fornecedorCnpj: string;
+  /** Quem pagou o vale-pedágio (em branco: o próprio emitente do MDF-e) */
+  pagador: { tipo: "cpf" | "cnpj"; documento: string } | null;
+  /** Identificador do vale-pedágio obrigatório (IDVPO), até 20 números */
+  idvpo: string | null;
+  valor: string;
+  /** 01 = TAG; 04 = leitura de placa */
+  tipo: "01" | "04" | null;
+}
+
+export interface ValePedagioMdfe {
+  /** Categoria de combinação veicular (eixos) — obrigatória com o vale-pedágio (rejeição 731) */
+  categoria: string;
+  dispositivos: DispositivoValePedagio[];
+}
+
+/** Categoria de combinação veicular do vale-pedágio (leiaute MDF-e 3.00b). */
+export const CATEGORIAS_VALE_PEDAGIO: { valor: string; rotulo: string }[] = [
+  { valor: "02", rotulo: "Veículo comercial 2 eixos" },
+  { valor: "04", rotulo: "Veículo comercial 3 eixos" },
+  { valor: "06", rotulo: "Veículo comercial 4 eixos" },
+  { valor: "07", rotulo: "Veículo comercial 5 eixos" },
+  { valor: "08", rotulo: "Veículo comercial 6 eixos" },
+  { valor: "10", rotulo: "Veículo comercial 7 eixos" },
+  { valor: "11", rotulo: "Veículo comercial 8 eixos" },
+  { valor: "12", rotulo: "Veículo comercial 9 eixos" },
+  { valor: "13", rotulo: "Veículo comercial 10 eixos" },
+  { valor: "14", rotulo: "Veículo comercial acima de 10 eixos" },
+];
+
+export const TIPOS_VALE_PEDAGIO: { valor: string; rotulo: string }[] = [
+  { valor: "01", rotulo: "TAG" },
+  { valor: "04", rotulo: "Leitura de placa" },
+];
 
 export interface EntradaMdfe extends DadosMdfe {
   ambiente: AmbienteMdfe;

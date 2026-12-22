@@ -83,7 +83,7 @@ export default async function NovoMdfePagina({ params, searchParams }: PageProps
           .
         </Alerta>
       ) : null}
-      <NovoMdfe empresaId={empresaId} ativa={cfg.ativa} ambiente={ambiente} ctes={ctes} veiculos={c.veiculos} motoristas={c.motoristas} corrigir={correcao} />
+      <NovoMdfe empresaId={empresaId} documentoEmpresa={ctx.acesso.documento} ativa={cfg.ativa} ambiente={ambiente} ctes={ctes} veiculos={c.veiculos} motoristas={c.motoristas} corrigir={correcao} />
     </>
   );
 }

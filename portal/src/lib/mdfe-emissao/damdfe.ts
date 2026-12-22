@@ -4,7 +4,7 @@ import { XMLParser } from "fast-xml-parser";
 import { carregarPdfMake } from "@/lib/relatorios/pdf";
 import { barrasDoCodigo } from "@/lib/nfe-emissao/codigo-barras";
 import { campo, cep, chaveFormatada, data, documento, grade, hora, num, tituloBloco, vazio } from "@/lib/nfe-emissao/danfe";
-import { TIPOS_CARGA, rotulo } from "./tipos";
+import { CATEGORIAS_VALE_PEDAGIO, TIPOS_CARGA, TIPOS_VALE_PEDAGIO, rotulo } from "./tipos";
 
 /**
  * DAMDFE (Documento Auxiliar do MDF-e), retrato, modal rodoviário, conforme o
@@ -28,7 +28,7 @@ const parser = new XMLParser({
   parseAttributeValue: false,
   trimValues: true,
   isArray: (nome) =>
-    ["infMunCarrega", "infPercurso", "infMunDescarga", "infCTe", "infNFe", "condutor", "veicReboque", "infContratante", "seg", "nAver", "infPag", "Comp", "autXML"].includes(nome),
+    ["infMunCarrega", "infPercurso", "infMunDescarga", "infCTe", "infNFe", "condutor", "veicReboque", "infContratante", "seg", "nAver", "infPag", "Comp", "autXML", "infCIOT", "disp"].includes(nome),
 });
 
 function no(o: unknown, ...caminho: string[]): Obj | null {
@@ -232,10 +232,26 @@ export async function gerarDamdfe(xml: string, opcoes: OpcoesDamdfe = {}): Promi
       return `R$ ${num(val(p, "vContrato"))} ${val(p, "indPag") === "1" ? `a prazo (vence ${data(val(prazo, "dVenc"))})` : "à vista"}${onde ? `, ${onde}` : ""}`;
     })
     .join("; ");
+  const ciots = lista(antt, "infCIOT")
+    .map((c) => `${val(c, "CIOT") ?? ""} (gerado por ${documento(val(c, "CNPJ") ?? val(c, "CPF"))})`)
+    .join("; ");
+  const valePed = no(antt, "valePed");
+  const vales = valePed
+    ? `${rotulo(CATEGORIAS_VALE_PEDAGIO, val(valePed, "categCombVeic"))} — ` +
+      lista(valePed, "disp")
+        .map(
+          (d) =>
+            `R$ ${num(val(d, "vValePed"))}${val(d, "tpValePed") ? ` ${rotulo(TIPOS_VALE_PEDAGIO, val(d, "tpValePed"))}` : ""}, fornecedora ${documento(val(d, "CNPJForn"))}` +
+            `${val(d, "nCompra") ? `, IDVPO ${val(d, "nCompra")}` : ""}${val(d, "CNPJPg") || val(d, "CPFPg") ? `, pago por ${documento(val(d, "CNPJPg") ?? val(d, "CPFPg"))}` : ""}`,
+        )
+        .join("; ")
+    : "";
   const informacoes = grade(["*"], [
     [campo("SEGURO DA CARGA", seguro)],
     [campo("PRODUTO PREDOMINANTE", produto)],
     [campo("CONTRATANTE(S) DO TRANSPORTE", contratantes)],
+    ...(ciots ? [[campo("CIOT", ciots)]] : []),
+    ...(vales ? [[campo("VALE-PEDÁGIO", vales)]] : []),
     ...(pagamentos ? [[campo("PAGAMENTO DO FRETE", pagamentos)]] : []),
   ]);
 

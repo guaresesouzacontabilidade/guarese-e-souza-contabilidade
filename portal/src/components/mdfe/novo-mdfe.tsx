@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Campo, Checkbox, Input, Select, Textarea } from "@/components/ui/form";
 import { emitirManifesto, previaMdfe, type PedidoMdfe, type PreviaMdfe } from "@/lib/mdfe-emissao/acoes";
-import { TIPOS_CARGA, rotulo, sugerirPercurso, percursoValido } from "@/lib/mdfe-emissao/tipos";
+import { CATEGORIAS_VALE_PEDAGIO, TIPOS_CARGA, TIPOS_VALE_PEDAGIO, rotulo, sugerirPercurso, percursoValido } from "@/lib/mdfe-emissao/tipos";
 import { UFS_BRASIL } from "@/lib/mdfe-emissao/rotulos";
 import { formatarMoeda } from "@/lib/dinheiro";
 import { formatarData, formatarDocumento } from "@/lib/formatos";
@@ -43,8 +43,24 @@ const valorBanco = (t: string) => {
   return s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s;
 };
 
+interface LinhaCiot {
+  chave: number;
+  codigo: string;
+  documento: string;
+}
+
+interface LinhaVale {
+  chave: number;
+  fornecedor: string;
+  pagador: string;
+  idvpo: string;
+  valor: string;
+  tipo: string;
+}
+
 export function NovoMdfe({
   empresaId,
+  documentoEmpresa,
   ativa,
   ambiente,
   ctes,
@@ -53,6 +69,8 @@ export function NovoMdfe({
   corrigir,
 }: {
   empresaId: string;
+  /** CNPJ/CPF da transportadora: sugestão para "quem gerou o CIOT" */
+  documentoEmpresa?: string;
   ativa: boolean;
   ambiente: "homologacao" | "producao";
   ctes: CteDisponivel[];
@@ -75,6 +93,23 @@ export function NovoMdfe({
   const [ceps, setCeps] = React.useState({ carregamento: p0?.cep_carregamento ?? "", descarga: p0?.cep_descarga ?? "" });
   const [inicio, setInicio] = React.useState(p0?.inicio_viagem ?? "");
   const [observacoes, setObservacoes] = React.useState(p0?.observacoes ?? "");
+  const [ciots, setCiots] = React.useState<LinhaCiot[]>(() =>
+    (p0?.ciot?.length ? p0.ciot : [{ codigo: "", documento: documentoEmpresa ? formatarDocumento(documentoEmpresa) : "" }]).map((c, i) => ({ chave: i + 1, ...c })),
+  );
+  const [comVale, setComVale] = React.useState(Boolean(p0?.vale_pedagio?.dispositivos?.length));
+  const [valeCategoria, setValeCategoria] = React.useState(p0?.vale_pedagio?.categoria ?? "");
+  const [vales, setVales] = React.useState<LinhaVale[]>(() =>
+    (p0?.vale_pedagio?.dispositivos?.length ? p0.vale_pedagio.dispositivos : [{ fornecedor_cnpj: "", pagador_documento: "", idvpo: "", valor: "", tipo: "01" as const }]).map((d, i) => ({
+      chave: i + 1,
+      fornecedor: d.fornecedor_cnpj,
+      pagador: d.pagador_documento ?? "",
+      idvpo: d.idvpo ?? "",
+      valor: d.valor ? String(d.valor).replace(".", ",") : "",
+      tipo: d.tipo ?? "01",
+    })),
+  );
+  const mudarCiot = (chave: number, dados: Partial<LinhaCiot>) => setCiots((l) => l.map((c) => (c.chave === chave ? { ...c, ...dados } : c)));
+  const mudarVale = (chave: number, dados: Partial<LinhaVale>) => setVales((l) => l.map((v) => (v.chave === chave ? { ...v, ...dados } : v)));
   const [previa, setPrevia] = React.useState<PreviaMdfe | null>(null);
   const [erro, setErro] = React.useState<string | null>(null);
   const [ocupado, setOcupado] = React.useState<"previa" | "emitir" | "damdfe" | null>(null);
@@ -122,6 +157,21 @@ export function NovoMdfe({
       valor_carga: semValorCarga ? valorBanco(valorCarga) : "",
       inicio_viagem: inicio,
       observacoes: observacoes.trim() || undefined,
+      ciot: ciots.filter((c) => c.codigo.trim()).map((c) => ({ codigo: c.codigo.trim(), documento: c.documento.trim() })),
+      vale_pedagio: comVale
+        ? {
+            categoria: valeCategoria,
+            dispositivos: vales
+              .filter((v) => v.fornecedor.trim() || v.valor.trim() || v.idvpo.trim())
+              .map((v) => ({
+                fornecedor_cnpj: v.fornecedor.trim(),
+                pagador_documento: v.pagador.trim() || undefined,
+                idvpo: v.idvpo.replace(/\D/g, "") || undefined,
+                valor: valorBanco(v.valor),
+                tipo: (v.tipo as "01" | "04" | "") || undefined,
+              })),
+          }
+        : undefined,
     };
   }
 
@@ -410,6 +460,109 @@ export function NovoMdfe({
         </Campo>
       </section>
 
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold text-titulo">5. CIOT e vale-pedágio</h2>
+        <p className="text-xs text-muted-foreground">
+          O CIOT é obrigatório no MDF-e da transportadora desde 23/11/2026: sem ele, a SEFAZ recusa. O código (12 números) é gerado na plataforma de pagamento do frete
+          habilitada pela ANTT — quando a viagem é feita por caminhão de terceiro (autônomo), quem contrata gera o CIOT ao contratar.
+        </p>
+        <div className="space-y-2">
+          {ciots.map((c, i) => (
+            <div key={c.chave} className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_auto] [&>*]:min-w-0">
+              <Campo rotulo={i === 0 ? "CIOT" : `CIOT ${i + 1}`} htmlFor={`ciot-${c.chave}`} obrigatorio={i === 0}>
+                <Input id={`ciot-${c.chave}`} inputMode="numeric" maxLength={20} placeholder="12 números" value={c.codigo} onChange={(e) => mudarCiot(c.chave, { codigo: e.target.value })} />
+              </Campo>
+              <Campo rotulo="CPF ou CNPJ de quem gerou o CIOT" htmlFor={`ciot-doc-${c.chave}`} obrigatorio={i === 0}>
+                <Input id={`ciot-doc-${c.chave}`} inputMode="numeric" maxLength={20} value={c.documento} onChange={(e) => mudarCiot(c.chave, { documento: e.target.value })} />
+              </Campo>
+              {ciots.length > 1 ? (
+                <Button type="button" variante="fantasma" tamanho="sm" aria-label="Tirar este CIOT" onClick={() => setCiots((l) => l.filter((x) => x.chave !== c.chave))}>
+                  <X />
+                </Button>
+              ) : (
+                <span />
+              )}
+            </div>
+          ))}
+          {ciots.length < 50 ? (
+            <Button
+              type="button"
+              variante="fantasma"
+              tamanho="sm"
+              onClick={() => setCiots((l) => [...l, { chave: Math.max(0, ...l.map((x) => x.chave)) + 1, codigo: "", documento: l[0]?.documento ?? "" }])}
+            >
+              <Plus /> Outro CIOT
+            </Button>
+          ) : null}
+        </div>
+
+        <label className="flex items-start gap-2 text-sm">
+          <Checkbox checked={comVale} onChange={(e) => setComVale(e.target.checked)} className="mt-0.5" />
+          <span>
+            Viagem com vale-pedágio obrigatório
+            <span className="block text-xs text-muted-foreground">
+              Comprado por quem contrata o frete (embarcador), na TAG ou pela placa. Informe o que ele passar: fornecedora, identificador (IDVPO) e valor.
+            </span>
+          </span>
+        </label>
+        {comVale ? (
+          <div className="space-y-3 rounded-lg border border-border p-3">
+            <Campo rotulo="Categoria do veículo (eixos)" htmlFor="vale-cat" obrigatorio className="max-w-sm">
+              <Select id="vale-cat" value={valeCategoria} onChange={(e) => setValeCategoria(e.target.value)}>
+                <option value="">Escolha</option>
+                {CATEGORIAS_VALE_PEDAGIO.map((c) => (
+                  <option key={c.valor} value={c.valor}>
+                    {c.rotulo}
+                  </option>
+                ))}
+              </Select>
+            </Campo>
+            {vales.map((v, i) => (
+              <div key={v.chave} className="grid items-end gap-2 sm:grid-cols-[1.2fr_1.2fr_1.2fr_0.8fr_0.8fr_auto] [&>*]:min-w-0">
+                <Campo rotulo={i === 0 ? "CNPJ da fornecedora" : `Fornecedora ${i + 1}`} htmlFor={`vale-forn-${v.chave}`} obrigatorio ajuda={i === 0 ? "Empresa da TAG ou do vale." : undefined}>
+                  <Input id={`vale-forn-${v.chave}`} inputMode="numeric" maxLength={20} value={v.fornecedor} onChange={(e) => mudarVale(v.chave, { fornecedor: e.target.value })} />
+                </Campo>
+                <Campo rotulo="Quem pagou (CPF/CNPJ)" htmlFor={`vale-pg-${v.chave}`} ajuda={i === 0 ? "Em branco: a própria transportadora." : undefined}>
+                  <Input id={`vale-pg-${v.chave}`} inputMode="numeric" maxLength={20} value={v.pagador} onChange={(e) => mudarVale(v.chave, { pagador: e.target.value })} />
+                </Campo>
+                <Campo rotulo="Identificador (IDVPO)" htmlFor={`vale-id-${v.chave}`}>
+                  <Input id={`vale-id-${v.chave}`} inputMode="numeric" maxLength={25} value={v.idvpo} onChange={(e) => mudarVale(v.chave, { idvpo: e.target.value })} />
+                </Campo>
+                <Campo rotulo="Valor (R$)" htmlFor={`vale-valor-${v.chave}`} obrigatorio>
+                  <Input id={`vale-valor-${v.chave}`} inputMode="decimal" value={v.valor} onChange={(e) => mudarVale(v.chave, { valor: e.target.value })} />
+                </Campo>
+                <Campo rotulo="Tipo" htmlFor={`vale-tipo-${v.chave}`}>
+                  <Select id={`vale-tipo-${v.chave}`} value={v.tipo} onChange={(e) => mudarVale(v.chave, { tipo: e.target.value })}>
+                    {TIPOS_VALE_PEDAGIO.map((t) => (
+                      <option key={t.valor} value={t.valor}>
+                        {t.rotulo}
+                      </option>
+                    ))}
+                  </Select>
+                </Campo>
+                {vales.length > 1 ? (
+                  <Button type="button" variante="fantasma" tamanho="sm" aria-label="Tirar esta compra" onClick={() => setVales((l) => l.filter((x) => x.chave !== v.chave))}>
+                    <X />
+                  </Button>
+                ) : (
+                  <span />
+                )}
+              </div>
+            ))}
+            {vales.length < 20 ? (
+              <Button
+                type="button"
+                variante="fantasma"
+                tamanho="sm"
+                onClick={() => setVales((l) => [...l, { chave: Math.max(0, ...l.map((x) => x.chave)) + 1, fornecedor: "", pagador: "", idvpo: "", valor: "", tipo: "01" }])}
+              >
+                <Plus /> Outra compra de vale-pedágio
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+      </section>
+
       {erro ? <Alerta tom="perigo">{erro}</Alerta> : null}
       <div className="flex flex-wrap justify-end gap-2">
         <Button type="button" onClick={conferir} disabled={Boolean(ocupado) || !selecionados.length || !percursoOk}>
@@ -454,6 +607,17 @@ export function ResumoPrevia({ previa }: { previa: PreviaMdfe }) {
     ["Contratante(s)", d.contratantes.map((c) => c.nome).join(", ")],
     ["Produto", `${d.produto.descricao} — ${rotulo(TIPOS_CARGA, d.produto.tipoCarga)}${d.produto.ncm ? ` — NCM ${d.produto.ncm}` : ""}`],
     ["Seguro", `${d.seguro.seguradora.nome} · apólice ${d.seguro.apolice} · averbação ${d.seguro.averbacoes.join(", ")}`],
+    ["CIOT", (d.ciot ?? []).map((c) => `${c.codigo} (${formatarDocumento(c.documento)})`).join(", ") || "—"],
+    ...(d.valePedagio
+      ? ([
+          [
+            "Vale-pedágio",
+            `${rotulo(CATEGORIAS_VALE_PEDAGIO, d.valePedagio.categoria)} · ${d.valePedagio.dispositivos
+              .map((v) => `${formatarMoeda(v.valor)}${v.idvpo ? ` (IDVPO ${v.idvpo})` : ""}`)
+              .join(", ")}`,
+          ],
+        ] as [string, React.ReactNode][])
+      : []),
     ...(d.pagamento
       ? ([
           [

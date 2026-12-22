@@ -175,6 +175,25 @@ const esquemaPedido = z.object({
   valor_carga: z.string().regex(/^\d+(\.\d{1,2})?$/, "Valor da carga inválido.").optional().or(z.literal("")),
   inicio_viagem: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional().or(z.literal("")),
   observacoes: z.string().max(2000).optional(),
+  /** CIOT da viagem (obrigatório: NT MDF-e 2026.001); o banco confere código e CPF/CNPJ */
+  ciot: z.array(z.object({ codigo: z.string().trim().max(20), documento: z.string().trim().max(20) })).max(50).default([]),
+  /** Vale-pedágio obrigatório, quando houver */
+  vale_pedagio: z
+    .object({
+      categoria: z.string().max(2),
+      dispositivos: z
+        .array(
+          z.object({
+            fornecedor_cnpj: z.string().trim().max(20),
+            pagador_documento: z.string().trim().max(20).optional(),
+            idvpo: z.string().trim().max(25).optional(),
+            valor: z.string().regex(/^\d+(\.\d{1,2})?$/, "Valor do vale-pedágio inválido.").or(z.literal("")),
+            tipo: z.enum(["01", "04", ""]).optional(),
+          }),
+        )
+        .max(20),
+    })
+    .optional(),
 });
 export type PedidoMdfe = z.input<typeof esquemaPedido>;
 

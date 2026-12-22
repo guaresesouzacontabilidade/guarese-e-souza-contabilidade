@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(36);
+select plan(41);
 
 \ir 00_setup.sql.inc
 
@@ -161,15 +161,40 @@ select is((select (d ->> 'ufInicio') || '>' || (d ->> 'ufFim') || '|' || jsonb_a
   || '|' || (d #>> '{totais,pesoKg}') || '|' || (d #>> '{seguro,seguradora,cnpj}') || '|' || (d #>> '{condutores,0,cpf}')
   from public.mdfe_previa(current_setting('testes.empresa_a')::uuid, jsonb_build_object(
   'cte_ids', jsonb_build_array(current_setting('testes.cte_mg')), 'veiculo_id', current_setting('testes.cavalo'), 'reboque_ids', jsonb_build_array(current_setting('testes.carreta')),
-  'motorista_ids', jsonb_build_array(current_setting('testes.mot1')), 'averbacoes', jsonb_build_array('AV-0001'), 'carga', jsonb_build_object('tipo', '01', 'ncm', '1201.90.00'))) d),
+  'motorista_ids', jsonb_build_array(current_setting('testes.mot1')), 'averbacoes', jsonb_build_array('AV-0001'), 'carga', jsonb_build_object('tipo', '01', 'ncm', '1201.90.00'),
+  'ciot', jsonb_build_array(jsonb_build_object('codigo', '1234 5678 9012', 'documento', '11.444.777/0001-61')))) d),
   'GO>MG|0|76245000|vista|6200.00|pix|12345678000195|03|00|QBB2D34|92500.00|37000|11222333000181|52998224725',
   'prévia: GO para MG sem percurso, lotação com CEP, pagamento à vista no PIX, contratante, cavalo, carreta, totais, seguro e motorista');
+
+-- 5b. CIOT (NT 2026.001) e vale-pedágio obrigatório
+select throws_like($$select public.mdfe_previa(current_setting('testes.empresa_a')::uuid, jsonb_build_object(
+  'cte_ids', jsonb_build_array(current_setting('testes.cte_mg')), 'veiculo_id', current_setting('testes.cavalo'), 'reboque_ids', jsonb_build_array(current_setting('testes.carreta')),
+  'motorista_ids', jsonb_build_array(current_setting('testes.mot1')), 'averbacoes', jsonb_build_array('AV-0001'), 'carga', jsonb_build_object('tipo', '01', 'ncm', '12019000')))$$, '%Informe o CIOT%', 'sem CIOT a SEFAZ recusa: o portal pede antes');
+select throws_like($$select public.mdfe_previa(current_setting('testes.empresa_a')::uuid, jsonb_build_object(
+  'cte_ids', jsonb_build_array(current_setting('testes.cte_mg')), 'veiculo_id', current_setting('testes.cavalo'), 'reboque_ids', jsonb_build_array(current_setting('testes.carreta')),
+  'motorista_ids', jsonb_build_array(current_setting('testes.mot1')), 'averbacoes', jsonb_build_array('AV-0001'), 'carga', jsonb_build_object('tipo', '01', 'ncm', '12019000'), 'ciot', jsonb_build_array(jsonb_build_object('codigo', '12345', 'documento', '11444777000161'))))$$, '%12 números%', 'CIOT com 12 números');
+select throws_like($$select public.mdfe_previa(current_setting('testes.empresa_a')::uuid, jsonb_build_object(
+  'cte_ids', jsonb_build_array(current_setting('testes.cte_mg')), 'veiculo_id', current_setting('testes.cavalo'), 'reboque_ids', jsonb_build_array(current_setting('testes.carreta')),
+  'motorista_ids', jsonb_build_array(current_setting('testes.mot1')), 'averbacoes', jsonb_build_array('AV-0001'), 'carga', jsonb_build_object('tipo', '01', 'ncm', '12019000'), 'ciot', jsonb_build_array(jsonb_build_object('codigo', '123456789012', 'documento', '11444777000100'))))$$, '%CNPJ de quem gerou o CIOT%', 'CPF ou CNPJ de quem gerou o CIOT conferido');
+select throws_like($$select public.mdfe_previa(current_setting('testes.empresa_a')::uuid, jsonb_build_object(
+  'cte_ids', jsonb_build_array(current_setting('testes.cte_mg')), 'veiculo_id', current_setting('testes.cavalo'), 'reboque_ids', jsonb_build_array(current_setting('testes.carreta')),
+  'motorista_ids', jsonb_build_array(current_setting('testes.mot1')), 'averbacoes', jsonb_build_array('AV-0001'), 'carga', jsonb_build_object('tipo', '01', 'ncm', '12019000'), 'ciot', jsonb_build_array(jsonb_build_object('codigo', '123456789012', 'documento', '11444777000161')),
+  'vale_pedagio', jsonb_build_object('categoria', '', 'dispositivos', jsonb_build_array(jsonb_build_object('fornecedor_cnpj', '11222333000181', 'valor', '312.40', 'tipo', '01')))))$$,
+  '%categoria do veículo%', 'vale-pedágio pede a categoria de eixos');
+select is((select (d #>> '{ciot,0,codigo}') || '|' || (d #>> '{ciot,0,tipo}') || '|' || jsonb_array_length(d -> 'ciot') || '|' || (d #>> '{valePedagio,categoria}')
+  || '|' || (d #>> '{valePedagio,dispositivos,0,idvpo}') || '|' || (d #>> '{valePedagio,dispositivos,0,valor}') || '|' || (d #>> '{valePedagio,dispositivos,0,pagador,documento}')
+  from public.mdfe_previa(current_setting('testes.empresa_a')::uuid, jsonb_build_object(
+  'cte_ids', jsonb_build_array(current_setting('testes.cte_mg')), 'veiculo_id', current_setting('testes.cavalo'), 'reboque_ids', jsonb_build_array(current_setting('testes.carreta')),
+  'motorista_ids', jsonb_build_array(current_setting('testes.mot1')), 'averbacoes', jsonb_build_array('AV-0001'), 'carga', jsonb_build_object('tipo', '01', 'ncm', '12019000'), 'ciot', jsonb_build_array(jsonb_build_object('codigo', '123456789012', 'documento', '11444777000161'), jsonb_build_object('codigo', '123456789012', 'documento', '11444777000161')),
+  'vale_pedagio', jsonb_build_object('categoria', '07', 'dispositivos', jsonb_build_array(jsonb_build_object('fornecedor_cnpj', '11.222.333/0001-81',
+    'pagador_documento', '12345678000195', 'idvpo', '98765432100012345678', 'valor', '312.4', 'tipo', '01'))))) d),
+  '123456789012|cnpj|1|07|98765432100012345678|312.40|12345678000195', 'CIOT sem repetir e vale-pedágio com categoria, IDVPO, valor e quem pagou');
 
 -- 6. Emissão, numeração e CT-e em dois MDF-e abertos
 select set_config('testes.mdfe1', (public.mdfe_emitir(current_setting('testes.empresa_a')::uuid, jsonb_build_object(
   'cte_ids', jsonb_build_array(current_setting('testes.cte_mg')), 'veiculo_id', current_setting('testes.cavalo'), 'reboque_ids', jsonb_build_array(current_setting('testes.carreta')),
   'motorista_ids', jsonb_build_array(current_setting('testes.mot1')), 'averbacoes', jsonb_build_array('AV-0001'), 'carga', jsonb_build_object('tipo', '01', 'ncm', '12019000'),
-  'pagamento', jsonb_build_object('forma', 'vista'))) ->> 'id'), true);
+  'pagamento', jsonb_build_object('forma', 'vista'), 'ciot', jsonb_build_array(jsonb_build_object('codigo', '123456789012', 'documento', '11444777000161')))) ->> 'id'), true);
 select is((select numero || '/' || placa || '/' || situacao || '/' || qtd_cte || '/' || municipios_descarga from public.mdfe_emissoes where id = current_setting('testes.mdfe1')::uuid),
   '1/QBA1C23/na_fila/1/Uberlândia', 'MDF-e nº 1 na fila com o resumo da viagem');
 select throws_like($$select public.mdfe_emitir(current_setting('testes.empresa_a')::uuid, jsonb_build_object(
