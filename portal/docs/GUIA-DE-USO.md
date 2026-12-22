@@ -117,7 +117,7 @@ O **checklist do mês** mostra o que a empresa precisa enviar e o prazo de cada 
 | Concluído | tudo certo |
 | Não se aplica | não há esse documento no mês (ex.: sem folha de pagamento) |
 
-Se um item não existir no mês, use **Não se aplica** e explique; o escritório confirma. O portal envia lembretes antes e depois do prazo.
+Se um item não existir no mês, use **Não se aplica** e explique; o escritório confirma. Com os avisos automáticos ligados pelo escritório, o portal envia lembretes antes e depois do prazo.
 
 ### Honorários do escritório
 Menu **Pagamentos e prazos → Honorários do escritório** (para quem cuida do financeiro da empresa):
@@ -144,7 +144,7 @@ As guias publicadas pelo escritório (DAS, DARF, FGTS etc.) aparecem no mês do 
 - **Relatório** (botão no alto da tela): as guias com vencimento no período escolhido (já vem o mês inteiro), em PDF para imprimir ou Excel: quanto foi pago, quanto falta e o que venceu sem pagamento, com a data e o valor pago de cada guia, o total por mês e as guias de antes do período ainda sem pagamento. No Excel aparece também se o comprovante foi enviado.
 
 ### Vencimentos
-Certificado digital, alvará de funcionamento, licenças (sanitária, bombeiros, ambiental), certidões negativas (CND federal, estadual e municipal, CRF do FGTS, CNDT), procurações e contratos com data de validade. O portal avisa **30, 15 e 5 dias antes e no dia do vencimento** — no sino, por e-mail e, se você autorizou, por WhatsApp. A Visão geral mostra o que vence nos próximos 30 dias.
+Certificado digital, alvará de funcionamento, licenças (sanitária, bombeiros, ambiental), certidões negativas (CND federal, estadual e municipal, CRF do FGTS, CNDT), procurações e contratos com data de validade. O portal avisa o escritório **30, 15 e 5 dias antes e no dia do vencimento** e, com os avisos automáticos ligados pelo escritório, avisa você também — no sino, por e-mail e, se você autorizou, por WhatsApp. A Visão geral mostra o que vence nos próximos 30 dias.
 
 - **Novo vencimento**: escolha o tipo, informe a validade e quem renova (o escritório ou a empresa). Dá para ligar o arquivo do documento que já está no portal.
 - **Renovar**: informe a nova validade; os avisos recomeçam pela nova data.
@@ -679,7 +679,7 @@ O nome da empresa abre a **ficha operacional**: o **próximo passo** em destaque
 ### Rotina do mês, passo a passo
 
 1. **Início do mês** — a rotina automática cria o checklist de cada empresa e os lançamentos recorrentes. Nada a fazer.
-2. **Acompanhar o recebimento** — **Documentos recebidos** mostra tudo o que chegou. Abra cada documento e use **Aprovar** ou **Pedir correção** (explicando o motivo). **Pendências** mostra o que falta em cada empresa; os lembretes saem sozinhos, e dá para usar **Enviar lembrete** quando precisar.
+2. **Acompanhar o recebimento** — **Documentos recebidos** mostra tudo o que chegou. Abra cada documento e use **Aprovar** ou **Pedir correção** (explicando o motivo). **Pendências** mostra o que falta em cada empresa; os lembretes saem sozinhos (se os avisos aos clientes estiverem ligados), e dá para usar **Enviar lembrete** quando precisar.
 3. **Financeiro** — os XML enviados pelos clientes viram notas e lançamentos **sugeridos**; confirme-os no atalho **A conferir** de **Contas a pagar** e **Contas a receber**. Importe os extratos em **Financeiro → Conciliação**.
 4. **Conciliação** — em **Conciliação**, use **Buscar sugestões** e confirme as que estiverem certas; concilie manualmente o resto (tarifas, transferências, pagamentos agrupados). Informe o **saldo do banco** no fim do mês para conferir a diferença.
 5. **Fechamento** — em **Fechamento**, clique em **Iniciar fechamento** e siga as etapas: coleta, conferência, conciliação, revisão e publicação. Cada etapa mostra verificações automáticas (ex.: “3 movimentações sem conciliar”). Pendências marcadas como impeditivas não deixam fechar. Ao final, **Fechar o mês**. Reabrir exige justificativa e permissão específica.
@@ -761,7 +761,7 @@ O menu **Notas automáticas** do escritório mostra cada empresa com a situaçã
 **XML da carteira em lote**: no topo da mesma tela, escolha o mês e os tipos e clique em **Gerar para a carteira**. O portal gera um ZIP para cada empresa que tem notas desses tipos no mês (pelas datas de emissão) e avisa quando todos ficam prontos; a lista mostra cada empresa com o botão de baixar, por 7 dias. Os lotes pedidos pela equipe podem incluir arquivos do escritório ainda não publicados e por isso **não aparecem para o cliente**. Na tela de cada empresa também dá para gerar o lote só dela.
 
 ### Vencimentos da carteira
-O menu **Vencimentos** do escritório lista certificados, alvarás, licenças e certidões de todas as empresas pela validade, com filtros (vencidos, próximos 30 ou 60 dias, tipo) e contadores. Os avisos saem sozinhos pela rotina diária (30, 15 e 5 dias antes e no vencimento), para a equipe da empresa e para o cliente. Cadastre em cada empresa → **Vencimentos**; ao renovar, informe a nova validade.
+O menu **Vencimentos** do escritório lista certificados, alvarás, licenças e certidões de todas as empresas pela validade, com filtros (vencidos, próximos 30 ou 60 dias, tipo) e contadores. Os avisos saem sozinhos pela rotina diária (30, 15 e 5 dias antes e no vencimento), para a equipe da empresa e, se os avisos aos clientes estiverem ligados, para o cliente. Cadastre em cada empresa → **Vencimentos**; ao renovar, informe a nova validade.
 
 ### Solicitações da carteira
 O menu **Solicitações** do escritório lista os pedidos de todas as empresas pelo prazo, com filtros (em aberto, minhas, aguardando o cliente, atrasadas, todas) e contadores de **sem responsável**, **atrasadas** e **aguardando o cliente**. A equipe da empresa é avisada de cada solicitação nova e de cada resposta do cliente.
@@ -1078,6 +1078,8 @@ O cadastro vai em **4 etapas**: **Identificação**, **Endereço e contato**, **
 
 ### Configurações (administrador)
 Dados e logomarca do escritório (inclusive o **contador responsável e o CRC**, que saem nas declarações, e o **CPF, e-mail e telefone do contador**, exigidos na EFD ICMS/IPI e vistos só pela equipe), verificação em duas etapas obrigatória, limites de envio, lembretes (dias, e-mail e WhatsApp), situação das integrações e LGPD (pedidos dos titulares e prazos de guarda). Detalhes em `CONFIGURACAO.md`.
+
+**Avisos automáticos aos clientes** (aba **Lembretes**): a opção **Mandar avisos automáticos aos clientes** liga ou segura, de uma vez, os lembretes de documentos pendentes e os avisos de vencimento que saem sozinhos pela manhã. Use para esperar todos os clientes terem acesso ao portal: a tela mostra quantas empresas já têm cliente usando o portal e quais faltam (clique no nome para criar o acesso). Desmarcada, a equipe continua avisada e o botão **Enviar lembrete** continua funcionando. Ao marcar, o cliente recebe na manhã seguinte o aviso do que ainda está vencendo ou venceu há até 30 dias, uma vez, e os lembretes voltam a sair nos próximos dias programados. As cobranças de honorários têm chave própria (**Honorários → Configurações da cobrança**).
 
 **Assinatura digital dos recibos** (aba **Integrações**): envie o certificado **A1** (arquivo .pfx) do escritório (e-CNPJ) ou do contador (e-CPF) e a senha, e clique em **Cadastrar**. A senha não fica guardada; o certificado fica cifrado e nunca aparece no navegador. A partir daí os recibos saem assinados. O certificado A3 (cartão ou token) não serve, porque precisa estar plugado no computador. Para trocar quando vencer, envie o novo no mesmo lugar; **Remover o certificado** apaga do portal (os recibos já assinados continuam válidos).
 

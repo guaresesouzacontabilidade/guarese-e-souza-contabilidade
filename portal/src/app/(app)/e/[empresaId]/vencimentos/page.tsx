@@ -7,6 +7,7 @@ import { Alerta, EstadoVazio } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ListaVencimentos, NovoVencimento, type Vencimento } from "@/components/vencimentos/vencimentos";
+import { fraseAvisoVencimento } from "@/lib/vencimentos/avisos";
 import { situacaoVencimento } from "@/lib/vencimentos/rotulos";
 import { hojeISO } from "@/lib/competencia";
 import { mensagemErro } from "@/lib/acoes";
@@ -19,7 +20,7 @@ export default async function PaginaVencimentos({ params }: PageProps<"/e/[empre
   if (!ctx.pode("documentos.ver")) return <Alerta tom="alerta">Seu acesso não inclui os documentos desta empresa.</Alerta>;
   const hoje = hojeISO();
   const podeEditar = ctx.pode("documentos.enviar");
-  const [lista, docs] = await Promise.all([
+  const [lista, docs, fraseAviso] = await Promise.all([
     ctx.supabase
       .from("vencimentos")
       .select("id, tipo, descricao, numero, orgao, emissao, validade, responsavel, documento_id, situacao, observacao, documento:documentos!vencimentos_documento_fk(nome_original, titulo)")
@@ -36,6 +37,7 @@ export default async function PaginaVencimentos({ params }: PageProps<"/e/[empre
           .order("created_at", { ascending: false })
           .limit(150)
       : Promise.resolve({ data: [] }),
+    fraseAvisoVencimento(ctx.supabase),
   ]);
   const itens: Vencimento[] = (lista.data ?? []).map((v) => {
     const doc = v.documento as unknown as { nome_original: string; titulo: string | null } | null;
@@ -62,7 +64,7 @@ export default async function PaginaVencimentos({ params }: PageProps<"/e/[empre
     <>
       <CabecalhoPagina
         titulo="Vencimentos"
-        descricao="Certificados digitais, alvarás, licenças e certidões da empresa. O portal avisa 30, 15 e 5 dias antes de vencer e no dia."
+        descricao={`Certificados digitais, alvarás, licenças e certidões da empresa. ${fraseAviso}`}
         acoes={
           <div className="flex flex-wrap gap-2">
             {itens.length ? (

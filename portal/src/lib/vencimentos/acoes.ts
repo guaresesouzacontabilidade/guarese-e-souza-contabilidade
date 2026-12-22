@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { exigirPermissao } from "@/lib/auth/sessao";
 import { falha, mensagemErro, sucesso, type ResultadoAcao } from "@/lib/acoes";
+import { fraseAvisoVencimento } from "./avisos";
 import { TIPOS_VENCIMENTO } from "./rotulos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -52,7 +53,7 @@ export async function salvarVencimento(empresaId: string, vencimentoId: string |
     : await ctx.supabase.from("vencimentos").insert({ ...registro, criado_por: ctx.sessao.usuarioId });
   if (error) return falha(mensagemErro(error));
   revalidar(empresaId);
-  return sucesso(vencimentoId ? "Vencimento atualizado." : "Vencimento cadastrado. O portal avisa 30, 15 e 5 dias antes.");
+  return sucesso(vencimentoId ? "Vencimento atualizado." : `Vencimento cadastrado. ${await fraseAvisoVencimento(ctx.supabase)}`);
 }
 
 export async function arquivarVencimento(empresaId: string, vencimentoId: string, arquivar: boolean): Promise<ResultadoAcao> {

@@ -166,6 +166,7 @@ export async function salvarLembretes(_anterior: ResultadoAcao, fd: FormData): P
   const { error } = await s.supabase
     .from("escritorio")
     .update({
+      avisos_clientes_ativos: booleano(fd, "avisos_clientes_ativos"),
       lembretes_dias: dias,
       lembretes_email_ativo: booleano(fd, "lembretes_email_ativo"),
       lembretes_whatsapp_ativo: booleano(fd, "lembretes_whatsapp_ativo"),
@@ -179,7 +180,7 @@ export async function salvarLembretes(_anterior: ResultadoAcao, fd: FormData): P
     .eq("id", 1);
   if (error) return falha(mensagemErro(error));
   revalidatePath("/escritorio/configuracoes");
-  return sucesso("Lembretes e avisos salvos.");
+  return sucesso(booleano(fd, "avisos_clientes_ativos") ? "Lembretes e avisos salvos." : "Salvo. Os avisos automáticos aos clientes estão em espera.");
 }
 
 

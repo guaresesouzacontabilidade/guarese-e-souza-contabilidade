@@ -312,7 +312,7 @@
   "publico": "cliente",
   "secao": "Pendências",
   "titulo": "Pendências",
-  "texto": "O checklist do mês mostra o que a empresa precisa enviar e o prazo de cada item: | Situação | Significado | | --- | --- | | Faltante | ainda não enviado | | Enviado — aguardando conferência | o escritório vai conferir | | Em análise | em conferência | | Precisa de correção | o escritório explicou o que ajustar; envie de novo | | Concluído | tudo certo | | Não se aplica | não há esse documento no mês (ex.: sem folha de pagamento) | Se um item não existir no mês, use Não se aplica e explique; o escritório confirma. O portal envia lembretes antes e depois do prazo."
+  "texto": "O checklist do mês mostra o que a empresa precisa enviar e o prazo de cada item: | Situação | Significado | | --- | --- | | Faltante | ainda não enviado | | Enviado — aguardando conferência | o escritório vai conferir | | Em análise | em conferência | | Precisa de correção | o escritório explicou o que ajustar; envie de novo | | Concluído | tudo certo | | Não se aplica | não há esse documento no mês (ex.: sem folha de pagamento) | Se um item não existir no mês, use Não se aplica e explique; o escritório confirma. Com os avisos automáticos ligados pelo escritório, o portal envia lembretes antes e depois do prazo."
  },
  {
   "id": "honorarios-do-escritorio",
@@ -396,7 +396,7 @@
   "publico": "cliente",
   "secao": "Vencimentos",
   "titulo": "Vencimentos",
-  "texto": "Certificado digital, alvará de funcionamento, licenças (sanitária, bombeiros, ambiental), certidões negativas (CND federal, estadual e municipal, CRF do FGTS, CNDT), procurações e contratos com data de validade. O portal avisa 30, 15 e 5 dias antes e no dia do vencimento — no sino, por e-mail e, se você autorizou, por WhatsApp. A Visão geral mostra o que vence nos próximos 30 dias."
+  "texto": "Certificado digital, alvará de funcionamento, licenças (sanitária, bombeiros, ambiental), certidões negativas (CND federal, estadual e municipal, CRF do FGTS, CNDT), procurações e contratos com data de validade. O portal avisa o escritório 30, 15 e 5 dias antes e no dia do vencimento e, com os avisos automáticos ligados pelo escritório, avisa você também — no sino, por e-mail e, se você autorizou, por WhatsApp. A Visão geral mostra o que vence nos próximos 30 dias."
  },
  {
   "id": "notas-automaticas-mes-inicial",
@@ -1817,7 +1817,7 @@
   "publico": "equipe",
   "secao": "Rotina do mês, passo a passo",
   "titulo": "Rotina do mês, passo a passo",
-  "texto": "Início do mês — a rotina automática cria o checklist de cada empresa e os lançamentos recorrentes. Nada a fazer. Acompanhar o recebimento — Documentos recebidos mostra tudo o que chegou. Abra cada documento e use Aprovar ou Pedir correção (explicando o motivo). Pendências mostra o que falta em cada empresa; os lembretes saem sozinhos, e dá para usar Enviar lembrete quando precisar. Financeiro — os XML enviados pelos clientes viram notas e lançamentos sugeridos; confirme-os no atalho A conferir de Contas a pagar e Contas a receber. Importe os extratos em Financeiro → Conciliação. Conciliação — em Conciliação, use Buscar sugestões e confirme as que estiverem certas; concilie manualmente o resto (tarifas, transferências, pagamentos agrupados). Informe o saldo do banco no fim do mês para conferir a diferença. Fechamento — em Fechamento, clique em Iniciar fechamento e siga as etapas: coleta, conferência, conciliação, revisão e publicação. Cada etapa mostra verificações automáticas (ex.: “3 movimentações sem conciliar”). Pendências marcadas como impeditivas não deixam fechar. Ao final, Fechar o mês. Reabrir exige justificativa e permissão específica. Relatórios — em Relatórios → Publicados, crie o pacote do mês, revise os textos e publique. O cliente é avisado. Se publicar antes do fechamento, ele sai como preliminar; depois do fechamento, sai uma nova versão revisada. Mensagens — responda pela central de Mensagens do escritório. Os quadros Financeiro, Conciliação, Fechamentos e Relatórios do menu Escritório mostram em que ponto está cada empresa da carteira."
+  "texto": "Início do mês — a rotina automática cria o checklist de cada empresa e os lançamentos recorrentes. Nada a fazer. Acompanhar o recebimento — Documentos recebidos mostra tudo o que chegou. Abra cada documento e use Aprovar ou Pedir correção (explicando o motivo). Pendências mostra o que falta em cada empresa; os lembretes saem sozinhos (se os avisos aos clientes estiverem ligados), e dá para usar Enviar lembrete quando precisar. Financeiro — os XML enviados pelos clientes viram notas e lançamentos sugeridos; confirme-os no atalho A conferir de Contas a pagar e Contas a receber. Importe os extratos em Financeiro → Conciliação. Conciliação — em Conciliação, use Buscar sugestões e confirme as que estiverem certas; concilie manualmente o resto (tarifas, transferências, pagamentos agrupados). Informe o saldo do banco no fim do mês para conferir a diferença. Fechamento — em Fechamento, clique em Iniciar fechamento e siga as etapas: coleta, conferência, conciliação, revisão e publicação. Cada etapa mostra verificações automáticas (ex.: “3 movimentações sem conciliar”). Pendências marcadas como impeditivas não deixam fechar. Ao final, Fechar o mês. Reabrir exige justificativa e permissão específica. Relatórios — em Relatórios → Publicados, crie o pacote do mês, revise os textos e publique. O cliente é avisado. Se publicar antes do fechamento, ele sai como preliminar; depois do fechamento, sai uma nova versão revisada. Mensagens — responda pela central de Mensagens do escritório. Os quadros Financeiro, Conciliação, Fechamentos e Relatórios do menu Escritório mostram em que ponto está cada empresa da carteira."
  },
  {
   "id": "obrigacoes-e-prazos-camada-interna-da-equipe-painel",
@@ -2006,7 +2006,7 @@
   "publico": "equipe",
   "secao": "Vencimentos da carteira",
   "titulo": "Vencimentos da carteira",
-  "texto": "O menu Vencimentos do escritório lista certificados, alvarás, licenças e certidões de todas as empresas pela validade, com filtros (vencidos, próximos 30 ou 60 dias, tipo) e contadores. Os avisos saem sozinhos pela rotina diária (30, 15 e 5 dias antes e no vencimento), para a equipe da empresa e para o cliente. Cadastre em cada empresa → Vencimentos; ao renovar, informe a nova validade."
+  "texto": "O menu Vencimentos do escritório lista certificados, alvarás, licenças e certidões de todas as empresas pela validade, com filtros (vencidos, próximos 30 ou 60 dias, tipo) e contadores. Os avisos saem sozinhos pela rotina diária (30, 15 e 5 dias antes e no vencimento), para a equipe da empresa e, se os avisos aos clientes estiverem ligados, para o cliente. Cadastre em cada empresa → Vencimentos; ao renovar, informe a nova validade."
  },
  {
   "id": "solicitacoes-da-carteira",
@@ -2462,6 +2462,13 @@
   "secao": "Equipe e permissões (administrador)",
   "titulo": "Equipe e permissões (administrador)",
   "texto": "Abra a pessoa para: vincular às empresas que ela atende (com as permissões), mudar o perfil e o cargo, Gerar novo link de acesso, Encerrar sessões, Redefinir duas etapas (perdeu o celular), Desativar acesso (saiu do escritório) e Anonimizar dados (LGPD). A aba Usuários dos clientes lista todos os usuários das empresas, com último acesso e situação."
+ },
+ {
+  "id": "configuracoes-administrador-avisos-automaticos-aos-clientes",
+  "publico": "equipe",
+  "secao": "Configurações (administrador)",
+  "titulo": "Configurações (administrador) › Avisos automáticos aos clientes",
+  "texto": "(aba Lembretes): a opção Mandar avisos automáticos aos clientes liga ou segura, de uma vez, os lembretes de documentos pendentes e os avisos de vencimento que saem sozinhos pela manhã. Use para esperar todos os clientes terem acesso ao portal: a tela mostra quantas empresas já têm cliente usando o portal e quais faltam (clique no nome para criar o acesso). Desmarcada, a equipe continua avisada e o botão Enviar lembrete continua funcionando. Ao marcar, o cliente recebe na manhã seguinte o aviso do que ainda está vencendo ou venceu há até 30 dias, uma vez, e os lembretes voltam a sair nos próximos dias programados. As cobranças de honorários têm chave própria (Honorários → Configurações da cobrança)."
  },
  {
   "id": "configuracoes-administrador-assinatura-digital-dos-recibos",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ImageUp, MailCheck, Trash2 } from "lucide-react";
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Campo, Checkbox, Input, Select, Textarea } from "@/components/ui/form";
 import { Confirmacao } from "@/components/ui/dialog";
+import { Alerta } from "@/components/ui/feedback";
 import { BotaoAcao, BotaoEnviar, FormularioAcao } from "@/components/ui/acao";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { Logo } from "@/components/marca/logo";
@@ -23,6 +25,7 @@ import {
   salvarSeguranca,
   testarEmail,
 } from "@/lib/escritorio/acoes";
+import type { AcessoClientes } from "@/lib/escritorio/acesso-clientes";
 
 export interface DadosEscritorio {
   nome_fantasia: string;
@@ -257,11 +260,43 @@ export function FormSeguranca({
   );
 }
 
+/** Quantas empresas já têm cliente usando o portal, e quais faltam. */
+function AcessoDosClientes({ acesso }: { acesso: AcessoClientes }) {
+  const { total, comAcesso, faltam } = acesso;
+  if (!total) return null;
+  if (!faltam.length) return <p className="text-sm">Todas as {total} empresas ativas já têm cliente usando o portal.</p>;
+  return (
+    <div className="space-y-2 text-sm">
+      <p>
+        <strong className="font-semibold text-titulo">
+          {comAcesso} de {total}
+        </strong>{" "}
+        empresas ativas já têm cliente usando o portal.
+      </p>
+      <details className="rounded-lg border border-border">
+        <summary className="cursor-pointer px-4 py-2.5 font-medium">{faltam.length === 1 ? "Ver a empresa que falta" : `Ver as ${faltam.length} que faltam`}</summary>
+        <ul className="grid gap-x-6 gap-y-1.5 border-t border-border px-4 py-3 sm:grid-cols-2">
+          {faltam.map((e) => (
+            <li key={e.id} className="min-w-0">
+              <Link href={`/escritorio/empresas/${e.id}?aba=usuarios`} className="break-words hover:underline">
+                {e.nome}
+              </Link>
+              {e.convidada ? <span className="block text-xs text-muted-foreground">Acesso criado, ainda não entrou</span> : null}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+}
+
 export function FormLembretes({
   esc,
+  acesso,
   whatsappToken,
 }: {
   esc: {
+    avisos_clientes_ativos: boolean;
     lembretes_dias: number[];
     lembretes_email_ativo: boolean;
     lembretes_whatsapp_ativo: boolean;
@@ -271,6 +306,7 @@ export function FormLembretes({
     avisos_whatsapp_ativo: boolean;
     whatsapp_template_aviso: string | null;
   };
+  acesso: AcessoClientes;
   whatsappToken: boolean;
 }) {
   const dias = esc.lembretes_dias.map((d) => (d > 0 ? `+${d}` : String(d))).join(", ");
@@ -278,6 +314,25 @@ export function FormLembretes({
     <FormularioAcao acao={salvarLembretes} className="space-y-6">
       {({ estado, pendente }) => (
         <>
+          {esc.avisos_clientes_ativos ? null : (
+            <Alerta tom="alerta" titulo="Avisos automáticos aos clientes em espera">
+              Nenhum lembrete ou aviso de vencimento sai sozinho para os clientes. Quando quiser começar, marque a opção abaixo e salve.
+            </Alerta>
+          )}
+          <fieldset className="space-y-3">
+            <legend className="mb-2 text-sm font-semibold text-titulo">Avisos automáticos aos clientes</legend>
+            <label className="flex items-start gap-2 text-sm">
+              <Checkbox name="avisos_clientes_ativos" defaultChecked={esc.avisos_clientes_ativos} className="mt-0.5" />
+              <span>
+                Mandar avisos automáticos aos clientes
+                <span className="block text-xs text-muted-foreground">
+                  São os lembretes de documentos pendentes e os avisos de vencimento (certificado, alvará, certidões) que saem sozinhos pela manhã. Desmarcado, eles ficam em
+                  espera: a equipe continua avisada e o botão Enviar lembrete continua funcionando.
+                </span>
+              </span>
+            </label>
+            <AcessoDosClientes acesso={acesso} />
+          </fieldset>
           <fieldset className="space-y-3">
             <legend className="mb-2 text-sm font-semibold text-titulo">Quando avisar</legend>
             <Campo

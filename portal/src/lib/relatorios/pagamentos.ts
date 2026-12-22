@@ -3,6 +3,7 @@ import type { ContextoEmpresa } from "@/lib/auth/sessao";
 import { somarDias, somarMeses, ultimoDiaDoMes } from "@/lib/competencia";
 import { dec, formatarMoeda } from "@/lib/dinheiro";
 import { formatarCompetencia, formatarData } from "@/lib/formatos";
+import { fraseAvisoVencimento } from "@/lib/vencimentos/avisos";
 import { situacaoVencimento, TIPOS_VENCIMENTO } from "@/lib/vencimentos/rotulos";
 import { buscarTudo } from "@/lib/supabase/paginar";
 import { col, type Celula, type SecaoRelatorio } from "./secoes";
@@ -230,7 +231,7 @@ async function relatorioVencimentos(supabase: Cliente, empresaId: string, hoje: 
         { rotulo: "Vencem em 16 a 30 dias", valor: String(conta("atencao")) },
         { rotulo: "Em dia", valor: String(conta("em_dia")), tom: "sucesso" },
       ],
-      nota: `Situação em ${formatarData(hoje)}. O portal avisa 30, 15 e 5 dias antes de vencer e no dia. No Excel: número, órgão, emissão, arquivo anexado e observação.`,
+      nota: `Situação em ${formatarData(hoje)}. ${await fraseAvisoVencimento(supabase)} No Excel: número, órgão, emissão, arquivo anexado e observação.`,
       colunas,
       linhas: ativos.map((v) => linha(v, true)),
       vazio: "Nenhum vencimento cadastrado. Cadastre o certificado digital, o alvará, as licenças e as certidões no menu Vencimentos.",

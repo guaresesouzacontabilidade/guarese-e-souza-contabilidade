@@ -10,7 +10,8 @@ export const maxDuration = 60;
  * lembretes automáticos de pendências e limpa envios incompletos; na camada
  * operacional, gera as tarefas das obrigações (sem duplicar) e os alertas
  * de prazos para a equipe; avisa os vencimentos de certificados, alvarás,
- * licenças e certidões (30, 15 e 5 dias antes e no vencimento); garante a
+ * licenças e certidões (30, 15 e 5 dias antes e no vencimento) — os lembretes e
+ * vencimentos só vão aos clientes com escritorio.avisos_clientes_ativos; garante a
  * próxima busca das notas automáticas das empresas com certificado; no dia 2
  * de cada mês, reanalisa as notas no auditor fiscal (a faixa do Simples muda);
  * apaga os lotes de XML vencidos (ficam 7 dias); nos honorários do

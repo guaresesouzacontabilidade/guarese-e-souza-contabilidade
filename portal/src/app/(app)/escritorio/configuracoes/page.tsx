@@ -5,6 +5,7 @@ import { exigirAdmin } from "@/lib/auth/sessao";
 import { obterEscritorioPublico } from "@/lib/auth/escritorio-publico";
 import { envServidor } from "@/lib/env-servidor";
 import { whatsappConectado } from "@/lib/whatsapp/cloud-api";
+import { resumirAcessoClientes } from "@/lib/escritorio/acesso-clientes";
 import { CabecalhoPagina } from "@/components/ui/pagina";
 import { AbasLink } from "@/components/ui/abas";
 import { Badge } from "@/components/ui/badge";
@@ -175,6 +176,14 @@ export default async function PaginaConfiguracoes({ searchParams }: PageProps<"/
       </div>
     );
   } else if (aba === "lembretes") {
+    const [{ data: ativas }, { data: clientes }] = await Promise.all([
+      s.supabase.from("empresas").select("id, razao_social, nome_fantasia").eq("ativa", true),
+      s.supabase
+        .from("empresa_membros")
+        .select("empresa_id, perfil:perfis!empresa_membros_user_id_fkey(ativo, ultimo_acesso_em)")
+        .eq("ativo", true)
+        .in("papel", ["cliente_titular", "cliente_colaborador"]),
+    ]);
     conteudo = (
       <Card>
         <CardHeader>
@@ -184,7 +193,7 @@ export default async function PaginaConfiguracoes({ searchParams }: PageProps<"/
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <FormLembretes esc={esc} whatsappToken={Boolean(envServidor.whatsapp())} />
+          <FormLembretes esc={esc} acesso={resumirAcessoClientes(ativas ?? [], clientes ?? [])} whatsappToken={Boolean(envServidor.whatsapp())} />
         </CardContent>
       </Card>
     );
