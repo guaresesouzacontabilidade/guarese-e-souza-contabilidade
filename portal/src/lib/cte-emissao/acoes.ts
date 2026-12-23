@@ -58,7 +58,7 @@ export async function salvarConfiguracaoCte(empresaId: string, _anterior: Result
       serie: Number(serie),
       proximo_numero_homologacao: Number(proximos.proximo_numero_homologacao),
       proximo_numero_producao: Number(proximos.proximo_numero_producao),
-      rntrc: texto(fd, "rntrc"),
+      rntrc: ((t: string) => (t.replace(/\D/g, "").length > 8 ? t.replace(/\D/g, "").replace(/^0+/, "") : t))(texto(fd, "rntrc")),
       autorizar_escritorio_xml: marcado(fd, "autorizar_escritorio_xml"),
       informacoes_padrao: texto(fd, "informacoes_padrao"),
       autorizacao_texto: texto(fd, "autorizacao_texto"),

@@ -15,7 +15,7 @@ import { CATEGORIAS_VALE_PEDAGIO, TIPOS_CARGA, TIPOS_VALE_PEDAGIO, rotulo, suger
 import { UFS_BRASIL } from "@/lib/mdfe-emissao/rotulos";
 import { formatarMoeda } from "@/lib/dinheiro";
 import { formatarData, formatarDocumento } from "@/lib/formatos";
-import { faltaNoVeiculo, type MotoristaCadastro, type VeiculoCadastro } from "./cadastros";
+import { faltaNoVeiculo, FormMotorista, FormVeiculo, type MotoristaCadastro, type VeiculoCadastro } from "./cadastros";
 
 export interface CteDisponivel {
   id: string;
@@ -84,6 +84,17 @@ export function NovoMdfe({
   const [veiculoId, setVeiculoId] = React.useState(p0?.veiculo_id ?? "");
   const [reboques, setReboques] = React.useState<string[]>(p0?.reboque_ids ?? []);
   const [motoristaIds, setMotoristaIds] = React.useState<string[]>(p0?.motorista_ids ?? []);
+  // Caminhão, carreta ou motorista digitado na hora (quem carrega só se sabe no dia)
+  const [digitar, setDigitar] = React.useState<"caminhao" | "carreta" | "motorista" | null>(null);
+  const aoDigitar = (id?: string) => {
+    if (id) {
+      if (digitar === "caminhao") setVeiculoId(id);
+      if (digitar === "carreta") setReboques((l) => (l.includes(id) ? l : [...l, id].slice(0, 3)));
+      if (digitar === "motorista") setMotoristaIds((l) => (l.includes(id) ? l : [...l, id].slice(0, 10)));
+    }
+    setDigitar(null);
+    router.refresh();
+  };
   const [percurso, setPercurso] = React.useState<string[]>(p0?.percurso ?? []);
   const [percursoMexido, setPercursoMexido] = React.useState(Boolean(p0?.percurso?.length));
   const [carga, setCarga] = React.useState({ tipo: p0?.carga.tipo ?? "01", produto: p0?.carga.produto ?? "", ncm: p0?.carga.ncm ?? "" });
@@ -324,9 +335,30 @@ export function NovoMdfe({
             </div>
           </div>
         </div>
-        <Link href={`/e/${empresaId}/mdfe/cadastros`} className="inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline">
-          <Plus className="size-4" /> Cadastrar caminhão, carreta ou motorista
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variante="contorno" tamanho="sm" onClick={() => setDigitar("caminhao")}>
+            <Plus /> Digitar caminhão agora
+          </Button>
+          <Button type="button" variante="contorno" tamanho="sm" onClick={() => setDigitar("carreta")}>
+            <Plus /> Digitar carreta agora
+          </Button>
+          <Button type="button" variante="contorno" tamanho="sm" onClick={() => setDigitar("motorista")}>
+            <Plus /> Digitar motorista agora
+          </Button>
+          <Link href={`/e/${empresaId}/mdfe/cadastros`} className="text-sm font-medium underline-offset-4 hover:underline">
+            Ver todos os cadastros
+          </Link>
+        </div>
+        <p className="text-xs text-muted-foreground">Caminhão de terceiro que só se sabe no dia: digite aqui a placa, o dono e o motorista. Fica guardado para a próxima viagem.</p>
+        <Dialog open={digitar !== null} onOpenChange={(a) => !a && setDigitar(null)}>
+          <DialogContent titulo={digitar === "motorista" ? "Motorista desta viagem" : digitar === "carreta" ? "Carreta desta viagem" : "Caminhão desta viagem"}>
+            {digitar === "motorista" ? (
+              <FormMotorista empresaId={empresaId} naEmissao aoSalvar={aoDigitar} />
+            ) : digitar ? (
+              <FormVeiculo key={digitar} empresaId={empresaId} naEmissao tipoInicial={digitar === "carreta" ? "carreta" : "cavalo"} aoSalvar={aoDigitar} />
+            ) : null}
+          </DialogContent>
+        </Dialog>
       </section>
 
       <section className="space-y-3">

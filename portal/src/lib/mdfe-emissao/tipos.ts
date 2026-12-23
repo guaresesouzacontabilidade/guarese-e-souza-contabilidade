@@ -25,7 +25,26 @@ export interface PessoaMdfe {
   nome: string;
 }
 
+/** Dono do veículo quando não é da transportadora (grupo prop do MDF-e). */
+export interface ProprietarioMdfe {
+  tipo: "cnpj" | "cpf" | string;
+  documento: string;
+  nome: string;
+  rntrc: string;
+  ie: string | null;
+  uf: string;
+  /** 0 = TAC agregado; 1 = TAC independente; 2 = outros */
+  tipoProp: string;
+}
+
+export const TIPOS_PROPRIETARIO = [
+  { valor: "1", rotulo: "Autônomo independente (TAC)" },
+  { valor: "0", rotulo: "Autônomo agregado (TAC)" },
+  { valor: "2", rotulo: "Empresa ou cooperativa" },
+];
+
 export interface VeiculoMdfe {
+  prop?: ProprietarioMdfe | null;
   placa: string;
   renavam: string | null;
   taraKg: number;

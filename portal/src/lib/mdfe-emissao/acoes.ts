@@ -28,6 +28,12 @@ function inteiro(fd: FormData, nome: string): number | null | "invalido" {
   return /^\d{1,6}$/.test(t) ? Number(t) : "invalido";
 }
 
+/** O certificado da ANTT mostra o RNTRC com um zero na frente (9 números); o registro tem 8. */
+const rntrc8 = (t: string) => {
+  const d = t.replace(/\D/g, "");
+  return d.length > 8 ? d.replace(/^0+/, "") : t;
+};
+
 /** Quem emite CT-e emite MDF-e; só a equipe configura. */
 async function contexto(empresaId: string, permissao: "cte.emitir" | "cte.configurar") {
   if (!UUID.test(empresaId)) return null;
@@ -55,7 +61,7 @@ export async function salvarConfiguracaoMdfe(empresaId: string, _anterior: Resul
       serie: Number(serie),
       proximo_numero_homologacao: Number(proximos.proximo_numero_homologacao),
       proximo_numero_producao: Number(proximos.proximo_numero_producao),
-      rntrc: texto(fd, "rntrc"),
+      rntrc: rntrc8(texto(fd, "rntrc")),
       seguradora_nome: texto(fd, "seguradora_nome"),
       seguradora_cnpj: texto(fd, "seguradora_cnpj"),
       apolice: texto(fd, "apolice"),
@@ -108,13 +114,19 @@ export async function testarConexaoMdfe(empresaId: string): Promise<ResultadoAca
 // Cadastros: caminhões, carretas e motoristas
 // -----------------------------------------------------------------------------
 
-export async function salvarVeiculoMdfe(empresaId: string, id: string | null, _anterior: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
+export async function salvarVeiculoMdfe(empresaId: string, id: string | null, _anterior: ResultadoAcao, fd: FormData): Promise<ResultadoAcao<{ id: string }>> {
   const ctx = await contexto(empresaId, "cte.emitir");
   if (!ctx) return falha("Sem permissão para cadastrar veículos do MDF-e.");
+  // Digitado na emissão: se a placa já existe, atualiza o mesmo veículo
+  if (!id && marcado(fd, "reaproveitar")) {
+    const placa = texto(fd, "placa").toUpperCase().replace(/[^0-9A-Z]/g, "");
+    const { data: existente } = await ctx.supabase.from("frota_veiculos").select("id").eq("empresa_id", empresaId).eq("placa", placa).maybeSingle();
+    if (existente) id = existente.id;
+  }
   const numeros = { tara_kg: inteiro(fd, "tara_kg"), capacidade_kg: inteiro(fd, "capacidade_kg"), capacidade_m3: inteiro(fd, "capacidade_m3") };
   for (const [k, v] of Object.entries(numeros)) if (v === "invalido") return falha("Número inválido.", { [k]: ["Só números (sem vírgula)."] });
   if (numeros.capacidade_m3 != null && (numeros.capacidade_m3 as number) > 999) return falha("Capacidade em m³ até 999.", { capacidade_m3: ["Até 999 m³."] });
-  const { error } = await ctx.supabase.rpc("mdfe_veiculo_salvar", {
+  const { data: salvo, error } = await ctx.supabase.rpc("mdfe_veiculo_salvar", {
     p_empresa_id: empresaId,
     p_id: id && UUID.test(id) ? id : (null as never),
     p_dados: {
@@ -127,20 +139,41 @@ export async function salvarVeiculoMdfe(empresaId: string, id: string | null, _a
       tipo_carroceria: texto(fd, "tipo_carroceria"),
       uf_licenciamento: texto(fd, "uf_licenciamento"),
       ativo: !marcado(fd, "inativo"),
+      terceiro: marcado(fd, "terceiro"),
+      prop_documento: texto(fd, "prop_documento"),
+      prop_nome: texto(fd, "prop_nome"),
+      prop_rntrc: texto(fd, "prop_rntrc"),
+      prop_ie: texto(fd, "prop_ie"),
+      prop_uf: texto(fd, "prop_uf"),
+      prop_tipo: texto(fd, "prop_tipo"),
     } as never,
   });
   if (error) {
     const m = mensagemErro(error);
-    return falha(m, /Placa|placa/.test(m) ? { placa: [m] } : /RENAVAM/.test(m) ? { renavam: [m] } : undefined);
+    return falha(
+      m,
+      /Placa|placa/.test(m)
+        ? { placa: [m] }
+        : /RENAVAM/.test(m)
+          ? { renavam: [m] }
+          : /Dono do veículo/.test(m)
+            ? { [/RNTRC/.test(m) ? "prop_rntrc" : /nome/.test(m) ? "prop_nome" : /UF/.test(m) ? "prop_uf" : /inscrição/.test(m) ? "prop_ie" : "prop_documento"]: [m] }
+            : undefined,
+    );
   }
   atualizarTelasDaEmpresa(empresaId);
-  return sucesso(id ? "Veículo atualizado." : "Veículo cadastrado.");
+  return sucesso(id ? "Veículo atualizado." : "Veículo cadastrado.", { id: salvo as unknown as string });
 }
 
-export async function salvarMotorista(empresaId: string, id: string | null, _anterior: ResultadoAcao, fd: FormData): Promise<ResultadoAcao> {
+export async function salvarMotorista(empresaId: string, id: string | null, _anterior: ResultadoAcao, fd: FormData): Promise<ResultadoAcao<{ id: string }>> {
   const ctx = await contexto(empresaId, "cte.emitir");
   if (!ctx) return falha("Sem permissão para cadastrar motoristas.");
-  const { error } = await ctx.supabase.rpc("frota_motorista_salvar", {
+  // Digitado na emissão: se o CPF já existe, atualiza o mesmo motorista
+  if (!id && marcado(fd, "reaproveitar")) {
+    const { data: existente } = await ctx.supabase.from("frota_motoristas").select("id").eq("empresa_id", empresaId).eq("cpf", texto(fd, "cpf").replace(/\D/g, "")).maybeSingle();
+    if (existente) id = existente.id;
+  }
+  const { data: salvo, error } = await ctx.supabase.rpc("frota_motorista_salvar", {
     p_empresa_id: empresaId,
     p_id: id && UUID.test(id) ? id : (null as never),
     p_dados: { nome: texto(fd, "nome"), cpf: texto(fd, "cpf"), telefone: texto(fd, "telefone"), ativo: !marcado(fd, "inativo") } as never,
@@ -150,7 +183,7 @@ export async function salvarMotorista(empresaId: string, id: string | null, _ant
     return falha(m, /CPF/.test(m) ? { cpf: [m] } : /nome/i.test(m) ? { nome: [m] } : /Telefone/.test(m) ? { telefone: [m] } : undefined);
   }
   atualizarTelasDaEmpresa(empresaId);
-  return sucesso(id ? "Motorista atualizado." : "Motorista cadastrado.");
+  return sucesso(id ? "Motorista atualizado." : "Motorista cadastrado.", { id: salvo as unknown as string });
 }
 
 // -----------------------------------------------------------------------------

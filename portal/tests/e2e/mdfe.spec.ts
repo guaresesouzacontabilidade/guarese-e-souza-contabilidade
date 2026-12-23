@@ -186,6 +186,31 @@ test("dono: cadastros e MDF-e em modo de conferência, com prévia do DAMDFE e s
   await page.getByLabel("Caminhão (tração)").selectOption({ label: "RTA-4B21 — Volvo FH 540 — rodotrem graneleiro" });
   await page.getByRole("checkbox", { name: `Carreta ${PLACA_CARRETA}` }).check();
   await page.getByRole("checkbox", { name: /Motorista JOÃO DA SILVA/ }).check();
+  // Caminhão de terceiro que só se sabe no dia: digitado na própria emissão (e reaproveitado pela placa)
+  await page.getByRole("button", { name: "Digitar caminhão agora" }).click();
+  const quadro = page.getByRole("dialog");
+  await expect(quadro.getByRole("checkbox", { name: /Veículo de terceiro/ })).toBeChecked();
+  await quadro.getByLabel("Placa").fill("TRC1A23");
+  await quadro.getByLabel("Tara (kg)").fill("9000");
+  await quadro.getByLabel("UF de licenciamento").selectOption("GO");
+  await quadro.getByRole("button", { name: "Usar este veículo" }).click();
+  await expect(quadro.getByText("Dono do veículo: CPF ou CNPJ inválido.").first()).toBeVisible({ timeout: 30_000 });
+  await quadro.getByLabel("CPF ou CNPJ").fill("390.533.447-05");
+  await quadro.getByLabel("Nome ou razão social").fill("José Autônomo (DEMO)");
+  await quadro.getByLabel("RNTRC (registro na ANTT)").fill("055165255");
+  await quadro.getByLabel("Estado (UF) do dono").selectOption("GO");
+  await quadro.getByRole("button", { name: "Usar este veículo" }).click();
+  await expect(quadro).toBeHidden({ timeout: 30_000 });
+  await expect(page.getByLabel("Caminhão (tração)").locator("option:checked")).toContainText("TRC-1A23", { timeout: 30_000 });
+  // Motorista digitado na hora: CPF já cadastrado reaproveita o mesmo
+  await page.getByRole("button", { name: "Digitar motorista agora" }).click();
+  await quadro.getByLabel("Nome completo").fill("João da Silva (DEMO)");
+  await quadro.getByLabel("CPF").fill("529.982.247-25");
+  await quadro.getByRole("button", { name: "Usar este motorista" }).click();
+  await expect(quadro).toBeHidden({ timeout: 30_000 });
+  await expect(page.getByRole("checkbox", { name: /Motorista JOÃO DA SILVA/ })).toHaveCount(1);
+  await expect(page.getByRole("checkbox", { name: /Motorista JOÃO DA SILVA/ })).toBeChecked();
+  await page.getByLabel("Caminhão (tração)").selectOption({ label: "RTA-4B21 — Volvo FH 540 — rodotrem graneleiro" });
   // Percurso sugerido pelas divisas: TO → GO → MG
   await expect(page.getByTitle("Tirar GO")).toBeVisible();
   await page.getByLabel("Tipo de carga").selectOption("01");

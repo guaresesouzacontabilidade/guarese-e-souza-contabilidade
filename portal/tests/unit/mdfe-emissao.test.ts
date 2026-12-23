@@ -197,6 +197,17 @@ describe("MDF-e: XML no esquema oficial", () => {
     expect(m.xml).toContain(`<qrCodMDFe>https://dfe-portal.svrs.rs.gov.br/mdfe/qrCode?chMDFe=${m.chave}&amp;tpAmb=2</qrCodMDFe>`);
   });
 
+  it.skipIf(!temXmllint)("caminhão e carreta de terceiros: o dono vai no grupo prop, válido no esquema", () => {
+    const autonomo = { tipo: "cpf", documento: "52998224725", nome: "JOSÉ AUTÔNOMO", rntrc: "55165255", ie: null, uf: "GO", tipoProp: "1" };
+    const empresa = { tipo: "cnpj", documento: "11222333000181", nome: "OUTRA TRANSPORTADORA LTDA", rntrc: "12345678", ie: "109442695", uf: "MT", tipoProp: "2" };
+    const m = mdfeAssinado({ ...lotacao, veiculo: { ...lotacao.veiculo, prop: autonomo }, reboques: lotacao.reboques.map((r) => ({ ...r, prop: empresa })) }, chaves);
+    expect(validar(m.xml, "mdfe_v3.00.xsd")).toBe("ok");
+    expect(validar(trecho(m.xml, "rodo"), "mdfeModalRodoviario_v3.00.xsd")).toBe("ok");
+    expect(m.xml).toContain("<tara>9500</tara><prop><CPF>52998224725</CPF><RNTRC>55165255</RNTRC><xNome>JOSÉ AUTÔNOMO</xNome><IE></IE><UF>GO</UF><tpProp>1</tpProp></prop><condutor>");
+    expect(m.xml).toContain("<prop><CNPJ>11222333000181</CNPJ><RNTRC>12345678</RNTRC><xNome>OUTRA TRANSPORTADORA LTDA</xNome><IE>109442695</IE><UF>MT</UF><tpProp>2</tpProp></prop><tpCar>03</tpCar>");
+    expect(() => montarMdfe({ ...lotacao, veiculo: { ...lotacao.veiculo, prop: { ...autonomo, rntrc: "123" } } })).toThrow(/RNTRC/);
+  });
+
   it.skipIf(!temXmllint)("fracionada: percurso, dois municípios de descarga, contratante pessoa física, sem lotação e pagamento", () => {
     const m = mdfeAssinado(fracionada, chaves);
     expect(validar(m.xml, "mdfe_v3.00.xsd")).toBe("ok");

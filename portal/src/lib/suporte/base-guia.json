@@ -1267,6 +1267,13 @@
   "texto": "Para transportadoras com a emissão configurada pelo escritório (menu Emitir CT-e (frete)). O CT-e é o documento do frete rodoviário: modelo 57, leiaute 4.00, com o ICMS do frete e o IBS/CBS calculados pelas regras do escritório. Preencher pela NF-e: digite a chave de acesso (44 números) de uma NF-e da carga que está no portal (emitida pela empresa, enviada ao portal ou trazida pela busca automática de notas). O remetente (quem emitiu a nota), o destinatário, o produto, o peso e o valor da carga vêm da nota; quem ainda não está cadastrado é cadastrado sozinho. Repita para cada nota da mesma carga (os pesos e valores somam). Partes: escolha a operação do frete (CFOP e impostos definidos pelo escritório), o remetente (o botão A própria empresa cadastra a transportadora como remetente, quando a carga é dela), o destinatário e quem paga o frete (remetente — CIF; destinatário — FOB; ou outra empresa). O cadastro de participantes é o mesmo dos clientes da NF-e. Trajeto: começa na cidade do remetente e termina na do destinatário; marque coletada/entregue em outra cidade quando o caminhão carrega ou descarrega em outro lugar. A prestação precisa começar no estado da transportadora. Valor do frete: o valor total e, se quiser, os componentes (frete peso, pedágio...) — a soma precisa bater. Valor a receber vazio = o valor total. O pedágio cobrado do cliente entra como componente (nome PEDAGIO e o valor). O CT-e (leiaute 4.00) não tem campo próprio de pedágio nem de CIOT: o vale-pedágio obrigatório e o CIOT vão no MDF-e da viagem. Se o cliente quiser ver o CIOT no DACTE, escreva nas observações. Conferir e emitir: o portal mostra o CFOP, o trajeto, quem paga, o ICMS (base, alíquota e valor, ou crédito presumido), o IBS e a CBS de teste de 2026 e o valor do frete. Confirme para enviar à SEFAZ. Em segundos aparece Autorizado, com o DACTE (PDF) e o XML."
  },
  {
+  "id": "mdf-e-manifesto-da-viagem-transportadoras-caminhao-que-so-se",
+  "publico": "cliente",
+  "secao": "MDF-e (manifesto da viagem — transportadoras)",
+  "titulo": "MDF-e (manifesto da viagem — transportadoras) › Caminhão que só se sabe no dia",
+  "texto": "(terceiros): na tela do Novo MDF-e, use Digitar caminhão agora, Digitar carreta agora e Digitar motorista agora. Informe a placa, a tara, o dono do veículo (CPF ou CNPJ, nome, RNTRC da ANTT e estado) e o motorista (nome e CPF). Não precisa cadastrar antes: o que for digitado fica guardado e, na próxima viagem com a mesma placa ou o mesmo CPF, é só escolher na lista. Veículo de terceiro não entra na Rentabilidade da frota."
+ },
+ {
   "id": "mdf-e-manifesto-da-viagem-transportadoras-encerrar-viagem",
   "publico": "cliente",
   "secao": "MDF-e (manifesto da viagem — transportadoras)",
@@ -2275,11 +2282,18 @@
   "texto": "obrigatório no MDF-e da transportadora desde 23/11/2026 (sem ele, a SEFAZ recusa). Cada MDF-e pede o CIOT da viagem e o CPF/CNPJ de quem o gerou; o vale-pedágio obrigatório, quando houver, também vai no MDF-e."
  },
  {
+  "id": "emissao-de-mdf-e-transportadoras-configurar-caminhao-de-terc",
+  "publico": "equipe",
+  "secao": "Emissão de MDF-e — transportadoras (configurar)",
+  "titulo": "Emissão de MDF-e — transportadoras (configurar) › Caminhão de terceiro",
+  "texto": "quando o caminhão ou a carreta é de um autônomo ou de outra empresa, marque Veículo de terceiro e informe o dono (CPF ou CNPJ, nome, RNTRC e estado): esses dados vão no MDF-e. Dá para digitar na própria tela de emissão, no dia da carga."
+ },
+ {
   "id": "emissao-de-mdf-e-transportadoras-configurar",
   "publico": "equipe",
   "secao": "Emissão de MDF-e — transportadoras (configurar)",
   "titulo": "Emissão de MDF-e — transportadoras (configurar)",
-  "texto": "Menu da empresa → MDF-e (manifesto) → Configurar emissão: Certificado digital A1 da empresa e a transportadora habilitada como emissora de MDF-e no estado. O autorizador é a SEFAZ Virtual do RS (SVRS) para todos os estados. Estabelecimento e RNTRC (já vêm do CT-e), série e o próximo número (se a empresa já emitia MDF-e em outro programa, o número seguinte ao último). Seguro da carga (obrigatório para a transportadora): seguradora (até 30 letras), CNPJ e apólice do RCTR-C. A averbação de cada viagem é informada por quem emite. Como a transportadora recebe o frete: PIX, banco e agência ou IPEF. Desde a NT 2025.001, o MDF-e de carga lotação (um só CT-e) leva o pagamento do frete com essa conta. Autorização do cliente registrada e a emissão ligada no ambiente de teste. Use Testar conexão com a SEFAZ, emita um MDF-e de teste com um CT-e de teste, encerre-o, confira o DAMDFE e só então passe para produção. Esta versão emite o MDF-e da transportadora com os CT-e emitidos pelo portal, com caminhão e carretas cadastrados. MDF-e de carga própria (só com NF-e), com o veículo em nome de outro proprietário (dados do proprietário no MDF-e) ou com CT-e emitido em outro programa ainda não é emitido pelo portal."
+  "texto": "Menu da empresa → MDF-e (manifesto) → Configurar emissão: Certificado digital A1 da empresa e a transportadora habilitada como emissora de MDF-e no estado. O autorizador é a SEFAZ Virtual do RS (SVRS) para todos os estados. Estabelecimento e RNTRC (já vêm do CT-e), série e o próximo número (se a empresa já emitia MDF-e em outro programa, o número seguinte ao último). Seguro da carga (obrigatório para a transportadora): seguradora (até 30 letras), CNPJ e apólice do RCTR-C. A averbação de cada viagem é informada por quem emite. Como a transportadora recebe o frete: PIX, banco e agência ou IPEF. Desde a NT 2025.001, o MDF-e de carga lotação (um só CT-e) leva o pagamento do frete com essa conta. Autorização do cliente registrada e a emissão ligada no ambiente de teste. Use Testar conexão com a SEFAZ, emita um MDF-e de teste com um CT-e de teste, encerre-o, confira o DAMDFE e só então passe para produção. Esta versão emite o MDF-e da transportadora com os CT-e emitidos pelo portal. MDF-e de carga própria (só com NF-e) ou com CT-e emitido em outro programa ainda não é emitido pelo portal."
  },
  {
   "id": "gestao-da-loja-ligar-para-um-cliente-nota-fiscal-no-cartao-e",

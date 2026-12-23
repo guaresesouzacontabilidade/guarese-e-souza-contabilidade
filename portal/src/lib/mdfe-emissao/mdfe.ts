@@ -79,6 +79,26 @@ function pessoa(p: PessoaMdfe): string {
   return p.tipo === "cpf" || d.length === 11 ? `<CPF>${d.padStart(11, "0")}</CPF>` : `<CNPJ>${d.padStart(14, "0")}</CNPJ>`;
 }
 
+/** Dono do veículo de terceiro: CPF/CNPJ, RNTRC, nome, IE, UF e tipo. */
+function proprietarioXml(v: VeiculoMdfe): string {
+  const p = v.prop;
+  if (!p) return "";
+  const cpf = p.tipo === "cpf";
+  if (!(cpf ? /^\d{11}$/ : /^[0-9A-Z]{12}\d{2}$/).test(p.documento)) throw new Error(`Dono do veículo ${v.placa}: CPF ou CNPJ inválido.`);
+  if (!/^\d{8}$/.test(p.rntrc)) throw new Error(`Dono do veículo ${v.placa}: RNTRC inválido.`);
+  if (!/^[A-Z]{2}$/.test(p.uf) || !["0", "1", "2"].includes(p.tipoProp)) throw new Error(`Dono do veículo ${v.placa}: complete o estado e o tipo.`);
+  return (
+    "<prop>" +
+    (cpf ? `<CPF>${p.documento}</CPF>` : `<CNPJ>${p.documento}</CNPJ>`) +
+    `<RNTRC>${p.rntrc}</RNTRC>` +
+    tx("xNome", p.nome, 60) +
+    `<IE>${p.ie ?? ""}</IE>` +
+    `<UF>${p.uf}</UF>` +
+    `<tpProp>${p.tipoProp}</tpProp>` +
+    "</prop>"
+  );
+}
+
 function veiculoXml(tag: "veicTracao" | "veicReboque", v: VeiculoMdfe, extra: { condutores?: string; tipoRodado?: string }): string {
   const inteiro = (n: number | null, max: number) => (n == null ? null : String(Math.max(0, Math.min(max, Math.round(n)))));
   const cap = inteiro(v.capacidadeKg, 999999);
@@ -90,6 +110,7 @@ function veiculoXml(tag: "veicTracao" | "veicReboque", v: VeiculoMdfe, extra: { 
     `<tara>${inteiro(v.taraKg, 999999)}</tara>` +
     (cap != null ? `<capKG>${cap}</capKG>` : tag === "veicReboque" ? "<capKG>0</capKG>" : "") +
     (m3 != null ? `<capM3>${m3}</capM3>` : "") +
+    proprietarioXml(v) +
     (extra.condutores ?? "") +
     (extra.tipoRodado ? `<tpRod>${extra.tipoRodado}</tpRod>` : "") +
     `<tpCar>${v.tipoCarroceria}</tpCar>` +

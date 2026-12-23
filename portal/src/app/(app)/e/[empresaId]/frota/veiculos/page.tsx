@@ -20,7 +20,7 @@ export default async function PaginaVeiculos({ params }: PageProps<"/e/[empresaI
   const ctx = await obterContextoEmpresa(empresaId);
   if (!ctx.pode("financeiro.ver")) notFound();
   const podeEditar = ctx.pode("financeiro.editar");
-  const { data } = await ctx.supabase.from("frota_veiculos").select(CAMPOS_VEICULO).eq("empresa_id", empresaId).order("ativo", { ascending: false }).order("placa");
+  const { data } = await ctx.supabase.from("frota_veiculos").select(CAMPOS_VEICULO).eq("empresa_id", empresaId).eq("terceiro", false).order("ativo", { ascending: false }).order("placa");
   const veiculos = data ?? [];
   return (
     <>

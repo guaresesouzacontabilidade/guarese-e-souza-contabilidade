@@ -27,7 +27,7 @@ export async function mesMaisRecente(supabase: Cliente, empresaId: string, hoje:
 export async function carregarFrota(supabase: Cliente, empresaId: string, mes: string) {
   const { inicio, fim } = limitesDoMes(mes);
   const [{ data: veiculos }, { data: viagens }, { data: despesas }] = await Promise.all([
-    supabase.from("frota_veiculos").select(CAMPOS_VEICULO).eq("empresa_id", empresaId).order("placa"),
+    supabase.from("frota_veiculos").select(CAMPOS_VEICULO).eq("empresa_id", empresaId).eq("terceiro", false).order("placa"),
     supabase.from("frota_viagens").select(CAMPOS_VIAGEM).eq("empresa_id", empresaId).gte("data", inicio).lte("data", fim).order("data").limit(5000),
     supabase.from("frota_despesas").select(CAMPOS_DESPESA).eq("empresa_id", empresaId).gte("data", inicio).lte("data", fim).order("data").limit(10000),
   ]);

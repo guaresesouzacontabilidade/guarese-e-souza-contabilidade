@@ -12,7 +12,7 @@ import { Campo, Checkbox, Input, Select } from "@/components/ui/form";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { salvarMotorista, salvarVeiculoMdfe } from "@/lib/mdfe-emissao/acoes";
 import { TIPOS_VEICULO, UFS_BRASIL } from "@/lib/mdfe-emissao/rotulos";
-import { TIPOS_CARROCERIA, TIPOS_RODADO, rotulo } from "@/lib/mdfe-emissao/tipos";
+import { TIPOS_CARROCERIA, TIPOS_PROPRIETARIO, TIPOS_RODADO, rotulo } from "@/lib/mdfe-emissao/tipos";
 import { formatarDocumento } from "@/lib/formatos";
 
 export interface VeiculoCadastro {
@@ -28,6 +28,13 @@ export interface VeiculoCadastro {
   tipo_rodado: string | null;
   tipo_carroceria: string | null;
   uf_licenciamento: string | null;
+  terceiro?: boolean;
+  prop_documento?: string | null;
+  prop_nome?: string | null;
+  prop_rntrc?: string | null;
+  prop_ie?: string | null;
+  prop_uf?: string | null;
+  prop_tipo?: string | null;
 }
 
 export interface MotoristaCadastro {
@@ -52,11 +59,33 @@ export function faltaNoVeiculo(v: VeiculoCadastro): string[] {
 const placaFormatada = (p: string) => (/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3)}` : p);
 const kg = (n: number | null) => (n == null ? "—" : `${n.toLocaleString("pt-BR")} kg`);
 
-function FormVeiculo({ empresaId, veiculo, aoSalvar }: { empresaId: string; veiculo?: VeiculoCadastro; aoSalvar: () => void }) {
-  const [tipo, setTipo] = React.useState(veiculo?.tipo ?? "cavalo");
+/**
+ * Caminhão ou carreta. `naEmissao`: digitado na tela do MDF-e (já vem como de
+ * terceiro; se a placa já existe, atualiza o mesmo veículo).
+ */
+export function FormVeiculo({
+  empresaId,
+  veiculo,
+  aoSalvar,
+  naEmissao,
+  tipoInicial,
+}: {
+  empresaId: string;
+  veiculo?: VeiculoCadastro;
+  aoSalvar: (id?: string) => void;
+  naEmissao?: boolean;
+  tipoInicial?: string;
+}) {
+  const [tipo, setTipo] = React.useState(veiculo?.tipo ?? tipoInicial ?? "cavalo");
+  const [terceiro, setTerceiro] = React.useState(veiculo ? Boolean(veiculo.terceiro) : Boolean(naEmissao));
   const carreta = tipo === "carreta";
   return (
-    <FormularioAcao acao={salvarVeiculoMdfe.bind(null, empresaId, veiculo?.id ?? null)} aoSucesso={aoSalvar} manterAoErrar className="space-y-4">
+    <FormularioAcao
+      acao={salvarVeiculoMdfe.bind(null, empresaId, veiculo?.id ?? null)}
+      aoSucesso={(r) => aoSalvar((r.dados as { id?: string } | undefined)?.id)}
+      manterAoErrar
+      className="space-y-4"
+    >
       {({ estado, pendente }) => {
         const e = estado.erros ?? {};
         return (
@@ -122,14 +151,61 @@ function FormVeiculo({ empresaId, veiculo, aoSalvar }: { empresaId: string; veic
                 </Select>
               </Campo>
             </div>
+            {naEmissao ? <input type="hidden" name="reaproveitar" value="true" /> : null}
+            <label className="flex items-start gap-2 text-sm">
+              <Checkbox name="terceiro" checked={terceiro} onChange={(ev) => setTerceiro(ev.target.checked)} className="mt-0.5" />
+              <span>
+                Veículo de terceiro (o dono não é a transportadora)
+                <span className="block text-xs text-muted-foreground">Autônomo ou outra empresa. O dono vai no MDF-e e o veículo não entra na Rentabilidade da frota.</span>
+              </span>
+            </label>
+            {terceiro ? (
+              <fieldset className="grid gap-4 rounded-lg border border-border p-3 sm:grid-cols-2 [&>*]:min-w-0">
+                <legend className="px-1 text-sm font-medium">Dono do veículo</legend>
+                <Campo rotulo="CPF ou CNPJ" htmlFor="prop_documento" obrigatorio erro={e.prop_documento}>
+                  <Input id="prop_documento" name="prop_documento" maxLength={18} defaultValue={veiculo?.prop_documento ? formatarDocumento(veiculo.prop_documento) : ""} />
+                </Campo>
+                <Campo rotulo="Nome ou razão social" htmlFor="prop_nome" obrigatorio erro={e.prop_nome}>
+                  <Input id="prop_nome" name="prop_nome" maxLength={60} defaultValue={veiculo?.prop_nome ?? ""} />
+                </Campo>
+                <Campo rotulo="RNTRC (registro na ANTT)" htmlFor="prop_rntrc" obrigatorio erro={e.prop_rntrc} ajuda="8 números, como no certificado da ANTT do dono.">
+                  <Input id="prop_rntrc" name="prop_rntrc" inputMode="numeric" maxLength={9} defaultValue={veiculo?.prop_rntrc ?? ""} />
+                </Campo>
+                <Campo rotulo="Tipo" htmlFor="prop_tipo">
+                  <Select id="prop_tipo" name="prop_tipo" defaultValue={veiculo?.prop_tipo ?? ""}>
+                    <option value="">Pelo documento (CPF = autônomo, CNPJ = empresa)</option>
+                    {TIPOS_PROPRIETARIO.map((t) => (
+                      <option key={t.valor} value={t.valor}>
+                        {t.rotulo}
+                      </option>
+                    ))}
+                  </Select>
+                </Campo>
+                <Campo rotulo="Estado (UF) do dono" htmlFor="prop_uf" obrigatorio erro={e.prop_uf}>
+                  <Select id="prop_uf" name="prop_uf" defaultValue={veiculo?.prop_uf ?? ""}>
+                    <option value="">Escolha...</option>
+                    {UFS_BRASIL.map((u) => (
+                      <option key={u} value={u}>
+                        {u}
+                      </option>
+                    ))}
+                  </Select>
+                </Campo>
+                <Campo rotulo="Inscrição estadual" htmlFor="prop_ie" erro={e.prop_ie} ajuda="Se tiver. Em branco para autônomo sem inscrição.">
+                  <Input id="prop_ie" name="prop_ie" maxLength={14} defaultValue={veiculo?.prop_ie ?? ""} />
+                </Campo>
+              </fieldset>
+            ) : null}
             {veiculo ? (
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox name="inativo" defaultChecked={!veiculo.ativo} /> Veículo desativado (vendido ou parado)
               </label>
             ) : null}
-            <p className="text-xs text-muted-foreground">O veículo é o mesmo da Rentabilidade da frota: os custos continuam lá.</p>
+            <p className="text-xs text-muted-foreground">
+              {naEmissao ? "Fica guardado: na próxima viagem com esta placa é só escolher na lista." : "Veículo próprio é o mesmo da Rentabilidade da frota: os custos continuam lá."}
+            </p>
             <div className="flex justify-end">
-              <BotaoEnviar pendente={pendente}>{veiculo ? "Salvar veículo" : "Cadastrar veículo"}</BotaoEnviar>
+              <BotaoEnviar pendente={pendente}>{naEmissao ? "Usar este veículo" : veiculo ? "Salvar veículo" : "Cadastrar veículo"}</BotaoEnviar>
             </div>
           </>
         );
@@ -176,6 +252,7 @@ export function VeiculosMdfe({ empresaId, veiculos }: { empresaId: string; veicu
                       <span className="block text-xs text-muted-foreground">
                         {TIPOS_VEICULO.find((t) => t.valor === v.tipo)?.rotulo ?? v.tipo}
                         {v.uf_licenciamento ? ` · ${v.uf_licenciamento}` : ""}
+                        {v.terceiro ? ` · terceiro: ${v.prop_nome ?? ""}` : ""}
                       </span>
                     </Td>
                     <Td className="numero text-right whitespace-nowrap">{kg(v.tara_kg)}</Td>
@@ -207,13 +284,19 @@ export function VeiculosMdfe({ empresaId, veiculos }: { empresaId: string; veicu
   );
 }
 
-function FormMotorista({ empresaId, motorista, aoSalvar }: { empresaId: string; motorista?: MotoristaCadastro; aoSalvar: () => void }) {
+export function FormMotorista({ empresaId, motorista, aoSalvar, naEmissao }: { empresaId: string; motorista?: MotoristaCadastro; aoSalvar: (id?: string) => void; naEmissao?: boolean }) {
   return (
-    <FormularioAcao acao={salvarMotorista.bind(null, empresaId, motorista?.id ?? null)} aoSucesso={aoSalvar} manterAoErrar className="space-y-4">
+    <FormularioAcao
+      acao={salvarMotorista.bind(null, empresaId, motorista?.id ?? null)}
+      aoSucesso={(r) => aoSalvar((r.dados as { id?: string } | undefined)?.id)}
+      manterAoErrar
+      className="space-y-4"
+    >
       {({ estado, pendente }) => {
         const e = estado.erros ?? {};
         return (
           <>
+            {naEmissao ? <input type="hidden" name="reaproveitar" value="true" /> : null}
             <Campo rotulo="Nome completo" htmlFor="nome" obrigatorio erro={e.nome}>
               <Input id="nome" name="nome" maxLength={60} defaultValue={motorista?.nome ?? ""} />
             </Campo>
@@ -231,7 +314,7 @@ function FormMotorista({ empresaId, motorista, aoSalvar }: { empresaId: string; 
               </label>
             ) : null}
             <div className="flex justify-end">
-              <BotaoEnviar pendente={pendente}>{motorista ? "Salvar motorista" : "Cadastrar motorista"}</BotaoEnviar>
+              <BotaoEnviar pendente={pendente}>{naEmissao ? "Usar este motorista" : motorista ? "Salvar motorista" : "Cadastrar motorista"}</BotaoEnviar>
             </div>
           </>
         );
