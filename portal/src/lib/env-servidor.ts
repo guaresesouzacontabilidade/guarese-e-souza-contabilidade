@@ -32,6 +32,8 @@ export const envServidor = {
     const assunto = process.env.VAPID_SUBJECT?.trim() || (site.startsWith("https://") ? site : "mailto:nao-responda@localhost");
     return { publica, privada, assunto };
   },
+  /** Chave do gerador de identificador do CIOT da ANTT (a mesma da biblioteca GeradorCIOT que a ANTT distribui). Sem ela, o CIOT direto fica desconectado. */
+  anttCiotChave: (): string | null => process.env.ANTT_CIOT_GERADOR_CHAVE?.trim() || null,
   whatsapp: () => {
     const token = process.env.WHATSAPP_TOKEN;
     if (!token) return null;

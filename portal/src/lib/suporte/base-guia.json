@@ -1274,6 +1274,13 @@
   "texto": "(terceiros): na tela do Novo MDF-e, use Digitar caminhão agora, Digitar carreta agora e Digitar motorista agora. Informe a placa, a tara, o dono do veículo (CPF ou CNPJ, nome, RNTRC da ANTT e estado) e o motorista (nome e CPF). Não precisa cadastrar antes: o que for digitado fica guardado e, na próxima viagem com a mesma placa ou o mesmo CPF, é só escolher na lista. Veículo de terceiro não entra na Rentabilidade da frota."
  },
  {
+  "id": "mdf-e-manifesto-da-viagem-transportadoras-gerar-o-ciot-na-an",
+  "publico": "cliente",
+  "secao": "MDF-e (manifesto da viagem — transportadoras)",
+  "titulo": "MDF-e (manifesto da viagem — transportadoras) › Gerar o CIOT na ANTT",
+  "texto": "(frota própria, quando o escritório ligou): no passo do CIOT, com um CT-e e o caminhão da empresa escolhidos, clique em Gerar o CIOT na ANTT. O portal manda o que já está no CT-e (quem paga o frete, destinatário, cidades, peso e valor) e pede o resto: datas da viagem, eixos de cada veículo, distância em km, natureza da carga (4 primeiros números do NCM), tipo de carga e como o frete é pago. A ANTT confere o piso mínimo do frete e recusa se o valor estiver abaixo. O CIOT gerado entra sozinho no campo. Na tela do MDF-e, a lista CIOT gerados na ANTT tem Encerrar (quando a viagem terminar) e Cancelar (até 24 horas depois do início). Com caminhão de terceiro ou mais de um CT-e, o CIOT é gerado fora e digitado."
+ },
+ {
   "id": "mdf-e-manifesto-da-viagem-transportadoras-encerrar-viagem",
   "publico": "cliente",
   "secao": "MDF-e (manifesto da viagem — transportadoras)",
@@ -2280,6 +2287,13 @@
   "secao": "Emissão de MDF-e — transportadoras (configurar)",
   "titulo": "Emissão de MDF-e — transportadoras (configurar) › CIOT",
   "texto": "obrigatório no MDF-e da transportadora desde 23/11/2026 (sem ele, a SEFAZ recusa). Cada MDF-e pede o CIOT da viagem e o CPF/CNPJ de quem o gerou; o vale-pedágio obrigatório, quando houver, também vai no MDF-e."
+ },
+ {
+  "id": "emissao-de-mdf-e-transportadoras-configurar-ciot-direto-na-a",
+  "publico": "equipe",
+  "secao": "Emissão de MDF-e — transportadoras (configurar)",
+  "titulo": "Emissão de MDF-e — transportadoras (configurar) › CIOT direto na ANTT (frota própria)",
+  "texto": "no fim da tela de configuração do MDF-e. Marque Ligar o CIOT direto na ANTT, deixe o ambiente em Teste, salve e use Testar conexão com a ANTT (a ANTT responde se o certificado foi aceito e se a transportadora é ETC com RNTRC ativo). Gere um CIOT de teste e só então mude para Produção. Vale só para transportadora com mais de 3 veículos registrados na ANTT, nas viagens feitas com caminhão dela; fica desconectado enquanto a chave do gerador da ANTT não estiver cadastrada na hospedagem."
  },
  {
   "id": "emissao-de-mdf-e-transportadoras-configurar-caminhao-de-terc",

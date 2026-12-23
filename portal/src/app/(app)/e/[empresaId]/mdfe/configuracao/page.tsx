@@ -6,7 +6,9 @@ import { CabecalhoPagina } from "@/components/ui/pagina";
 import { Alerta } from "@/components/ui/feedback";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormConfiguracaoMdfe, type ConfigMdfe } from "@/components/mdfe/configuracao";
+import { ConfigCiotAntt } from "@/components/mdfe/ciot-antt";
 import { mensagemErro } from "@/lib/acoes";
+import { envServidor } from "@/lib/env-servidor";
 import { formatarData } from "@/lib/formatos";
 import { certificadoValido } from "@/lib/nfe-emissao/rotulos";
 
@@ -134,6 +136,15 @@ export default async function ConfiguracaoMdfe({ params }: PageProps<"/e/[empres
           <FormConfiguracaoMdfe empresaId={empresaId} cfg={atual} estabelecimentos={estabelecimentos} />
         </CardContent>
       </Card>
+      <div className="mt-4">
+        <ConfigCiotAntt
+          empresaId={empresaId}
+          ativo={Boolean(cfg?.ciot_antt_ativo)}
+          ambiente={cfg?.ciot_antt_ambiente ?? "homologacao"}
+          chaveNaHospedagem={Boolean(envServidor.anttCiotChave())}
+          mdfeConfigurado={Boolean(cfg?.rntrc)}
+        />
+      </div>
     </>
   );
 }

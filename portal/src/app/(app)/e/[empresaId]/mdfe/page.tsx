@@ -11,6 +11,7 @@ import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { SeletorCompetencia } from "@/components/calculos/seletor-competencia";
 import { AtualizarEnquanto } from "@/components/ui/atualizar-enquanto";
 import { ConsultarAbertos } from "@/components/mdfe/acoes-mdfe";
+import { CiotGerados } from "@/components/mdfe/ciot-antt";
 import { competenciaAtual, lerCompetencia, listaCompetencias, ultimoDiaDoMes } from "@/lib/competencia";
 import { parametro } from "@/lib/busca";
 import { mensagemErro } from "@/lib/acoes";
@@ -111,6 +112,12 @@ export default async function ListaMdfe({ params, searchParams }: PageProps<"/e/
     </THead>
   );
 
+  const { data: ciots } = await ctx.supabase
+    .from("ciot_operacoes")
+    .select("id, ciot, situacao, ambiente, placa, valor_frete, inicio_viagem, created_at, mensagem")
+    .eq("empresa_id", empresaId)
+    .order("created_at", { ascending: false })
+    .limit(30);
   return (
     <>
       <CabecalhoPagina
@@ -215,6 +222,7 @@ export default async function ListaMdfe({ params, searchParams }: PageProps<"/e/
           )}
         </CardContent>
       </Card>
+      <CiotGerados empresaId={empresaId} itens={(ciots ?? []).map((c) => ({ ...c, valor_frete: c.valor_frete == null ? null : Number(c.valor_frete) }))} podeAgir={emitir} />
     </>
   );
 }

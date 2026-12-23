@@ -8,6 +8,7 @@ import type { MotoristaCadastro, VeiculoCadastro } from "@/components/mdfe/cadas
 import type { PedidoMdfe } from "@/lib/mdfe-emissao/acoes";
 import { parametro } from "@/lib/busca";
 import { mensagemErro } from "@/lib/acoes";
+import { envServidor } from "@/lib/env-servidor";
 
 export const metadata: Metadata = { title: "Novo MDF-e" };
 
@@ -26,7 +27,7 @@ export default async function NovoMdfePagina({ params, searchParams }: PageProps
   const base = `/e/${empresaId}/mdfe`;
   const corrigirId = parametro(sp, "corrigir");
 
-  const { data: cfg } = await ctx.supabase.from("mdfe_config").select("ativa, ambiente, rntrc, emitente_id, seguradora_nome").eq("empresa_id", empresaId).maybeSingle();
+  const { data: cfg } = await ctx.supabase.from("mdfe_config").select("ativa, ambiente, rntrc, emitente_id, seguradora_nome, ciot_antt_ativo, ciot_antt_ambiente, recebimento_tipo, recebimento_pix, recebimento_banco, recebimento_agencia").eq("empresa_id", empresaId).maybeSingle();
   if (!cfg?.rntrc || !cfg.emitente_id || !cfg.seguradora_nome) {
     return (
       <>
@@ -83,7 +84,14 @@ export default async function NovoMdfePagina({ params, searchParams }: PageProps
           .
         </Alerta>
       ) : null}
-      <NovoMdfe empresaId={empresaId} documentoEmpresa={ctx.acesso.documento} ativa={cfg.ativa} ambiente={ambiente} ctes={ctes} veiculos={c.veiculos} motoristas={c.motoristas} corrigir={correcao} />
+      <NovoMdfe empresaId={empresaId} documentoEmpresa={ctx.acesso.documento} ativa={cfg.ativa} ambiente={ambiente} ctes={ctes} veiculos={c.veiculos} motoristas={c.motoristas}
+        corrigir={correcao}
+        ciotAntt={
+          cfg.ciot_antt_ativo && envServidor.anttCiotChave()
+            ? { ambiente: cfg.ciot_antt_ambiente, recebimento: { tipo: cfg.recebimento_tipo, pix: cfg.recebimento_pix, banco: cfg.recebimento_banco, agencia: cfg.recebimento_agencia } }
+            : null
+        }
+      />
     </>
   );
 }

@@ -15,6 +15,7 @@ import { CATEGORIAS_VALE_PEDAGIO, TIPOS_CARGA, TIPOS_VALE_PEDAGIO, rotulo, suger
 import { UFS_BRASIL } from "@/lib/mdfe-emissao/rotulos";
 import { formatarMoeda } from "@/lib/dinheiro";
 import { formatarData, formatarDocumento } from "@/lib/formatos";
+import { GerarCiotAntt } from "./ciot-antt";
 import { faltaNoVeiculo, FormMotorista, FormVeiculo, type MotoristaCadastro, type VeiculoCadastro } from "./cadastros";
 
 export interface CteDisponivel {
@@ -67,8 +68,11 @@ export function NovoMdfe({
   veiculos,
   motoristas,
   corrigir,
+  ciotAntt,
 }: {
   empresaId: string;
+  /** CIOT direto na ANTT ligado para a empresa (com a conta de recebimento do frete) */
+  ciotAntt?: { ambiente: string; recebimento: { tipo: string | null; pix: string | null; banco: string | null; agencia: string | null } } | null;
   /** CNPJ/CPF da transportadora: sugestão para "quem gerou o CIOT" */
   documentoEmpresa?: string;
   ativa: boolean;
@@ -85,6 +89,7 @@ export function NovoMdfe({
   const [reboques, setReboques] = React.useState<string[]>(p0?.reboque_ids ?? []);
   const [motoristaIds, setMotoristaIds] = React.useState<string[]>(p0?.motorista_ids ?? []);
   // Caminhão, carreta ou motorista digitado na hora (quem carrega só se sabe no dia)
+  const [gerarCiot, setGerarCiot] = React.useState(false);
   const [digitar, setDigitar] = React.useState<"caminhao" | "carreta" | "motorista" | null>(null);
   const aoDigitar = (id?: string) => {
     if (id) {
@@ -498,6 +503,40 @@ export function NovoMdfe({
           O CIOT é obrigatório no MDF-e da transportadora desde 23/11/2026: sem ele, a SEFAZ recusa. O código (12 números) é gerado na plataforma de pagamento do frete
           habilitada pela ANTT — quando a viagem é feita por caminhão de terceiro (autônomo), quem contrata gera o CIOT ao contratar.
         </p>
+        {ciotAntt ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
+            <div className="min-w-0 flex-1 text-sm">
+              <p className="font-medium">Viagem com caminhão da frota própria?</p>
+              <p className="text-xs text-muted-foreground">
+                Gere o CIOT aqui, direto na ANTT, sem custo{ciotAntt.ambiente === "homologacao" ? " (ligado no ambiente de TESTE: o CIOT ainda não vale para viagem real)" : ""}.
+              </p>
+            </div>
+            <Button type="button" variante="contorno" onClick={() => setGerarCiot(true)}>
+              Gerar o CIOT na ANTT
+            </Button>
+            <GerarCiotAntt
+              empresaId={empresaId}
+              aberto={gerarCiot}
+              aoFechar={() => setGerarCiot(false)}
+              aoGerar={(codigo) => {
+                setCiots((l) => {
+                  const linha = { codigo, documento: documentoEmpresa ? formatarDocumento(documentoEmpresa) : "" };
+                  const vazia = l.findIndex((x) => !x.codigo.trim());
+                  return vazia >= 0 ? l.map((x, i) => (i === vazia ? { ...x, ...linha } : x)) : [...l, { chave: Math.max(0, ...l.map((x) => x.chave)) + 1, ...linha }];
+                });
+                setGerarCiot(false);
+              }}
+              cteId={escolhidos.length === 1 ? escolhidos[0].id : null}
+              qtdCtes={escolhidos.length}
+              caminhao={veiculo ? { id: veiculo.id, placa: veiculo.placa, tipo: veiculo.tipo, terceiro: Boolean(veiculo.terceiro) } : null}
+              carretas={veiculos.filter((v) => reboques.includes(v.id)).map((v) => ({ id: v.id, placa: v.placa, tipo: v.tipo, terceiro: Boolean(v.terceiro) }))}
+              ncm={carga.ncm}
+              ceps={ceps}
+              recebimento={ciotAntt.recebimento}
+              valorFrete={escolhidos.length === 1 ? escolhidos[0].valor_total : null}
+            />
+          </div>
+        ) : null}
         <div className="space-y-2">
           {ciots.map((c, i) => (
             <div key={c.chave} className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_auto] [&>*]:min-w-0">

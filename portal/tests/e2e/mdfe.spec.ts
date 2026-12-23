@@ -119,6 +119,8 @@ test("escritório: seguro da carga e conta do frete; sem certificado o MDF-e nã
   test.setTimeout(180_000);
   await entrar(page, `contador@${DOMINIO}`);
   await page.goto(`/e/${empresaId}/mdfe/configuracao`);
+  // CIOT direto na ANTT: desconectado até a chave do gerador estar na hospedagem e o escritório ligar
+  await expect(page.getByText("CIOT direto na ANTT (frota própria)")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole("heading", { name: "Configurar emissão de MDF-e" })).toBeVisible();
   await expect(page.getByText("Sem certificado digital válido")).toBeVisible();
   // RNTRC e estabelecimento vêm do CT-e
