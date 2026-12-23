@@ -1,3 +1,4 @@
+import { averbarCte } from "@/lib/averbacao/averbar";
 import "server-only";
 import type { ClienteAdmin } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
@@ -109,6 +110,13 @@ async function concluirAutorizado(admin: ClienteAdmin, e: Emissao, emp: { docume
       // O CT-e já está autorizado e guardado; o registro nos documentos pode ser refeito pela busca automática
       console.error("[cte] registro nos documentos:", mensagem(err));
     }
+  }
+  // Seguro da carga: averba na Porto Seguro quando a empresa ligou (a falha fica no CT-e para tentar de novo)
+  try {
+    const { data: avb } = await admin.from("averbacao_config").select("ativa").eq("empresa_id", e.empresa_id).maybeSingle();
+    if (avb?.ativa) await averbarCte(admin, e.empresa_id, e.id);
+  } catch (err) {
+    console.error("[cte] averbação:", mensagem(err));
   }
   await avisar(admin, e.id);
   return { situacao: "autorizada", chave: p.chave };

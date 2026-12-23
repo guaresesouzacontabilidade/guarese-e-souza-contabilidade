@@ -1274,6 +1274,13 @@
   "texto": "(terceiros): na tela do Novo MDF-e, use Digitar caminhão agora, Digitar carreta agora e Digitar motorista agora. Informe a placa, a tara, o dono do veículo (CPF ou CNPJ, nome, RNTRC da ANTT e estado) e o motorista (nome e CPF). Não precisa cadastrar antes: o que for digitado fica guardado e, na próxima viagem com a mesma placa ou o mesmo CPF, é só escolher na lista. Veículo de terceiro não entra na Rentabilidade da frota."
  },
  {
+  "id": "mdf-e-manifesto-da-viagem-transportadoras-averbacao-do-segur",
+  "publico": "cliente",
+  "secao": "MDF-e (manifesto da viagem — transportadoras)",
+  "titulo": "MDF-e (manifesto da viagem — transportadoras) › Averbação do seguro",
+  "texto": "com a averbação da Porto Seguro ligada, o número já vem do CT-e — clique em Usar a averbação da Porto Seguro embaixo do campo. Sem ela, digite o número que a seguradora passar."
+ },
+ {
   "id": "mdf-e-manifesto-da-viagem-transportadoras-gerar-o-ciot-na-an",
   "publico": "cliente",
   "secao": "MDF-e (manifesto da viagem — transportadoras)",
@@ -2287,6 +2294,13 @@
   "secao": "Emissão de MDF-e — transportadoras (configurar)",
   "titulo": "Emissão de MDF-e — transportadoras (configurar) › CIOT",
   "texto": "obrigatório no MDF-e da transportadora desde 23/11/2026 (sem ele, a SEFAZ recusa). Cada MDF-e pede o CIOT da viagem e o CPF/CNPJ de quem o gerou; o vale-pedágio obrigatório, quando houver, também vai no MDF-e."
+ },
+ {
+  "id": "emissao-de-mdf-e-transportadoras-configurar-averbacao-do-seg",
+  "publico": "equipe",
+  "secao": "Emissão de MDF-e — transportadoras (configurar)",
+  "titulo": "Emissão de MDF-e — transportadoras (configurar) › Averbação do seguro na Porto Seguro (AverbePorto)",
+  "texto": "no fim de CT-e → Configurar emissão. A transportadora gera a Credencial de API no site www.averbeporto.com.br (Cadastro do Usuário → Credencial do Web Service API; ela aparece uma vez só e não é a senha de entrar no site). Cole o usuário e a senha, clique em Guardar credencial, depois Testar conexão e, com o teste aceito, Ligar averbação automática. A partir daí cada CT-e autorizado vai sozinho para a Porto Seguro e o número da averbação volta para o portal. Se a averbação falhar, o CT-e continua valendo e mostra o motivo, com o botão Averbar na Porto Seguro para tentar de novo."
  },
  {
   "id": "emissao-de-mdf-e-transportadoras-configurar-ciot-direto-na-a",

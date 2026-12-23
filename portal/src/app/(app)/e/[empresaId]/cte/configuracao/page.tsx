@@ -10,6 +10,7 @@ import { FormConfiguracaoCte, OperacoesCte, type ConfigCte, type OperacaoCte } f
 import { mensagemErro } from "@/lib/acoes";
 import { formatarData } from "@/lib/formatos";
 import { certificadoValido } from "@/lib/nfe-emissao/rotulos";
+import { ConfigAverbePorto } from "@/components/cte/averbacao";
 
 export const metadata: Metadata = { title: "Configurar emissão de CT-e" };
 
@@ -61,6 +62,8 @@ export default async function ConfiguracaoCte({ params }: PageProps<"/e/[empresa
   const listaOperacoes = (operacoes ?? []) as unknown as OperacaoCte[];
   const operacoesSemRegra = listaOperacoes.filter((o) => o.ativa && (simples ? o.icms_cst !== "sn" : o.icms_cst === "sn"));
   const emiteNfe = ctx.pode("nfe.configurar");
+
+  const { data: averbacao } = await ctx.supabase.from("averbacao_config").select("ativa, usuario_final, testada_em, teste_ok, teste_erro").eq("empresa_id", empresaId).maybeSingle();
 
   return (
     <>
@@ -153,6 +156,9 @@ export default async function ConfiguracaoCte({ params }: PageProps<"/e/[empresa
           <OperacoesCte empresaId={empresaId} operacoes={listaOperacoes} simples={simples} classes={(classes ?? []) as ClasseIbsCbs[]} />
         </CardContent>
       </Card>
+      <div className="mt-4">
+        <ConfigAverbePorto empresaId={empresaId} cfg={averbacao} />
+      </div>
     </>
   );
 }

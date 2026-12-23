@@ -32,6 +32,7 @@ export interface CteDisponivel {
   valor_carga: number | null;
   peso_kg: number | null;
   produto: string | null;
+  averbacao_numero?: string | null;
 }
 
 const placa = (p: string) => (/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3)}` : p);
@@ -136,6 +137,8 @@ export function NovoMdfe({
   const ufIni = ufsInicio.length === 1 ? ufsInicio[0] : null;
   const ufFim = ufsFim.length === 1 ? ufsFim[0] : null;
   const lotacao = escolhidos.length === 1;
+  /** Números de averbação que já vieram da seguradora para os CT-e escolhidos */
+  const averbacoesDosCte = escolhidos.map((c) => c.averbacao_numero).filter(Boolean).join("\n");
   const semValorCarga = escolhidos.some((c) => c.valor_carga == null);
   const somaCarga = escolhidos.reduce((s, c) => s + Number(c.valor_carga ?? 0), 0);
   const somaPeso = escolhidos.reduce((s, c) => s + Number(c.peso_kg ?? 0), 0);
@@ -466,6 +469,11 @@ export function NovoMdfe({
             ajuda="Número que a seguradora dá ao averbar cada CT-e. Um por linha."
           >
             <Textarea id="averbacoes" rows={2} value={averbacoes} onChange={(e) => setAverbacoes(e.target.value)} />
+            {averbacoesDosCte && averbacoesDosCte !== averbacoes.trim() ? (
+              <Button type="button" variante="link" tamanho="sm" className="mt-1 h-auto p-0" onClick={() => setAverbacoes(averbacoesDosCte)}>
+                Usar a averbação da Porto Seguro {escolhidos.length > 1 ? "dos CT-e escolhidos" : "deste CT-e"}
+              </Button>
+            ) : null}
           </Campo>
         </div>
         {lotacao ? (

@@ -1544,13 +1544,13 @@ isOneToOne: true
                   ]
                 },"cte_emissoes": {
                   Row: {
-                    "ambiente": string,"autorizada_em": string | null,"cancelada_em": string | null,"chave": string | null,"codigo_numerico": string,"created_at": string,"dados": NonNullable<Json>,"descartada_em": string | null,"documento_id": string | null,"emitida_em": string | null,"empresa_id": string,"id": string,"mensagens": Json | null,"municipio_fim": string,"municipio_inicio": string,"natureza": string,"nfe_chaves": (string)[],"numero": number,"operacao_id": string | null,"origem": Json | null,"pedido": NonNullable<Json>,"pedido_por": string | null,"peso_kg": number | null,"protocolo": string | null,"serie": number,"situacao": string,"tentativas": number,"tomador_documento": string | null,"tomador_nome": string,"totais": Json | null,"uf_fim": string,"uf_inicio": string,"ultimo_envio_em": string | null,"updated_at": string,"valor_carga": number | null,"valor_total": number,"xml_assinado": string | null,"xml_autorizado": string | null
+                    "ambiente": string,"autorizada_em": string | null,"averbacao_em": string | null,"averbacao_erro": string | null,"averbacao_numero": string | null,"cancelada_em": string | null,"chave": string | null,"codigo_numerico": string,"created_at": string,"dados": NonNullable<Json>,"descartada_em": string | null,"documento_id": string | null,"emitida_em": string | null,"empresa_id": string,"id": string,"mensagens": Json | null,"municipio_fim": string,"municipio_inicio": string,"natureza": string,"nfe_chaves": (string)[],"numero": number,"operacao_id": string | null,"origem": Json | null,"pedido": NonNullable<Json>,"pedido_por": string | null,"peso_kg": number | null,"protocolo": string | null,"serie": number,"situacao": string,"tentativas": number,"tomador_documento": string | null,"tomador_nome": string,"totais": Json | null,"uf_fim": string,"uf_inicio": string,"ultimo_envio_em": string | null,"updated_at": string,"valor_carga": number | null,"valor_total": number,"xml_assinado": string | null,"xml_autorizado": string | null
                   }
                   Insert: {
-                    "ambiente": string,"autorizada_em"?: string | null,"cancelada_em"?: string | null,"chave"?: string | null,"codigo_numerico": string,"created_at"?: string,"dados": NonNullable<Json>,"descartada_em"?: string | null,"documento_id"?: string | null,"emitida_em"?: string | null,"empresa_id": string,"id"?: string,"mensagens"?: Json | null,"municipio_fim": string,"municipio_inicio": string,"natureza": string,"nfe_chaves"?: (string)[],"numero": number,"operacao_id"?: string | null,"origem"?: Json | null,"pedido": NonNullable<Json>,"pedido_por"?: string | null,"peso_kg"?: number | null,"protocolo"?: string | null,"serie": number,"situacao"?: string,"tentativas"?: number,"tomador_documento"?: string | null,"tomador_nome": string,"totais"?: Json | null,"uf_fim": string,"uf_inicio": string,"ultimo_envio_em"?: string | null,"updated_at"?: string,"valor_carga"?: number | null,"valor_total": number,"xml_assinado"?: string | null,"xml_autorizado"?: string | null
+                    "ambiente": string,"autorizada_em"?: string | null,"averbacao_em"?: string | null,"averbacao_erro"?: string | null,"averbacao_numero"?: string | null,"cancelada_em"?: string | null,"chave"?: string | null,"codigo_numerico": string,"created_at"?: string,"dados": NonNullable<Json>,"descartada_em"?: string | null,"documento_id"?: string | null,"emitida_em"?: string | null,"empresa_id": string,"id"?: string,"mensagens"?: Json | null,"municipio_fim": string,"municipio_inicio": string,"natureza": string,"nfe_chaves"?: (string)[],"numero": number,"operacao_id"?: string | null,"origem"?: Json | null,"pedido": NonNullable<Json>,"pedido_por"?: string | null,"peso_kg"?: number | null,"protocolo"?: string | null,"serie": number,"situacao"?: string,"tentativas"?: number,"tomador_documento"?: string | null,"tomador_nome": string,"totais"?: Json | null,"uf_fim": string,"uf_inicio": string,"ultimo_envio_em"?: string | null,"updated_at"?: string,"valor_carga"?: number | null,"valor_total": number,"xml_assinado"?: string | null,"xml_autorizado"?: string | null
                   }
                   Update: {
-                    "ambiente"?: string,"autorizada_em"?: string | null,"cancelada_em"?: string | null,"chave"?: string | null,"codigo_numerico"?: string,"created_at"?: string,"dados"?: NonNullable<Json>,"descartada_em"?: string | null,"documento_id"?: string | null,"emitida_em"?: string | null,"empresa_id"?: string,"id"?: string,"mensagens"?: Json | null,"municipio_fim"?: string,"municipio_inicio"?: string,"natureza"?: string,"nfe_chaves"?: (string)[],"numero"?: number,"operacao_id"?: string | null,"origem"?: Json | null,"pedido"?: NonNullable<Json>,"pedido_por"?: string | null,"peso_kg"?: number | null,"protocolo"?: string | null,"serie"?: number,"situacao"?: string,"tentativas"?: number,"tomador_documento"?: string | null,"tomador_nome"?: string,"totais"?: Json | null,"uf_fim"?: string,"uf_inicio"?: string,"ultimo_envio_em"?: string | null,"updated_at"?: string,"valor_carga"?: number | null,"valor_total"?: number,"xml_assinado"?: string | null,"xml_autorizado"?: string | null
+                    "ambiente"?: string,"autorizada_em"?: string | null,"averbacao_em"?: string | null,"averbacao_erro"?: string | null,"averbacao_numero"?: string | null,"cancelada_em"?: string | null,"chave"?: string | null,"codigo_numerico"?: string,"created_at"?: string,"dados"?: NonNullable<Json>,"descartada_em"?: string | null,"documento_id"?: string | null,"emitida_em"?: string | null,"empresa_id"?: string,"id"?: string,"mensagens"?: Json | null,"municipio_fim"?: string,"municipio_inicio"?: string,"natureza"?: string,"nfe_chaves"?: (string)[],"numero"?: number,"operacao_id"?: string | null,"origem"?: Json | null,"pedido"?: NonNullable<Json>,"pedido_por"?: string | null,"peso_kg"?: number | null,"protocolo"?: string | null,"serie"?: number,"situacao"?: string,"tentativas"?: number,"tomador_documento"?: string | null,"tomador_nome"?: string,"totais"?: Json | null,"uf_fim"?: string,"uf_inicio"?: string,"ultimo_envio_em"?: string | null,"updated_at"?: string,"valor_carga"?: number | null,"valor_total"?: number,"xml_assinado"?: string | null,"xml_autorizado"?: string | null
                   }
                   Relationships: [
                     {
@@ -5301,6 +5301,28 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"averbacao_config": {
+                  Row: {
+                    "ativa": boolean,"atualizado_por": string | null,"empresa_id": string,"teste_erro": string | null,"teste_ok": boolean | null,"testada_em": string | null,"updated_at": string,"usuario_final": string | null
+                  }
+                  Insert: {
+                    "ativa"?: boolean,"atualizado_por"?: string | null,"empresa_id": string,"teste_erro"?: string | null,"teste_ok"?: boolean | null,"testada_em"?: string | null,"updated_at"?: string,"usuario_final"?: string | null
+                  }
+                  Update: {
+                    "ativa"?: boolean,"atualizado_por"?: string | null,"empresa_id"?: string,"teste_erro"?: string | null,"teste_ok"?: boolean | null,"testada_em"?: string | null,"updated_at"?: string,"usuario_final"?: string | null
+                  }
+                  Relationships: []
+                },"averbacao_segredo": {
+                  Row: {
+                    "credencial_cifrada": string,"empresa_id": string,"updated_at": string
+                  }
+                  Insert: {
+                    "credencial_cifrada": string,"empresa_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "credencial_cifrada"?: string,"empresa_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: []
                 },"ciot_operacoes": {
                   Row: {
                     "ambiente": string,"cancelado_em": string | null,"ciot": string | null,"created_at": string,"criado_por": string | null,"empresa_id": string,"encerrado_em": string | null,"enviado": Json,"fim_viagem": string | null,"id": string,"id_operacao": string,"inicio_viagem": string | null,"mensagem": string | null,"placa": string | null,"protocolo": string | null,"resposta": Json | null,"situacao": string,"valor_frete": number | null,"verificador": string | null

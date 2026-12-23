@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BotaoAcao } from "@/components/ui/acao";
 import { AtualizarEnquanto } from "@/components/ui/atualizar-enquanto";
 import { CancelarCte, CartaCorrecaoCte } from "@/components/cte/acoes-cte";
+import { AverbacaoDoCte } from "@/components/cte/averbacao";
 import { descartarCte, tentarDeNovoCte } from "@/lib/cte-emissao/acoes";
 import { CAMPOS_CCE_CTE, CST_ICMS_CTE, EM_ANDAMENTO_CTE, PAPEL_TOMADOR, SITUACAO_CTE, type SituacaoCte } from "@/lib/cte-emissao/rotulos";
 import { formatarMoeda } from "@/lib/dinheiro";
@@ -43,12 +44,13 @@ export default async function DetalheCte({ params }: PageProps<"/e/[empresaId]/c
   const { data: c } = await ctx.supabase
     .from("cte_emissoes")
     .select(
-      "id, situacao, ambiente, serie, numero, chave, protocolo, autorizada_em, emitida_em, created_at, valor_total, valor_carga, peso_kg, natureza, tomador_nome, tomador_documento, municipio_inicio, uf_inicio, municipio_fim, uf_fim, nfe_chaves, origem, dados, totais, mensagens, cancelada_em",
+      "id, situacao, ambiente, serie, numero, chave, protocolo, autorizada_em, emitida_em, created_at, valor_total, valor_carga, peso_kg, natureza, tomador_nome, tomador_documento, municipio_inicio, uf_inicio, municipio_fim, uf_fim, nfe_chaves, origem, dados, totais, mensagens, cancelada_em, averbacao_numero, averbacao_em, averbacao_erro",
     )
     .eq("id", id)
     .eq("empresa_id", empresaId)
     .maybeSingle();
   if (!c) notFound();
+  const { data: averbacao } = await ctx.supabase.from("averbacao_config").select("ativa").eq("empresa_id", empresaId).maybeSingle();
   const { data: eventos } = await ctx.supabase
     .from("cte_eventos")
     .select("id, tipo, sequencia, texto, correcoes, situacao, protocolo, registrado_em, mensagens, created_at")
@@ -242,6 +244,9 @@ export default async function DetalheCte({ params }: PageProps<"/e/[empresaId]/c
                 </>
               ) : null}
             </dl>
+            {c.situacao === "autorizada" ? (
+              <AverbacaoDoCte empresaId={empresaId} cteId={c.id} numero={c.averbacao_numero} em={c.averbacao_em} erro={c.averbacao_erro} ligada={Boolean(averbacao?.ativa)} podeAverbar={ctx.pode("cte.emitir")} />
+            ) : null}
             {c.chave && c.ambiente === "producao" ? (
               <Button asChild variante="link" className="mt-3">
                 <a href="https://www.cte.fazenda.gov.br/portal/consultaRecaptcha.aspx" target="_blank" rel="noopener noreferrer">

@@ -41,7 +41,7 @@ export default async function NovoMdfePagina({ params, searchParams }: PageProps
   const [{ data: ctes0, error }, { data: ocupados }, { data: cad }, { data: corrigir }] = await Promise.all([
     ctx.supabase
       .from("cte_emissoes")
-      .select("id, numero, serie, chave, autorizada_em, tomador_nome, municipio_inicio, uf_inicio, municipio_fim, uf_fim, valor_total, valor_carga, peso_kg, produto:dados->carga->>produto")
+      .select("id, numero, serie, chave, autorizada_em, tomador_nome, municipio_inicio, uf_inicio, municipio_fim, uf_fim, valor_total, valor_carga, peso_kg, averbacao_numero, produto:dados->carga->>produto")
       .eq("empresa_id", empresaId)
       .eq("situacao", "autorizada")
       .eq("ambiente", ambiente)
