@@ -1,0 +1,23 @@
+{
+  "name": "video-lancamento-catarinense-tech",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vídeo de lançamento do portal Catarinense Tech (Remotion). Projeto independente do portal.",
+  "scripts": {
+    "dev": "remotion studio",
+    "render": "remotion render Lancamento out/catarinense-tech-4k.mp4 --scale=2 --codec=h264 --crf=16",
+    "render:1080": "remotion render Lancamento out/catarinense-tech-1080p.mp4 --codec=h264 --crf=16",
+    "render:vertical": "remotion render LancamentoVertical out/catarinense-tech-vertical.mp4 --codec=h264 --crf=16",
+    "recursos": "python3 recursos/paisagem.py && python3 recursos/trilha.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/cinzel": "^5.3.1",
+    "@remotion/cli": "^4.0.551",
+    "@types/react": "^18.3.33",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.551",
+    "typescript": "^7.1.2"
+  }
+}
